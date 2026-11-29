@@ -4,6 +4,7 @@ import io.ktor.client.request.*
 import io.ktor.client.statement.*
 import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
+import io.ktor.server.application.Application
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.*
 import io.ktor.server.testing.*
@@ -12,22 +13,30 @@ import ir.speaking.core.configureTestDatabases
 import ir.speaking.core.configureTestSecurity
 import ir.speaking.feature.stage.db.StageTable
 import ir.speaking.feature.stage.dto.HomeStagesResponse
+import ir.speaking.feature.stage.dto.StageCatalogResponse
 import ir.speaking.feature.stage.dto.StageChatRequest
 import ir.speaking.feature.stage.repository.StageRepository
 import ir.speaking.feature.stage.routing.stageRouting
 import ir.speaking.feature.stage_progress.db.StageProgressTable
 import ir.speaking.feature.stage_progress.repository.StageProgressRepo
+import ir.speaking.feature.subscription.db.SubscriptionTable
 import ir.speaking.feature.subscription.repository.SubscriptionRepo
 import ir.speaking.feature.user.db.UserTable
 import ir.speaking.feature.user.repository.UserRepo
 import com.auth0.jwt.JWT
 import com.auth0.jwt.algorithms.Algorithm
+import kotlinx.datetime.Clock
+import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.TimeZone
+import kotlinx.datetime.plus
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.boolean
 import kotlinx.serialization.json.int
+import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonArray
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.long
 import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
@@ -479,5 +488,298 @@ class StageRoutingTest {
         val endStages = endData["stages"]!!.jsonArray
         assertEquals(1, endStages.size)
         assertEquals(allStageIds.last(), endStages[0].jsonObject["id"]!!.jsonPrimitive.content)
+    }
+
+    private fun Application.configureStageCatalogTestApp(jsonConfig: Json = Json { ignoreUnknownKeys = true }) {
+        install(ContentNegotiation) {
+            json(jsonConfig)
+        }
+        install(Koin) {
+            modules(
+                module {
+                    single { StageRepository() }
+                    single { StageProgressRepo() }
+                    single { SubscriptionRepo() }
+                    single { UserRepo(subscriptionRepo = get()) }
+                    single {
+                        TtsService(
+                            TtsConfig.fromEnv().copy(
+                                enabled = false,
+                                cacheDir = System.getProperty("java.io.tmpdir")
+                            )
+                        )
+                    }
+                    single { AiApiService(AiClientManager()) }
+                    single {
+                        StageChatService(
+                            stageRepository = get(),
+                            ttsService = get(),
+                            aiApiService = get(),
+                            userRepo = get()
+                        )
+                    }
+                }
+            )
+        }
+        configureTestSecurity()
+        configureRoutingException()
+        configureTestDatabases()
+        stageRouting()
+    }
+
+    private fun createUserJwt(userId: UUID): String = JWT.create()
+        .withAudience("http://0.0.0.0:8080/hello")
+        .withIssuer("http://0.0.0.0:8080/")
+        .withClaim("uid", userId.toString())
+        .sign(Algorithm.HMAC256("secret"))
+
+    @Test
+    fun `test StageCatalogResponse preserves backward-compatible defaults`() {
+        val emptyCatalog = StageCatalogResponse(
+            currentTier = "GUEST",
+            stages = emptyList()
+        )
+        assertEquals(0, emptyCatalog.totalStages)
+        assertEquals(0, emptyCatalog.completedStagesCount)
+        assertEquals(0, emptyCatalog.totalStarsEarned)
+        assertEquals(null, emptyCatalog.activeStageOrderIndex)
+    }
+
+    @Test
+    fun `test stages catalog pagination for guest with partial last page and out of range page`() = testApplication {
+        val jsonConfig = Json { ignoreUnknownKeys = true }
+        application { configureStageCatalogTestApp(jsonConfig) }
+
+        val publishedCount = transaction {
+            StageTable.selectAll()
+                .where { StageTable.status eq "PUBLISHED" }
+                .count()
+                .toInt()
+        }
+        assertTrue(publishedCount >= 30, "Expected at least 30 seeded stages, got $publishedCount")
+
+        // 1. Default pagination (page=1, pageSize=40)
+        val defaultRes = client.get("/api/v2/stages")
+        assertEquals(HttpStatusCode.OK, defaultRes.status)
+        val defaultJson = jsonConfig.parseToJsonElement(defaultRes.bodyAsText()).jsonObject
+        val defaultData = defaultJson["data"]!!.jsonObject
+        val defaultMeta = defaultJson["pagingMeta"]!!.jsonObject
+        assertEquals("GUEST", defaultData["currentTier"]!!.jsonPrimitive.content)
+        assertEquals(publishedCount, defaultData["totalStages"]!!.jsonPrimitive.int)
+        assertEquals(0, defaultData["completedStagesCount"]!!.jsonPrimitive.int)
+        assertEquals(0, defaultData["totalStarsEarned"]!!.jsonPrimitive.int)
+        assertEquals(1, defaultData["activeStageOrderIndex"]!!.jsonPrimitive.int)
+        assertEquals(minOf(publishedCount, 40), defaultData["stages"]!!.jsonArray.size)
+        assertEquals(1, defaultMeta["page"]!!.jsonPrimitive.int)
+        assertEquals(publishedCount.toLong(), defaultMeta["totalItems"]!!.jsonPrimitive.long)
+        assertEquals((publishedCount + 39) / 40, defaultMeta["totalPages"]!!.jsonPrimitive.int)
+
+        // 2. Multi-page slicing with partial last page (pageSize=14)
+        val pageSize = 14
+        val expectedTotalPages = (publishedCount + pageSize - 1) / pageSize
+        val collectedIds = mutableListOf<String>()
+        val collectedOrderIndices = mutableListOf<Int>()
+
+        for (page in 1..expectedTotalPages) {
+            val res = client.get("/api/v2/stages?page=$page&pageSize=$pageSize")
+            assertEquals(HttpStatusCode.OK, res.status)
+            val root = jsonConfig.parseToJsonElement(res.bodyAsText()).jsonObject
+            val data = root["data"]!!.jsonObject
+            val meta = root["pagingMeta"]!!.jsonObject
+            val stages = data["stages"]!!.jsonArray
+
+            assertEquals(publishedCount, data["totalStages"]!!.jsonPrimitive.int)
+            assertEquals(1, data["activeStageOrderIndex"]!!.jsonPrimitive.int)
+            assertEquals(page, meta["page"]!!.jsonPrimitive.int)
+            assertEquals(expectedTotalPages, meta["totalPages"]!!.jsonPrimitive.int)
+            assertEquals(publishedCount.toLong(), meta["totalItems"]!!.jsonPrimitive.long)
+
+            val expectedSize = if (page < expectedTotalPages) pageSize else publishedCount - (expectedTotalPages - 1) * pageSize
+            assertEquals(expectedSize, stages.size)
+
+            stages.forEach { el ->
+                val obj = el.jsonObject
+                collectedIds.add(obj["id"]!!.jsonPrimitive.content)
+                collectedOrderIndices.add(obj["orderIndex"]!!.jsonPrimitive.int)
+            }
+        }
+
+        assertEquals(publishedCount, collectedIds.distinct().size)
+        assertEquals(collectedOrderIndices.sorted(), collectedOrderIndices)
+
+        // 3. Out-of-range page beyond totalPages returns empty stages list while keeping totals & pagingMeta
+        val beyondRes = client.get("/api/v2/stages?page=99&pageSize=$pageSize")
+        assertEquals(HttpStatusCode.OK, beyondRes.status)
+        val beyondRoot = jsonConfig.parseToJsonElement(beyondRes.bodyAsText()).jsonObject
+        val beyondData = beyondRoot["data"]!!.jsonObject
+        val beyondMeta = beyondRoot["pagingMeta"]!!.jsonObject
+        assertEquals(0, beyondData["stages"]!!.jsonArray.size)
+        assertEquals(publishedCount, beyondData["totalStages"]!!.jsonPrimitive.int)
+        assertEquals(1, beyondData["activeStageOrderIndex"]!!.jsonPrimitive.int)
+        assertEquals(99, beyondMeta["page"]!!.jsonPrimitive.int)
+        assertEquals(expectedTotalPages, beyondMeta["totalPages"]!!.jsonPrimitive.int)
+        assertEquals(publishedCount.toLong(), beyondMeta["totalItems"]!!.jsonPrimitive.long)
+    }
+
+    @Test
+    fun `test stages catalog clamps out of range page and pageSize query parameters`() = testApplication {
+        val jsonConfig = Json { ignoreUnknownKeys = true }
+        application { configureStageCatalogTestApp(jsonConfig) }
+
+        val publishedCount = transaction {
+            StageTable.selectAll()
+                .where { StageTable.status eq "PUBLISHED" }
+                .count()
+                .toInt()
+        }
+
+        // 1. page=0 clamped to 1, pageSize=500 clamped to 100
+        val highSizeRes = client.get("/api/v2/stages?page=0&pageSize=500")
+        assertEquals(HttpStatusCode.OK, highSizeRes.status)
+        val highSizeRoot = jsonConfig.parseToJsonElement(highSizeRes.bodyAsText()).jsonObject
+        val highSizeData = highSizeRoot["data"]!!.jsonObject
+        val highSizeMeta = highSizeRoot["pagingMeta"]!!.jsonObject
+        assertEquals(1, highSizeMeta["page"]!!.jsonPrimitive.int)
+        assertEquals(minOf(publishedCount, 100), highSizeData["stages"]!!.jsonArray.size)
+        assertEquals((publishedCount + 99) / 100, highSizeMeta["totalPages"]!!.jsonPrimitive.int)
+        assertEquals(publishedCount.toLong(), highSizeMeta["totalItems"]!!.jsonPrimitive.long)
+
+        // 2. page=-5 clamped to 1, pageSize=0 clamped to 1
+        val zeroSizeRes = client.get("/api/v2/stages?page=-5&pageSize=0")
+        assertEquals(HttpStatusCode.OK, zeroSizeRes.status)
+        val zeroSizeRoot = jsonConfig.parseToJsonElement(zeroSizeRes.bodyAsText()).jsonObject
+        val zeroSizeStages = zeroSizeRoot["data"]!!.jsonObject["stages"]!!.jsonArray
+        val zeroSizeMeta = zeroSizeRoot["pagingMeta"]!!.jsonObject
+        assertEquals(1, zeroSizeMeta["page"]!!.jsonPrimitive.int)
+        assertEquals(publishedCount, zeroSizeMeta["totalPages"]!!.jsonPrimitive.int)
+        assertEquals(1, zeroSizeStages.size)
+        assertEquals(1, zeroSizeStages[0].jsonObject["orderIndex"]!!.jsonPrimitive.int)
+
+        // 3. negative pageSize=-10 clamped to 1 on page=2
+        val negSizeRes = client.get("/api/v2/stages?page=2&pageSize=-10")
+        assertEquals(HttpStatusCode.OK, negSizeRes.status)
+        val negSizeRoot = jsonConfig.parseToJsonElement(negSizeRes.bodyAsText()).jsonObject
+        val negSizeStages = negSizeRoot["data"]!!.jsonObject["stages"]!!.jsonArray
+        val negSizeMeta = negSizeRoot["pagingMeta"]!!.jsonObject
+        assertEquals(2, negSizeMeta["page"]!!.jsonPrimitive.int)
+        assertEquals(1, negSizeStages.size)
+        assertEquals(2, negSizeStages[0].jsonObject["orderIndex"]!!.jsonPrimitive.int)
+
+        // 4. non-numeric params fall back safely to page=1, pageSize=40, and huge page avoids integer overflow
+        val invalidRes = client.get("/api/v2/stages?page=abc&pageSize=xyz")
+        assertEquals(HttpStatusCode.OK, invalidRes.status)
+        val invalidMeta = jsonConfig.parseToJsonElement(invalidRes.bodyAsText()).jsonObject["pagingMeta"]!!.jsonObject
+        assertEquals(1, invalidMeta["page"]!!.jsonPrimitive.int)
+
+        val hugePageRes = client.get("/api/v2/stages?page=999999999&pageSize=40")
+        assertEquals(HttpStatusCode.OK, hugePageRes.status)
+        val hugePageRoot = jsonConfig.parseToJsonElement(hugePageRes.bodyAsText()).jsonObject
+        assertEquals(0, hugePageRoot["data"]!!.jsonObject["stages"]!!.jsonArray.size)
+        assertEquals(999999999, hugePageRoot["pagingMeta"]!!.jsonObject["page"]!!.jsonPrimitive.int)
+    }
+
+    @Test
+    fun `test stages catalog computes curriculum totals active stage and lock status across pages`() = testApplication {
+        val jsonConfig = Json { ignoreUnknownKeys = true }
+        val testUserId = UUID.randomUUID()
+        val token = createUserJwt(testUserId)
+
+        application { configureStageCatalogTestApp(jsonConfig) }
+
+        val orderedStages = transaction {
+            val now = Clock.System.now()
+            UserTable.insert {
+                it[id] = testUserId
+                it[mobile] = "09129990002"
+                it[nickName] = "CatalogTester"
+            }
+            SubscriptionTable.insert {
+                it[id] = UUID.randomUUID()
+                it[userId] = testUserId
+                it[planType] = "MONTHLY"
+                it[startedAt] = now
+                it[expiresAt] = now.plus(30, DateTimeUnit.DAY, TimeZone.UTC)
+                it[status] = "ACTIVE"
+                it[grantSource] = "PAYMENT_GATEWAY"
+            }
+
+            val stages = StageTable.selectAll()
+                .where { StageTable.status eq "PUBLISHED" }
+                .orderBy(StageTable.orderIndex to SortOrder.ASC)
+                .map { it[StageTable.id].value to it[StageTable.orderIndex] }
+
+            // Complete first 3 stages (spanning page 1 and page 2 when pageSize=2) with stars 3, 2, 1
+            val starsPattern = listOf(3, 2, 1)
+            stages.take(3).forEachIndexed { idx, (sId, _) ->
+                StageProgressTable.insert {
+                    it[userId] = testUserId
+                    it[stageId] = sId
+                    it[stars] = starsPattern[idx]
+                    it[bestScore] = 90 - idx * 5
+                }
+            }
+            stages
+        }
+
+        val totalCount = orderedStages.size
+        assertTrue(totalCount >= 5)
+
+        // 1. Page 1 (pageSize=2): stages 1 & 2, yet totals reflect stage 3 on page 2 and active stage 4
+        val page1Res = client.get("/api/v2/stages?page=1&pageSize=2") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+        assertEquals(HttpStatusCode.OK, page1Res.status)
+        val page1Root = jsonConfig.parseToJsonElement(page1Res.bodyAsText()).jsonObject
+        val page1Data = page1Root["data"]!!.jsonObject
+        assertEquals("SUBSCRIBER", page1Data["currentTier"]!!.jsonPrimitive.content)
+        assertEquals(totalCount, page1Data["totalStages"]!!.jsonPrimitive.int)
+        assertEquals(3, page1Data["completedStagesCount"]!!.jsonPrimitive.int)
+        assertEquals(6, page1Data["totalStarsEarned"]!!.jsonPrimitive.int)
+        assertEquals(orderedStages[3].second, page1Data["activeStageOrderIndex"]!!.jsonPrimitive.int)
+        assertEquals(2, page1Data["stages"]!!.jsonArray.size)
+
+        // 2. Page 2 (pageSize=2): stage 3 (completed) + stage 4 (UNLOCKED active stage)
+        val page2Res = client.get("/api/v2/stages?page=2&pageSize=2") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+        assertEquals(HttpStatusCode.OK, page2Res.status)
+        val page2Data = jsonConfig.parseToJsonElement(page2Res.bodyAsText()).jsonObject["data"]!!.jsonObject
+        val page2Stages = page2Data["stages"]!!.jsonArray
+        assertEquals(2, page2Stages.size)
+        assertEquals("UNLOCKED", page2Stages[0].jsonObject["lockStatus"]!!.jsonPrimitive.content)
+        assertEquals("UNLOCKED", page2Stages[1].jsonObject["lockStatus"]!!.jsonPrimitive.content)
+        assertEquals(3, page2Data["completedStagesCount"]!!.jsonPrimitive.int)
+        assertEquals(6, page2Data["totalStarsEarned"]!!.jsonPrimitive.int)
+        assertEquals(orderedStages[3].second, page2Data["activeStageOrderIndex"]!!.jsonPrimitive.int)
+
+        // 3. Page 3 (pageSize=2): stage 5 MUST be LOCKED_PREVIOUS_STAGE because stage 4 on page 2 is incomplete
+        val page3Res = client.get("/api/v2/stages?page=3&pageSize=2") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+        assertEquals(HttpStatusCode.OK, page3Res.status)
+        val page3Data = jsonConfig.parseToJsonElement(page3Res.bodyAsText()).jsonObject["data"]!!.jsonObject
+        val page3Stages = page3Data["stages"]!!.jsonArray
+        assertEquals("LOCKED_PREVIOUS_STAGE", page3Stages[0].jsonObject["lockStatus"]!!.jsonPrimitive.content)
+
+        // 4. Complete all remaining stages -> activeStageOrderIndex becomes last stage's orderIndex
+        transaction {
+            orderedStages.drop(3).forEach { (sId, _) ->
+                StageProgressTable.insert {
+                    it[userId] = testUserId
+                    it[stageId] = sId
+                    it[stars] = 2
+                    it[bestScore] = 85
+                }
+            }
+        }
+
+        val allDoneRes = client.get("/api/v2/stages?page=1&pageSize=10") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+        }
+        assertEquals(HttpStatusCode.OK, allDoneRes.status)
+        val allDoneData = jsonConfig.parseToJsonElement(allDoneRes.bodyAsText()).jsonObject["data"]!!.jsonObject
+        assertEquals(totalCount, allDoneData["completedStagesCount"]!!.jsonPrimitive.int)
+        assertEquals(6 + (totalCount - 3) * 2, allDoneData["totalStarsEarned"]!!.jsonPrimitive.int)
+        assertEquals(orderedStages.last().second, allDoneData["activeStageOrderIndex"]!!.jsonPrimitive.intOrNull)
     }
 }

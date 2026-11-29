@@ -5,7 +5,11 @@ import kotlinx.serialization.Serializable
 @Serializable
 data class StageCatalogResponse(
     val currentTier: String,
-    val stages: List<StageSummaryResponse>
+    val stages: List<StageSummaryResponse>,
+    val totalStages: Int = stages.size,
+    val completedStagesCount: Int = 0,
+    val totalStarsEarned: Int = 0,
+    val activeStageOrderIndex: Int? = null
 )
 
 @Serializable

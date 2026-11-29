@@ -1,5 +1,6 @@
 package ir.speaking.feature.stage.repository
 
+import ir.speaking.core.response.PagingMeta
 import ir.speaking.core.utils.suspendTransaction
 import ir.speaking.feature.stage.db.StageTable
 import ir.speaking.feature.stage.dto.HomeStagesResponse
@@ -19,17 +20,39 @@ import java.util.*
 @Single
 class StageRepository {
 
-    suspend fun getStageCatalog(userId: UUID?): StageCatalogResponse = suspendTransaction {
-        loadStageCatalog(userId)
+    suspend fun getStageCatalog(
+        userId: UUID?,
+        page: Int = 1,
+        pageSize: Int = 40
+    ): Pair<StageCatalogResponse, PagingMeta> = suspendTransaction {
+        val safePage = maxOf(1, page)
+        val safePageSize = pageSize.coerceIn(1, 100)
+        val fullCatalog = loadStageCatalog(userId)
+        val allStages = fullCatalog.stages
+
+        val totalItems = allStages.size.toLong()
+        val totalPages = if (totalItems == 0L) 1 else ((totalItems + safePageSize - 1) / safePageSize).toInt()
+        val offsetLong = (safePage.toLong() - 1L) * safePageSize.toLong()
+        val fromIndex = offsetLong.coerceAtMost(totalItems).toInt()
+        val toIndex = (fromIndex.toLong() + safePageSize.toLong()).coerceAtMost(totalItems).toInt()
+        val pagedStages = allStages.subList(fromIndex, toIndex).toList()
+
+        val pagedCatalog = fullCatalog.copy(stages = pagedStages)
+        val pagingMeta = PagingMeta(
+            totalPages = totalPages,
+            totalItems = totalItems,
+            page = safePage
+        )
+        pagedCatalog to pagingMeta
     }
 
     suspend fun getHomeStages(userId: UUID?, lookahead: Int = 2): HomeStagesResponse = suspendTransaction {
         val clampedLookahead = lookahead.coerceIn(0, 10)
         val catalog = loadStageCatalog(userId)
         val allStages = catalog.stages
-        val totalStages = allStages.size
-        val completedStagesCount = allStages.count { (it.progress?.stars ?: 0) > 0 }
-        val totalStarsEarned = allStages.sumOf { it.progress?.stars ?: 0 }
+        val totalStages = catalog.totalStages
+        val completedStagesCount = catalog.completedStagesCount
+        val totalStarsEarned = catalog.totalStarsEarned
 
         if (allStages.isEmpty()) {
             return@suspendTransaction HomeStagesResponse(
@@ -135,9 +158,21 @@ class StageRepository {
             )
         }
 
+        val totalStages = stageSummaries.size
+        val completedStagesCount = stageSummaries.count { (it.progress?.stars ?: 0) > 0 }
+        val totalStarsEarned = stageSummaries.sumOf { it.progress?.stars ?: 0 }
+        val activeStageOrderIndex = (
+            stageSummaries.firstOrNull { (it.progress?.stars ?: 0) == 0 }
+                ?: stageSummaries.lastOrNull()
+        )?.orderIndex
+
         return StageCatalogResponse(
             currentTier = tier,
-            stages = stageSummaries
+            stages = stageSummaries,
+            totalStages = totalStages,
+            completedStagesCount = completedStagesCount,
+            totalStarsEarned = totalStarsEarned,
+            activeStageOrderIndex = activeStageOrderIndex
         )
     }
 

@@ -51,12 +51,32 @@ fun Application.stageRouting() {
 
                     if (!call.enforceNotSuspended(userId)) return@get
 
-                    val catalog = stageRepository.getStageCatalog(userId)
-                    call.successRespond(catalog, message = "Stages retrieved successfully")
+                    val page = call.request.queryParameters["page"]?.toIntOrNull() ?: 1
+                    val pageSize = call.request.queryParameters["pageSize"]?.toIntOrNull() ?: 40
+                    val (catalog, pagingMeta) = stageRepository.getStageCatalog(
+                        userId = userId,
+                        page = page,
+                        pageSize = pageSize
+                    )
+                    call.successRespond(
+                        data = catalog,
+                        pagingMeta = pagingMeta,
+                        message = "Stages retrieved successfully"
+                    )
                 }.describe {
                     tag("Stages")
                     summary = "List Stages"
-                    description = "Get full story stages catalog with lock status and user progress"
+                    description = "Get paginated story stages catalog with lock status, user progress, and aggregate curriculum totals"
+                    parameters {
+                        query("page") {
+                            description = "Page number (default 1, min 1)"
+                            required = false
+                        }
+                        query("pageSize") {
+                            description = "Stages per page (default 40, clamped 1..100)"
+                            required = false
+                        }
+                    }
                     responses {
                         HttpStatusCode.OK {
                             description = "Stages catalog retrieved successfully"
@@ -64,6 +84,10 @@ fun Application.stageRouting() {
                         }
                         HttpStatusCode.Unauthorized {
                             description = "Authentication required"
+                            schema = jsonSchema<FailureResponse>()
+                        }
+                        HttpStatusCode.Forbidden {
+                            description = "Account suspended"
                             schema = jsonSchema<FailureResponse>()
                         }
                         HttpStatusCode.InternalServerError {

@@ -1442,7 +1442,11 @@
       "items" : {
         "$ref" : "#/components/schemas/StageSummaryResponse"
       }
-    }
+    },
+    "totalStages" : { },
+    "completedStagesCount" : { },
+    "totalStarsEarned" : { },
+    "activeStageOrderIndex" : { }
   }
 };
             defs["StageChatMessageDto"] = {
@@ -30832,7 +30836,7 @@ except ApiException as e:
                         <div class="pull-right"></div>
                         <div class="clearfix"></div>
                         <p></p>
-                        <p class="marked">Get full story stages catalog with lock status and user progress</p>
+                        <p class="marked">Get paginated story stages catalog with lock status, user progress, and aggregate curriculum totals</p>
                         <p></p>
                         <br />
                         <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/v2/stages</span></code></pre>
@@ -30858,7 +30862,7 @@ except ApiException as e:
                            <pre class="prettyprint"><code class="language-bsh">curl -X GET\
  -H "Authorization: Bearer [[accessToken]]"\
 -H "Accept: application/json"\
-"//api/v2/stages"</code></pre>
+"//api/v2/stages?page=&pageSize="</code></pre>
                           </div>
                           <div class="tab-pane" id="examples-Stages-apiV2StagesGet-0-java">
                             <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
@@ -30876,8 +30880,10 @@ public class StagesApiExample {
 
 
         StagesApi apiInstance = new StagesApi();
+         page = ; //  | Page number (default 1, min 1)
+         pageSize = ; //  | Stages per page (default 40, clamped 1..100)
         try {
-            Object result = apiInstance.apiV2StagesGet();
+            Object result = apiInstance.apiV2StagesGet(page, pageSize);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling StagesApi#apiV2StagesGet");
@@ -30894,8 +30900,10 @@ public class StagesApiExample {
 
     public static void main(String[] args) {
         StagesApi apiInstance = new StagesApi();
+         page = ; //  | Page number (default 1, min 1)
+         pageSize = ; //  | Stages per page (default 40, clamped 1..100)
         try {
-            Object result = apiInstance.apiV2StagesGet();
+            Object result = apiInstance.apiV2StagesGet(page, pageSize);
             System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling StagesApi#apiV2StagesGet");
@@ -30910,12 +30918,15 @@ public class StagesApiExample {
   </div> -->
                             <div class="tab-pane" id="examples-Stages-apiV2StagesGet-0-objc">
                               <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+ *page = ; // Page number (default 1, min 1) (optional)
+ *pageSize = ; // Stages per page (default 40, clamped 1..100) (optional)
 
 StagesApi *apiInstance = [[StagesApi alloc] init];
 
 // List Stages
-[apiInstance apiV2StagesGetWithCompletionHandler: 
-              ^(Object output, NSError* error) {
+[apiInstance apiV2StagesGetWith:page
+    pageSize:pageSize
+              completionHandler: ^(Object output, NSError* error) {
                             if (output) {
                                 NSLog(@"%@", output);
                             }
@@ -30932,6 +30943,10 @@ var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
 
 
 var api = new AiSpeakingPlusApi.StagesApi()
+var opts = { 
+  'page': , // {{}} Page number (default 1, min 1)
+  'pageSize':  // {{}} Stages per page (default 40, clamped 1..100)
+};
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -30939,7 +30954,7 @@ var callback = function(error, data, response) {
     console.log('API called successfully. Returned data: ' + data);
   }
 };
-api.apiV2StagesGet(callback);
+api.apiV2StagesGet(opts, callback);
 </code></pre>
                             </div>
 
@@ -30962,11 +30977,13 @@ namespace Example
 
 
             var apiInstance = new StagesApi();
+            var page = new (); //  | Page number (default 1, min 1) (optional) 
+            var pageSize = new (); //  | Stages per page (default 40, clamped 1..100) (optional) 
 
             try
             {
                 // List Stages
-                Object result = apiInstance.apiV2StagesGet();
+                Object result = apiInstance.apiV2StagesGet(page, pageSize);
                 Debug.WriteLine(result);
             }
             catch (Exception e)
@@ -30985,9 +31002,11 @@ require_once(__DIR__ . '/vendor/autoload.php');
 
 
 $api_instance = new Swagger\Client\ApiStagesApi();
+$page = ; //  | Page number (default 1, min 1)
+$pageSize = ; //  | Stages per page (default 40, clamped 1..100)
 
 try {
-    $result = $api_instance->apiV2StagesGet();
+    $result = $api_instance->apiV2StagesGet($page, $pageSize);
     print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling StagesApi->apiV2StagesGet: ', $e->getMessage(), PHP_EOL;
@@ -31002,9 +31021,11 @@ use WWW::SwaggerClient::StagesApi;
 
 
 my $api_instance = WWW::SwaggerClient::StagesApi->new();
+my $page = ; #  | Page number (default 1, min 1)
+my $pageSize = ; #  | Stages per page (default 40, clamped 1..100)
 
 eval { 
-    my $result = $api_instance->apiV2StagesGet();
+    my $result = $api_instance->apiV2StagesGet(page => $page, pageSize => $pageSize);
     print Dumper($result);
 };
 if ($@) {
@@ -31022,10 +31043,12 @@ from pprint import pprint
 
 # create an instance of the API class
 api_instance = swagger_client.StagesApi()
+page =  #  | Page number (default 1, min 1) (optional)
+pageSize =  #  | Stages per page (default 40, clamped 1..100) (optional)
 
 try: 
     # List Stages
-    api_response = api_instance.api_v2_stages_get()
+    api_response = api_instance.api_v2_stages_get(page=page, pageSize=pageSize)
     pprint(api_response)
 except ApiException as e:
     print("Exception when calling StagesApi->apiV2StagesGet: %s\n" % e)</code></pre>
@@ -31038,6 +31061,51 @@ except ApiException as e:
 
 
 
+                            <div class="methodsubtabletitle">Query parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">page</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiV2StagesGet_page">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Page number (default 1, min 1)
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                                <tr><td style="width:150px;">pageSize</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiV2StagesGet_pageSize">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Stages per page (default 40, clamped 1..100)
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                            </table>
 
                           <h2>Responses</h2>
                             <h3> Status: 200 - Stages catalog retrieved successfully </h3>
@@ -31146,6 +31214,54 @@ except ApiException as e:
                                     </script>
                                   </div>
                                   <input id='responses-apiV2StagesGet-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 403 - Account suspended </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2StagesGet-403-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2StagesGet-403-schema">
+                                  <div id='responses-apiV2StagesGet-403-schema-403' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Account suspended",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2StagesGet-403-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2StagesGet-403-schema-403');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2StagesGet-403-schema-data' type='hidden' value=''></input>
                                 </div>
                             </div>
 
