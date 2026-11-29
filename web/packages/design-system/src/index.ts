@@ -63,6 +63,7 @@ export {
   appLogoSrc,
   ArrowLeftIcon,
   authVectorSrc,
+  CheckIcon,
   CheckedIcon,
   ChevronRightIcon,
   CloseIcon,

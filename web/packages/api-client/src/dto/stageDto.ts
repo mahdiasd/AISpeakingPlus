@@ -54,6 +54,10 @@ export interface StageDetailResponseDto {
 export interface StageCatalogResponseDto {
   readonly currentTier: string;
   readonly stages: readonly StageSummaryResponseDto[];
+  readonly totalStages?: number;
+  readonly completedStagesCount?: number;
+  readonly totalStarsEarned?: number;
+  readonly activeStageOrderIndex?: number | null;
 }
 
 export interface HomeStagesResponseDto {

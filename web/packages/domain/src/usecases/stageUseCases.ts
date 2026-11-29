@@ -3,6 +3,7 @@ import type {
   AccessTier,
   HomeStagesWindow,
   Stage,
+  StageCatalogPage,
   StageProgress,
 } from '../models/stage.js';
 import type { StageProgressRepository } from '../repositories/stageProgressRepository.js';
@@ -13,6 +14,18 @@ export class GetHomeStagesUseCase {
 
   async execute(tier: AccessTier, lookahead = 2): Promise<DataResult<HomeStagesWindow>> {
     return this.stageRepository.getHomeStages(tier, lookahead);
+  }
+}
+
+export class GetStagesPageUseCase {
+  constructor(private readonly stageRepository: StageRepository) {}
+
+  async execute(
+    tier: AccessTier,
+    page = 1,
+    pageSize = 40,
+  ): Promise<DataResult<StageCatalogPage>> {
+    return this.stageRepository.getStagesPage(tier, page, pageSize);
   }
 }
 

@@ -5,11 +5,14 @@ import type {
   HomeStagesWindow,
   LocalGuestProgress,
   Stage,
+  StageCatalogPage,
 } from '@aispeaking/domain/models/stage';
 import type { StageRepository } from '@aispeaking/domain/repositories/stageRepository';
 import type { StageApi } from '../api/stageApi.js';
+import type { RequestOptions } from '../http/httpClient.js';
 import {
   mapHomeStagesDtoToDomain,
+  mapStageCatalogPageDtoToDomain,
   mapStageDetailDtoToDomain,
   mapStageSummaryDtoToDomain,
 } from '../mappers/stageMapper.js';
@@ -32,14 +35,9 @@ export class StageRepositoryImpl implements StageRepository {
     tier: AccessTier,
     lookahead = 2,
   ): Promise<DataResult<HomeStagesWindow>> {
-    let networkResult = await this.stageApi.getHomeStages(lookahead);
-    let clearedStaleToken = false;
-
-    if (!networkResult.ok && networkResult.error.kind === 'UNAUTHORIZED') {
-      this.clearAuthToken();
-      clearedStaleToken = true;
-      networkResult = await this.stageApi.getHomeStages(lookahead, { skipAuth: true });
-    }
+    const { result: networkResult, clearedStaleToken } = await this.executeWithGuestFallback(
+      (options) => this.stageApi.getHomeStages(lookahead, options),
+    );
 
     if (!networkResult.ok) {
       return errResult(networkResult.error);
@@ -77,14 +75,9 @@ export class StageRepositoryImpl implements StageRepository {
   }
 
   async getStages(tier: AccessTier): Promise<DataResult<Stage[]>> {
-    let networkResult = await this.stageApi.getStages();
-    let clearedStaleToken = false;
-
-    if (!networkResult.ok && networkResult.error.kind === 'UNAUTHORIZED') {
-      this.clearAuthToken();
-      clearedStaleToken = true;
-      networkResult = await this.stageApi.getStages({ skipAuth: true });
-    }
+    const { result: networkResult, clearedStaleToken } = await this.executeWithGuestFallback(
+      (options) => this.stageApi.getStages(options),
+    );
 
     if (!networkResult.ok) {
       return errResult(networkResult.error);
@@ -99,15 +92,88 @@ export class StageRepositoryImpl implements StageRepository {
     return okResult(this.mergeGuestProgress(stages, localList), networkResult.message);
   }
 
-  async getStageDetail(stageId: string, tier: AccessTier): Promise<DataResult<Stage>> {
-    let networkResult = await this.stageApi.getStageDetail(stageId);
-    let clearedStaleToken = false;
+  async getStagesPage(
+    tier: AccessTier,
+    page = 1,
+    pageSize = 40,
+  ): Promise<DataResult<StageCatalogPage>> {
+    const safePage = Number.isFinite(page) ? Math.max(1, Math.trunc(page)) : 1;
+    const safePageSize = Number.isFinite(pageSize)
+      ? Math.max(1, Math.min(100, Math.trunc(pageSize)))
+      : 40;
 
-    if (!networkResult.ok && networkResult.error.kind === 'UNAUTHORIZED') {
-      this.clearAuthToken();
-      clearedStaleToken = true;
-      networkResult = await this.stageApi.getStageDetail(stageId, { skipAuth: true });
+    const { result: networkResult, clearedStaleToken } = await this.executeWithGuestFallback(
+      (options) => this.stageApi.getStagesPage(safePage, safePageSize, options),
+    );
+
+    if (!networkResult.ok) {
+      return errResult(networkResult.error);
     }
+
+    const mapped = mapStageCatalogPageDtoToDomain(
+      networkResult.data.data,
+      networkResult.data.pagingMeta,
+      safePage,
+    );
+    if (!this.isGuestContext(tier, clearedStaleToken)) {
+      return okResult(mapped, networkResult.message);
+    }
+
+    const localList = readLocalGuestProgressList(this.storage);
+    if (localList.length === 0) {
+      return okResult({ ...mapped, currentTier: 'GUEST' }, networkResult.message);
+    }
+
+    const mergedStages = this.mergeGuestProgress(mapped.stages, localList);
+    const serverPageCompleted = mapped.stages.filter(
+      (stage) => (stage.userProgress?.stars ?? 0) > 0,
+    ).length;
+    const serverPageStars = mapped.stages.reduce(
+      (sum, stage) => sum + (stage.userProgress?.stars ?? 0),
+      0,
+    );
+    const mergedPageCompleted = mergedStages.filter(
+      (stage) => (stage.userProgress?.stars ?? 0) > 0,
+    ).length;
+    const mergedPageStars = mergedStages.reduce(
+      (sum, stage) => sum + (stage.userProgress?.stars ?? 0),
+      0,
+    );
+    const localTotalCompleted = localList.filter((item) => item.stars > 0).length;
+    const localTotalStars = localList.reduce((sum, item) => sum + item.stars, 0);
+
+    const completedStagesCount = Math.max(
+      mapped.completedStagesCount + (mergedPageCompleted - serverPageCompleted),
+      localTotalCompleted,
+    );
+    const totalStarsEarned = Math.max(
+      mapped.totalStarsEarned + (mergedPageStars - serverPageStars),
+      localTotalStars,
+    );
+
+    const activeStageOrderIndex = this.resolveGuestActiveStageOrderIndex(
+      mapped,
+      mergedStages,
+      localList,
+    );
+
+    return okResult(
+      {
+        ...mapped,
+        currentTier: 'GUEST',
+        stages: mergedStages,
+        completedStagesCount,
+        totalStarsEarned,
+        activeStageOrderIndex,
+      },
+      networkResult.message,
+    );
+  }
+
+  async getStageDetail(stageId: string, tier: AccessTier): Promise<DataResult<Stage>> {
+    const { result: networkResult, clearedStaleToken } = await this.executeWithGuestFallback(
+      (options) => this.stageApi.getStageDetail(stageId, options),
+    );
 
     if (!networkResult.ok) {
       return errResult(networkResult.error);
@@ -143,6 +209,44 @@ export class StageRepositoryImpl implements StageRepository {
   async clearLocalGuestProgress(): Promise<DataResult<void>> {
     clearLocalGuestProgressList(this.storage);
     return okResult(undefined);
+  }
+
+  private async executeWithGuestFallback<T>(
+    request: (options?: RequestOptions) => Promise<DataResult<T>>,
+  ): Promise<{ readonly result: DataResult<T>; readonly clearedStaleToken: boolean }> {
+    let result = await request();
+    let clearedStaleToken = false;
+
+    if (!result.ok && result.error.kind === 'UNAUTHORIZED') {
+      this.clearAuthToken();
+      clearedStaleToken = true;
+      result = await request({ skipAuth: true });
+    }
+
+    return { result, clearedStaleToken };
+  }
+
+  private resolveGuestActiveStageOrderIndex(
+    mapped: StageCatalogPage,
+    mergedStages: readonly Stage[],
+    localList: readonly LocalGuestProgress[],
+  ): number | null {
+    const localIds = new Set(localList.map((item) => item.stageId));
+    const pageAffectedByLocal = mergedStages.some(
+      (stage) => localIds.has(stage.id) && (stage.userProgress?.stars ?? 0) > 0,
+    );
+    if (!pageAffectedByLocal) {
+      return mapped.activeStageOrderIndex;
+    }
+
+    const firstUncompleted = mergedStages.find((stage) => (stage.userProgress?.stars ?? 0) === 0);
+    if (firstUncompleted) {
+      return firstUncompleted.orderIndex;
+    }
+    if (!mapped.hasMore && mergedStages.length > 0) {
+      return mergedStages[mergedStages.length - 1]!.orderIndex;
+    }
+    return mapped.activeStageOrderIndex;
   }
 
   private clearAuthToken(): void {

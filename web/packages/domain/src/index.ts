@@ -21,6 +21,7 @@ export type {
   HomeStagesWindow,
   LocalGuestProgress,
   Stage,
+  StageCatalogPage,
   StageLockStatus,
   StageProgress,
 } from './models/stage.js';
@@ -60,6 +61,7 @@ export {
 export {
   GetHomeStagesUseCase,
   GetStageDetailUseCase,
+  GetStagesPageUseCase,
   SyncGuestProgressUseCase,
 } from './usecases/stageUseCases.js';
 export {

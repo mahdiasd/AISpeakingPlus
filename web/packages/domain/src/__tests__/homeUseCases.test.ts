@@ -1,7 +1,7 @@
 import { describe, expect, it, vi } from 'vitest';
 import { errResult, okResult } from '../models/dataResult.js';
 import { createAppError } from '../models/error.js';
-import type { HomeStagesWindow, Stage } from '../models/stage.js';
+import type { HomeStagesWindow, Stage, StageCatalogPage } from '../models/stage.js';
 import type { AuthRepository } from '../repositories/authRepository.js';
 import type { LeaderboardRepository } from '../repositories/leaderboardRepository.js';
 import type { LeitnerRepository } from '../repositories/leitnerRepository.js';
@@ -148,6 +148,20 @@ describe('Home UseCases', () => {
     const stageRepo: StageRepository = {
       getHomeStages: vi.fn(async () => okResult(sampleWindow)),
       getStages: vi.fn(async () => okResult([])),
+      getStagesPage: vi.fn(async () =>
+        okResult<StageCatalogPage>({
+          currentTier: 'GUEST',
+          stages: [],
+          totalStages: 0,
+          completedStagesCount: 0,
+          totalStarsEarned: 0,
+          activeStageOrderIndex: null,
+          page: 1,
+          totalPages: 1,
+          totalItems: 0,
+          hasMore: false,
+        }),
+      ),
       getStageDetail: vi.fn(async () => okResult(createSampleStage(1))),
       saveLocalGuestProgress: vi.fn(async () => okResult(undefined)),
       getLocalGuestProgress: vi.fn(async () => okResult([])),

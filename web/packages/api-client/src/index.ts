@@ -41,6 +41,7 @@ export { mapUserProfileDtoToDomain } from './mappers/userMapper.js';
 export {
   mapAccessTier,
   mapHomeStagesDtoToDomain,
+  mapStageCatalogPageDtoToDomain,
   mapStageDetailDtoToDomain,
   mapStageLockStatus,
   mapStageProgressDtoToDomain,
@@ -55,7 +56,7 @@ export {
 export { mapLeitnerStatsDtoToDomain } from './mappers/leitnerMapper.js';
 
 export { mapHttpStatusToAppError } from './http/httpErrorMapper.js';
-export type { HttpClientOptions, RequestOptions } from './http/httpClient.js';
+export type { HttpClientOptions, PagedResponse, RequestOptions } from './http/httpClient.js';
 export { HttpClient } from './http/httpClient.js';
 
 export { ConfigApi } from './api/configApi.js';

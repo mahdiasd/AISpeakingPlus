@@ -29,6 +29,7 @@ import {
   GetHomeStagesUseCase,
   GetJourneyLeaderboardUseCase,
   GetStageDetailUseCase,
+  GetStagesPageUseCase,
   HasSeenIntroVideoUseCase,
   LogoutUseCase,
   SendOtpUseCase,
@@ -64,6 +65,7 @@ export interface AppContainer {
   readonly getActiveAnnouncementUseCase: GetActiveAnnouncementUseCase;
   readonly suppressAnnouncementUseCase: SuppressAnnouncementUseCase;
   readonly getHomeStagesUseCase: GetHomeStagesUseCase;
+  readonly getStagesPageUseCase: GetStagesPageUseCase;
   readonly getStageDetailUseCase: GetStageDetailUseCase;
   readonly getCurrentAccessTierUseCase: GetCurrentAccessTierUseCase;
   readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
@@ -120,6 +122,7 @@ export function createAppContainer(): AppContainer {
     getActiveAnnouncementUseCase: new GetActiveAnnouncementUseCase(announcementRepository),
     suppressAnnouncementUseCase: new SuppressAnnouncementUseCase(announcementRepository),
     getHomeStagesUseCase: new GetHomeStagesUseCase(stageRepository),
+    getStagesPageUseCase: new GetStagesPageUseCase(stageRepository),
     getStageDetailUseCase: new GetStageDetailUseCase(stageRepository),
     getCurrentAccessTierUseCase: new GetCurrentAccessTierUseCase(
       authRepository,

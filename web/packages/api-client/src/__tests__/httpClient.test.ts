@@ -115,4 +115,55 @@ describe('HttpClient', () => {
       expect(netRes.error.kind).toBe('NETWORK_UNAVAILABLE');
     }
   });
+
+  it('getPaged returns data and pagingMeta from NetworkResponseDto', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse({
+        data: { items: ['a', 'b'] },
+        message: 'ok',
+        pagingMeta: { page: 1, totalPages: 3, totalItems: 6 },
+      }),
+    );
+    const client = new HttpClient({
+      getToken: () => 'jwt-token',
+      fetchImpl: fetchMock,
+    });
+
+    const res = await client.getPaged<{ items: string[] }>('/api/v2/stages?page=1&pageSize=2');
+
+    expect(res).toEqual({
+      ok: true,
+      data: {
+        data: { items: ['a', 'b'] },
+        pagingMeta: { page: 1, totalPages: 3, totalItems: 6 },
+      },
+      message: 'ok',
+    });
+  });
+
+  it('getPaged returns pagingMeta: null when server omits pagingMeta and fails when data is null', async () => {
+    const fetchNoMeta = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ data: { items: [] } }),
+    );
+    const clientNoMeta = new HttpClient({ fetchImpl: fetchNoMeta });
+
+    const okRes = await clientNoMeta.getPaged<{ items: string[] }>('/api/v2/stages');
+    expect(okRes).toEqual({
+      ok: true,
+      data: {
+        data: { items: [] },
+        pagingMeta: null,
+      },
+    });
+
+    const fetchNullData = vi.fn<typeof fetch>(async () =>
+      jsonResponse({ data: null, message: 'empty' }),
+    );
+    const clientNullData = new HttpClient({ fetchImpl: fetchNullData });
+    const errRes = await clientNullData.getPaged('/api/v2/stages');
+    expect(errRes.ok).toBe(false);
+    if (!errRes.ok) {
+      expect(errRes.error.kind).toBe('UNKNOWN');
+    }
+  });
 });

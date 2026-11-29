@@ -7,12 +7,8 @@ const SplashRoute = lazy(() => import('./routes/SplashRoute.js'));
 const IntroRoute = lazy(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazy(() => import('./routes/LoginRoute.js'));
 const HomeRoute = lazy(() => import('./routes/HomeRoute.js'));
+const StageListRoute = lazy(() => import('./routes/StageListRoute.js'));
 
-const StagesPlaceholderPage = lazy(() =>
-  import('./routes/PlaceholderScreens.js').then((m) => ({
-    default: m.StagesPlaceholderPage,
-  })),
-);
 const ProfilePlaceholderPage = lazy(() =>
   import('./routes/PlaceholderScreens.js').then((m) => ({
     default: m.ProfilePlaceholderPage,
@@ -54,7 +50,7 @@ export function App() {
           <Route path="/login" element={<LoginRoute />} />
           <Route path="/home" element={<HomeRoute />} />
           <Route path="/main" element={<Navigate to="/home" replace />} />
-          <Route path="/stages" element={<StagesPlaceholderPage />} />
+          <Route path="/stages" element={<StageListRoute />} />
           <Route path="/profile" element={<ProfilePlaceholderPage />} />
           <Route path="/subscription" element={<SubscriptionPlaceholderPage />} />
           <Route path="/leitner" element={<LeitnerPlaceholderPage />} />

@@ -351,6 +351,14 @@ export function ScenarioIcon(props: SVGProps<SVGSVGElement>) {
   );
 }
 
+export function CheckIcon(props: SVGProps<SVGSVGElement>) {
+  return (
+    <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
+      <path d="M9 16.2l-3.5-3.5a.99.99 0 10-1.4 1.4l4.19 4.19c.39.39 1.02.39 1.41 0L20.3 7.7a.99.99 0 00-1.4-1.4L9 16.2z" />
+    </svg>
+  );
+}
+
 export function DoneIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="none" aria-hidden="true" {...props}>

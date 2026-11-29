@@ -1,7 +1,7 @@
 import type { DataResult } from '@aispeaking/domain/models/dataResult';
 import { errResult, okResult } from '@aispeaking/domain/models/dataResult';
 import { createAppError } from '@aispeaking/domain/models/error';
-import type { NetworkResponseDto } from '../dto/networkResponse.js';
+import type { NetworkResponseDto, PagingMetaDto } from '../dto/networkResponse.js';
 import { mapHttpStatusToAppError } from './httpErrorMapper.js';
 
 export interface HttpClientOptions {
@@ -16,6 +16,16 @@ export interface RequestOptions {
   readonly skipAuth?: boolean;
   readonly headers?: Record<string, string>;
   readonly signal?: AbortSignal;
+}
+
+export interface PagedResponse<T> {
+  readonly data: T;
+  readonly pagingMeta: PagingMetaDto | null;
+}
+
+interface EnvelopeResult<T> {
+  readonly data: T;
+  readonly pagingMeta: PagingMetaDto | null;
 }
 
 const DEFAULT_TIMEOUT_MS = 15_000;
@@ -44,6 +54,24 @@ export class HttpClient {
     return okResult(result.data, result.message);
   }
 
+  async getPaged<T>(
+    path: string,
+    options?: RequestOptions,
+  ): Promise<DataResult<PagedResponse<T>>> {
+    const result = await this.requestEnvelope<T>('GET', path, undefined, false, options);
+    if (!result.ok) return result;
+    if (result.data.data === null) {
+      return errResult(createAppError('UNKNOWN', 'پاسخ خالی از سرور دریافت شد.'));
+    }
+    return okResult(
+      {
+        data: result.data.data,
+        pagingMeta: result.data.pagingMeta,
+      },
+      result.message,
+    );
+  }
+
   async getNullable<T>(path: string, options?: RequestOptions): Promise<DataResult<T | null>> {
     return this.request<T>('GET', path, undefined, true, options);
   }
@@ -68,6 +96,18 @@ export class HttpClient {
     allowNullData: boolean,
     options?: RequestOptions,
   ): Promise<DataResult<T | null>> {
+    const result = await this.requestEnvelope<T>(method, path, body, allowNullData, options);
+    if (!result.ok) return result;
+    return okResult<T | null>(result.data.data, result.message);
+  }
+
+  private async requestEnvelope<T>(
+    method: 'GET' | 'POST',
+    path: string,
+    body: unknown,
+    allowNullData: boolean,
+    options?: RequestOptions,
+  ): Promise<DataResult<EnvelopeResult<T | null>>> {
     const url = this.resolveUrl(path);
     const headers: Record<string, string> = {
       Accept: 'application/json',
@@ -136,14 +176,20 @@ export class HttpClient {
 
       if (parsed.data === undefined || parsed.data === null) {
         if (allowNullData) {
-          return okResult<T | null>(null, parsed.message ?? undefined);
+          return okResult<EnvelopeResult<T | null>>(
+            { data: null, pagingMeta: parsed.pagingMeta ?? null },
+            parsed.message ?? undefined,
+          );
         }
         return errResult(
           createAppError('UNKNOWN', parsed.errorMessage ?? 'پاسخ معتبری از سرور دریافت نشد.'),
         );
       }
 
-      return okResult<T | null>(parsed.data, parsed.message ?? undefined);
+      return okResult<EnvelopeResult<T | null>>(
+        { data: parsed.data, pagingMeta: parsed.pagingMeta ?? null },
+        parsed.message ?? undefined,
+      );
     } catch (error: unknown) {
       if (error instanceof DOMException && error.name === 'AbortError') {
         return errResult(createAppError('TIMEOUT', 'زمان اتصال به سرور به پایان رسید.'));
