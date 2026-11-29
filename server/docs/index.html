@@ -1040,6 +1040,19 @@
     "secondaryButtonValue" : { }
   }
 };
+            defs["AppVersionConfigDto"] = {
+  "title" : "AppVersionConfigDto",
+  "required" : [ "lastVersion", "link", "message", "minVersion", "suggestVersion" ],
+  "properties" : {
+    "platform" : { },
+    "lastVersion" : { },
+    "minVersion" : { },
+    "suggestVersion" : { },
+    "link" : { },
+    "message" : { },
+    "updatedAt" : { }
+  }
+};
             defs["AuthResponse"] = {
   "title" : "AuthResponse",
   "required" : [ "token", "user" ],
@@ -1239,6 +1252,22 @@
   "properties" : {
     "suggestionEn" : { },
     "explanationFa" : { }
+  }
+};
+            defs["HomeStagesResponse"] = {
+  "title" : "HomeStagesResponse",
+  "required" : [ "completedStagesCount", "currentTier", "hasMoreUpcoming", "stages", "totalStages", "totalStarsEarned" ],
+  "properties" : {
+    "currentTier" : { },
+    "totalStages" : { },
+    "completedStagesCount" : { },
+    "totalStarsEarned" : { },
+    "hasMoreUpcoming" : { },
+    "stages" : {
+      "items" : {
+        "$ref" : "#/components/schemas/StageSummaryResponse"
+      }
+    }
   }
 };
             defs["LeaderboardItem"] = {
@@ -1670,6 +1699,17 @@
     "description" : { }
   }
 };
+            defs["UpdateAppVersionConfigRequest"] = {
+  "title" : "UpdateAppVersionConfigRequest",
+  "required" : [ "lastVersion", "link", "message", "minVersion", "suggestVersion" ],
+  "properties" : {
+    "lastVersion" : { },
+    "minVersion" : { },
+    "suggestVersion" : { },
+    "link" : { },
+    "message" : { }
+  }
+};
             defs["UpdateProfileRequest"] = {
   "title" : "UpdateProfileRequest",
   "properties" : {
@@ -1829,6 +1869,13 @@
                     </li>
                     <li data-group="AdminAnnouncements" data-name="apiAdminAnnouncementsPost" class="">
                       <a href="#api-AdminAnnouncements-apiAdminAnnouncementsPost">apiAdminAnnouncementsPost</a>
+                    </li>
+                  <li class="nav-header" data-group="AdminAppConfig"><a href="#api-AdminAppConfig">API Methods - AdminAppConfig</a></li>
+                    <li data-group="AdminAppConfig" data-name="apiAdminConfigAppVersionGet" class="">
+                      <a href="#api-AdminAppConfig-apiAdminConfigAppVersionGet">apiAdminConfigAppVersionGet</a>
+                    </li>
+                    <li data-group="AdminAppConfig" data-name="apiAdminConfigAppVersionPut" class="">
+                      <a href="#api-AdminAppConfig-apiAdminConfigAppVersionPut">apiAdminConfigAppVersionPut</a>
                     </li>
                   <li class="nav-header" data-group="AdminAuth"><a href="#api-AdminAuth">API Methods - AdminAuth</a></li>
                     <li data-group="AdminAuth" data-name="apiAdminAuthLoginPost" class="">
@@ -2084,6 +2131,9 @@
                   <li class="nav-header" data-group="Stages"><a href="#api-Stages">API Methods - Stages</a></li>
                     <li data-group="Stages" data-name="apiV2StagesGet" class="">
                       <a href="#api-Stages-apiV2StagesGet">apiV2StagesGet</a>
+                    </li>
+                    <li data-group="Stages" data-name="apiV2StagesHomeGet" class="">
+                      <a href="#api-Stages-apiV2StagesHomeGet">apiV2StagesHomeGet</a>
                     </li>
                     <li data-group="Stages" data-name="apiV2StagesStageIdChatPost" class="">
                       <a href="#api-Stages-apiV2StagesStageIdChatPost">apiV2StagesStageIdChatPost</a>
@@ -3780,6 +3830,769 @@ except ApiException as e:
                                     </script>
                                   </div>
                                   <input id='responses-apiAdminAnnouncementsPost-201-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                  </section>
+                <section id="api-AdminAppConfig">
+                  <h1>AdminAppConfig</h1>
+                    <div id="api-AdminAppConfig-apiAdminConfigAppVersionGet">
+                      <article id="api-AdminAppConfig-apiAdminConfigAppVersionGet-0" data-group="User" data-name="apiAdminConfigAppVersionGet" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminConfigAppVersionGet</h1>
+                          <p>Get App Version Configuration</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Returns the current dynamic app version and update settings (Android)</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/admin/config/app-version</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X GET\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+"//api/admin/config/app-version"</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminAppConfigApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminAppConfigApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminAppConfigApi apiInstance = new AdminAppConfigApi();
+        try {
+            Object result = apiInstance.apiAdminConfigAppVersionGet();
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminAppConfigApi#apiAdminConfigAppVersionGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminAppConfigApi;
+
+public class AdminAppConfigApiExample {
+
+    public static void main(String[] args) {
+        AdminAppConfigApi apiInstance = new AdminAppConfigApi();
+        try {
+            Object result = apiInstance.apiAdminConfigAppVersionGet();
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminAppConfigApi#apiAdminConfigAppVersionGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+
+AdminAppConfigApi *apiInstance = [[AdminAppConfigApi alloc] init];
+
+// Get App Version Configuration
+[apiInstance apiAdminConfigAppVersionGetWithCompletionHandler: 
+              ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+
+
+var api = new AiSpeakingPlusApi.AdminAppConfigApi()
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminConfigAppVersionGet(callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminConfigAppVersionGetExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminAppConfigApi();
+
+            try
+            {
+                // Get App Version Configuration
+                Object result = apiInstance.apiAdminConfigAppVersionGet();
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminAppConfigApi.apiAdminConfigAppVersionGet: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminAppConfigApi();
+
+try {
+    $result = $api_instance->apiAdminConfigAppVersionGet();
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminAppConfigApi->apiAdminConfigAppVersionGet: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminAppConfigApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminAppConfigApi->new();
+
+eval { 
+    my $result = $api_instance->apiAdminConfigAppVersionGet();
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminAppConfigApi->apiAdminConfigAppVersionGet: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminAppConfigApi()
+
+try: 
+    # Get App Version Configuration
+    api_response = api_instance.api_admin_config_app_version_get()
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminAppConfigApi->apiAdminConfigAppVersionGet: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+
+
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Current app version configuration </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminConfigAppVersionGet-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminConfigAppVersionGet-200-schema">
+                                  <div id='responses-apiAdminConfigAppVersionGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Current app version configuration",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AppVersionConfigDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminConfigAppVersionGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminConfigAppVersionGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminConfigAppVersionGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Admin authentication required </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminConfigAppVersionGet-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminConfigAppVersionGet-401-schema">
+                                  <div id='responses-apiAdminConfigAppVersionGet-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Admin authentication required",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminConfigAppVersionGet-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminConfigAppVersionGet-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminConfigAppVersionGet-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                    <div id="api-AdminAppConfig-apiAdminConfigAppVersionPut">
+                      <article id="api-AdminAppConfig-apiAdminConfigAppVersionPut-0" data-group="User" data-name="apiAdminConfigAppVersionPut" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminConfigAppVersionPut</h1>
+                          <p>Update App Version Configuration</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Updates dynamic app version numbers, CafeBazaar download link, and Persian update message</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="put"><code><span class="pln">/api/admin/config/app-version</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X PUT\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+-H "Content-Type: application/json"\
+"//api/admin/config/app-version"</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminAppConfigApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminAppConfigApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminAppConfigApi apiInstance = new AdminAppConfigApi();
+        UpdateAppVersionConfigRequest body = ; // UpdateAppVersionConfigRequest | App version configuration update payload
+        try {
+            Object result = apiInstance.apiAdminConfigAppVersionPut(body);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminAppConfigApi#apiAdminConfigAppVersionPut");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminAppConfigApi;
+
+public class AdminAppConfigApiExample {
+
+    public static void main(String[] args) {
+        AdminAppConfigApi apiInstance = new AdminAppConfigApi();
+        UpdateAppVersionConfigRequest body = ; // UpdateAppVersionConfigRequest | App version configuration update payload
+        try {
+            Object result = apiInstance.apiAdminConfigAppVersionPut(body);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminAppConfigApi#apiAdminConfigAppVersionPut");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+UpdateAppVersionConfigRequest *body = ; // App version configuration update payload
+
+AdminAppConfigApi *apiInstance = [[AdminAppConfigApi alloc] init];
+
+// Update App Version Configuration
+[apiInstance apiAdminConfigAppVersionPutWith:body
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+
+
+var api = new AiSpeakingPlusApi.AdminAppConfigApi()
+var body = ; // {{UpdateAppVersionConfigRequest}} App version configuration update payload
+
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminConfigAppVersionPut(body, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminConfigAppVersionPutExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminAppConfigApi();
+            var body = new UpdateAppVersionConfigRequest(); // UpdateAppVersionConfigRequest | App version configuration update payload
+
+            try
+            {
+                // Update App Version Configuration
+                Object result = apiInstance.apiAdminConfigAppVersionPut(body);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminAppConfigApi.apiAdminConfigAppVersionPut: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminAppConfigApi();
+$body = ; // UpdateAppVersionConfigRequest | App version configuration update payload
+
+try {
+    $result = $api_instance->apiAdminConfigAppVersionPut($body);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminAppConfigApi->apiAdminConfigAppVersionPut: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminAppConfigApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminAppConfigApi->new();
+my $body = WWW::SwaggerClient::Object::UpdateAppVersionConfigRequest->new(); # UpdateAppVersionConfigRequest | App version configuration update payload
+
+eval { 
+    my $result = $api_instance->apiAdminConfigAppVersionPut(body => $body);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminAppConfigApi->apiAdminConfigAppVersionPut: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminAppConfigApi()
+body =  # UpdateAppVersionConfigRequest | App version configuration update payload
+
+try: 
+    # Update App Version Configuration
+    api_response = api_instance.api_admin_config_app_version_put(body)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminAppConfigApi->apiAdminConfigAppVersionPut: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+                            <div class="methodsubtabletitle">Body parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">body <span style="color:red;">*</span></td>
+                                <td>
+                                
+                                
+                                <script>
+                                $(document).ready(function() {
+                                  var schemaWrapper = {
+  "description" : "App version configuration update payload",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/UpdateAppVersionConfigRequest"
+      }
+    }
+  },
+  "required" : true
+};
+                                  var schema = schemaWrapper.content["application/json"].schema;
+                                  if (schema.$ref != null) {
+                                    schema = defsParser.$refs.get(schema.$ref);
+                                  } else {
+                                    schemaWrapper.components = {};
+                                    schemaWrapper.components.schemas = Object.assign({}, defs);
+                                    $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                      console.log(err);
+                                    });
+                                  }
+                                
+                                  var view = new JSONSchemaView(schema,2,{isBodyParam: true});
+                                  var result = $('#d2e199_apiAdminConfigAppVersionPut_body');
+                                  result.empty();
+                                  result.append(view.render());
+                                });
+                                </script>
+                                <div id="d2e199_apiAdminConfigAppVersionPut_body"></div>
+                                </td>
+                                </tr>
+                            </table>
+
+
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Updated app version configuration </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminConfigAppVersionPut-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminConfigAppVersionPut-200-schema">
+                                  <div id='responses-apiAdminConfigAppVersionPut-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Updated app version configuration",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/AppVersionConfigDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminConfigAppVersionPut-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminConfigAppVersionPut-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminConfigAppVersionPut-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 400 - Invalid payload or version constraints </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminConfigAppVersionPut-400-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminConfigAppVersionPut-400-schema">
+                                  <div id='responses-apiAdminConfigAppVersionPut-400-schema-400' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Invalid payload or version constraints",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminConfigAppVersionPut-400-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminConfigAppVersionPut-400-schema-400');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminConfigAppVersionPut-400-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Admin authentication required </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminConfigAppVersionPut-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminConfigAppVersionPut-401-schema">
+                                  <div id='responses-apiAdminConfigAppVersionPut-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Admin authentication required",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminConfigAppVersionPut-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminConfigAppVersionPut-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminConfigAppVersionPut-401-schema-data' type='hidden' value=''></input>
                                 </div>
                             </div>
 
@@ -11989,6 +12802,7 @@ except ApiException as e:
                         <div class="tab-content">
                           <div class="tab-pane active" id="examples-AppConfig-apiV1ConfigGet-0-curl">
                            <pre class="prettyprint"><code class="language-bsh">curl -X GET\
+-H "Accept: application/json"\
 "//api/v1/config"</code></pre>
                           </div>
                           <div class="tab-pane" id="examples-AppConfig-apiV1ConfigGet-0-java">
@@ -12006,7 +12820,8 @@ public class AppConfigApiExample {
         
         AppConfigApi apiInstance = new AppConfigApi();
         try {
-            apiInstance.apiV1ConfigGet();
+            Object result = apiInstance.apiV1ConfigGet();
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling AppConfigApi#apiV1ConfigGet");
             e.printStackTrace();
@@ -12023,7 +12838,8 @@ public class AppConfigApiExample {
     public static void main(String[] args) {
         AppConfigApi apiInstance = new AppConfigApi();
         try {
-            apiInstance.apiV1ConfigGet();
+            Object result = apiInstance.apiV1ConfigGet();
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling AppConfigApi#apiV1ConfigGet");
             e.printStackTrace();
@@ -12041,7 +12857,10 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
 
 // Get App Config (v1 GET)
 [apiInstance apiV1ConfigGetWithCompletionHandler: 
-              ^(NSError* error) {
+              ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -12057,7 +12876,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiV1ConfigGet(callback);
@@ -12086,7 +12905,8 @@ namespace Example
             try
             {
                 // Get App Config (v1 GET)
-                apiInstance.apiV1ConfigGet();
+                Object result = apiInstance.apiV1ConfigGet();
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -12105,7 +12925,8 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $api_instance = new Swagger\Client\ApiAppConfigApi();
 
 try {
-    $api_instance->apiV1ConfigGet();
+    $result = $api_instance->apiV1ConfigGet();
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling AppConfigApi->apiV1ConfigGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -12120,7 +12941,8 @@ use WWW::SwaggerClient::AppConfigApi;
 my $api_instance = WWW::SwaggerClient::AppConfigApi->new();
 
 eval { 
-    $api_instance->apiV1ConfigGet();
+    my $result = $api_instance->apiV1ConfigGet();
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling AppConfigApi->apiV1ConfigGet: $@\n";
@@ -12139,7 +12961,8 @@ api_instance = swagger_client.AppConfigApi()
 
 try: 
     # Get App Config (v1 GET)
-    api_instance.api_v1_config_get()
+    api_response = api_instance.api_v1_config_get()
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling AppConfigApi->apiV1ConfigGet: %s\n" % e)</code></pre>
                             </div>
@@ -12153,6 +12976,67 @@ except ApiException as e:
 
 
                           <h2>Responses</h2>
+                            <h3> Status: 200 - Configuration data </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV1ConfigGet-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV1ConfigGet-200-schema">
+                                  <div id='responses-apiV1ConfigGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Configuration data",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfigResponseDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV1ConfigGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV1ConfigGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV1ConfigGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
                         </article>
                       </div>
                       <hr>
@@ -12514,6 +13398,7 @@ except ApiException as e:
                         <div class="tab-content">
                           <div class="tab-pane active" id="examples-AppConfig-apiV2ConfigGet-0-curl">
                            <pre class="prettyprint"><code class="language-bsh">curl -X GET\
+-H "Accept: application/json"\
 "//api/v2/config"</code></pre>
                           </div>
                           <div class="tab-pane" id="examples-AppConfig-apiV2ConfigGet-0-java">
@@ -12531,7 +13416,8 @@ public class AppConfigApiExample {
         
         AppConfigApi apiInstance = new AppConfigApi();
         try {
-            apiInstance.apiV2ConfigGet();
+            Object result = apiInstance.apiV2ConfigGet();
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling AppConfigApi#apiV2ConfigGet");
             e.printStackTrace();
@@ -12548,7 +13434,8 @@ public class AppConfigApiExample {
     public static void main(String[] args) {
         AppConfigApi apiInstance = new AppConfigApi();
         try {
-            apiInstance.apiV2ConfigGet();
+            Object result = apiInstance.apiV2ConfigGet();
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling AppConfigApi#apiV2ConfigGet");
             e.printStackTrace();
@@ -12566,7 +13453,10 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
 
 // Get App Config (v2 GET)
 [apiInstance apiV2ConfigGetWithCompletionHandler: 
-              ^(NSError* error) {
+              ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -12582,7 +13472,7 @@ var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
 api.apiV2ConfigGet(callback);
@@ -12611,7 +13501,8 @@ namespace Example
             try
             {
                 // Get App Config (v2 GET)
-                apiInstance.apiV2ConfigGet();
+                Object result = apiInstance.apiV2ConfigGet();
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -12630,7 +13521,8 @@ require_once(__DIR__ . '/vendor/autoload.php');
 $api_instance = new Swagger\Client\ApiAppConfigApi();
 
 try {
-    $api_instance->apiV2ConfigGet();
+    $result = $api_instance->apiV2ConfigGet();
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling AppConfigApi->apiV2ConfigGet: ', $e->getMessage(), PHP_EOL;
 }
@@ -12645,7 +13537,8 @@ use WWW::SwaggerClient::AppConfigApi;
 my $api_instance = WWW::SwaggerClient::AppConfigApi->new();
 
 eval { 
-    $api_instance->apiV2ConfigGet();
+    my $result = $api_instance->apiV2ConfigGet();
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling AppConfigApi->apiV2ConfigGet: $@\n";
@@ -12664,7 +13557,8 @@ api_instance = swagger_client.AppConfigApi()
 
 try: 
     # Get App Config (v2 GET)
-    api_instance.api_v2_config_get()
+    api_response = api_instance.api_v2_config_get()
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling AppConfigApi->apiV2ConfigGet: %s\n" % e)</code></pre>
                             </div>
@@ -12678,6 +13572,67 @@ except ApiException as e:
 
 
                           <h2>Responses</h2>
+                            <h3> Status: 200 - Configuration data </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2ConfigGet-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2ConfigGet-200-schema">
+                                  <div id='responses-apiV2ConfigGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Configuration data",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfigResponseDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2ConfigGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2ConfigGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2ConfigGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
                         </article>
                       </div>
                       <hr>
@@ -12714,6 +13669,8 @@ except ApiException as e:
                         <div class="tab-content">
                           <div class="tab-pane active" id="examples-AppConfig-apiV2ConfigPost-0-curl">
                            <pre class="prettyprint"><code class="language-bsh">curl -X POST\
+-H "Accept: application/json"\
+-H "Content-Type: application/json"\
 "//api/v2/config"</code></pre>
                           </div>
                           <div class="tab-pane" id="examples-AppConfig-apiV2ConfigPost-0-java">
@@ -12730,8 +13687,10 @@ public class AppConfigApiExample {
     public static void main(String[] args) {
         
         AppConfigApi apiInstance = new AppConfigApi();
+        ConfigRequestDto body = ; // ConfigRequestDto | Optional device info and push token
         try {
-            apiInstance.apiV2ConfigPost();
+            Object result = apiInstance.apiV2ConfigPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling AppConfigApi#apiV2ConfigPost");
             e.printStackTrace();
@@ -12747,8 +13706,10 @@ public class AppConfigApiExample {
 
     public static void main(String[] args) {
         AppConfigApi apiInstance = new AppConfigApi();
+        ConfigRequestDto body = ; // ConfigRequestDto | Optional device info and push token
         try {
-            apiInstance.apiV2ConfigPost();
+            Object result = apiInstance.apiV2ConfigPost(body);
+            System.out.println(result);
         } catch (ApiException e) {
             System.err.println("Exception when calling AppConfigApi#apiV2ConfigPost");
             e.printStackTrace();
@@ -12761,12 +13722,16 @@ public class AppConfigApiExample {
   <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
   </div> -->
                             <div class="tab-pane" id="examples-AppConfig-apiV2ConfigPost-0-objc">
-                              <pre class="prettyprint"><code class="language-cpp">
+                              <pre class="prettyprint"><code class="language-cpp">ConfigRequestDto *body = ; // Optional device info and push token (optional)
+
 AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
 
 // Get App Config & Force Update (v2)
-[apiInstance apiV2ConfigPostWithCompletionHandler: 
-              ^(NSError* error) {
+[apiInstance apiV2ConfigPostWith:body
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
                             if (error) {
                                 NSLog(@"Error: %@", error);
                             }
@@ -12778,14 +13743,17 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
                               <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
 
 var api = new AiSpeakingPlusApi.AppConfigApi()
+var opts = { 
+  'body':  // {{ConfigRequestDto}} Optional device info and push token
+};
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
   } else {
-    console.log('API called successfully.');
+    console.log('API called successfully. Returned data: ' + data);
   }
 };
-api.apiV2ConfigPost(callback);
+api.apiV2ConfigPost(opts, callback);
 </code></pre>
                             </div>
 
@@ -12807,11 +13775,13 @@ namespace Example
         {
 
             var apiInstance = new AppConfigApi();
+            var body = new ConfigRequestDto(); // ConfigRequestDto | Optional device info and push token (optional) 
 
             try
             {
                 // Get App Config & Force Update (v2)
-                apiInstance.apiV2ConfigPost();
+                Object result = apiInstance.apiV2ConfigPost(body);
+                Debug.WriteLine(result);
             }
             catch (Exception e)
             {
@@ -12828,9 +13798,11 @@ namespace Example
 require_once(__DIR__ . '/vendor/autoload.php');
 
 $api_instance = new Swagger\Client\ApiAppConfigApi();
+$body = ; // ConfigRequestDto | Optional device info and push token
 
 try {
-    $api_instance->apiV2ConfigPost();
+    $result = $api_instance->apiV2ConfigPost($body);
+    print_r($result);
 } catch (Exception $e) {
     echo 'Exception when calling AppConfigApi->apiV2ConfigPost: ', $e->getMessage(), PHP_EOL;
 }
@@ -12843,9 +13815,11 @@ use WWW::SwaggerClient::Configuration;
 use WWW::SwaggerClient::AppConfigApi;
 
 my $api_instance = WWW::SwaggerClient::AppConfigApi->new();
+my $body = WWW::SwaggerClient::Object::ConfigRequestDto->new(); # ConfigRequestDto | Optional device info and push token
 
 eval { 
-    $api_instance->apiV2ConfigPost();
+    my $result = $api_instance->apiV2ConfigPost(body => $body);
+    print Dumper($result);
 };
 if ($@) {
     warn "Exception when calling AppConfigApi->apiV2ConfigPost: $@\n";
@@ -12861,10 +13835,12 @@ from pprint import pprint
 
 # create an instance of the API class
 api_instance = swagger_client.AppConfigApi()
+body =  # ConfigRequestDto | Optional device info and push token (optional)
 
 try: 
     # Get App Config & Force Update (v2)
-    api_instance.api_v2_config_post()
+    api_response = api_instance.api_v2_config_post(body=body)
+    pprint(api_response)
 except ApiException as e:
     print("Exception when calling AppConfigApi->apiV2ConfigPost: %s\n" % e)</code></pre>
                             </div>
@@ -12874,10 +13850,114 @@ except ApiException as e:
 
 
 
+                            <div class="methodsubtabletitle">Body parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">body </td>
+                                <td>
+                                
+                                
+                                <script>
+                                $(document).ready(function() {
+                                  var schemaWrapper = {
+  "description" : "Optional device info and push token",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/ConfigRequestDto"
+      }
+    }
+  }
+};
+                                  var schema = schemaWrapper.content["application/json"].schema;
+                                  if (schema.$ref != null) {
+                                    schema = defsParser.$refs.get(schema.$ref);
+                                  } else {
+                                    schemaWrapper.components = {};
+                                    schemaWrapper.components.schemas = Object.assign({}, defs);
+                                    $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                      console.log(err);
+                                    });
+                                  }
+                                
+                                  var view = new JSONSchemaView(schema,2,{isBodyParam: true});
+                                  var result = $('#d2e199_apiV2ConfigPost_body');
+                                  result.empty();
+                                  result.append(view.render());
+                                });
+                                </script>
+                                <div id="d2e199_apiV2ConfigPost_body"></div>
+                                </td>
+                                </tr>
+                            </table>
 
 
 
                           <h2>Responses</h2>
+                            <h3> Status: 200 - Configuration data </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2ConfigPost-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2ConfigPost-200-schema">
+                                  <div id='responses-apiV2ConfigPost-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Configuration data",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/ConfigResponseDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2ConfigPost-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2ConfigPost-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2ConfigPost-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
                         </article>
                       </div>
                       <hr>
@@ -30114,6 +31194,419 @@ except ApiException as e:
                                     </script>
                                   </div>
                                   <input id='responses-apiV2StagesGet-500-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                    <div id="api-Stages-apiV2StagesHomeGet">
+                      <article id="api-Stages-apiV2StagesHomeGet-0" data-group="User" data-name="apiV2StagesHomeGet" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiV2StagesHomeGet</h1>
+                          <p>Get Home Stages</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Get active stage plus upcoming lookahead stages and aggregate HUD progress counters</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/v2/stages/home</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-Stages-apiV2StagesHomeGet-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-java">Java</a></li>
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-Stages-apiV2StagesHomeGet-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-Stages-apiV2StagesHomeGet-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X GET\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+"//api/v2/stages/home?lookahead="</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.StagesApi;
+
+import java.io.File;
+import java.util.*;
+
+public class StagesApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        StagesApi apiInstance = new StagesApi();
+         lookahead = ; //  | Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
+        try {
+            Object result = apiInstance.apiV2StagesHomeGet(lookahead);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling StagesApi#apiV2StagesHomeGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.StagesApi;
+
+public class StagesApiExample {
+
+    public static void main(String[] args) {
+        StagesApi apiInstance = new StagesApi();
+         lookahead = ; //  | Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
+        try {
+            Object result = apiInstance.apiV2StagesHomeGet(lookahead);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling StagesApi#apiV2StagesHomeGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+ *lookahead = ; // Number of upcoming stages to include after the active stage (default 2, clamped 0..10) (optional)
+
+StagesApi *apiInstance = [[StagesApi alloc] init];
+
+// Get Home Stages
+[apiInstance apiV2StagesHomeGetWith:lookahead
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+
+
+var api = new AiSpeakingPlusApi.StagesApi()
+var opts = { 
+  'lookahead':  // {{}} Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
+};
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiV2StagesHomeGet(opts, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiV2StagesHomeGetExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new StagesApi();
+            var lookahead = new (); //  | Number of upcoming stages to include after the active stage (default 2, clamped 0..10) (optional) 
+
+            try
+            {
+                // Get Home Stages
+                Object result = apiInstance.apiV2StagesHomeGet(lookahead);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling StagesApi.apiV2StagesHomeGet: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiStagesApi();
+$lookahead = ; //  | Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
+
+try {
+    $result = $api_instance->apiV2StagesHomeGet($lookahead);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling StagesApi->apiV2StagesHomeGet: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::StagesApi;
+
+
+my $api_instance = WWW::SwaggerClient::StagesApi->new();
+my $lookahead = ; #  | Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
+
+eval { 
+    my $result = $api_instance->apiV2StagesHomeGet(lookahead => $lookahead);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling StagesApi->apiV2StagesHomeGet: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.StagesApi()
+lookahead =  #  | Number of upcoming stages to include after the active stage (default 2, clamped 0..10) (optional)
+
+try: 
+    # Get Home Stages
+    api_response = api_instance.api_v2_stages_home_get(lookahead=lookahead)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling StagesApi->apiV2StagesHomeGet: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+
+
+                            <div class="methodsubtabletitle">Query parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">lookahead</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiV2StagesHomeGet_lookahead">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                            </table>
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Home stages retrieved successfully </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2StagesHomeGet-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2StagesHomeGet-200-schema">
+                                  <div id='responses-apiV2StagesHomeGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Home stages retrieved successfully",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/HomeStagesResponse"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2StagesHomeGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2StagesHomeGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2StagesHomeGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 403 - Account suspended </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2StagesHomeGet-403-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2StagesHomeGet-403-schema">
+                                  <div id='responses-apiV2StagesHomeGet-403-schema-403' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Account suspended",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2StagesHomeGet-403-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2StagesHomeGet-403-schema-403');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2StagesHomeGet-403-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 500 - Internal server error </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2StagesHomeGet-500-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2StagesHomeGet-500-schema">
+                                  <div id='responses-apiV2StagesHomeGet-500-schema-500' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Internal server error",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2StagesHomeGet-500-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2StagesHomeGet-500-schema-500');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2StagesHomeGet-500-schema-data' type='hidden' value=''></input>
                                 </div>
                             </div>
 

@@ -9,6 +9,16 @@ data class StageCatalogResponse(
 )
 
 @Serializable
+data class HomeStagesResponse(
+    val currentTier: String,
+    val totalStages: Int,
+    val completedStagesCount: Int,
+    val totalStarsEarned: Int,
+    val hasMoreUpcoming: Boolean,
+    val stages: List<StageSummaryResponse>
+)
+
+@Serializable
 data class StageSummaryResponse(
     val id: String,
     val orderIndex: Int,

@@ -70,6 +70,7 @@ class OpenApiRoutingTest {
             "/api/v2/auth/otp/verify",
             "/api/v2/auth/me",
             "/api/v2/stages",
+            "/api/v2/stages/home",
             "/api/v2/stages/{stageId}",
             "/api/v2/stages/{stageId}/hint",
             "/api/v2/stages/{stageId}/evaluate",

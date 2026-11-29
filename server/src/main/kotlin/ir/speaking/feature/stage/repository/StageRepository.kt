@@ -2,6 +2,7 @@ package ir.speaking.feature.stage.repository
 
 import ir.speaking.core.utils.suspendTransaction
 import ir.speaking.feature.stage.db.StageTable
+import ir.speaking.feature.stage.dto.HomeStagesResponse
 import ir.speaking.feature.stage.dto.StageCatalogResponse
 import ir.speaking.feature.stage.dto.StageDetailResponse
 import ir.speaking.feature.stage.dto.StageProgressResponse
@@ -19,6 +20,45 @@ import java.util.*
 class StageRepository {
 
     suspend fun getStageCatalog(userId: UUID?): StageCatalogResponse = suspendTransaction {
+        loadStageCatalog(userId)
+    }
+
+    suspend fun getHomeStages(userId: UUID?, lookahead: Int = 2): HomeStagesResponse = suspendTransaction {
+        val clampedLookahead = lookahead.coerceIn(0, 10)
+        val catalog = loadStageCatalog(userId)
+        val allStages = catalog.stages
+        val totalStages = allStages.size
+        val completedStagesCount = allStages.count { (it.progress?.stars ?: 0) > 0 }
+        val totalStarsEarned = allStages.sumOf { it.progress?.stars ?: 0 }
+
+        if (allStages.isEmpty()) {
+            return@suspendTransaction HomeStagesResponse(
+                currentTier = catalog.currentTier,
+                totalStages = 0,
+                completedStagesCount = 0,
+                totalStarsEarned = 0,
+                hasMoreUpcoming = false,
+                stages = emptyList()
+            )
+        }
+
+        val firstUncompletedIdx = allStages.indexOfFirst { (it.progress?.stars ?: 0) == 0 }
+        val activeIdx = if (firstUncompletedIdx != -1) firstUncompletedIdx else allStages.lastIndex
+        val endExclusive = minOf(allStages.size, activeIdx + 1 + clampedLookahead)
+        val window = allStages.subList(activeIdx, endExclusive)
+        val hasMoreUpcoming = endExclusive < allStages.size
+
+        HomeStagesResponse(
+            currentTier = catalog.currentTier,
+            totalStages = totalStages,
+            completedStagesCount = completedStagesCount,
+            totalStarsEarned = totalStarsEarned,
+            hasMoreUpcoming = hasMoreUpcoming,
+            stages = window
+        )
+    }
+
+    private fun loadStageCatalog(userId: UUID?): StageCatalogResponse {
         val allStages = StageTable.selectAll()
             .where { StageTable.status eq "PUBLISHED" }
             .orderBy(StageTable.orderIndex to SortOrder.ASC)
@@ -95,7 +135,7 @@ class StageRepository {
             )
         }
 
-        StageCatalogResponse(
+        return StageCatalogResponse(
             currentTier = tier,
             stages = stageSummaries
         )

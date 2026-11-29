@@ -17,6 +17,7 @@ import ir.speaking.core.response.successRespond
 import ir.speaking.core.utils.MyConstant
 import ir.speaking.feature.stage.dto.HintRequest
 import ir.speaking.feature.stage.dto.HintResponse
+import ir.speaking.feature.stage.dto.HomeStagesResponse
 import ir.speaking.feature.stage.dto.StageCatalogResponse
 import ir.speaking.feature.stage.dto.StageDetailResponse
 import ir.speaking.feature.stage.repository.StageRepository
@@ -63,6 +64,42 @@ fun Application.stageRouting() {
                         }
                         HttpStatusCode.Unauthorized {
                             description = "Authentication required"
+                            schema = jsonSchema<FailureResponse>()
+                        }
+                        HttpStatusCode.InternalServerError {
+                            description = "Internal server error"
+                            schema = jsonSchema<FailureResponse>()
+                        }
+                    }
+                }
+
+                get("/home") {
+                    val principal = call.principal<JWTPrincipal>()
+                    val uidString = principal?.payload?.getClaim("uid")?.asString()
+                    val userId = uidString?.let { try { UUID.fromString(it) } catch (_: Exception) { null } }
+
+                    if (!call.enforceNotSuspended(userId)) return@get
+
+                    val lookahead = call.request.queryParameters["lookahead"]?.toIntOrNull() ?: 2
+                    val homeStages = stageRepository.getHomeStages(userId, lookahead)
+                    call.successRespond(homeStages, message = "Home stages retrieved successfully")
+                }.describe {
+                    tag("Stages")
+                    summary = "Get Home Stages"
+                    description = "Get active stage plus upcoming lookahead stages and aggregate HUD progress counters"
+                    parameters {
+                        query("lookahead") {
+                            description = "Number of upcoming stages to include after the active stage (default 2, clamped 0..10)"
+                            required = false
+                        }
+                    }
+                    responses {
+                        HttpStatusCode.OK {
+                            description = "Home stages retrieved successfully"
+                            schema = jsonSchema<SuccessResponse<HomeStagesResponse>>()
+                        }
+                        HttpStatusCode.Forbidden {
+                            description = "Account suspended"
                             schema = jsonSchema<FailureResponse>()
                         }
                         HttpStatusCode.InternalServerError {
