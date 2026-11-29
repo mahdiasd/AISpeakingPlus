@@ -1,0 +1,51 @@
+import { useCallback } from 'react';
+import { useNavigate } from 'react-router-dom';
+import {
+  LoginScreen,
+  useLoginController,
+  type LoginEffect,
+} from '@aispeaking/feature-auth';
+import { appContainer } from '../di/container.js';
+
+export function LoginRoute() {
+  const navigate = useNavigate();
+
+  const handleEffect = useCallback(
+    (effect: LoginEffect) => {
+      switch (effect.type) {
+        case 'LOGIN_SUCCESS':
+          break;
+        case 'NAVIGATE_TO_MAIN':
+          navigate('/home', { replace: true });
+          break;
+      }
+    },
+    [navigate],
+  );
+
+  const handleNavigateBack = useCallback(() => {
+    if (window.history.length > 1) {
+      navigate(-1);
+    } else {
+      navigate('/home', { replace: true });
+    }
+  }, [navigate]);
+
+  const { uiState, processIntent } = useLoginController({
+    sendOtpUseCase: appContainer.sendOtpUseCase,
+    verifyOtpUseCase: appContainer.verifyOtpUseCase,
+    syncGuestProgressUseCase: appContainer.syncGuestProgressUseCase,
+    authRepository: appContainer.authRepository,
+    onEffect: handleEffect,
+  });
+
+  return (
+    <LoginScreen
+      uiState={uiState}
+      onIntent={processIntent}
+      onNavigateBack={handleNavigateBack}
+    />
+  );
+}
+
+export default LoginRoute;

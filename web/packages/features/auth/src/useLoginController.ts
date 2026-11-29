@@ -1,0 +1,269 @@
+import { useCallback, useEffect, useRef, useState } from 'react';
+import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
+import type {
+  SendOtpUseCase,
+  VerifyOtpUseCase,
+} from '@aispeaking/domain/usecases/authUseCases';
+import type { SyncGuestProgressUseCase } from '@aispeaking/domain/usecases/stageUseCases';
+import {
+  filterNumericInput,
+  isValidIranianMobile,
+} from '@aispeaking/domain/utils/phoneUtils';
+import type {
+  LoginEffect,
+  LoginIntent,
+  LoginUiState,
+} from './loginContract.js';
+
+export interface UseLoginControllerDeps {
+  readonly sendOtpUseCase: SendOtpUseCase;
+  readonly verifyOtpUseCase: VerifyOtpUseCase;
+  readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
+  readonly authRepository: AuthRepository;
+  readonly onEffect: (effect: LoginEffect) => void;
+}
+
+const INVALID_PHONE_MESSAGE =
+  'شماره موبایل باید ۱۱ رقمی و معتبر باشه (مثلاً ۰۹۱۲۳۴۵۶۷۸۹)';
+const INCOMPLETE_OTP_MESSAGE = 'کد تایید رو کامل وارد کن.';
+const DEFAULT_SEND_ERROR = 'خطا در ارسال کد تایید';
+const DEFAULT_VERIFY_ERROR =
+  'کد تایید اشتباهه یا منقضی شده، لطفاً دوباره چک کن.';
+
+export function useLoginController({
+  sendOtpUseCase,
+  verifyOtpUseCase,
+  syncGuestProgressUseCase,
+  authRepository,
+  onEffect,
+}: UseLoginControllerDeps) {
+  const [uiState, setUiState] = useState<LoginUiState>(() => {
+    const pendingPhone = authRepository.getPendingOtpPhone();
+    if (pendingPhone && pendingPhone.trim().length > 0) {
+      return {
+        step: 'ENTER_OTP',
+        phoneNumber: pendingPhone,
+        otpCode: '',
+        isLoading: false,
+        phoneError: null,
+        otpError: null,
+        generalError: null,
+        countdownSeconds: 0,
+        canResendOtp: true,
+      };
+    }
+    return {
+      step: 'ENTER_PHONE',
+      phoneNumber: '',
+      otpCode: '',
+      isLoading: false,
+      phoneError: null,
+      otpError: null,
+      generalError: null,
+      countdownSeconds: 0,
+      canResendOtp: false,
+    };
+  });
+
+  const stateRef = useRef(uiState);
+  stateRef.current = uiState;
+
+  const isBusyRef = useRef(false);
+  const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
+  const onEffectRef = useRef(onEffect);
+  onEffectRef.current = onEffect;
+
+  const clearTimer = useCallback(() => {
+    if (timerRef.current !== null) {
+      clearInterval(timerRef.current);
+      timerRef.current = null;
+    }
+  }, []);
+
+  useEffect(() => {
+    return () => {
+      clearTimer();
+    };
+  }, [clearTimer]);
+
+  const startCountdown = useCallback(
+    (totalSeconds: number) => {
+      clearTimer();
+      timerRef.current = setInterval(() => {
+        setUiState((prev) => {
+          const next = Math.max(0, prev.countdownSeconds - 1);
+          if (next === 0) {
+            clearTimer();
+          }
+          return {
+            ...prev,
+            countdownSeconds: next,
+            canResendOtp: next === 0,
+          };
+        });
+      }, 1000);
+      setUiState((prev) => ({
+        ...prev,
+        countdownSeconds: totalSeconds,
+        canResendOtp: totalSeconds === 0,
+      }));
+    },
+    [clearTimer],
+  );
+
+  const sendOtp = useCallback(async () => {
+    if (isBusyRef.current) return;
+    const phone = stateRef.current.phoneNumber.trim();
+    if (!isValidIranianMobile(phone)) {
+      setUiState((prev) => ({ ...prev, phoneError: INVALID_PHONE_MESSAGE }));
+      return;
+    }
+
+    isBusyRef.current = true;
+    setUiState((prev) => ({
+      ...prev,
+      isLoading: true,
+      phoneError: null,
+      generalError: null,
+    }));
+
+    try {
+      const result = await sendOtpUseCase.execute(phone);
+      if (result.ok) {
+        authRepository.setPendingOtpPhone(phone);
+        const cooldownSeconds = Math.max(30, Math.min(result.data, 60));
+        setUiState((prev) => ({
+          ...prev,
+          isLoading: false,
+          step: 'ENTER_OTP',
+          otpCode: '',
+          otpError: null,
+          countdownSeconds: cooldownSeconds,
+          canResendOtp: false,
+        }));
+        startCountdown(cooldownSeconds);
+      } else {
+        setUiState((prev) => ({
+          ...prev,
+          isLoading: false,
+          generalError: result.error.message || DEFAULT_SEND_ERROR,
+        }));
+      }
+    } finally {
+      isBusyRef.current = false;
+    }
+  }, [authRepository, sendOtpUseCase, startCountdown]);
+
+  const verifyOtp = useCallback(
+    async (otpOverride?: string) => {
+      if (isBusyRef.current) return;
+      const phone = stateRef.current.phoneNumber.trim();
+      const otp = (otpOverride ?? stateRef.current.otpCode).trim();
+
+      if (otp.length < 4) {
+        setUiState((prev) => ({ ...prev, otpError: INCOMPLETE_OTP_MESSAGE }));
+        return;
+      }
+
+      isBusyRef.current = true;
+      setUiState((prev) => ({
+        ...prev,
+        isLoading: true,
+        otpError: null,
+        generalError: null,
+      }));
+
+      try {
+        const result = await verifyOtpUseCase.execute(phone, otp);
+        if (result.ok) {
+          clearTimer();
+          authRepository.setPendingOtpPhone(null);
+          try {
+            await syncGuestProgressUseCase.execute();
+          } catch {
+            // Guest sync is best-effort; never block login
+          }
+          setUiState((prev) => ({ ...prev, isLoading: false }));
+          onEffectRef.current({ type: 'LOGIN_SUCCESS', user: result.data });
+          onEffectRef.current({ type: 'NAVIGATE_TO_MAIN' });
+        } else {
+          setUiState((prev) => ({
+            ...prev,
+            isLoading: false,
+            otpError: result.error.message || DEFAULT_VERIFY_ERROR,
+          }));
+        }
+      } finally {
+        isBusyRef.current = false;
+      }
+    },
+    [authRepository, clearTimer, syncGuestProgressUseCase, verifyOtpUseCase],
+  );
+
+  const processIntent = useCallback(
+    (intent: LoginIntent) => {
+      switch (intent.type) {
+        case 'ON_PHONE_CHANGED': {
+          const filtered = filterNumericInput(intent.phone, 11);
+          setUiState((prev) => ({
+            ...prev,
+            phoneNumber: filtered,
+            phoneError: null,
+            generalError: null,
+          }));
+          break;
+        }
+        case 'ON_OTP_CHANGED': {
+          const filtered = filterNumericInput(intent.otp, 5);
+          setUiState((prev) => ({
+            ...prev,
+            otpCode: filtered,
+            otpError: null,
+            generalError: null,
+          }));
+          break;
+        }
+        case 'SEND_OTP_CLICKED':
+          void sendOtp();
+          break;
+        case 'RESEND_OTP_CLICKED':
+          if (stateRef.current.canResendOtp) {
+            void sendOtp();
+          }
+          break;
+        case 'VERIFY_OTP_CLICKED':
+          void verifyOtp(intent.otpOverride);
+          break;
+        case 'CHANGE_PHONE_CLICKED':
+          clearTimer();
+          authRepository.setPendingOtpPhone(null);
+          setUiState((prev) => ({
+            ...prev,
+            step: 'ENTER_PHONE',
+            otpCode: '',
+            otpError: null,
+            generalError: null,
+            countdownSeconds: 0,
+            canResendOtp: false,
+          }));
+          break;
+        case 'SKIP_GUEST_CLICKED':
+          clearTimer();
+          authRepository.setPendingOtpPhone(null);
+          onEffectRef.current({ type: 'NAVIGATE_TO_MAIN' });
+          break;
+        case 'DISMISS_ERROR':
+          setUiState((prev) => ({
+            ...prev,
+            phoneError: null,
+            otpError: null,
+            generalError: null,
+          }));
+          break;
+      }
+    },
+    [authRepository, clearTimer, sendOtp, verifyOtp],
+  );
+
+  return { uiState, processIntent };
+}

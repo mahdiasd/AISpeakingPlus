@@ -1,0 +1,38 @@
+import { defineConfig } from 'vite';
+import react from '@vitejs/plugin-react';
+
+const apiProxyTarget = process.env.VITE_API_PROXY_TARGET ?? 'https://staging.aispeaking.ir';
+
+const sharedProxy = {
+  '/api': {
+    target: apiProxyTarget,
+    changeOrigin: true,
+    secure: true,
+    ws: true,
+  },
+  '/uploads': {
+    target: apiProxyTarget,
+    changeOrigin: true,
+    secure: true,
+  },
+  '/resources': {
+    target: apiProxyTarget,
+    changeOrigin: true,
+    secure: true,
+  },
+};
+
+export default defineConfig({
+  base: '/app/',
+  plugins: [react()],
+  server: {
+    port: 5173,
+    host: true,
+    proxy: sharedProxy,
+  },
+  preview: {
+    port: 4173,
+    host: true,
+    proxy: sharedProxy,
+  },
+});

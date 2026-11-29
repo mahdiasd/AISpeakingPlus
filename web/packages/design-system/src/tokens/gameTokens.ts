@@ -1,0 +1,28 @@
+export type ThemeMode = 'light' | 'dark';
+
+export const GameTokens = {
+  ink: 'var(--game-ink)',
+  inkSoft: 'var(--game-ink-soft)',
+  panel: 'var(--game-panel)',
+  panelSolid: 'var(--game-panel-solid)',
+  panelRaised: 'var(--game-panel-raised)',
+  stroke: 'var(--game-stroke)',
+  strokeStrong: 'var(--game-stroke-strong)',
+  textPrimary: 'var(--game-text-primary)',
+  textSecondary: 'var(--game-text-secondary)',
+  textMuted: 'var(--game-text-muted)',
+  blue: 'var(--game-blue)',
+  blueDeep: 'var(--game-blue-deep)',
+  green: 'var(--game-green)',
+  greenDeep: 'var(--game-green-deep)',
+  gold: 'var(--game-gold)',
+  goldDeep: 'var(--game-gold-deep)',
+  violet: 'var(--game-violet)',
+  violetDeep: 'var(--game-violet-deep)',
+  ruby: 'var(--game-ruby)',
+  rubyDeep: 'var(--game-ruby-deep)',
+  coral: 'var(--game-coral)',
+  coralDeep: 'var(--game-coral-deep)',
+  sky: 'var(--game-sky)',
+  modalScrim: 'var(--game-modal-scrim)',
+} as const;

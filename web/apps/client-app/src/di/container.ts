@@ -1,0 +1,134 @@
+import {
+  AnnouncementApi,
+  AnnouncementRepositoryImpl,
+  AuthApi,
+  AuthRepositoryImpl,
+  BrowserStorageAdapter,
+  ConfigApi,
+  ConfigRepositoryImpl,
+  GuideRepositoryImpl,
+  HttpClient,
+  LeaderboardApi,
+  LeaderboardRepositoryImpl,
+  LeitnerApi,
+  LeitnerRepositoryImpl,
+  StageApi,
+  StageProgressRepositoryImpl,
+  StageRepositoryImpl,
+  StorageKeys,
+  SubscriptionApi,
+  SubscriptionRepositoryImpl,
+} from '@aispeaking/api';
+import {
+  CheckAuthStatusUseCase,
+  CheckSubscriptionStatusUseCase,
+  GetActiveAnnouncementUseCase,
+  GetAppConfigUseCase,
+  GetCurrentAccessTierUseCase,
+  GetDueCardsCountUseCase,
+  GetHomeStagesUseCase,
+  GetJourneyLeaderboardUseCase,
+  GetStageDetailUseCase,
+  HasSeenIntroVideoUseCase,
+  LogoutUseCase,
+  SendOtpUseCase,
+  SetHasSeenIntroVideoUseCase,
+  SuppressAnnouncementUseCase,
+  SyncGuestProgressUseCase,
+  VerifyOtpUseCase,
+  type AuthRepository,
+  type GuideRepository,
+  type LeaderboardRepository,
+  type LeitnerRepository,
+  type StageProgressRepository,
+  type StageRepository,
+  type SubscriptionRepository,
+} from '@aispeaking/domain';
+
+export interface AppContainer {
+  readonly authRepository: AuthRepository;
+  readonly stageRepository: StageRepository;
+  readonly stageProgressRepository: StageProgressRepository;
+  readonly subscriptionRepository: SubscriptionRepository;
+  readonly leaderboardRepository: LeaderboardRepository;
+  readonly leitnerRepository: LeitnerRepository;
+  readonly guideRepository: GuideRepository;
+  readonly getAppConfigUseCase: GetAppConfigUseCase;
+  readonly checkAuthStatusUseCase: CheckAuthStatusUseCase;
+  readonly hasSeenIntroVideoUseCase: HasSeenIntroVideoUseCase;
+  readonly setHasSeenIntroVideoUseCase: SetHasSeenIntroVideoUseCase;
+  readonly sendOtpUseCase: SendOtpUseCase;
+  readonly verifyOtpUseCase: VerifyOtpUseCase;
+  readonly logoutUseCase: LogoutUseCase;
+  readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
+  readonly getActiveAnnouncementUseCase: GetActiveAnnouncementUseCase;
+  readonly suppressAnnouncementUseCase: SuppressAnnouncementUseCase;
+  readonly getHomeStagesUseCase: GetHomeStagesUseCase;
+  readonly getStageDetailUseCase: GetStageDetailUseCase;
+  readonly getCurrentAccessTierUseCase: GetCurrentAccessTierUseCase;
+  readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
+  readonly getJourneyLeaderboardUseCase: GetJourneyLeaderboardUseCase;
+  readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
+}
+
+export function createAppContainer(): AppContainer {
+  const storage = new BrowserStorageAdapter();
+
+  const httpClient = new HttpClient({
+    baseUrl: '',
+    getToken: () => storage.getItem(StorageKeys.TOKEN),
+    onUnauthorized: () => {
+      storage.removeItem(StorageKeys.TOKEN);
+      storage.removeItem(StorageKeys.USER);
+    },
+  });
+
+  const configApi = new ConfigApi(httpClient);
+  const announcementApi = new AnnouncementApi(httpClient);
+  const authApi = new AuthApi(httpClient);
+  const stageApi = new StageApi(httpClient);
+  const subscriptionApi = new SubscriptionApi(httpClient);
+  const leaderboardApi = new LeaderboardApi(httpClient);
+  const leitnerApi = new LeitnerApi(httpClient);
+
+  const configRepository = new ConfigRepositoryImpl(configApi);
+  const announcementRepository = new AnnouncementRepositoryImpl(announcementApi, storage);
+  const authRepository = new AuthRepositoryImpl(authApi, storage);
+  const stageRepository = new StageRepositoryImpl(stageApi, storage);
+  const stageProgressRepository = new StageProgressRepositoryImpl(stageApi, storage);
+  const subscriptionRepository = new SubscriptionRepositoryImpl(subscriptionApi);
+  const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi);
+  const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi);
+  const guideRepository = new GuideRepositoryImpl(storage);
+
+  return {
+    authRepository,
+    stageRepository,
+    stageProgressRepository,
+    subscriptionRepository,
+    leaderboardRepository,
+    leitnerRepository,
+    guideRepository,
+    getAppConfigUseCase: new GetAppConfigUseCase(configRepository),
+    checkAuthStatusUseCase: new CheckAuthStatusUseCase(authRepository),
+    hasSeenIntroVideoUseCase: new HasSeenIntroVideoUseCase(authRepository),
+    setHasSeenIntroVideoUseCase: new SetHasSeenIntroVideoUseCase(authRepository),
+    sendOtpUseCase: new SendOtpUseCase(authRepository),
+    verifyOtpUseCase: new VerifyOtpUseCase(authRepository),
+    logoutUseCase: new LogoutUseCase(authRepository),
+    syncGuestProgressUseCase: new SyncGuestProgressUseCase(stageProgressRepository),
+    getActiveAnnouncementUseCase: new GetActiveAnnouncementUseCase(announcementRepository),
+    suppressAnnouncementUseCase: new SuppressAnnouncementUseCase(announcementRepository),
+    getHomeStagesUseCase: new GetHomeStagesUseCase(stageRepository),
+    getStageDetailUseCase: new GetStageDetailUseCase(stageRepository),
+    getCurrentAccessTierUseCase: new GetCurrentAccessTierUseCase(
+      authRepository,
+      subscriptionRepository,
+    ),
+    checkSubscriptionStatusUseCase: new CheckSubscriptionStatusUseCase(subscriptionRepository),
+    getJourneyLeaderboardUseCase: new GetJourneyLeaderboardUseCase(leaderboardRepository),
+    getDueCardsCountUseCase: new GetDueCardsCountUseCase(leitnerRepository),
+  };
+}
+
+export const appContainer = createAppContainer();

@@ -1,0 +1,182 @@
+import type { DataResult } from '@aispeaking/domain/models/dataResult';
+import { errResult, okResult } from '@aispeaking/domain/models/dataResult';
+import { createAppError } from '@aispeaking/domain/models/error';
+import type { NetworkResponseDto } from '../dto/networkResponse.js';
+import { mapHttpStatusToAppError } from './httpErrorMapper.js';
+
+export interface HttpClientOptions {
+  readonly baseUrl?: string;
+  readonly getToken?: () => string | null;
+  readonly onUnauthorized?: () => void;
+  readonly timeoutMs?: number;
+  readonly fetchImpl?: typeof fetch;
+}
+
+export interface RequestOptions {
+  readonly skipAuth?: boolean;
+  readonly headers?: Record<string, string>;
+  readonly signal?: AbortSignal;
+}
+
+const DEFAULT_TIMEOUT_MS = 15_000;
+
+export class HttpClient {
+  private readonly baseUrl: string;
+  private readonly getToken?: () => string | null;
+  private readonly onUnauthorized?: () => void;
+  private readonly timeoutMs: number;
+  private readonly fetchImpl: typeof fetch;
+
+  constructor(options: HttpClientOptions = {}) {
+    this.baseUrl = (options.baseUrl ?? '').replace(/\/+$/, '');
+    this.getToken = options.getToken;
+    this.onUnauthorized = options.onUnauthorized;
+    this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
+    this.fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
+  }
+
+  async get<T>(path: string, options?: RequestOptions): Promise<DataResult<T>> {
+    const result = await this.request<T>('GET', path, undefined, false, options);
+    if (!result.ok) return result;
+    if (result.data === null) {
+      return errResult(createAppError('UNKNOWN', 'پاسخ خالی از سرور دریافت شد.'));
+    }
+    return okResult(result.data, result.message);
+  }
+
+  async getNullable<T>(path: string, options?: RequestOptions): Promise<DataResult<T | null>> {
+    return this.request<T>('GET', path, undefined, true, options);
+  }
+
+  async post<T, TBody = unknown>(
+    path: string,
+    body?: TBody,
+    options?: RequestOptions,
+  ): Promise<DataResult<T>> {
+    const result = await this.request<T>('POST', path, body, false, options);
+    if (!result.ok) return result;
+    if (result.data === null) {
+      return errResult(createAppError('UNKNOWN', 'پاسخ خالی از سرور دریافت شد.'));
+    }
+    return okResult(result.data, result.message);
+  }
+
+  private async request<T>(
+    method: 'GET' | 'POST',
+    path: string,
+    body: unknown,
+    allowNullData: boolean,
+    options?: RequestOptions,
+  ): Promise<DataResult<T | null>> {
+    const url = this.resolveUrl(path);
+    const headers: Record<string, string> = {
+      Accept: 'application/json',
+      ...options?.headers,
+    };
+
+    if (body !== undefined) {
+      headers['Content-Type'] = 'application/json';
+    }
+
+    if (!options?.skipAuth) {
+      const token = this.getToken?.()?.trim();
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+    }
+
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+
+    const onExternalAbort = () => controller.abort();
+    if (options?.signal) {
+      if (options.signal.aborted) {
+        clearTimeout(timeoutId);
+        return errResult(createAppError('TIMEOUT', 'درخواست لغو شد.'));
+      }
+      options.signal.addEventListener('abort', onExternalAbort, { once: true });
+    }
+
+    try {
+      const response = await this.fetchImpl(url, {
+        method,
+        headers,
+        body: body !== undefined ? JSON.stringify(body) : undefined,
+        signal: controller.signal,
+      });
+
+      const rawText = await response.text();
+      const parsed = this.tryParseJson<NetworkResponseDto<T>>(rawText);
+
+      if (response.status === 401) {
+        this.onUnauthorized?.();
+      }
+
+      if (!response.ok) {
+        const errMsg =
+          parsed?.errorMessage?.trim() ||
+          parsed?.message?.trim() ||
+          rawText.trim() ||
+          response.statusText;
+        return errResult(mapHttpStatusToAppError(response.status, errMsg));
+      }
+
+      if (!parsed) {
+        return errResult(createAppError('UNKNOWN', 'قالب پاسخ سرور نامعتبر است.'));
+      }
+
+      if (parsed.errorCode !== undefined && parsed.errorCode !== null) {
+        if (parsed.errorCode === 401) {
+          this.onUnauthorized?.();
+        }
+        return errResult(
+          mapHttpStatusToAppError(parsed.errorCode, parsed.errorMessage ?? parsed.message),
+        );
+      }
+
+      if (parsed.data === undefined || parsed.data === null) {
+        if (allowNullData) {
+          return okResult<T | null>(null, parsed.message ?? undefined);
+        }
+        return errResult(
+          createAppError('UNKNOWN', parsed.errorMessage ?? 'پاسخ معتبری از سرور دریافت نشد.'),
+        );
+      }
+
+      return okResult<T | null>(parsed.data, parsed.message ?? undefined);
+    } catch (error: unknown) {
+      if (error instanceof DOMException && error.name === 'AbortError') {
+        return errResult(createAppError('TIMEOUT', 'زمان اتصال به سرور به پایان رسید.'));
+      }
+      if (error instanceof Error && error.name === 'AbortError') {
+        return errResult(createAppError('TIMEOUT', 'زمان اتصال به سرور به پایان رسید.'));
+      }
+      return errResult(
+        createAppError(
+          'NETWORK_UNAVAILABLE',
+          'خطا در برقراری ارتباط با سرور. لطفاً اتصال اینترنت را بررسی کنید.',
+        ),
+      );
+    } finally {
+      clearTimeout(timeoutId);
+      options?.signal?.removeEventListener('abort', onExternalAbort);
+    }
+  }
+
+  private resolveUrl(path: string): string {
+    if (path.startsWith('http://') || path.startsWith('https://')) {
+      return path;
+    }
+    const normalizedPath = path.startsWith('/') ? path : `/${path}`;
+    return `${this.baseUrl}${normalizedPath}`;
+  }
+
+  private tryParseJson<T>(raw: string): T | null {
+    if (!raw || raw.trim().length === 0) return null;
+    try {
+      return JSON.parse(raw) as T;
+    } catch {
+      return null;
+    }
+  }
+}

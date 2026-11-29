@@ -1,0 +1,22 @@
+{
+  "name": "@aispeaking/api",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "dependencies": {
+    "@aispeaking/domain": "workspace:*"
+  },
+  "exports": {
+    ".": "./src/index.ts",
+    "./http/*": "./src/http/*.ts",
+    "./storage/*": "./src/storage/*.ts",
+    "./dto/*": "./src/dto/*.ts",
+    "./mappers/*": "./src/mappers/*.ts",
+    "./api/*": "./src/api/*.ts",
+    "./repositories/*": "./src/repositories/*.ts"
+  },
+  "scripts": {
+    "typecheck": "tsc -p tsconfig.json --noEmit",
+    "test": "vitest run"
+  }
+}

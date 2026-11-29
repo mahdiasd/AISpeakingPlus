@@ -1,0 +1,298 @@
+:root,
+[data-theme='light'] {
+  color-scheme: light;
+  --game-ink: #F2F4F7;
+  --game-ink-soft: #E5E7EB;
+  --game-panel: rgba(255, 255, 255, 0.85);
+  --game-panel-solid: rgba(248, 250, 252, 0.95);
+  --game-panel-raised: rgba(255, 255, 255, 0.90);
+  --game-stroke: rgba(0, 0, 0, 0.12);
+  --game-stroke-strong: rgba(0, 0, 0, 0.18);
+
+  --game-text-primary: #111318;
+  --game-text-secondary: #6B7280;
+  --game-text-muted: #9CA3AF;
+
+  --game-blue: #007AFF;
+  --game-blue-deep: #0066CC;
+  --game-green: #34C759;
+  --game-green-deep: #28A745;
+  --game-gold: #B45309;
+  --game-gold-deep: #92400E;
+  --game-violet: #5E5CE6;
+  --game-violet-deep: #4745B8;
+  --game-ruby: #E11D48;
+  --game-ruby-deep: #BE123C;
+  --game-coral: #FF3B30;
+  --game-coral-deep: #D70015;
+  --game-sky: #0284C7;
+
+  --game-modal-scrim: rgba(0, 0, 0, 0.30);
+  --game-surface-item-bg: rgba(0, 0, 0, 0.04);
+  --game-surface-item-border: rgba(0, 0, 0, 0.08);
+  --game-support-badge-bg: rgba(0, 122, 255, 0.08);
+  --game-support-badge-border: rgba(0, 122, 255, 0.16);
+  --game-rubika-badge-bg: rgba(0, 0, 0, 0.07);
+
+  --splash-bg: linear-gradient(180deg, #EBF4FF 0%, #F4F6F9 52%, #FFFFFF 100%);
+  --splash-glow: radial-gradient(circle, rgba(94, 92, 230, 0.20) 0%, transparent 70%);
+  --intro-bg: linear-gradient(180deg, #F4F6FB 0%, #EAF0FC 50%, #F4F6FB 100%);
+  --topbar-btn-bg: rgba(255, 255, 255, 0.80);
+  --topbar-btn-border: rgba(0, 0, 0, 0.12);
+  --topbar-btn-fg: #0F172A;
+
+  --ruby-sub-bg: rgba(238, 242, 255, 0.94);
+  --ruby-sub-fg: #312E81;
+  --ruby-sub-icon: #4F46E5;
+  --ruby-free-bg: rgba(255, 251, 235, 0.95);
+  --ruby-free-fg: #78350F;
+  --ruby-free-icon: #D97706;
+
+  --font-persian: 'Vazirmatn', -apple-system, BlinkMacSystemFont, 'Segoe UI', Tahoma, sans-serif;
+  --font-latin: 'Poppins', -apple-system, BlinkMacSystemFont, 'SF Pro Display', sans-serif;
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+}
+
+[data-theme='dark'] {
+  color-scheme: dark;
+  --game-ink: #07080A;
+  --game-ink-soft: #121316;
+  --game-panel: rgba(28, 28, 30, 0.85);
+  --game-panel-solid: rgba(28, 28, 30, 0.95);
+  --game-panel-raised: rgba(44, 44, 46, 0.90);
+  --game-stroke: rgba(255, 255, 255, 0.16);
+  --game-stroke-strong: rgba(255, 255, 255, 0.24);
+
+  --game-text-primary: #FFFFFF;
+  --game-text-secondary: rgba(235, 235, 245, 0.60);
+  --game-text-muted: rgba(235, 235, 245, 0.30);
+
+  --game-blue: #0A84FF;
+  --game-blue-deep: #0071E3;
+  --game-green: #30D158;
+  --game-green-deep: #248A3D;
+  --game-gold: #FFD60A;
+  --game-gold-deep: #D4A000;
+  --game-violet: #7D7AFF;
+  --game-violet-deep: #4745B8;
+  --game-ruby: #FB7185;
+  --game-ruby-deep: #E11D48;
+  --game-coral: #FF453A;
+  --game-coral-deep: #D70015;
+  --game-sky: #38BDF8;
+
+  --game-modal-scrim: rgba(0, 0, 0, 0.55);
+  --game-surface-item-bg: rgba(255, 255, 255, 0.10);
+  --game-surface-item-border: rgba(255, 255, 255, 0.15);
+  --game-support-badge-bg: rgba(10, 132, 255, 0.15);
+  --game-support-badge-border: rgba(10, 132, 255, 0.30);
+  --game-rubika-badge-bg: rgba(255, 255, 255, 0.15);
+
+  --splash-bg: linear-gradient(180deg, #1B1F4B 0%, #0E1433 52%, #07080A 100%);
+  --splash-glow: radial-gradient(circle, rgba(125, 122, 255, 0.45) 0%, transparent 70%);
+  --intro-bg: linear-gradient(180deg, #090A10 0%, #141726 50%, #090A10 100%);
+  --topbar-btn-bg: rgba(255, 255, 255, 0.20);
+  --topbar-btn-border: rgba(255, 255, 255, 0.22);
+  --topbar-btn-fg: #FFFFFF;
+
+  --ruby-sub-bg: rgba(99, 102, 241, 0.30);
+  --ruby-sub-fg: #E0E7FF;
+  --ruby-sub-icon: #A5B4FC;
+  --ruby-free-bg: rgba(255, 214, 10, 0.22);
+  --ruby-free-fg: #FFFBEB;
+  --ruby-free-icon: #FFD60A;
+}
+
+html {
+  -webkit-tap-highlight-color: transparent;
+  -webkit-text-size-adjust: 100%;
+  overscroll-behavior: none;
+  font-family: var(--font-persian);
+}
+
+html,
+body {
+  margin: 0;
+  padding: 0;
+  background-color: var(--game-ink);
+  color: var(--game-text-primary);
+}
+
+input,
+textarea,
+select {
+  font-size: 16px;
+}
+
+button,
+a,
+[role='button'] {
+  touch-action: manipulation;
+  user-select: none;
+  -webkit-user-select: none;
+  -webkit-touch-callout: none;
+}
+
+@keyframes splashFloat {
+  from {
+    transform: translate3d(0, -6px, 0);
+  }
+  to {
+    transform: translate3d(0, 6px, 0);
+  }
+}
+
+@keyframes aiSpin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+@keyframes modalEnter {
+  from {
+    opacity: 0;
+    transform: scale(0.94);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1);
+  }
+}
+
+@keyframes fadeIn {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ai-splash-float {
+  animation: splashFloat 2.2s ease-in-out infinite alternate;
+  will-change: transform;
+}
+
+.ai-spinner {
+  animation: aiSpin 0.8s linear infinite;
+}
+
+.ai-modal-backdrop {
+  animation: fadeIn 160ms var(--ease-out) forwards;
+}
+
+.ai-modal-card {
+  animation: modalEnter 180ms var(--ease-out) forwards;
+}
+
+.ai-pressable {
+  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+}
+
+.ai-pressable:active:not(:disabled) {
+  transform: scale(0.96);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .ai-pressable-hover:hover:not(:disabled) {
+    opacity: 0.92;
+  }
+}
+
+@media (prefers-reduced-transparency: reduce) {
+  .ai-glass-surface {
+    backdrop-filter: none !important;
+    -webkit-backdrop-filter: none !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-splash-float {
+    animation: none;
+  }
+  .ai-modal-card {
+    animation: fadeIn 150ms ease forwards;
+  }
+  .ai-sheet-card {
+    animation: fadeIn 150ms ease forwards;
+  }
+  .ai-pressable {
+    transition: opacity 120ms ease;
+  }
+  .ai-pressable:active:not(:disabled) {
+    transform: none;
+  }
+}
+
+@keyframes sheetEnter {
+  from {
+    opacity: 0;
+    transform: translateY(24px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.ai-sheet-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+}
+
+.ai-sheet-card {
+  position: relative;
+  width: 100%;
+  max-height: min(680px, 90dvh);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  border-radius: 26px 26px 0 0;
+  background: var(--game-panel-solid);
+  backdrop-filter: blur(24px) saturate(180%);
+  -webkit-backdrop-filter: blur(24px) saturate(180%);
+  border: 1px solid var(--game-stroke-strong);
+  box-shadow: 0 -16px 48px rgba(0, 0, 0, 0.32);
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+  animation: sheetEnter 220ms cubic-bezier(0.32, 0.72, 0, 1) forwards;
+}
+
+.ai-sheet-handle {
+  width: 36px;
+  height: 5px;
+  border-radius: 9999px;
+  background: var(--game-stroke-strong);
+  margin-top: 10px;
+  margin-bottom: 8px;
+  flex-shrink: 0;
+}
+
+.ai-sheet-body {
+  width: 100%;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+@media (min-width: 768px) {
+  .ai-sheet-overlay {
+    align-items: center;
+    padding: 24px 20px;
+  }
+  .ai-sheet-card {
+    max-width: 440px;
+    border-radius: 26px;
+    box-shadow: 0 24px 60px rgba(0, 0, 0, 0.38);
+    padding-bottom: 0;
+    animation: modalEnter 180ms var(--ease-out) forwards;
+  }
+  .ai-sheet-handle {
+    display: none;
+  }
+}
