@@ -1,126 +1,99 @@
-# AI Speaking Plus — Agent Development & Server Deployment Guidelines
+# AI Speaking Plus — Agent Development & Architecture Guidelines
 
-این فایل به عنوان دستورالعمل دائمی برای تمام ایجنت‌ها در روت پروژه قرار دارد و در شروع هر پیام یا تسک باید مطالعه و رعایت شود.
+این فایل دستورالعمل دائمی ایجنت‌ها در روت پروژه است و باید در ابتدای هر تسک رعایت شود.
 
 ---
 
-## ۱. اصل بنیادین توسعه و همگام‌سازی (Development & Git Rules)
+## ۱. پروتکل بهینه‌سازی توکن و بارگذاری هوشمند زمینه (Token Efficiency)
+
+1. **جستجوی هدفمند به جای خواندن کورکورانه**: از `codebase-memory` MCP (`search_graph`، `get_code_snippet`، `trace_path`) برای یافتن دقیق سمبل‌ها استفاده کنید و خواندن فایل‌ها و دستورات مستقل را به‌صورت موازی (Batch) اجرا کنید.
+2. **الزام OpenSpec (Spec-First)**: پیش از کدنویسی یا تغییر هر فیچر، فقط مستند مرتبط در `openspec/specs/<NN>-*/spec.md` (فهرست‌شده در `OPENSPEC_FEATURES.md`) و `.specify/memory/constitution.md` را بخوانید. هرگز قوانین تجاری، وضعیت مهمان (Guest) یا لبه‌های خطا را حدس نزنید.
+3. **بارگذاری شرطی مهارت‌ها (فقط متناسب با تسک فعلی)**:
+   - **توسعه وب React (`web/**`, `admin-web/**`)**:
+     - معماری و پرفورمنس: `.agents/skills/react-best-practices/SKILL.md` (`vercel-react-best-practices`)
+     - طراحی شیشه‌ای و Apple HIG: `.agents/skills/react-cupertino-ui/SKILL.md` و `~/.gemini/config/skills/emil-design-eng/SKILL.md`
+     - انیمیشن ۶۰ فریم و تجربه موبایل/PWA: `~/.gemini/config/skills/60fps-animation/SKILL.md` و `~/.gemini/config/skills/mobile-native/SKILL.md`
+     - نگارش و چیدمان فارسی/BiDi: `~/.gemini/config/skills/persian-writing/SKILL.md`
+     - اعلان‌های Toast (در صورت نیاز): `~/.gemini/config/skills/ask-sonner/SKILL.md`
+     - تست مرورگر و تطبیق بصری: `~/.gemini/config/skills/webapp-testing/SKILL.md`
+   - **توسعه اندروید و KMP (`androidApp/`, `sharedUI/`, `feature/*`, `domain/`, `data/`)**: `~/.gemini/config/skills/compose/SKILL.md` و `~/.gemini/config/skills/koin/SKILL.md`
+   - **عملیات Git**: `~/.gemini/config/skills/git-workflow/SKILL.md`
+
+---
+
+## ۲. قوانین توسعه و گردش کار Git (Development & Git Rules)
 
 > [!CRITICAL]
 > **تغییر مستقیم کد روی سرور اکیداً ممنوع است.**
-> هیچ کدی نباید مستقیماً با ادیتور یا شل روی سرور ویرایش شود. چرخه استاندارد همواره به صورت زیر است:
->
-> **پیاده‌سازی در لوکال ⬅️ تست و بیلد لوکال ⬅️ کامیت و Push به گیت‌هاب ⬅️ Pull روی سرور ⬅️ بیلد کانتینر/دیپلوی ⬅️ تست E2E نهایی**
+> چرخه استاندارد: **پیاده‌سازی در لوکال ⬅️ بیلد و تست لوکال ⬅️ کامیت و Push ⬅️ Pull روی سرور ⬅️ بیلد/دیپلوی ⬅️ تست E2E خودکار**
 
-### مراحل گردش کار Git:
-1. **برنچ‌بندی**:
-   - هرگز مستقیماً روی برنچ‌های محافظت‌شده (`main`, `master`, `production`) پوش نکنید.
-   - از برنچ‌های مشخص با قالب کباب‌کیس استفاده کنید: `feature/...`, `fix/...`, `refactor/...`, `chore/...`
-   - برنچ پیش‌فرض برای توسعه و هماهنگی سرور تست/استیجینگ: `develop`
-2. **قالب استاندارد کامیت (Conventional Commits)**:
-   - ساختار: `<type>(<scope>): <description>` (انواع: `feat`, `fix`, `refactor`, `chore`, `test`, `build`, ...)
-3. **پوش به گیت‌هاب**:
-   - پس از اعمال و تست تغییرات در محیط محلی:
-     ```bash
-     git add <files>
-     git commit -m "<type>(<scope>): <description>"
-     git push origin <branch-name>
-     ```
+- **برنچ‌بندی**: هرگز روی `main`، `master` یا `production` مستقیم پوش نکنید. برنچ پیش‌فرض توسعه `develop` است؛ از پیشوندهای `feature/...`، `fix/...`، `refactor/...` و `chore/...` استفاده کنید.
+- **قالب کامیت (Conventional Commits)**: ساختار `<type>(<scope>): <description>` (اتمیک، دقیق، بدون بزرگ‌نمایی) و بدون هیچ مارکر تداخل (`<<<<<<<`).
+- **امنیت Push**: هرگز از `git push --force` یا `-f` استفاده نکنید؛ فقط `--force-with-lease` مجاز است.
 
 ---
 
-## ۲. مشخصات و ساختار سرور لایو (Live Server Specification)
+## ۳. معماری چندماژوله و استانداردهای کدنویسی Senior
 
-### اطلاعات دسترسی SSH:
-- **IP سرور**: `193.93.169.198`
-- **کاربر لینوکس**: `ubuntu`
-- **دستور اتصال SSH**:
-  ```bash
-  ssh ubuntu@193.93.169.198
-  ```
-  *(احراز هویت از طریق کلید SSH لوکال و بدون نیاز به پسورد انجام می‌شود؛ در ابزار `run_command` نیاز به `BypassSandbox: true` دارد)*
+### الف) معماری تمیز (Clean Architecture) در همه پلتفرم‌ها
+- جداسازی کامل لایه‌های **Domain** (مدل‌های خالص، اینترفیس مخازن، UseCaseها بدون وابستگی به UI یا فریم‌ورک)، **Data/API** (کلاینت HTTP/SSE/WS، DTO، Mapperهای دوسویه، Storage) و **Presentation** (الگوی MVI: `State` تغییرناپذیر، `Intent`/اکشن‌ها، `Effect`های یک‌بارمصرف و کامپوننت‌های UI بدون منطق تجاری).
 
-### مسیرهای حیاتی روی سرور:
-| بخش | مسیر روی سرور (`193.93.169.198`) | توضیحات |
+### ب) تفکیک پلتفرم‌ها و ساختار Monorepo وب (`web/`)
+- **اندروید**: کدهای KMP/Compose در `:androidApp`، `:sharedUI`، `:feature/*`، `:domain` و `:data`.
+- **وب کلاینت (React Monorepo در `web/`)**: با **pnpm workspaces** (`web/pnpm-workspace.yaml`) + **Vite + React 19 + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`)**:
+  - `web/apps/client-app`: اپلیکیشن SPA/PWA (`base: '/app/'`)، روتر، Providerها و Code-Splitting در سطح مسیر (`React.lazy`).
+  - `web/packages/domain` (`@aispeaking/domain`): تایپ‌ها، قراردادها و UseCaseهای خالص TS (بدون ایمپورت `react` یا DOM).
+  - `web/packages/api-client` (`@aispeaking/api`): کلاینت تایپ‌سیف HTTP/SSE/WS و آداپتورهای Storage منطبق با `/openapi.json` (ساختار `NetworkResponse`، Bearer JWT و هندلینگ `401`).
+  - `web/packages/design-system` (`@aispeaking/ui`): پورت دقیق `sharedUI/.../ui/game/GameTokens.kt` و `GameKit.kt` (استایل Apple Liquid Glass، `GlassPanel`، `GameButton`، `GameText`، `AppBackButton`، فونت Vazirmatn + Poppins + فونت پشتیبان IPA) بدون هیچ منطق تجاری یا شبکه.
+  - `web/packages/features/*` (`@aispeaking/feature-*`): پکیج‌های ایزوله‌ی عمودی (`splash`، `auth`، `main`، `stages-list`، `chat`، `leitner`، `profile`، `subscription`). ایمپورت بین فیچرها ممنوع است؛ هر فیچر فقط به `@aispeaking/domain` و `@aispeaking/ui` وابسته است.
+
+### پ) الزامات پرفورمنس React و تجربه Mobile-Native
+- **حذف Waterfall و درخواست‌های تکراری**: اجرای درخواست‌های مستقل با `Promise.all`، کش و Deduplication با TanStack Query یا SWR؛ در حالت Guest هرگز درخواست نیازمند احراز هویت (`401`) ارسال نشود.
+- **کنترل حجم باندل**: ایمپورت مستقیم از مسیر ماژول‌ها (پرهیز از Barrel Fileهای سنگین که Tree-Shaking را می‌شکنند) و لود تنبل صفحات و ماژول‌های سنگین.
+- **رندرینگ ۶۰ فریم**: مشتق‌سازی State در حین رندر (نه داخل `useEffect`)، وابستگی‌های Primitive در افکت‌ها، و انیمیشن صرفاً روی `transform` و `opacity` همراه با پشتیبانی از `prefers-reduced-motion`.
+- **استاندارد موبایل وب**: استفاده از `100dvh`/`100svh` به جای `100vh`، پشتیبانی `viewport-fit=cover` و `env(safe-area-inset-*)`، اندازه‌ی فونت حداقل `16px` برای فیلدهای ورودی (بدون غیرفعال کردن زوم کاربر)، محدودسازی `:hover` به `@media (hover: hover) and (pointer: fine)`، و حذف فلش لمسی با `-webkit-tap-highlight-color: transparent` همراه با استایل `:active`.
+
+### ت) استانداردهای RTL، BiDi و تطبیق بصری
+- رابط کاربری فارسی کاملاً `dir="rtl"` است. دکمه‌ی بازگشت (`AppBackButton`) **همیشه در گوشه بالا-راست (Start anchor)** با آیکون **رو به راست (`>`)** قرار می‌گیرد و عنوان صفحات وسط‌چین و متقارن است.
+- رشته‌های LTR داخل متن فارسی (جملات انگلیسی، شناسه‌های `@`، زمان `HH:MM`، تلفظ `/IPA/`) باید با `dir="ltr"` و `unicode-bidi: isolate` ایزوله شوند.
+- کدهای Compose (`sharedUI` و `feature/*`) **مرجع بصری قطعی** هستند؛ جایگزینی استایل `GameKit` با کارت‌های عمومی Tailwind یا Shadcn ممنوع است.
+
+### ث) سرور Ktor و OpenAPI 3.0.3
+- هندلرهای روتینگ غیرمسدودکننده (`Dispatchers.IO` برای دیتابیس/I/O و تردپول مجزا برای JNI/ONNX). هر اندپوینت باید بلوک کامل `.describe { ... }` سازگار با OpenAPI 3.0.3 داشته باشد.
+
+---
+
+## ۴. مشخصات سرور لایو و دستورالعمل دیپلوی
+
+- **دسترسی SSH**: `ssh ubuntu@193.93.169.198` (در `run_command` نیازمند `BypassSandbox: true`).
+
+| بخش | مسیر / آدرس | توضیحات |
 |:---|:---|:---|
-| **ریپازیتوری سورس‌کد** | `/home/ubuntu/AISpeakingPlus` | مخزن کلون‌شده پروژه و داکر کامپوز |
-| **وب‌اپ کلاینت (Wasm/Canvas)** | `/var/www/aispeaking.ir/html/app/` | خروجی کامپایل‌شده وب (HTML/JS/Wasm) |
-| **تنظیمات Nginx** | `/etc/nginx/sites-available/aispeaking.ir` | پروکسی معکوس برای وب، API و وب‌سوکت |
-| **دامنه‌های عمومی** | `https://staging.aispeaking.ir/app/`<br>`https://staging.aispeaking.ir/api/` | آدرس لایو کلاینت و اندپوینت‌های بک‌اند |
+| **سورس‌کد سرور** | `/home/ubuntu/AISpeakingPlus` | مخزن گیت و داکر کامپوز |
+| **وب‌اپ کلاینت** | `/var/www/aispeaking.ir/html/app/` | خروجی پروداکشن کلاینت وب |
+| **تنظیمات Nginx** | `/etc/nginx/sites-available/aispeaking.ir` | پروکسی معکوس وب، API و وب‌سوکت |
+| **دامنه‌ها** | `https://staging.aispeaking.ir/app/` و `/api/` | آدرس لایو استیجینگ |
+| **کانتینرها** | `server-app-1` (`127.0.0.1:8080`)، `server-db-1`، `server-redis-1` | سرویس‌های بک‌اند |
 
-### سرویس‌ها و کانتینرهای Docker:
-پروژه بک‌اند در مسیر `/home/ubuntu/AISpeakingPlus/server` یا روت با Docker Compose مدیریت می‌شود:
-- `server-app-1`: سرور Ktor (پورت داخلی `8080`، مپ‌شده به `127.0.0.1:8080`)
-- `server-db-1`: دیتابیس PostgreSQL 15 (پورت داخلی `5432`)
-- `server-redis-1`: کش ردیس Redis 7 (پورت داخلی `6379`)
-
----
-
-## ۳. مراحل دقیق دیپلوی روی سرور (Deployment Runbook)
-
-### الف) دیپلوی بخش سرور و بک‌اند (Ktor Backend):
-هنگامی که تغییری در ماژول‌های بک‌اند (`server/`, `data/`, `domain/`, `network/`) ایجاد شده و به گیت‌هاب پوش شد:
-
+### دستورات دیپلوی
 ```bash
-# ۱. اتصال به سرور و رفتن به پوشه پروژه
-ssh ubuntu@193.93.169.198
-
-# ۲. پول کردن آخرین تغییرات از برنچ مربوطه (معمولاً develop)
-cd /home/ubuntu/AISpeakingPlus
-git fetch origin
-git pull origin develop
-
-# ۳. بیلد FatJar بک‌اند
+# الف) بک‌اند Ktor (روی سرور 193.93.169.198)
+cd /home/ubuntu/AISpeakingPlus && git fetch origin && git pull origin develop
 ./gradlew :server:buildFatJar -x test
-
-# ۴. بازسازی ایمیج داکر و ری‌استارت کانتینر اپلیکیشن
-docker build -t ai-speaking:latest -f server/Dockerfile .
-docker restart server-app-1
-
-# ۵. بررسی لاگ و سلامت کانتینر
-docker ps --filter "name=server-app-1"
-docker logs -f --tail 50 server-app-1
-# سلامت اندپوینت:
+docker build -t ai-speaking:latest -f server/Dockerfile . && docker restart server-app-1
 curl -I http://127.0.0.1:8080/health
-```
 
-### ب) دیپلوی بخش وب کلاینت (Compose Multiplatform ترکیبی Wasm + فال‌بک JS):
-هنگامی که تغییری در رابط کاربری، کلاینت یا ماژول `webApp` ایجاد شد:
-
-```bash
-# ۱. کامپایل بیلد ترکیبی پروداکشن (Wasm به همراه فال‌بک خودکار JS برای مرورگرها و سیستم‌های قدیمی):
-./gradlew :webApp:composeCompatibilityBrowserDistribution
-
-# ۲. انتقال امن فایل‌های خروجی به دایرکتوری وب سرور با rsync (بدون --delete تا چانک‌های هش‌شده قبلی wasm برای سشن‌های فعال ۴۰۴ نشوند):
-rsync -avz webApp/build/dist/composeWebCompatibility/productionExecutable/ ubuntu@193.93.169.198:/var/www/aispeaking.ir/html/app/
-
-# ۳. در صورت نیاز به ریلود کش وب‌سرور Nginx:
-ssh ubuntu@193.93.169.198 "sudo systemctl reload nginx"
+# ب) وب‌اپ React (از لوکال)
+pnpm --dir web --filter @aispeaking/client-app build
+rsync -avz web/apps/client-app/dist/ ubuntu@193.93.169.198:/var/www/aispeaking.ir/html/app/
+# (نسخه میراث Compose Web فقط در صورت درخواست صریح: ./gradlew :webApp:composeCompatibilityBrowserDistribution)
 ```
 
 ---
 
-## ۴. استانداردهای معماری و قانون اساسی (Architecture & Constitution)
+## ۵. دروازه‌های اعتبارسنجی و تست خودکار (Verification Gates)
 
-تمام تغییرات کد باید ۱۰۰٪ منطبق با قانون اساسی پروژه در [`.specify/memory/constitution.md`](file:///.specify/memory/constitution.md) باشد:
-1. **Clean Architecture**: جداسازی کامل لایه‌های Domain, Data و Presentation. لایه Domain نباید به کتابخانه‌های فریم‌ورک وابسته باشد.
-2. **KMP & Compose Multiplatform**: کدهای مشترک کلاینت فقط در ماژول‌های مشترک (`domain`, `data`, `sharedUI`, `feature/*`) قرار گیرند.
-3. **استاندارد RTL و دکمه بازگشت**:
-   - در رابط کاربری فارسی، دکمه بازگشت (`AppBackButton`) **همیشه در گوشه بالا-راست (Start anchor)** قرار دارد.
-   - آیکون بازگشت (`ic_back`) **حتماً باید به سمت راست (`>`) اشاره کند**.
-   - عنوان صفحات در TopAppBar باید وسط‌چین (`TextAlign.Center`) و متقارن باشد.
-4. **Ktor & Coroutines**: عدم استفاده از متدهای بلاک‌کننده ترد (Blocking calls) در هندلرهای روتینگ؛ انتقال امور سنگین و دیتابیس به دیسپچرهای مناسب مانند `Dispatchers.IO`.
-5. **OpenAPI 3.0.3**: هر اندپوینت Ktor باید مستندات کامل `.describe { ... }` با Request Body و Schema معتبر داشته باشد تا با Apidog سازگار بماند.
-
----
-
-## ۵. پروتکل اعتبارسنجی و تست خودکار (Automated Verification)
-
-پس از هر تغییر یا دیپلوی، عملکرد سیستم باید به صورت خودکار تست شود:
-- **اطلاعات تستی لاگین بدون نیاز به پیامک واقعی (Bypass Test Account)**:
-  - شماره موبایل: `09152413498`
-  - کد تایید ثابت (Static OTP): `87799`
-- **تست کلاینت وب با مهارت `/webapp-testing` (Playwright)**:
-  - باز شدن صفحه اول و بارگذاری بدون ارور مراحل
-  - سناریوی لاگین و ذخیره توکن در `localStorage['token']`
-  - نمایش صحیح اطلاعات در `#profile` و لیست مراحل در `#stages`
+پیش از اعلام اتمام هر تسک وب React، اجرای موارد زیر الزامی است:
+1. **بررسی استاتیک و بیلد**: `pnpm --dir web typecheck && pnpm --dir web test && pnpm --dir web build` بدون هیچ خطا.
+2. **حساب تستی بدون پیامک (Bypass)**: موبایل `09152413498` با کد ثابت `87799`.
+3. **تست مرورگر با Playwright (`webapp-testing`)**: بررسی در ویوپورت دسکتاپ (`1280x900`) و موبایل (`390x844`) در هر دو **تم تاریک و روشن**: صفر خطای `console.error`/`pageerror`، نبود بریدگی متن، صحت چیدمان RTL/BiDi و تطبیق بصری با مرجع Compose.

@@ -1,0 +1,28 @@
+# Spec Delta
+
+## Purpose
+
+Provides a 5-box Leitner spaced repetition flashcard deck with lexicon and custom card creation, 1-step-back review progression, box statistics, and daily study reminder scheduling.
+
+## ADDED Requirements
+
+### Requirement: Flashcard Deck Retrieval, Creation, and Deletion
+The server SHALL require `USER_JWT_NAME` authentication on `/api/v2/leitner/cards` to list cards (filterable by `box` 1–5 and `dueOnly`), add cards from `lexiconId` or validated `customWord`, and delete cards by `cardId`.
+
+#### Scenario: Adding a custom flashcard with validation
+- **WHEN** an authenticated user posts a valid `customWord` or `lexiconId` to `POST /api/v2/leitner/cards`
+- **THEN** the server persists the flashcard in Box 1 and returns `UserFlashcard`
+
+### Requirement: 5-Box Spaced Repetition Review Progression
+The server SHALL process card reviews on `POST /api/v2/leitner/review`, advancing remembered cards by 1 box (up to Box 5) using intervals `{1: 1, 2: 3, 3: 7, 4: 14, 5: 30}` days and dropping forgotten cards by 1 box (minimum Box 1).
+
+#### Scenario: Reviewing a remembered card in Box 2
+- **WHEN** an authenticated user submits `remembered = true` for a Box 2 card
+- **THEN** the server moves the card to Box 3 and schedules the next review 7 days ahead
+
+### Requirement: Leitner Statistics and Daily Reminder Configuration
+The server SHALL return total, due, and per-box card counts on `GET /api/v2/leitner/stats` and `/box-counts`, and persist daily study reminder time (`HH:mm`) and `enabled` flag on `GET`/`POST /api/v2/leitner/reminder-time`.
+
+#### Scenario: Updating daily study reminder time
+- **WHEN** an authenticated user posts `hour = 20`, `minute = 30`, `enabled = true` to `POST /api/v2/leitner/reminder-time`
+- **THEN** the server stores `"20:30"` and returns `ReminderTimeResponse`
