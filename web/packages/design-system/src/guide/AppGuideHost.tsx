@@ -23,9 +23,9 @@ export interface AppGuideHostProps {
   readonly onSkip: () => void;
 }
 
-const TARGET_PADDING = 8;
+const TARGET_PADDING = 6;
 const SCREEN_MARGIN = 16;
-const CONNECTOR_GAP = 32;
+const CONNECTOR_GAP = 28;
 
 /**
  * Full-screen spotlight tour host with rounded cutout, glowing accent rim,
@@ -238,10 +238,13 @@ export function AppGuideHost({
               rx={cornerRadius}
               ry={cornerRadius}
               fill="none"
-              stroke="var(--game-gold)"
+              stroke="var(--game-sky)"
               strokeOpacity={0.85}
-              strokeWidth={2}
-              style={{ transition: 'all 280ms cubic-bezier(0.22, 1, 0.36, 1)' }}
+              strokeWidth={1.75}
+              style={{
+                filter: 'drop-shadow(0 0 8px rgba(56, 189, 248, 0.45))',
+                transition: 'all 260ms cubic-bezier(0.23, 1, 0.32, 1)',
+              }}
             />
           ) : null}
 
@@ -249,9 +252,10 @@ export function AppGuideHost({
             <path
               d={connectorPath}
               fill="none"
-              stroke="var(--game-gold)"
-              strokeWidth={2}
-              strokeDasharray="5 4"
+              stroke="var(--game-sky)"
+              strokeOpacity={0.9}
+              strokeWidth={1.75}
+              strokeDasharray="4 4"
               strokeLinecap="round"
             />
           ) : null}

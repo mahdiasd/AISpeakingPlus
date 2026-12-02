@@ -25,11 +25,15 @@ export function AppGuideCard({
   return (
     <div
       dir="rtl"
-      className="box-border flex w-full min-w-[260px] max-w-[310px] flex-col gap-2.5 rounded-[18px] border-[1.25px] border-[var(--game-gold)]/45 bg-[#FFFDF5] px-3.5 py-3 shadow-[0_12px_32px_rgba(0,0,0,0.28)] dark:border-[var(--game-gold)]/55 dark:bg-[#1C1A17]/95"
+      style={{
+        backdropFilter: 'blur(22px) saturate(180%)',
+        WebkitBackdropFilter: 'blur(22px) saturate(180%)',
+      }}
+      className="box-border flex w-full min-w-[250px] max-w-[300px] flex-col gap-2.5 rounded-[20px] border border-[#0A84FF]/25 bg-white/88 px-3.5 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-[#38BDF8]/30 dark:bg-[#181C24]/85 dark:shadow-[0_16px_40px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.16)]"
     >
       {/* Header Row: Icon + Title + Step Counter + Close */}
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--game-gold)]/15 text-[var(--game-gold)]">
+        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--game-blue)]/14 text-[var(--game-blue)] dark:bg-[var(--game-sky)]/16 dark:text-[var(--game-sky)]">
           {step.icon ?? (
             <span className="text-[13px]" aria-hidden="true">
               💡
@@ -38,13 +42,13 @@ export function AppGuideCard({
         </div>
 
         <div className="min-w-0 flex-1">
-          <GameText size={13.5} bold color="var(--game-gold)" maxLines={1}>
+          <GameText size={13.5} bold color="var(--game-text-primary)" maxLines={1}>
             {step.title}
           </GameText>
         </div>
 
         {totalSteps > 1 ? (
-          <span className="shrink-0 rounded-lg bg-black/10 px-1.5 py-0.5 dark:bg-white/20">
+          <span className="shrink-0 rounded-lg bg-black/6 px-1.5 py-0.5 dark:bg-white/12">
             <GameText size={10} bold color="var(--game-text-secondary)">
               {`${toFaDigits(stepIndex + 1)} از ${toFaDigits(totalSteps)}`}
             </GameText>
@@ -55,7 +59,7 @@ export function AppGuideCard({
           type="button"
           onClick={onSkip}
           aria-label="بستن"
-          className="flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--game-text-muted)] transition-colors hover:bg-black/10 dark:hover:bg-white/10"
+          className="flex h-[22px] w-[22px] shrink-0 cursor-pointer items-center justify-center rounded-full border-0 bg-transparent p-0 text-[var(--game-text-muted)] transition-colors hover:bg-black/8 dark:hover:bg-white/10"
         >
           <CloseIcon style={{ width: '14px', height: '14px' }} />
         </button>
@@ -64,8 +68,8 @@ export function AppGuideCard({
       {/* Body Description */}
       <GameText
         size={12.5}
-        lineHeight={19}
-        color="var(--game-text-primary)"
+        lineHeight={20}
+        color="var(--game-text-secondary)"
         align="justify"
       >
         {step.description}
@@ -99,15 +103,10 @@ export function AppGuideCard({
           <button
             type="button"
             onClick={onNext}
-            className="cursor-pointer rounded-[10px] border-0 bg-[var(--game-gold)] px-3.5 py-1.5 shadow-sm transition-transform active:scale-95"
+            className="cursor-pointer rounded-[11px] border-0 bg-[var(--game-blue)] px-3.5 py-1.5 shadow-[0_4px_12px_rgba(10,132,255,0.3)] transition-transform duration-150 active:scale-[0.97]"
           >
-            <GameText
-              size={12}
-              bold
-              color="var(--game-bg-ink, #FFFFFF)"
-              className="text-white dark:text-black"
-            >
-              {isLast ? 'حله، متوجه شدم!' : 'بعدی'}
+            <GameText size={12} bold color="#FFFFFF">
+              {isLast ? 'متوجه شدم' : 'بعدی'}
             </GameText>
           </button>
         </div>
