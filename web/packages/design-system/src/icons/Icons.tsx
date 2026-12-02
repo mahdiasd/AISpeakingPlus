@@ -3,11 +3,13 @@ import logoUrl from '../assets/images/ic_logo.png';
 import authVectorUrl from '../assets/images/auth_vector.png';
 import dialogMessageVectorUrl from '../assets/images/dialog_message_vector.png';
 import flashcardUrl from '../assets/images/ic_flashcard.png';
+import homeDesktopBgUrl from '../assets/images/home_desktop_bg.jpg';
 
 export const appLogoSrc = logoUrl;
 export const authVectorSrc = authVectorUrl;
 export const dialogMessageVectorSrc = dialogMessageVectorUrl;
 export const flashcardIconSrc = flashcardUrl;
+export const homeDesktopBgSrc = homeDesktopBgUrl;
 
 export function SupportIcon(props: SVGProps<SVGSVGElement>) {
   return (
@@ -249,7 +251,7 @@ export function RefreshIcon(props: SVGProps<SVGSVGElement>) {
 export function StarIcon(props: SVGProps<SVGSVGElement>) {
   return (
     <svg viewBox="0 0 24 24" fill="currentColor" aria-hidden="true" {...props}>
-      <path d="M12 2.5l2.93 5.94 6.56.95-4.74 4.62 1.12 6.53L12 17.45l-5.87 3.09 1.12-6.53L2.51 9.39l6.56-.95L12 2.5z" />
+      <path d="M10.975 18.847a2 2 0 0 1 2.049.002l3.34 1.997c.8.478 1.778-.229 1.568-1.123l-.877-3.72a2 2 0 0 1 .646-1.978l2.934-2.513c.705-.603.326-1.746-.6-1.819l-3.882-.325a2 2 0 0 1-1.671-1.205L12.968 4.63c-.358-.841-1.578-.841-1.936 0L9.52 8.154a2 2 0 0 1-1.67 1.203l-3.885.326c-.925.073-1.304 1.216-.6 1.819L6.3 14.015a2 2 0 0 1 .645 1.978l-.877 3.72c-.21.894.768 1.6 1.567 1.122l3.34-1.988Z" />
     </svg>
   );
 }

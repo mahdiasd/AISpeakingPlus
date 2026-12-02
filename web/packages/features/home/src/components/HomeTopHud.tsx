@@ -84,8 +84,11 @@ export function HomeTopHud({
               onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
               className="home-hud-glass-btn ai-glass-surface ai-pressable ai-pressable-hover relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full p-0 text-[var(--game-gold)]"
             >
-              <StarIcon style={{ width: '19px', height: '19px' }} />
-              <span className="absolute -bottom-0.5 -left-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--game-gold)] px-1 text-[9px] font-bold leading-none text-white shadow-sm dark:text-black">
+              <StarIcon
+                style={{ width: '17px', height: '17px' }}
+                className="-translate-x-0.5 -translate-y-0.5"
+              />
+              <span className="pointer-events-none absolute right-[6px] bottom-[4px] text-[10px] font-bold leading-none text-[var(--game-gold)]">
                 {toFaDigits(totalStarsEarned)}
               </span>
             </button>
