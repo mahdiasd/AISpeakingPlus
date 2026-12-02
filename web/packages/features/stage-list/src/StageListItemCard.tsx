@@ -1,15 +1,15 @@
-import { useState } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { Stage } from '@aispeaking/domain/models/stage';
 import {
+  ArrowLeftIcon,
   CrownIcon,
   GameAvatar,
-  GameChip,
   GameStars,
   GameText,
+  GlassCard,
+  GlassCardCta,
+  type GlassCardTone,
   LockIcon,
-  PlayIcon,
-  RefreshIcon,
-  StarIcon,
   toFaDigits,
 } from '@aispeaking/ui';
 
@@ -21,30 +21,76 @@ export interface StageListItemCardProps {
   readonly onStageClick: (stage: Stage) => void;
 }
 
-function getSecondaryHint(stage: Stage, hasPlayed: boolean, isActive: boolean): string {
-  if (hasPlayed) {
-    return `بهترین امتیاز: ${toFaDigits(stage.userProgress?.bestScore ?? 0)}`;
+function resolveCardTone(
+  stage: Stage,
+  isActive: boolean,
+  hasPlayed: boolean,
+): GlassCardTone {
+  if (isActive) return 'blue';
+  if (hasPlayed) return 'gold';
+  switch (stage.lockStatus) {
+    case 'LOCKED_SUBSCRIPTION':
+      return 'ruby';
+    case 'LOCKED_REGISTRATION':
+      return 'violet';
+    case 'LOCKED_PREVIOUS_STAGE':
+      return 'slate';
+    case 'UNLOCKED':
+      return 'sky';
   }
+}
+
+function resolveCtaConfig(
+  stage: Stage,
+  isActive: boolean,
+  hasPlayed: boolean,
+): { readonly label: string; readonly tone: GlassCardTone; readonly icon?: ReactNode } {
+  const arrowIcon = <ArrowLeftIcon style={{ width: '15px', height: '15px', opacity: 0.72 }} />;
+
   if (isActive) {
-    return 'آماده شروع مکالمه';
+    return {
+      label: 'ادامه مکالمه',
+      tone: 'blue',
+      icon: arrowIcon,
+    };
   }
   switch (stage.lockStatus) {
-    case 'LOCKED_PREVIOUS_STAGE':
-      return 'اول مرحله قبل رو تموم کن';
-    case 'LOCKED_REGISTRATION':
-      return 'نیاز به ورود به حساب';
     case 'LOCKED_SUBSCRIPTION':
-      return 'نیاز به اشتراک ویژه';
+      return {
+        label: 'ویژه اشتراک',
+        tone: 'ruby',
+        icon: <CrownIcon style={{ width: '15px', height: '15px', opacity: 0.85 }} />,
+      };
+    case 'LOCKED_REGISTRATION':
+      return {
+        label: 'ورود به حساب',
+        tone: 'violet',
+        icon: arrowIcon,
+      };
+    case 'LOCKED_PREVIOUS_STAGE':
+      return {
+        label: 'قفل',
+        tone: 'slate',
+        icon: <LockIcon style={{ width: '14px', height: '14px', opacity: 0.65 }} />,
+      };
     case 'UNLOCKED':
-      return 'مرحله آزاد';
+      return hasPlayed
+        ? {
+            label: 'تکرار مرحله',
+            tone: 'gold',
+            icon: arrowIcon,
+          }
+        : {
+            label: 'شروع',
+            tone: 'sky',
+            icon: arrowIcon,
+          };
   }
 }
 
 export function StageListItemCard({
   stage,
   isActiveCurrentStage,
-  isFirst,
-  isLast,
   onStageClick,
 }: StageListItemCardProps) {
   const [thumbError, setThumbError] = useState(false);
@@ -54,138 +100,32 @@ export function StageListItemCard({
   const hasPlayed = starsEarned > 0;
   const isSubscriptionLocked = stage.lockStatus === 'LOCKED_SUBSCRIPTION';
 
-  const avatarRing = isActiveCurrentStage
-    ? 'var(--game-blue)'
-    : hasPlayed
-      ? 'color-mix(in srgb, var(--game-gold) 85%, transparent)'
-      : 'var(--game-stroke)';
-
-  const trackVariantClass = isLast
-    ? hasPlayed
-      ? 'timeline-track--last-gold'
-      : 'timeline-track--last-default'
-    : hasPlayed
-      ? 'timeline-track--gold'
-      : isActiveCurrentStage
-        ? 'timeline-track--active'
-        : 'timeline-track--default';
-
-  const nodeVariantClass = isActiveCurrentStage
-    ? 'timeline-node-disc--active'
-    : hasPlayed
-      ? 'timeline-node-disc--played'
-      : isSubscriptionLocked
-        ? 'timeline-node-disc--subscription'
-        : isLocked
-          ? 'timeline-node-disc--locked'
-          : 'timeline-node-disc--unlocked';
-
-  const cardVariantClass = isActiveCurrentStage
-    ? 'stage-item-card--active'
-    : hasPlayed
-      ? 'stage-item-card--played'
-      : isLocked
-        ? 'stage-item-card--locked'
-        : 'stage-item-card--unlocked';
+  const cardTone = resolveCardTone(stage, isActiveCurrentStage, hasPlayed);
+  const cta = resolveCtaConfig(stage, isActiveCurrentStage, hasPlayed);
 
   const briefingText = stage.briefingFa.trim() || stage.title;
-  const targetText = getSecondaryHint(stage, hasPlayed, isActiveCurrentStage);
   const showThumb = stage.backgroundUrl.trim().length > 0 && !thumbError;
 
   return (
     <div
-      className="stage-timeline-row"
+      className="stage-grid-cell"
       data-stage-id={stage.id}
       data-active-stage={isActiveCurrentStage ? 'true' : undefined}
     >
-      {/* Timeline Track + Node */}
-      <div className="stage-timeline-rail" aria-hidden="true">
-        <div
-          className={[
-            'stage-timeline-track',
-            trackVariantClass,
-            isFirst ? 'stage-timeline-track--first' : '',
-            isLast ? 'stage-timeline-track--last' : '',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        />
-
-        <div className="stage-timeline-node-wrap">
-          {isActiveCurrentStage ? <span className="stage-timeline-pulse-ring" /> : null}
-
-          <div
-            className={`stage-timeline-node-disc ${nodeVariantClass} ${isActiveCurrentStage ? 'stage-timeline-node-disc--lg' : ''}`}
-          >
-            {isActiveCurrentStage ? (
-              <PlayIcon style={{ width: '15px', height: '15px', color: '#FFFFFF' }} />
-            ) : hasPlayed ? (
-              <StarIcon style={{ width: '16px', height: '16px', color: '#1F1600' }} />
-            ) : isSubscriptionLocked ? (
-              <CrownIcon style={{ width: '15px', height: '15px', color: 'var(--game-gold)' }} />
-            ) : isLocked ? (
-              <LockIcon
-                style={{ width: '13px', height: '13px', color: 'var(--game-text-secondary)' }}
-              />
-            ) : (
-              <GameText size={14} bold color="#FFFFFF">
-                {toFaDigits(stage.orderIndex)}
-              </GameText>
-            )}
-          </div>
-        </div>
-      </div>
-
-      {/* Apple Frosted Glass Card */}
-      <button
-        type="button"
+      <GlassCard
+        tone={cardTone}
+        borderRadius={24}
+        interactive
+        tilt={isActiveCurrentStage}
+        tiltDeg={5}
+        glareRadius={240}
         onClick={() => onStageClick(stage)}
-        className={`stage-item-card ai-glass-surface ai-pressable ai-pressable-hover ${cardVariantClass}`}
+        className="stage-item-card"
+        contentClassName="stage-item-card-inner"
       >
-        <div
-          className="stage-item-card-inner"
-          style={{ opacity: isLocked && !isActiveCurrentStage ? 0.8 : 1 }}
-        >
-          {/* Top Row: Character Identity + Active / Stars / Crown Badge */}
-          <div className="stage-item-top-row">
-            <div className="stage-item-character">
-              <GameAvatar
-                name={stage.characterName}
-                imageUrl={stage.characterAvatarUrl}
-                size={28}
-                ringColor={avatarRing}
-              />
-              <GameText
-                size={12}
-                latin
-                bold
-                color={hasPlayed ? 'var(--game-gold)' : 'var(--game-text-secondary)'}
-                maxLines={1}
-              >
-                {stage.characterName}
-              </GameText>
-            </div>
-
-            {isActiveCurrentStage ? (
-              <span className="stage-active-badge">
-                <GameText size={11} lineHeight={16} bold color="var(--game-blue)">
-                  مرحله فعلی تو
-                </GameText>
-              </span>
-            ) : hasPlayed ? (
-              <GameStars stars={starsEarned} size={17} spacing={2} />
-            ) : isSubscriptionLocked ? (
-              <span className="stage-sub-badge">
-                <CrownIcon style={{ width: '13px', height: '13px', color: 'var(--game-gold)' }} />
-                <GameText size={11} lineHeight={16} bold color="var(--game-gold)">
-                  اشتراک ویژه
-                </GameText>
-              </span>
-            ) : null}
-          </div>
-
-          {/* Middle Section: Cartoon Artwork Thumbnail + Title & Briefing */}
-          <div className="stage-item-middle-row">
+        {/* Top Row: Clean Icon/Avatar Box + Status */}
+        <div className="stage-item-top-row">
+          <div className="stage-item-identity">
             <div
               className={`stage-item-thumb ${isActiveCurrentStage ? 'stage-item-thumb--active' : ''}`}
             >
@@ -194,98 +134,95 @@ export function StageListItemCard({
                   src={stage.backgroundUrl}
                   alt={stage.titleFa}
                   loading="lazy"
+                  decoding="async"
                   onError={() => setThumbError(true)}
                   className="stage-item-thumb-img"
                 />
-              ) : null}
+              ) : (
+                <div className="stage-item-thumb-fallback">
+                  <GameAvatar
+                    name={stage.characterName}
+                    imageUrl={stage.characterAvatarUrl}
+                    size={34}
+                  />
+                </div>
+              )}
 
               {isLocked ? (
                 <div className="stage-item-thumb-scrim" aria-hidden="true">
                   {isSubscriptionLocked ? (
                     <CrownIcon
-                      style={{ width: '20px', height: '20px', color: 'var(--game-gold)' }}
+                      style={{ width: '18px', height: '18px', color: 'var(--game-gold)' }}
                     />
                   ) : (
-                    <LockIcon style={{ width: '20px', height: '20px', color: '#FFFFFF' }} />
+                    <LockIcon style={{ width: '18px', height: '18px', color: '#FFFFFF' }} />
                   )}
                 </div>
               ) : null}
             </div>
 
-            <div className="stage-item-copy">
-              <GameText
-                size={15}
-                lineHeight={22}
-                bold
-                color={isLocked ? 'var(--game-text-secondary)' : 'var(--game-text-primary)'}
-                maxLines={1}
-              >
-                {stage.titleFa}
-              </GameText>
-              <GameText
-                size={12}
-                lineHeight={18}
-                color="var(--game-text-secondary)"
-                maxLines={2}
-              >
-                {briefingText}
-              </GameText>
-            </div>
-          </div>
-
-          {/* Bottom Row: Hint + Action CTA */}
-          <div className="stage-item-bottom-row">
             <GameText
-              size={11}
+              size={12}
               lineHeight={16}
-              color={isActiveCurrentStage ? 'var(--game-sky)' : 'var(--game-text-muted)'}
+              latin
+              color="var(--game-text-muted)"
               maxLines={1}
-              style={{ minWidth: 0 }}
             >
-              {targetText}
+              {stage.characterName}
             </GameText>
-
-            {isActiveCurrentStage ? (
-              <span className="stage-active-cta">
-                <PlayIcon style={{ width: '13px', height: '13px', color: '#FFFFFF' }} />
-                <GameText size={12} lineHeight={16} bold color="#FFFFFF">
-                  ادامه مکالمه
-                </GameText>
-              </span>
-            ) : stage.lockStatus === 'LOCKED_SUBSCRIPTION' ? (
-              <GameChip
-                text="ویژه اشتراک"
-                accent="gold"
-                active
-                icon={<CrownIcon style={{ width: '14px', height: '14px' }} />}
-              />
-            ) : stage.lockStatus === 'LOCKED_REGISTRATION' ? (
-              <GameChip text="ورود به حساب" accent="violet" active />
-            ) : stage.lockStatus === 'LOCKED_PREVIOUS_STAGE' ? (
-              <GameChip
-                text="قفل"
-                accent="secondary"
-                active={false}
-                icon={<LockIcon style={{ width: '14px', height: '14px' }} />}
-              />
-            ) : hasPlayed ? (
-              <GameChip
-                text="تکرار مرحله"
-                accent="sky"
-                active={false}
-                icon={<RefreshIcon style={{ width: '14px', height: '14px' }} />}
-              />
-            ) : (
-              <GameChip
-                text="شروع"
-                accent="sky"
-                active={false}
-                icon={<PlayIcon style={{ width: '14px', height: '14px' }} />}
-              />
-            )}
           </div>
+
+          {isActiveCurrentStage ? (
+            <span className="stage-active-badge">
+              <GameText size={11} lineHeight={16} bold color="var(--game-blue)">
+                مرحله فعلی تو
+              </GameText>
+            </span>
+          ) : hasPlayed ? (
+            <GameStars stars={starsEarned} size={15} spacing={2} />
+          ) : null}
         </div>
-      </button>
+
+        {/* Middle: Clean Title + 2-Line Description */}
+        <div
+          className="stage-item-copy"
+          style={{ opacity: isLocked && !isActiveCurrentStage ? 0.76 : 1 }}
+        >
+          <GameText
+            size={17}
+            lineHeight={24}
+            bold
+            color={isLocked ? 'var(--game-text-secondary)' : 'var(--game-text-primary)'}
+            maxLines={1}
+          >
+            {stage.titleFa}
+          </GameText>
+          <GameText
+            size={13}
+            lineHeight={20}
+            color="var(--game-text-secondary)"
+            maxLines={2}
+          >
+            {briefingText}
+          </GameText>
+        </div>
+
+        {/* Bottom: Score (when played) + AI Canvas Translucent Glass CTA */}
+        <div className="stage-item-footer">
+          {hasPlayed ? (
+            <GameText size={11} lineHeight={16} color="var(--game-gold)">
+              {`بهترین امتیاز: ${toFaDigits(stage.userProgress?.bestScore ?? 0)}`}
+            </GameText>
+          ) : null}
+
+          <GlassCardCta
+            label={cta.label}
+            tone={cta.tone}
+            trailingIcon={cta.icon}
+            className="stage-item-cta-full"
+          />
+        </div>
+      </GlassCard>
     </div>
   );
 }

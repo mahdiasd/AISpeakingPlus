@@ -21,66 +21,61 @@ export function StagesHeaderStatsCard({
   const percentInt = Math.floor(clampedProgress * 100 + 1e-6);
 
   return (
-    <section className="stage-stats-card ai-glass-surface" aria-label="خلاصه پیشرفت فصل">
-      <div className="stage-stats-card-glow" aria-hidden="true" />
-
-      <div className="stage-stats-card-body">
-        <div className="stage-stats-top-row">
-          <div className="stage-season-pill">
-            <GemIcon style={{ width: '13px', height: '13px', color: 'var(--game-gold)', flexShrink: 0 }} />
-            <GameText size={12} bold color="var(--game-gold)" maxLines={1}>
+    <section
+      className="stage-season-summary ai-glass-surface"
+      aria-label="خلاصه پیشرفت فصل"
+    >
+      <div className="stage-season-summary-row">
+        <div className="stage-season-summary-info">
+          <div className="stage-season-label">
+            <GemIcon
+              style={{ width: '14px', height: '14px', color: 'var(--game-gold)', flexShrink: 0 }}
+            />
+            <GameText size={13} bold color="var(--game-text-primary)" maxLines={1}>
               {seasonTitle}
             </GameText>
           </div>
 
-          <div className="stage-stars-capsule">
-            <StarIcon style={{ width: '15px', height: '15px', color: 'var(--game-gold)', flexShrink: 0 }} />
-            <GameText size={13} bold color="var(--game-gold)" maxLines={1}>
-              {`${toFaDigits(totalStars)} / ${toFaDigits(maxStars)}`}
+          <div className="stage-stats-count-line">
+            <GameText size={18} lineHeight={24} bold>
+              {toFaDigits(completedStages)}
+            </GameText>
+            <GameText size={13} color="var(--game-text-secondary)">
+              {`از ${toFaDigits(totalStages)} مرحله تکمیل شده`}
             </GameText>
           </div>
         </div>
 
-        <div className="stage-stats-middle-row">
-          <div className="stage-stats-count-col">
-            <GameText size={12} color="var(--game-text-secondary)">
-              پیشرفت ماجراجویی مکالمه
+        <div className="stage-stats-badges">
+          <div className="stage-stars-capsule">
+            <StarIcon
+              style={{ width: '14px', height: '14px', color: 'var(--game-gold)', flexShrink: 0 }}
+            />
+            <GameText size={12} bold color="var(--game-gold)" maxLines={1}>
+              {`${toFaDigits(totalStars)} / ${toFaDigits(maxStars)}`}
             </GameText>
-            <div className="stage-stats-count-line">
-              <GameText size={24} lineHeight={30} bold>
-                {toFaDigits(completedStages)}
-              </GameText>
-              <GameText
-                size={14}
-                bold
-                color="var(--game-text-secondary)"
-                style={{ paddingBottom: '2px' }}
-              >
-                {`از ${toFaDigits(totalStages)} مرحله تکمیل شده`}
-              </GameText>
-            </div>
           </div>
 
           <div className="stage-stats-percent-pill">
-            <GameText size={14} bold color="var(--game-blue)">
+            <GameText size={12} bold color="var(--game-text-secondary)">
               {`٪${toFaDigits(percentInt)}`}
             </GameText>
           </div>
         </div>
+      </div>
 
+      <div
+        className="stage-progress-track stage-progress-track--lg"
+        role="progressbar"
+        aria-label="درصد پیشرفت کل دوره"
+        aria-valuemin={0}
+        aria-valuemax={100}
+        aria-valuenow={percentInt}
+      >
         <div
-          className="stage-progress-track stage-progress-track--lg"
-          role="progressbar"
-          aria-label="درصد پیشرفت کل دوره"
-          aria-valuemin={0}
-          aria-valuemax={100}
-          aria-valuenow={percentInt}
-        >
-          <div
-            className="stage-progress-fill stage-progress-fill--season"
-            style={{ transform: `scaleX(${clampedProgress})` }}
-          />
-        </div>
+          className="stage-progress-fill stage-progress-fill--season"
+          style={{ transform: `scaleX(${clampedProgress})` }}
+        />
       </div>
     </section>
   );

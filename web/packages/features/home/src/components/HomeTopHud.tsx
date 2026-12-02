@@ -1,12 +1,10 @@
 import {
   GameAvatar,
-  GameStatPill,
   GameText,
   HoverTiltSurface,
   ProfileIcon,
   RubySubscriptionButton,
-  StarIcon,
-  toFaDigits,
+  StarsBadgeButton,
 } from '@aispeaking/ui';
 import type { HomeIntent } from '../HomeContract.js';
 import { JourneyLeitnerEdgePill } from './JourneyLeitnerEdgePill.js';
@@ -65,34 +63,12 @@ export function HomeTopHud({
       </div>
 
       <div className="home-hud-stars">
-        <HoverTiltSurface tiltDeg={10} hoverScale={1.03} glareRadius={120} borderRadius="9999px">
-          {isDesktop ? (
-            <GameStatPill
-              text={`${toFaDigits(totalStarsEarned)} ستاره`}
-              icon={<StarIcon style={{ width: '16px', height: '16px' }} />}
-              accent="var(--game-gold)"
-              containerColor="var(--home-hud-glass-bg)"
-              borderColor="var(--home-hud-glass-border)"
-              className="home-hud-stars-pill"
-              ariaLabel="جدول رده‌بندی"
-              onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
-            />
-          ) : (
-            <button
-              type="button"
-              aria-label="جدول رده‌بندی"
-              onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
-              className="home-hud-glass-btn ai-glass-surface ai-pressable ai-pressable-hover relative inline-flex h-10 w-10 cursor-pointer items-center justify-center overflow-hidden rounded-full p-0 text-[var(--game-gold)]"
-            >
-              <span className="home-star-cycle-icon pointer-events-none absolute inset-0 flex items-center justify-center">
-                <StarIcon style={{ width: '20px', height: '20px' }} />
-              </span>
-              <span className="home-star-cycle-count pointer-events-none absolute inset-0 flex items-center justify-center text-[13px] font-bold leading-none text-[var(--game-gold)] opacity-0">
-                {toFaDigits(totalStarsEarned)}
-              </span>
-            </button>
-          )}
-        </HoverTiltSurface>
+        <StarsBadgeButton
+          starsCount={totalStarsEarned}
+          isDesktop={isDesktop}
+          ariaLabel="جدول رده‌بندی"
+          onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
+        />
       </div>
 
       {isDesktop ? (

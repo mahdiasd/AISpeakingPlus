@@ -16,84 +16,47 @@ export function PhaseHeaderCard({
   isFirstPhase = false,
 }: PhaseHeaderCardProps) {
   const isPhaseCompleted = totalStages > 0 && completedStages >= totalStages;
-  const progress = totalStages > 0 ? Math.max(0, Math.min(1, completedStages / totalStages)) : 0;
 
   return (
     <div
       className={[
-        'phase-header-card',
-        'ai-glass-surface',
-        isPhaseCompleted ? 'phase-header-card--completed' : 'phase-header-card--active',
-        isFirstPhase ? 'phase-header-card--first' : 'phase-header-card--spaced',
+        'phase-section-header',
+        isFirstPhase ? 'phase-section-header--first' : 'phase-section-header--spaced',
       ].join(' ')}
     >
-      <div
-        className={`phase-header-rim ${isPhaseCompleted ? 'phase-header-rim--gold' : 'phase-header-rim--blue'}`}
-        aria-hidden="true"
-      />
-
-      <div className="phase-header-body">
-        <div className="phase-header-top-row">
-          <div
-            className={`phase-orb ${isPhaseCompleted ? 'phase-orb--gold' : 'phase-orb--blue'}`}
-            aria-hidden="true"
+      <div className="phase-section-top">
+        <div className="phase-section-title-group">
+          <span
+            className={`phase-badge-pill ${isPhaseCompleted ? 'phase-badge-pill--gold' : 'phase-badge-pill--neutral'}`}
           >
             {isPhaseCompleted ? (
-              <CheckIcon style={{ width: '20px', height: '20px', color: '#1F1600' }} />
-            ) : (
-              <GameText size={16} bold color="#FFFFFF">
-                {toFaDigits(phaseNumber)}
-              </GameText>
-            )}
-          </div>
-
-          <div className="phase-title-col">
-            <span
-              className={`phase-micro-pill ${isPhaseCompleted ? 'phase-micro-pill--gold' : 'phase-micro-pill--blue'}`}
+              <CheckIcon style={{ width: '12px', height: '12px', color: 'var(--game-gold)' }} />
+            ) : null}
+            <GameText
+              size={11}
+              lineHeight={16}
+              bold
+              color={isPhaseCompleted ? 'var(--game-gold)' : 'var(--game-text-secondary)'}
             >
-              <GameText
-                size={10}
-                lineHeight={14}
-                bold
-                color={isPhaseCompleted ? 'var(--game-gold)' : 'var(--game-sky)'}
-              >
-                {`فاز ${toFaDigits(phaseNumber)}`}
-              </GameText>
-            </span>
-
-            <GameText size={15} lineHeight={22} bold maxLines={1}>
-              {phaseTitleFa}
+              {`فاز ${toFaDigits(phaseNumber)}`}
             </GameText>
-          </div>
+          </span>
 
-          {isPhaseCompleted ? (
-            <div className="phase-status-chip phase-status-chip--completed">
-              <GameText size={11} lineHeight={16} bold color="var(--game-gold)">
-                تکمیل شد ✨
-              </GameText>
-            </div>
-          ) : (
-            <div className="phase-status-chip phase-status-chip--progress">
-              <GameText size={11} lineHeight={16} bold color="var(--game-text-secondary)">
-                {`${toFaDigits(completedStages)} از ${toFaDigits(totalStages)}`}
-              </GameText>
-            </div>
-          )}
+          <GameText size={17} lineHeight={24} bold maxLines={1}>
+            {phaseTitleFa}
+          </GameText>
         </div>
 
-        <div
-          className="stage-progress-track stage-progress-track--sm"
-          role="progressbar"
-          aria-label={`پیشرفت فاز ${toFaDigits(phaseNumber)}`}
-          aria-valuemin={0}
-          aria-valuemax={totalStages}
-          aria-valuenow={completedStages}
+        <GameText
+          size={12}
+          lineHeight={16}
+          bold
+          color={isPhaseCompleted ? 'var(--game-gold)' : 'var(--game-text-muted)'}
         >
-          <div
-            className={`stage-progress-fill ${isPhaseCompleted ? 'stage-progress-fill--gold' : 'stage-progress-fill--blue'}`}
-            style={{ transform: `scaleX(${progress})` }}
-          />
-        </div>
+          {isPhaseCompleted
+            ? 'تکمیل شد ✨'
+            : `${toFaDigits(completedStages)} از ${toFaDigits(totalStages)}`}
+        </GameText>
       </div>
     </div>
   );

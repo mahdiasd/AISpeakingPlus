@@ -3,16 +3,15 @@ import {
   AppBackButton,
   AppLoadingIndicator,
   GameButton,
-  GameStatPill,
   GameText,
   GlassPanel,
-  StarIcon,
+  NoiseBg,
+  StarsBadgeButton,
   toFaDigits,
 } from '@aispeaking/ui';
 import {
   groupStagesByPhase,
   resolveActiveStage,
-  resolveBackdropStage,
   type StageListIntent,
   type StageListUiState,
 } from './StageListContract.js';
@@ -37,7 +36,6 @@ export function StageListScreen({ uiState, onIntent }: StageListScreenProps) {
     uiState.activeStageOrderIndex,
     uiState.hasMore,
   );
-  const backdropStage = resolveBackdropStage(uiState.stages, activeStage);
   const phaseGroups = groupStagesByPhase(uiState.stages);
 
   // Auto-scroll smoothly to the active current stage once after initial load completes
@@ -100,21 +98,10 @@ export function StageListScreen({ uiState, onIntent }: StageListScreenProps) {
 
   return (
     <main dir="rtl" className="stage-list-root">
-      {/* Ambient frosted backdrop reusing existing currentStage.backgroundUrl */}
-      <div className="stage-list-backdrop" aria-hidden="true">
-        {backdropStage?.backgroundUrl ? (
-          <img
-            src={backdropStage.backgroundUrl}
-            alt=""
-            className="stage-list-backdrop-img"
-          />
-        ) : (
-          <div className="stage-list-backdrop-fallback" />
-        )}
-        <div className="stage-list-backdrop-scrim" />
-      </div>
+      {/* Calm Grain Background */}
+      <NoiseBg />
 
-      {/* Symmetrical RTL Translucent Top Bar */}
+      {/* Floating Symmetrical RTL Glass Top HUD */}
       <header className="stage-list-topbar">
         <div className="stage-list-topbar-inner">
           <div className="stage-list-topbar-start">
@@ -122,21 +109,18 @@ export function StageListScreen({ uiState, onIntent }: StageListScreenProps) {
           </div>
 
           <div className="stage-list-topbar-title">
-            <GameText size={18} lineHeight={24} bold align="center">
-              همه مراحل
-            </GameText>
+            <div className="stage-list-title-pill ai-glass-surface">
+              <GameText size={16} lineHeight={22} bold align="center">
+                همه مراحل
+              </GameText>
+            </div>
           </div>
 
           <div className="stage-list-topbar-end">
             {uiState.stages.length > 0 ? (
-              <GameStatPill
-                text={toFaDigits(uiState.totalStarsEarned)}
-                icon={<StarIcon style={{ width: '16px', height: '16px' }} />}
-                accent="var(--game-gold)"
-                ariaLabel={`مجموع ستاره‌ها: ${toFaDigits(uiState.totalStarsEarned)}`}
-              />
+              <StarsBadgeButton starsCount={uiState.totalStarsEarned} />
             ) : (
-              <div style={{ width: '38px', height: '38px' }} aria-hidden="true" />
+              <div style={{ width: '40px', height: '40px' }} aria-hidden="true" />
             )}
           </div>
         </div>
@@ -206,18 +190,20 @@ export function StageListScreen({ uiState, onIntent }: StageListScreenProps) {
                 isFirstPhase={groupIndex === 0}
               />
 
-              {group.stages.map((stage, idxInPhase) => (
-                <StageListItemCard
-                  key={stage.id}
-                  stage={stage}
-                  isActiveCurrentStage={activeStage?.id === stage.id}
-                  isFirst={idxInPhase === 0}
-                  isLast={idxInPhase === group.stages.length - 1}
-                  onStageClick={(clicked) =>
-                    onIntent({ type: 'STAGE_CLICKED', stage: clicked })
-                  }
-                />
-              ))}
+              <div className="stage-phase-grid">
+                {group.stages.map((stage, idxInPhase) => (
+                  <StageListItemCard
+                    key={stage.id}
+                    stage={stage}
+                    isActiveCurrentStage={activeStage?.id === stage.id}
+                    isFirst={idxInPhase === 0}
+                    isLast={idxInPhase === group.stages.length - 1}
+                    onStageClick={(clicked) =>
+                      onIntent({ type: 'STAGE_CLICKED', stage: clicked })
+                    }
+                  />
+                ))}
+              </div>
             </section>
           ))}
 
