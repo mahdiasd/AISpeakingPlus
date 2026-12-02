@@ -101,7 +101,7 @@ export function HoverTiltSurface({
       onPointerEnter={handlePointerEnter}
       onPointerMove={handlePointerMove}
       onPointerLeave={handlePointerLeave}
-      style={{ borderRadius, transition: 'transform 240ms var(--ease-out)' }}
+      style={{ borderRadius, overflow: 'hidden', transition: 'transform 240ms var(--ease-out)' }}
       className={`relative motion-reduce:transition-none ${className ?? ''}`}
     >
       {children}

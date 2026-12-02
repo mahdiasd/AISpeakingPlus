@@ -43,6 +43,19 @@ export {
 export type { GlassPanelProps, GlassPanelVariant } from './components/GlassPanel.js';
 export { GlassPanel } from './components/GlassPanel.js';
 
+export type {
+  GlassCardCtaProps,
+  GlassCardProps,
+  GlassCardTone,
+} from './components/GlassCard.js';
+export { GlassCard, GlassCardCta } from './components/GlassCard.js';
+
+export type { NoiseBgProps } from './components/NoiseBg.js';
+export { NoiseBg } from './components/NoiseBg.js';
+
+export type { StarsBadgeButtonProps } from './components/StarsBadgeButton.js';
+export { StarsBadgeButton } from './components/StarsBadgeButton.js';
+
 export type { GameButtonProps, GameButtonStyle } from './components/GameButton.js';
 export { GameButton } from './components/GameButton.js';
 
