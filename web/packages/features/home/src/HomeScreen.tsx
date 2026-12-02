@@ -149,6 +149,7 @@ export function HomeScreen({ uiState, onIntent }: HomeScreenProps) {
         visible={uiState.showGuide}
         stepIndex={uiState.guideStepIndex}
         onNext={() => onIntent({ type: 'NEXT_GUIDE_STEP' })}
+        onPrevious={() => onIntent({ type: 'PREV_GUIDE_STEP' })}
         onSkip={() => onIntent({ type: 'MARK_GUIDE_COMPLETED' })}
       />
 

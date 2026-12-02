@@ -49,6 +49,7 @@ export type HomeIntent =
   | { readonly type: 'RESET_TO_ACTIVE_STAGE' }
   | { readonly type: 'DISMISS_SNACKBAR' }
   | { readonly type: 'NEXT_GUIDE_STEP' }
+  | { readonly type: 'PREV_GUIDE_STEP' }
   | { readonly type: 'MARK_GUIDE_COMPLETED' }
   | { readonly type: 'PREVIEW_PAST_STAGE'; readonly stageId: string }
   | { readonly type: 'COMPLETE_STAGE_LOCALLY'; readonly stageId: string; readonly stars: number };

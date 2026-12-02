@@ -480,6 +480,12 @@ export function useHomeController(deps: UseHomeControllerDeps) {
             setState((prev) => ({ ...prev, guideStepIndex: prev.guideStepIndex + 1 }));
           }
           break;
+        case 'PREV_GUIDE_STEP':
+          setState((prev) => ({
+            ...prev,
+            guideStepIndex: Math.max(0, prev.guideStepIndex - 1),
+          }));
+          break;
         case 'MARK_GUIDE_COMPLETED':
           depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
           setState((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));

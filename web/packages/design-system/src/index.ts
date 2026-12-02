@@ -7,6 +7,12 @@ export { useIsDesktop, useMediaQuery } from './hooks/useMediaQuery.js';
 export type { AppSnackbarProps } from './components/AppSnackbar.js';
 export { AppSnackbar } from './components/AppSnackbar.js';
 
+export type { GuideAlignment, GuideStep } from './guide/types.js';
+export type { AppGuideCardProps } from './guide/AppGuideCard.js';
+export { AppGuideCard } from './guide/AppGuideCard.js';
+export type { AppGuideHostProps } from './guide/AppGuideHost.js';
+export { AppGuideHost } from './guide/AppGuideHost.js';
+
 export type { HoverTiltSurfaceProps } from './components/HoverTiltSurface.js';
 export { HoverTiltSurface } from './components/HoverTiltSurface.js';
 

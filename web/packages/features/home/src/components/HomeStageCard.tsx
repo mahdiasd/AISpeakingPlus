@@ -190,29 +190,33 @@ export function HomeStageCard({
           ) : null}
 
           <div className="flex flex-col gap-2.5">
-            <GameButton
-              text={cta.text}
-              variant={cta.variant}
-              icon={cta.icon}
-              height={48}
-              textSize={15}
-              fullWidth
-              className={`home-cta-btn home-cta-${cta.variant}`}
-              onClick={() => onIntent({ type: 'START_CURRENT_STAGE' })}
-            />
-            <GameButton
-              text={
-                completedStagesCount > 0
-                  ? `همه مرحله‌ها (${toFaDigits(completedStagesCount)} تا کامل شده)`
-                  : 'همه مرحله‌ها'
-              }
-              variant="glass"
-              height={42}
-              textSize={13}
-              fullWidth
-              className="home-cta-btn home-cta-secondary"
-              onClick={() => onIntent({ type: 'OPEN_STAGES_LIST' })}
-            />
+            <div data-guide-target="journey_active_stage">
+              <GameButton
+                text={cta.text}
+                variant={cta.variant}
+                icon={cta.icon}
+                height={48}
+                textSize={15}
+                fullWidth
+                className={`home-cta-btn home-cta-${cta.variant}`}
+                onClick={() => onIntent({ type: 'START_CURRENT_STAGE' })}
+              />
+            </div>
+            <div data-guide-target="journey_stages_list">
+              <GameButton
+                text={
+                  completedStagesCount > 0
+                    ? `همه مرحله‌ها (${toFaDigits(completedStagesCount)} تا کامل شده)`
+                    : 'همه مرحله‌ها'
+                }
+                variant="glass"
+                height={42}
+                textSize={13}
+                fullWidth
+                className="home-cta-btn home-cta-secondary"
+                onClick={() => onIntent({ type: 'OPEN_STAGES_LIST' })}
+              />
+            </div>
           </div>
         </div>
       </div>
