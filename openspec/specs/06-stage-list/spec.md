@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the categorized StageList screen (`StagesListScreen` / `/stages`), backed by paginated stage retrieval (`pageSize=40`) with automatic infinite-scroll load-more, responsive mobile and desktop web layout using existing portrait artwork without extra image generation, season progress summary header, phase group headers, per-stage timeline cards with lock/star states, and lock-status-aware navigation.
+Defines the categorized StageList screen (`StagesListScreen` / `/stages`), backed by paginated stage retrieval (`pageSize=40`) with automatic infinite-scroll load-more, responsive mobile (indented single-column with curved dashed phase connectors) and desktop/tablet (2–3 column glassmorphic grid) web layout over a calm grain backdrop (`NoiseBg`), neutral frosted-glass season progress summary header, typographic phase group headers, `GlassCard` stage cards with lock/star states and translucent `GlassCardCta` buttons, and lock-status-aware navigation.
 
 ## Requirements
 
@@ -25,27 +25,27 @@ StageList SHALL fetch stages in pages of 40 items via `GET /api/v2/stages?page={
 - **WHEN** initial load is in progress with an empty list, or fails with an empty list
 - **THEN** StageList shows `"در حال بارگذاری مرحله‌های ماجراجویی…"` during loading, or the error message with a `"تلاش دوباره"` button on failure (and a non-blocking retry/toast if a subsequent `loadMore` page fails)
 
-### Requirement: Responsive Web & Mobile Layout, Frosted Backdrop, and Symmetrical RTL Top Bar
-StageList SHALL render an RTL (`dir="rtl"`) responsive layout across mobile (`< 768px`) and desktop/tablet (`>= 768px`) viewports using the existing `currentStage.backgroundUrl` as an ambient frosted-glass backdrop without requiring separate desktop images, paired with a centered max-width column on wide screens and a symmetrical top bar (`AppBackButton` top-right with `>`, centered `"همه مراحل"`, gold `GameStatPill` top-left).
+### Requirement: Responsive Web & Mobile Layout, Grain Backdrop, and Floating Symmetrical RTL Top HUD
+StageList SHALL render an RTL (`dir="rtl"`) responsive layout across mobile (`< 768px`, single-column indented with continuous curved dashed phase connectors) and tablet/desktop (`>= 768px` 2-column, `>= 1024px` 3-column grid within `max-width: 1080px`) viewports over a calm theme-aware grain backdrop (`NoiseBg`) and a floating symmetrical glass top HUD (`AppBackButton` top-right with `>`, centered `"همه مراحل"` glass pill, and reusable `StarsBadgeButton` top-left).
 
 #### Scenario: Responsive rendering on mobile and desktop viewports
 - **WHEN** StageList is viewed on mobile (`390x844`) or desktop (`1280x900`)
-- **THEN** the ambient frosted backdrop fills the viewport cleanly without stretched artifacts, the timeline and cards remain centered within a comfortable readable max-width on desktop (full-width padded on mobile), and zero horizontal overflow occurs
+- **THEN** the grain backdrop fills the viewport cleanly in both light and dark themes, mobile cards indent from the right with continuous curved dashed connectors to each stage's vertical center, desktop displays a 3-column glass card grid without hover clipping, and zero horizontal overflow occurs
 
 #### Scenario: Navigating back from StageList to Home
 - **WHEN** the user taps the top-right `AppBackButton` on `/stages`
 - **THEN** the client navigates back to Home (`/home`)
 
-### Requirement: Season Stats Header, Phase Group Headers, and Stage Timeline Cards
-StageList SHALL display a `StagesHeaderStatsCard` (using server aggregate totals `totalStarsEarned`, `completedStagesCount`, `totalStages` so stats remain accurate across pages), a `PhaseHeaderCard` for each `phaseNumber`, and a `StageListItemCard` timeline entry per stage with node state, LTR-isolated `characterName`, `62px` artwork thumbnail (`object-cover` centered on subject), earned stars or lock badge, best-score/lock hint, and status CTA chip.
+### Requirement: Season Stats Header, Phase Group Headers, and Glass Stage Cards
+StageList SHALL display a neutral frosted-glass `StagesHeaderStatsCard` (no colored glow, using server aggregate totals `totalStarsEarned`, `completedStagesCount`, `totalStages` so stats remain accurate across pages), a minimal typographic `PhaseHeaderCard` for each `phaseNumber`, and a `GlassCard`-based `StageListItemCard` per stage with `48px` thumbnail/avatar (`object-cover` centered on subject), LTR-isolated `characterName`, `titleFa`, `briefingFa`, earned `GameStars` + `"بهترین امتیاز"` or active badge, and a full-width translucent `GlassCardCta`.
 
 #### Scenario: Rendering season stats and phase progress headers
 - **WHEN** stages are loaded and grouped by `phaseNumber`
-- **THEN** `StagesHeaderStatsCard` renders `seasonTitleFa`, `"totalStars / maxStars"`, `"completedStages از totalStages مرحله تکمیل شده"`, percentage pill, and progress bar, while each `PhaseHeaderCard` renders the phase orb (`phaseNumber` or checkmark when complete), `"فاز X"`, `phaseTitleFa`, and `"تکمیل شد ✨"` or `"X از Y"`
+- **THEN** `StagesHeaderStatsCard` renders `seasonTitleFa`, `"totalStars / maxStars"`, `"completedStages از totalStages مرحله تکمیل شده"`, percentage pill, and progress bar on a neutral frosted-glass surface, while each `PhaseHeaderCard` renders the `"فاز X"` pill (with checkmark when complete), `phaseTitleFa`, and `"تکمیل شد ✨"` or `"X از Y"`
 
-#### Scenario: Rendering active, completed, and locked stage timeline cards
+#### Scenario: Rendering active, completed, and locked stage cards
 - **WHEN** a phase contains completed, active, and locked stages
-- **THEN** completed stages show gold star nodes, `GameStars`, and `"بهترین امتیاز: X"`; the active stage (`currentActiveStageIndex`) shows a pulsing blue play node, `"مرحله فعلی تو"`, and `"ادامه مکالمه"`; subscription-locked stages show a crown overlay and `"ویژه اشتراک"`; and prerequisite-locked stages show a lock icon and `"اول مرحله قبل رو تموم کن"`
+- **THEN** completed stages show gold-toned `GlassCard`, `GameStars`, `"بهترین امتیاز: X"`, and `"تکرار مرحله"`; the active stage (`currentActiveStageIndex`) shows a blue-toned `GlassCard` with 3D desktop tilt, `"مرحله فعلی تو"`, and `"ادامه مکالمه"`; subscription-locked stages show a ruby-toned `GlassCard` with crown overlay and `"ویژه اشتراک"`; registration-locked stages show a violet-toned `GlassCard` with `"ورود به حساب"`; and prerequisite-locked stages show a slate-toned `GlassCard` with lock icon and `"قفل"`
 
 ### Requirement: Stage Selection Routing and Lock Feedback
 Tapping a `StageListItemCard` SHALL log stage analytics (`stage_opened` or `stage_locked_click`) and route according to `stage.lockStatus` (aligned with `GET /api/v2/stages/{stageId}` `enforceStageAccess` returning `401` or `402`), navigating unlocked stages to chat, gated stages to subscription or login, and showing a toast for prerequisite locks.
