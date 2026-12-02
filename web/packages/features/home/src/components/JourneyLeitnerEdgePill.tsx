@@ -3,18 +3,29 @@ import { flashcardIconSrc, GameText, toFaDigits } from '@aispeaking/ui';
 
 export interface JourneyLeitnerEdgePillProps {
   readonly dueCount: number;
+  readonly collapsible?: boolean;
   readonly onClick: () => void;
 }
 
-export function JourneyLeitnerEdgePill({ dueCount, onClick }: JourneyLeitnerEdgePillProps) {
+export function JourneyLeitnerEdgePill({
+  dueCount,
+  collapsible = true,
+  onClick,
+}: JourneyLeitnerEdgePillProps) {
   const [isExpanded, setIsExpanded] = useState(true);
 
   useEffect(() => {
+    if (!collapsible) {
+      setIsExpanded(true);
+      return;
+    }
     const timer = setTimeout(() => {
       setIsExpanded(false);
     }, 2000);
     return () => clearTimeout(timer);
-  }, []);
+  }, [collapsible]);
+
+  const showLabel = !collapsible || isExpanded;
 
   return (
     <div className="home-leitner-pill-anchor">
@@ -26,7 +37,7 @@ export function JourneyLeitnerEdgePill({ dueCount, onClick }: JourneyLeitnerEdge
       >
         <div
           dir="rtl"
-          className={`home-leitner-label-wrap${isExpanded ? ' expanded' : ''}`}
+          className={`home-leitner-label-wrap${showLabel ? ' expanded' : ''}`}
         >
           <div className="home-leitner-label-inner">
             <GameText

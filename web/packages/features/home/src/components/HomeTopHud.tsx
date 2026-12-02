@@ -98,6 +98,7 @@ export function HomeTopHud({
           <HoverTiltSurface tiltDeg={10} hoverScale={1.03} glareRadius={140} borderRadius="9999px">
             <JourneyLeitnerEdgePill
               dueCount={dueLeitnerCardsCount}
+              collapsible={false}
               onClick={() => onIntent({ type: 'OPEN_LEITNER' })}
             />
           </HoverTiltSurface>
