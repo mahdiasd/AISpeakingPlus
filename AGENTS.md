@@ -11,6 +11,7 @@
 3. **بارگذاری شرطی مهارت‌ها (فقط متناسب با تسک فعلی)**:
    - **توسعه وب React (`web/**`, `admin-web/**`)**:
      - معماری و پرفورمنس: `.agents/skills/react-best-practices/SKILL.md` (`vercel-react-best-practices`)
+     - سیستم طراحی و کامپوننت‌های Tailwind v4: `.agents/skills/tailwind-design-system/SKILL.md` (`tailwind-design-system`)
      - طراحی شیشه‌ای و Apple HIG: `.agents/skills/react-cupertino-ui/SKILL.md` و `~/.gemini/config/skills/emil-design-eng/SKILL.md`
      - انیمیشن ۶۰ فریم و تجربه موبایل/PWA: `~/.gemini/config/skills/60fps-animation/SKILL.md` و `~/.gemini/config/skills/mobile-native/SKILL.md`
      - نگارش و چیدمان فارسی/BiDi: `~/.gemini/config/skills/persian-writing/SKILL.md`
@@ -44,7 +45,7 @@
   - `web/apps/client-app`: اپلیکیشن SPA/PWA (`base: '/app/'`)، روتر، Providerها و Code-Splitting در سطح مسیر (`React.lazy`).
   - `web/packages/domain` (`@aispeaking/domain`): تایپ‌ها، قراردادها و UseCaseهای خالص TS (بدون ایمپورت `react` یا DOM).
   - `web/packages/api-client` (`@aispeaking/api`): کلاینت تایپ‌سیف HTTP/SSE/WS و آداپتورهای Storage منطبق با `/openapi.json` (ساختار `NetworkResponse`، Bearer JWT و هندلینگ `401`).
-  - `web/packages/design-system` (`@aispeaking/ui`): پورت دقیق `sharedUI/.../ui/game/GameTokens.kt` و `GameKit.kt` (استایل Apple Liquid Glass، `GlassPanel`، `GameButton`، `GameText`، `AppBackButton`، فونت Vazirmatn + Poppins + فونت پشتیبان IPA) بدون هیچ منطق تجاری یا شبکه.
+  - `web/packages/design-system` (`@aispeaking/ui`): سیستم طراحی وب مبتنی بر Tailwind CSS v4 و توکن‌های تم (`tokens.css`، استایل Apple Liquid Glass، کامپوننت‌های پایه، فونت Vazirmatn + Poppins + فونت پشتیبان IPA) بدون هیچ منطق تجاری یا شبکه.
   - `web/packages/features/*` (`@aispeaking/feature-*`): پکیج‌های ایزوله‌ی عمودی (`splash`، `auth`، `main`، `stages-list`، `chat`، `leitner`، `profile`، `subscription`). ایمپورت بین فیچرها ممنوع است؛ هر فیچر فقط به `@aispeaking/domain` و `@aispeaking/ui` وابسته است.
 
 ### پ) الزامات پرفورمنس React و تجربه Mobile-Native
@@ -56,7 +57,7 @@
 ### ت) استانداردهای RTL، BiDi و تطبیق بصری
 - رابط کاربری فارسی کاملاً `dir="rtl"` است. دکمه‌ی بازگشت (`AppBackButton`) **همیشه در گوشه بالا-راست (Start anchor)** با آیکون **رو به راست (`>`)** قرار می‌گیرد و عنوان صفحات وسط‌چین و متقارن است.
 - رشته‌های LTR داخل متن فارسی (جملات انگلیسی، شناسه‌های `@`، زمان `HH:MM`، تلفظ `/IPA/`) باید با `dir="ltr"` و `unicode-bidi: isolate` ایزوله شوند.
-- کدهای Compose (`sharedUI` و `feature/*`) **مرجع بصری قطعی** هستند؛ جایگزینی استایل `GameKit` با کارت‌های عمومی Tailwind یا Shadcn ممنوع است.
+- در توسعه وب React استفاده از Tailwind CSS v4 (مطابق مهارت `tailwind-design-system`) و کامپوننت‌های `@aispeaking/ui` مجاز است و الزام تطبیق بصری با استایل بازی (`GameKit`) برداشته شده است.
 
 ### ث) سرور Ktor و OpenAPI 3.0.3
 - هندلرهای روتینگ غیرمسدودکننده (`Dispatchers.IO` برای دیتابیس/I/O و تردپول مجزا برای JNI/ONNX). هر اندپوینت باید بلوک کامل `.describe { ... }` سازگار با OpenAPI 3.0.3 داشته باشد.
