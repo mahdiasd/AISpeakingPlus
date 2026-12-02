@@ -189,28 +189,28 @@ export function HomeStageCard({
             </div>
           ) : null}
 
-          <div className="flex flex-col gap-2.5">
-            <div data-guide-target="journey_active_stage">
+          <div className="flex flex-row items-center gap-2.5">
+            <div data-guide-target="journey_active_stage" className="min-w-0 flex-[1.3]">
               <GameButton
                 text={cta.text}
                 variant={cta.variant}
                 icon={cta.icon}
-                height={48}
-                textSize={15}
+                height={46}
+                textSize={14}
                 fullWidth
                 className={`home-cta-btn home-cta-${cta.variant}`}
                 onClick={() => onIntent({ type: 'START_CURRENT_STAGE' })}
               />
             </div>
-            <div data-guide-target="journey_stages_list">
+            <div data-guide-target="journey_stages_list" className="min-w-0 flex-1">
               <GameButton
                 text={
                   completedStagesCount > 0
-                    ? `همه مرحله‌ها (${toFaDigits(completedStagesCount)} تا کامل شده)`
+                    ? `همه مرحله‌ها (${toFaDigits(completedStagesCount)})`
                     : 'همه مرحله‌ها'
                 }
                 variant="glass"
-                height={42}
+                height={46}
                 textSize={13}
                 fullWidth
                 className="home-cta-btn home-cta-secondary"

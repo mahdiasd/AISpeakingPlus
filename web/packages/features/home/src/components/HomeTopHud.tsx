@@ -85,10 +85,10 @@ export function HomeTopHud({
               className="home-hud-glass-btn ai-glass-surface ai-pressable ai-pressable-hover relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full p-0 text-[var(--game-gold)]"
             >
               <StarIcon
-                style={{ width: '17px', height: '17px' }}
-                className="-translate-x-0.5 -translate-y-0.5"
+                style={{ width: '18px', height: '18px' }}
+                className="-translate-x-[3px] -translate-y-[2px]"
               />
-              <span className="pointer-events-none absolute right-[6px] bottom-[4px] text-[10px] font-bold leading-none text-[var(--game-gold)]">
+              <span className="pointer-events-none absolute right-[5px] bottom-[5px] inline-flex h-[15px] min-w-[15px] items-center justify-center rounded-full border border-[var(--game-gold)]/45 bg-white/85 px-1 text-[9px] font-bold leading-none text-[var(--game-gold)] dark:bg-black/60">
                 {toFaDigits(totalStarsEarned)}
               </span>
             </button>
