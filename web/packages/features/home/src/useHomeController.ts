@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
 import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepository';
 import type { AccessTier, Stage } from '@aispeaking/domain/models/stage';
@@ -60,7 +60,12 @@ function deriveAllStagesCompleted(
   );
 }
 
-const INITIAL_STATE: HomeUiState = {
+type HomeControllerState = Omit<
+  HomeUiState,
+  'currentStage' | 'isViewingPastStage' | 'isAllStagesCompleted'
+>;
+
+const INITIAL_STATE: HomeControllerState = {
   isLoading: true,
   errorMessage: null,
   stagesBuffer: [],
@@ -73,9 +78,6 @@ const INITIAL_STATE: HomeUiState = {
   userAvatarUrl: null,
   dueLeitnerCardsCount: 0,
   viewingStage: null,
-  currentStage: null,
-  isViewingPastStage: false,
-  isAllStagesCompleted: false,
   selectedStageForBriefing: null,
   selectedStageForRegister: null,
   isRegisterLoading: false,
@@ -90,12 +92,58 @@ const INITIAL_STATE: HomeUiState = {
 };
 
 export function useHomeController(deps: UseHomeControllerDeps) {
-  const [state, setState] = useState<HomeUiState>(INITIAL_STATE);
+  const [state, setState] = useState<HomeControllerState>(INITIAL_STATE);
   const inFlightRef = useRef(false);
+  const isMountedRef = useRef(true);
   const depsRef = useRef(deps);
   depsRef.current = deps;
   const stateRef = useRef(state);
   stateRef.current = state;
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
+
+  const currentStage = useMemo(
+    () => deriveCurrentStage(state.stagesBuffer, state.viewingStage),
+    [state.stagesBuffer, state.viewingStage],
+  );
+  const currentStageRef = useRef(currentStage);
+  currentStageRef.current = currentStage;
+
+  const isViewingPastStage = state.viewingStage !== null;
+  const isAllStagesCompleted = useMemo(
+    () =>
+      deriveAllStagesCompleted(
+        state.isLoading,
+        state.totalStages,
+        state.completedStagesCount,
+        state.hasMoreUpcoming,
+        currentStage,
+        state.viewingStage,
+      ),
+    [
+      state.isLoading,
+      state.totalStages,
+      state.completedStagesCount,
+      state.hasMoreUpcoming,
+      currentStage,
+      state.viewingStage,
+    ],
+  );
+
+  const uiState: HomeUiState = useMemo(
+    () => ({
+      ...state,
+      currentStage,
+      isViewingPastStage,
+      isAllStagesCompleted,
+    }),
+    [state, currentStage, isViewingPastStage, isAllStagesCompleted],
+  );
 
   const enrichAuthenticatedHud = useCallback(async (tier: AccessTier) => {
     if (tier === 'GUEST') {
@@ -119,6 +167,8 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         ? Promise.resolve(null)
         : authRepository.fetchCurrentUserRemote(),
     ]);
+
+    if (!isMountedRef.current) return;
 
     const resolvedAvatar =
       (cachedUser?.avatar || null) ??
@@ -164,6 +214,8 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         const tier = await getCurrentAccessTierUseCase.execute();
         const result = await getHomeStagesUseCase.execute(tier, 2);
 
+        if (!isMountedRef.current) return;
+
         if (!result.ok) {
           setState((prev) => ({
             ...prev,
@@ -177,31 +229,18 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         const shouldShowGuide =
           win.stages.length > 0 && !guideRepository.isGuideCompleted(GUIDE_KEY);
 
-        setState((prev) => {
-          const nextCurrent = deriveCurrentStage(win.stages, prev.viewingStage);
-          return {
-            ...prev,
-            isLoading: false,
-            errorMessage: null,
-            stagesBuffer: win.stages,
-            totalStages: win.totalStages,
-            completedStagesCount: win.completedStagesCount,
-            totalStarsEarned: win.totalStarsEarned,
-            hasMoreUpcoming: win.hasMoreUpcoming,
-            currentTier: win.currentTier,
-            currentStage: nextCurrent,
-            isViewingPastStage: prev.viewingStage !== null,
-            isAllStagesCompleted: deriveAllStagesCompleted(
-              false,
-              win.totalStages,
-              win.completedStagesCount,
-              win.hasMoreUpcoming,
-              nextCurrent,
-              prev.viewingStage,
-            ),
-            showGuide: prev.showGuide || shouldShowGuide,
-          };
-        });
+        setState((prev) => ({
+          ...prev,
+          isLoading: false,
+          errorMessage: null,
+          stagesBuffer: win.stages,
+          totalStages: win.totalStages,
+          completedStagesCount: win.completedStagesCount,
+          totalStarsEarned: win.totalStarsEarned,
+          hasMoreUpcoming: win.hasMoreUpcoming,
+          currentTier: win.currentTier,
+          showGuide: prev.showGuide || shouldShowGuide,
+        }));
 
         await enrichAuthenticatedHud(win.currentTier);
       } finally {
@@ -217,9 +256,6 @@ export function useHomeController(deps: UseHomeControllerDeps) {
       setState((prev) => ({
         ...prev,
         viewingStage: existing,
-        currentStage: existing,
-        isViewingPastStage: true,
-        isAllStagesCompleted: false,
       }));
       return;
     }
@@ -228,20 +264,18 @@ export function useHomeController(deps: UseHomeControllerDeps) {
       stageId,
       stateRef.current.currentTier,
     );
+    if (!isMountedRef.current) return;
     if (res.ok) {
       setState((prev) => ({
         ...prev,
         viewingStage: res.data,
-        currentStage: res.data,
-        isViewingPastStage: true,
-        isAllStagesCompleted: false,
       }));
     }
   }, []);
 
   useEffect(() => {
     void loadHome({ forceRefresh: true }).then(() => {
-      if (depsRef.current.initialStageId) {
+      if (isMountedRef.current && depsRef.current.initialStageId) {
         void previewPastStage(depsRef.current.initialStageId);
       }
     });
@@ -287,7 +321,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           void loadHome({ forceRefresh: true });
           break;
         case 'START_CURRENT_STAGE': {
-          const active = stateRef.current.currentStage;
+          const active = currentStageRef.current;
           if (active) handleStageClick(active);
           break;
         }
@@ -313,6 +347,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
             isLeaderboardLoading: true,
           }));
           void depsRef.current.getJourneyLeaderboardUseCase.execute(1, 20).then((res) => {
+            if (!isMountedRef.current) return;
             setState((prev) => ({
               ...prev,
               isLeaderboardLoading: false,
@@ -345,6 +380,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         case 'SEND_REGISTER_OTP':
           setState((prev) => ({ ...prev, isRegisterLoading: true, registerError: null }));
           void depsRef.current.sendOtpUseCase.execute(intent.phone).then((res) => {
+            if (!isMountedRef.current) return;
             setState((prev) => ({
               ...prev,
               isRegisterLoading: false,
@@ -358,6 +394,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           void depsRef.current.verifyOtpUseCase
             .execute(intent.phone, intent.otp)
             .then(async (verifyRes) => {
+              if (!isMountedRef.current) return;
               if (!verifyRes.ok) {
                 setState((prev) => ({
                   ...prev,
@@ -367,6 +404,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
                 return;
               }
               await depsRef.current.syncGuestProgressUseCase.execute();
+              if (!isMountedRef.current) return;
               setState((prev) => ({
                 ...prev,
                 isRegisterLoading: false,
@@ -379,79 +417,53 @@ export function useHomeController(deps: UseHomeControllerDeps) {
             });
           break;
         case 'RESET_TO_ACTIVE_STAGE':
-          setState((prev) => {
-            const nextCurrent = deriveCurrentStage(prev.stagesBuffer, null);
-            return {
-              ...prev,
-              viewingStage: null,
-              currentStage: nextCurrent,
-              isViewingPastStage: false,
-              isAllStagesCompleted: deriveAllStagesCompleted(
-                prev.isLoading,
-                prev.totalStages,
-                prev.completedStagesCount,
-                prev.hasMoreUpcoming,
-                nextCurrent,
-                null,
-              ),
-            };
-          });
+          setState((prev) => ({
+            ...prev,
+            viewingStage: null,
+          }));
           break;
         case 'PREVIEW_PAST_STAGE':
           void previewPastStage(intent.stageId);
           break;
         case 'COMPLETE_STAGE_LOCALLY': {
-          let shouldRefetch = false;
-          setState((prev) => {
-            let addedCompleted = 0;
-            let addedStars = 0;
-            const nextBuffer: readonly Stage[] = prev.stagesBuffer.map((stage): Stage => {
-              if (stage.id !== intent.stageId) return stage;
-              const prevStars = stage.userProgress?.stars ?? 0;
-              if (prevStars === 0 && intent.stars > 0) addedCompleted = 1;
-              if (intent.stars > prevStars) addedStars = intent.stars - prevStars;
-              const nowIso = new Date().toISOString();
-              return {
-                ...stage,
-                userProgress: {
-                  id: stage.userProgress?.id ?? stage.id,
-                  userId: stage.userProgress?.userId ?? 'local',
-                  stageId: stage.id,
-                  stars: Math.max(prevStars, intent.stars),
-                  bestScore: stage.userProgress?.bestScore ?? 100,
-                  repeatCount: (stage.userProgress?.repeatCount ?? 0) + 1,
-                  completedAt: nowIso,
-                  updatedAt: nowIso,
-                },
-              };
-            });
-
-            const nextCompleted = prev.completedStagesCount + addedCompleted;
-            const nextStars = prev.totalStarsEarned + addedStars;
-            const hasUncompletedInBuffer = nextBuffer.some(
-              (stage) => (stage.userProgress?.stars ?? 0) === 0,
-            );
-            if (!hasUncompletedInBuffer && prev.hasMoreUpcoming) {
-              shouldRefetch = true;
-            }
-
-            const nextCurrent = deriveCurrentStage(nextBuffer, prev.viewingStage);
+          const prev = stateRef.current;
+          let addedCompleted = 0;
+          let addedStars = 0;
+          const nowIso = new Date().toISOString();
+          const nextBuffer: readonly Stage[] = prev.stagesBuffer.map((stage): Stage => {
+            if (stage.id !== intent.stageId) return stage;
+            const prevStars = stage.userProgress?.stars ?? 0;
+            if (prevStars === 0 && intent.stars > 0) addedCompleted = 1;
+            if (intent.stars > prevStars) addedStars = intent.stars - prevStars;
             return {
-              ...prev,
-              stagesBuffer: nextBuffer,
-              completedStagesCount: nextCompleted,
-              totalStarsEarned: nextStars,
-              currentStage: nextCurrent,
-              isAllStagesCompleted: deriveAllStagesCompleted(
-                prev.isLoading,
-                prev.totalStages,
-                nextCompleted,
-                prev.hasMoreUpcoming,
-                nextCurrent,
-                prev.viewingStage,
-              ),
+              ...stage,
+              userProgress: {
+                id: stage.userProgress?.id ?? stage.id,
+                userId: stage.userProgress?.userId ?? 'local',
+                stageId: stage.id,
+                stars: Math.max(prevStars, intent.stars),
+                bestScore: stage.userProgress?.bestScore ?? 100,
+                repeatCount: (stage.userProgress?.repeatCount ?? 0) + 1,
+                completedAt: nowIso,
+                updatedAt: nowIso,
+              },
             };
           });
+
+          const nextCompleted = prev.completedStagesCount + addedCompleted;
+          const nextStars = prev.totalStarsEarned + addedStars;
+          const hasUncompletedInBuffer = nextBuffer.some(
+            (stage) => (stage.userProgress?.stars ?? 0) === 0,
+          );
+          const shouldRefetch = !hasUncompletedInBuffer && prev.hasMoreUpcoming;
+
+          setState((curr) => ({
+            ...curr,
+            stagesBuffer: nextBuffer,
+            completedStagesCount: nextCompleted,
+            totalStarsEarned: nextStars,
+          }));
+
           if (shouldRefetch) {
             void loadHome({ forceRefresh: true });
           }
@@ -461,13 +473,12 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           setState((prev) => ({ ...prev, snackbarMessage: null }));
           break;
         case 'NEXT_GUIDE_STEP':
-          setState((prev) => {
-            if (prev.guideStepIndex >= 1) {
-              depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
-              return { ...prev, showGuide: false, guideStepIndex: 0 };
-            }
-            return { ...prev, guideStepIndex: prev.guideStepIndex + 1 };
-          });
+          if (stateRef.current.guideStepIndex >= 1) {
+            depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
+            setState((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
+          } else {
+            setState((prev) => ({ ...prev, guideStepIndex: prev.guideStepIndex + 1 }));
+          }
           break;
         case 'MARK_GUIDE_COMPLETED':
           depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
@@ -478,5 +489,5 @@ export function useHomeController(deps: UseHomeControllerDeps) {
     [handleStageClick, loadHome, previewPastStage],
   );
 
-  return { uiState: state, processIntent };
+  return { uiState, processIntent };
 }

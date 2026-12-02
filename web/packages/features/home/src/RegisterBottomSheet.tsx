@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import {
   filterNumericInput,
   isValidIranianMobile,
@@ -38,6 +38,14 @@ export function RegisterBottomSheet({
   const [phoneNumber, setPhoneNumber] = useState('');
   const [otpCode, setOtpCode] = useState('');
   const [localError, setLocalError] = useState<string | null>(null);
+
+  useEffect(() => {
+    if (!visible) {
+      setPhoneNumber('');
+      setOtpCode('');
+      setLocalError(null);
+    }
+  }, [visible]);
 
   const activeError = errorMessage ?? localError;
 
