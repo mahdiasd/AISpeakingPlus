@@ -2,6 +2,25 @@ export type { ThemeMode } from './tokens/gameTokens.js';
 export { GameTokens } from './tokens/gameTokens.js';
 
 export { toFaDigits } from './utils/faDigits.js';
+export { useIsDesktop, useMediaQuery } from './hooks/useMediaQuery.js';
+
+export type { AppSnackbarProps } from './components/AppSnackbar.js';
+export { AppSnackbar } from './components/AppSnackbar.js';
+
+export type { HoverTiltSurfaceProps } from './components/HoverTiltSurface.js';
+export { HoverTiltSurface } from './components/HoverTiltSurface.js';
+
+export type { InsetInfoCardProps } from './components/InsetInfoCard.js';
+export { InsetInfoCard } from './components/InsetInfoCard.js';
+
+export type {
+  ScreenErrorStateProps,
+  ScreenLoadingStateProps,
+} from './components/ScreenStateLayout.js';
+export {
+  ScreenErrorState,
+  ScreenLoadingState,
+} from './components/ScreenStateLayout.js';
 
 export type { GameTextProps } from './components/GameText.js';
 export { GameText } from './components/GameText.js';
@@ -74,6 +93,7 @@ export {
   flashcardIconSrc,
   GemIcon,
   HistoryIcon,
+  homeDesktopBgSrc,
   LockIcon,
   PlayIcon,
   ProfileIcon,

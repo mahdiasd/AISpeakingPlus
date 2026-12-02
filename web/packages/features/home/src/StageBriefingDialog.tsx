@@ -4,94 +4,17 @@ import {
   GameButton,
   GameModal,
   GameText,
+  InsetInfoCard,
   PlayIcon,
   ScenarioIcon,
 } from '@aispeaking/ui';
 import type { Stage } from '@aispeaking/domain/models/stage';
-import type { ReactNode } from 'react';
 
 export interface StageBriefingDialogProps {
   readonly visible: boolean;
   readonly stage: Stage | null;
   readonly onDismiss: () => void;
   readonly onStartMission: (stage: Stage) => void;
-}
-
-interface AppleInsetCardProps {
-  readonly icon: ReactNode;
-  readonly iconColor: string;
-  readonly badgeBg: string;
-  readonly title: string;
-  readonly body: string;
-  readonly latinSubtext?: string | null;
-}
-
-function AppleInsetCard({
-  icon,
-  iconColor,
-  badgeBg,
-  title,
-  body,
-  latinSubtext,
-}: AppleInsetCardProps) {
-  return (
-    <div
-      style={{
-        width: '100%',
-        borderRadius: '16px',
-        background: 'var(--game-panel-raised)',
-        border: '1px solid var(--game-stroke)',
-        padding: '14px',
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        boxSizing: 'border-box',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-        <div
-          style={{
-            width: '28px',
-            height: '28px',
-            borderRadius: '8px',
-            background: badgeBg,
-            color: iconColor,
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-          }}
-        >
-          {icon}
-        </div>
-        <GameText size={13} bold color={iconColor}>
-          {title}
-        </GameText>
-      </div>
-
-      <GameText size={13} lineHeight={22} color="var(--game-text-primary)" align="justify">
-        {body}
-      </GameText>
-
-      {latinSubtext ? (
-        <div
-          dir="ltr"
-          style={{
-            width: '100%',
-            borderRadius: '8px',
-            background: 'var(--game-surface-item-bg)',
-            padding: '6px 10px',
-            boxSizing: 'border-box',
-            unicodeBidi: 'isolate',
-          }}
-        >
-          <GameText size={12} lineHeight={18} latin color="var(--game-text-secondary)">
-            {latinSubtext}
-          </GameText>
-        </div>
-      ) : null}
-    </div>
-  );
 }
 
 export function StageBriefingDialog({
@@ -110,43 +33,26 @@ export function StageBriefingDialog({
 
   return (
     <GameModal visible={visible} onDismiss={onDismiss} ariaLabel={stage.titleFa}>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '16px',
-          padding: '18px 20px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '14px' }}>
+      <div className="flex flex-col gap-4 px-5 py-[18px]">
+        <div className="flex items-center gap-3.5">
           <GameAvatar
             name={stage.characterName}
             imageUrl={stage.characterAvatarUrl}
             size={54}
             ringColor="var(--game-stroke-strong)"
           />
-          <div style={{ flex: 1, minWidth: 0, display: 'flex', flexDirection: 'column', gap: '3px' }}>
+          <div className="flex min-w-0 flex-1 flex-col gap-[3px]">
             <GameText size={18} lineHeight={26} bold maxLines={2}>
               {stage.titleFa}
             </GameText>
             <div
               dir="ltr"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                unicodeBidi: 'isolate',
-              }}
+              style={{ unicodeBidi: 'isolate' }}
+              className="inline-flex items-center gap-1.5"
             >
               <span
                 aria-hidden="true"
-                style={{
-                  width: '7px',
-                  height: '7px',
-                  borderRadius: '9999px',
-                  background: 'var(--game-blue)',
-                  flexShrink: 0,
-                }}
+                className="h-[7px] w-[7px] shrink-0 rounded-full bg-[var(--game-blue)]"
               />
               <GameText size={12} latin color="var(--game-text-secondary)" maxLines={1}>
                 {`${stage.characterName} · AI Partner`}
@@ -155,7 +61,7 @@ export function StageBriefingDialog({
           </div>
         </div>
 
-        <AppleInsetCard
+        <InsetInfoCard
           icon={<DoneIcon style={{ width: '15px', height: '15px' }} />}
           iconColor="var(--game-blue)"
           badgeBg="var(--game-support-badge-bg)"
@@ -165,7 +71,7 @@ export function StageBriefingDialog({
         />
 
         {stage.briefingFa.trim().length > 0 ? (
-          <AppleInsetCard
+          <InsetInfoCard
             icon={<ScenarioIcon style={{ width: '15px', height: '15px' }} />}
             iconColor="var(--game-sky)"
             badgeBg="rgba(56, 189, 248, 0.16)"
@@ -174,8 +80,8 @@ export function StageBriefingDialog({
           />
         ) : null}
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '10px', paddingTop: '2px' }}>
-          <div style={{ flex: 1 }}>
+        <div className="flex items-center gap-2.5 pt-0.5">
+          <div className="flex-1">
             <GameButton
               text="فعلاً نه"
               variant="glass"
@@ -185,7 +91,7 @@ export function StageBriefingDialog({
               onClick={onDismiss}
             />
           </div>
-          <div style={{ flex: 1.35 }}>
+          <div className="flex-[1.35]">
             <GameButton
               text="شروع گفتگو"
               variant="primary"

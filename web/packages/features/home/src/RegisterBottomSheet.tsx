@@ -85,17 +85,7 @@ export function RegisterBottomSheet({
 
   return (
     <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel={displayTitle}>
-      <div
-        style={{
-          width: '100%',
-          padding: '12px 22px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '14px',
-          boxSizing: 'border-box',
-        }}
-      >
+      <div className="box-border flex w-full flex-col items-center gap-3.5 px-[22px] pt-3 pb-6">
         <GameText size={19} bold align="center">
           {displayTitle}
         </GameText>
@@ -104,7 +94,7 @@ export function RegisterBottomSheet({
           {displaySubtitle}
         </GameText>
 
-        <div style={{ width: '100%' }}>
+        <div className="w-full">
           {step === 1 ? (
             <GameTextField
               label="شماره موبایل"
@@ -157,7 +147,7 @@ export function RegisterBottomSheet({
             loading={isLoading}
           />
         ) : (
-          <div style={{ width: '100%', display: 'flex', flexDirection: 'column', gap: '10px' }}>
+          <div className="flex w-full flex-col gap-2.5">
             <GameButton
               text={confirmText}
               onClick={handleVerify}

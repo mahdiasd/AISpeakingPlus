@@ -21,38 +21,39 @@ function rankBadge(rank: number): string {
   }
 }
 
+function StarCountBadge({
+  stars,
+  iconSize,
+  textSize,
+}: {
+  readonly stars: number;
+  readonly iconSize: number;
+  readonly textSize: number;
+}) {
+  return (
+    <div className="inline-flex shrink-0 items-center gap-1">
+      <span aria-hidden="true" style={{ fontSize: `${iconSize}px` }}>
+        ⭐
+      </span>
+      <GameText size={textSize} bold color="var(--game-gold)">
+        {toFaDigits(stars)}
+      </GameText>
+    </div>
+  );
+}
+
 function LeaderboardEntryRow({ entry }: { readonly entry: LeaderboardEntry }) {
   return (
-    <div
-      style={{
-        width: '100%',
-        borderRadius: '12px',
-        background: 'var(--game-panel-raised)',
-        border: '1px solid var(--game-stroke)',
-        padding: '12px 14px',
-        display: 'flex',
-        alignItems: 'center',
-        justifyContent: 'space-between',
-        boxSizing: 'border-box',
-      }}
-    >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '10px', minWidth: 0 }}>
+    <div className="box-border flex w-full items-center justify-between rounded-xl border border-[var(--game-stroke)] bg-[var(--game-panel-raised)] px-3.5 py-3">
+      <div className="flex min-w-0 items-center gap-2.5">
         <div
-          style={{
-            width: '32px',
-            height: '32px',
-            display: 'flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            flexShrink: 0,
-            fontSize: entry.rank <= 3 ? '20px' : '14px',
-            fontWeight: 700,
-            color: 'var(--game-text-secondary)',
-          }}
+          className={`flex h-8 w-8 shrink-0 items-center justify-center font-bold text-[var(--game-text-secondary)] ${
+            entry.rank <= 3 ? 'text-[20px]' : 'text-[14px]'
+          }`}
         >
           {rankBadge(entry.rank)}
         </div>
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+        <div className="flex min-w-0 flex-col gap-0.5">
           <GameText
             size={14}
             bold
@@ -67,14 +68,7 @@ function LeaderboardEntryRow({ entry }: { readonly entry: LeaderboardEntry }) {
         </div>
       </div>
 
-      <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px', flexShrink: 0 }}>
-        <span aria-hidden="true" style={{ fontSize: '14px' }}>
-          ⭐
-        </span>
-        <GameText size={15} bold color="var(--game-gold)">
-          {toFaDigits(entry.totalStars)}
-        </GameText>
-      </div>
+      <StarCountBadge stars={entry.totalStars} iconSize={14} textSize={15} />
     </div>
   );
 }
@@ -87,18 +81,8 @@ export function JourneyLeaderboardSheet({
 }: JourneyLeaderboardSheetProps) {
   return (
     <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="جدول رده‌بندی مسافران">
-      <div
-        style={{
-          width: '100%',
-          padding: '16px 20px 24px',
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '14px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
+      <div className="box-border flex w-full flex-col items-center gap-3.5 px-5 pt-4 pb-6">
+        <div className="flex flex-col items-center gap-1">
           <GameText size={20} bold align="center">
             🏆 جدول رده‌بندی مسافران
           </GameText>
@@ -108,43 +92,18 @@ export function JourneyLeaderboardSheet({
         </div>
 
         {isLoading && !leaderboard ? (
-          <div style={{ padding: '28px 0' }}>
+          <div className="py-7">
             <AppLoadingIndicator size={32} color="var(--game-gold)" />
           </div>
         ) : leaderboard ? (
           <>
             {leaderboard.currentUserRank ? (
-              <div
-                style={{
-                  width: '100%',
-                  borderRadius: '16px',
-                  background: 'var(--game-support-badge-bg)',
-                  border: '1px solid var(--game-support-badge-border)',
-                  padding: '16px',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'space-between',
-                  boxSizing: 'border-box',
-                }}
-              >
-                <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-                  <div
-                    style={{
-                      width: '36px',
-                      height: '36px',
-                      borderRadius: '9999px',
-                      background: 'var(--game-blue)',
-                      color: '#FFFFFF',
-                      display: 'flex',
-                      alignItems: 'center',
-                      justifyContent: 'center',
-                      fontWeight: 700,
-                      fontSize: '14px',
-                    }}
-                  >
+              <div className="box-border flex w-full items-center justify-between rounded-2xl border border-[var(--game-support-badge-border)] bg-[var(--game-support-badge-bg)] p-4">
+                <div className="flex items-center gap-3">
+                  <div className="flex h-9 w-9 items-center justify-center rounded-full bg-[var(--game-blue)] text-[14px] font-bold text-white">
                     {`#${toFaDigits(leaderboard.currentUserRank.rank)}`}
                   </div>
-                  <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
+                  <div className="flex flex-col gap-0.5">
                     <GameText size={15} bold>
                       رتبه تو
                     </GameText>
@@ -154,28 +113,15 @@ export function JourneyLeaderboardSheet({
                   </div>
                 </div>
 
-                <div style={{ display: 'inline-flex', alignItems: 'center', gap: '4px' }}>
-                  <span aria-hidden="true" style={{ fontSize: '16px' }}>
-                    ⭐
-                  </span>
-                  <GameText size={18} bold color="var(--game-gold)">
-                    {toFaDigits(leaderboard.currentUserRank.totalStars)}
-                  </GameText>
-                </div>
+                <StarCountBadge
+                  stars={leaderboard.currentUserRank.totalStars}
+                  iconSize={16}
+                  textSize={18}
+                />
               </div>
             ) : null}
 
-            <div
-              style={{
-                width: '100%',
-                maxHeight: '360px',
-                overflowY: 'auto',
-                overscrollBehavior: 'contain',
-                display: 'flex',
-                flexDirection: 'column',
-                gap: '8px',
-              }}
-            >
+            <div className="flex max-h-[360px] w-full flex-col gap-2 overflow-y-auto overscroll-contain">
               {leaderboard.items.length === 0 ? (
                 <GameText
                   size={13}
