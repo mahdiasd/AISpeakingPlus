@@ -40,11 +40,11 @@ export function JourneyLeitnerEdgePill({ dueCount, onClick }: JourneyLeitnerEdge
           </div>
         </div>
 
-        <div className="relative flex h-[26px] w-[26px] shrink-0 items-center justify-center">
+        <div className="relative flex h-[30px] w-[30px] shrink-0 items-center justify-center">
           <img
             src={flashcardIconSrc}
             alt="جعبه لایتنر"
-            className="h-6 w-6 object-contain"
+            className="h-7 w-7 object-contain"
           />
           {dueCount > 0 ? (
             <span className="absolute -top-[3px] -left-[3px] box-border inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[#06B6D4] px-[3px] text-[9px] font-bold text-white">

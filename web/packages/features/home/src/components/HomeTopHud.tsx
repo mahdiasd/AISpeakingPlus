@@ -66,20 +66,30 @@ export function HomeTopHud({
 
       <div className="home-hud-stars">
         <HoverTiltSurface tiltDeg={10} hoverScale={1.03} glareRadius={120} borderRadius="9999px">
-          <GameStatPill
-            text={
-              isDesktop
-                ? `${toFaDigits(totalStarsEarned)} ستاره`
-                : toFaDigits(totalStarsEarned)
-            }
-            icon={<StarIcon style={{ width: '16px', height: '16px' }} />}
-            accent="var(--game-gold)"
-            containerColor="var(--home-hud-glass-bg)"
-            borderColor="var(--home-hud-glass-border)"
-            className="home-hud-stars-pill"
-            ariaLabel="جدول رده‌بندی"
-            onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
-          />
+          {isDesktop ? (
+            <GameStatPill
+              text={`${toFaDigits(totalStarsEarned)} ستاره`}
+              icon={<StarIcon style={{ width: '16px', height: '16px' }} />}
+              accent="var(--game-gold)"
+              containerColor="var(--home-hud-glass-bg)"
+              borderColor="var(--home-hud-glass-border)"
+              className="home-hud-stars-pill"
+              ariaLabel="جدول رده‌بندی"
+              onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
+            />
+          ) : (
+            <button
+              type="button"
+              aria-label="جدول رده‌بندی"
+              onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
+              className="home-hud-glass-btn ai-glass-surface ai-pressable ai-pressable-hover relative inline-flex h-10 w-10 cursor-pointer items-center justify-center rounded-full p-0 text-[var(--game-gold)]"
+            >
+              <StarIcon style={{ width: '19px', height: '19px' }} />
+              <span className="absolute -bottom-0.5 -left-0.5 inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-[var(--game-gold)] px-1 text-[9px] font-bold leading-none text-white shadow-sm dark:text-black">
+                {toFaDigits(totalStarsEarned)}
+              </span>
+            </button>
+          )}
         </HoverTiltSurface>
       </div>
 

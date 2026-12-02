@@ -31,29 +31,26 @@ export function AppGuideCard({
       }}
       className="box-border flex w-full min-w-[250px] max-w-[300px] flex-col gap-2.5 rounded-[20px] border border-[#0A84FF]/25 bg-white/88 px-3.5 py-3 shadow-[0_16px_40px_rgba(15,23,42,0.16),inset_0_1px_0_rgba(255,255,255,0.9)] dark:border-[#38BDF8]/30 dark:bg-[#181C24]/85 dark:shadow-[0_16px_40px_rgba(0,0,0,0.42),inset_0_1px_0_rgba(255,255,255,0.16)]"
     >
-      {/* Header Row: Icon + Title + Step Counter + Close */}
+      {/* Header Row: Step Counter (n از m) + Title + Close */}
       <div className="flex items-center gap-2">
-        <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-full bg-[var(--game-blue)]/14 text-[var(--game-blue)] dark:bg-[var(--game-sky)]/16 dark:text-[var(--game-sky)]">
-          {step.icon ?? (
-            <span className="text-[13px]" aria-hidden="true">
-              💡
-            </span>
-          )}
-        </div>
+        {totalSteps > 1 ? (
+          <span className="shrink-0 rounded-lg bg-[var(--game-blue)]/14 px-2 py-0.5 dark:bg-[var(--game-sky)]/16">
+            <GameText
+              size={10.5}
+              bold
+              color="var(--game-blue)"
+              className="dark:text-[var(--game-sky)]"
+            >
+              {`${toFaDigits(stepIndex + 1)} از ${toFaDigits(totalSteps)}`}
+            </GameText>
+          </span>
+        ) : null}
 
         <div className="min-w-0 flex-1">
           <GameText size={13.5} bold color="var(--game-text-primary)" maxLines={1}>
             {step.title}
           </GameText>
         </div>
-
-        {totalSteps > 1 ? (
-          <span className="shrink-0 rounded-lg bg-black/6 px-1.5 py-0.5 dark:bg-white/12">
-            <GameText size={10} bold color="var(--game-text-secondary)">
-              {`${toFaDigits(stepIndex + 1)} از ${toFaDigits(totalSteps)}`}
-            </GameText>
-          </span>
-        ) : null}
 
         <button
           type="button"

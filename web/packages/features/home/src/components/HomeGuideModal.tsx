@@ -1,4 +1,4 @@
-import { AppGuideHost, PlayIcon, RoadmapIcon, type GuideStep } from '@aispeaking/ui';
+import { AppGuideHost, type GuideStep } from '@aispeaking/ui';
 
 const HOME_GUIDE_STEPS: readonly GuideStep[] = [
   {
@@ -6,7 +6,6 @@ const HOME_GUIDE_STEPS: readonly GuideStep[] = [
     title: 'مرحله فعلی تو',
     description:
       'اینجا مرحله فعلی توست؛ دکمه رو بزن تا مکالمه رو شروع کنیم.',
-    icon: <PlayIcon style={{ width: '15px', height: '15px' }} />,
     alignment: 'top',
     cornerRadius: 16,
   },
@@ -15,7 +14,6 @@ const HOME_GUIDE_STEPS: readonly GuideStep[] = [
     title: 'فهرست مرحله‌ها',
     description:
       'از اینجا می‌تونی همه مرحله‌ها رو یکجا ببینی و پیشرفتت رو دنبال کنی.',
-    icon: <RoadmapIcon style={{ width: '15px', height: '15px' }} />,
     alignment: 'top',
     cornerRadius: 16,
   },
