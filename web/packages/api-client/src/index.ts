@@ -38,7 +38,14 @@ export type {
   LeaderboardItemDto,
   LeaderboardResponseDto,
 } from './dto/leaderboardDto.js';
-export type { LeitnerStatsResponseDto } from './dto/leitnerDto.js';
+export type {
+  AddFlashcardRequestDto,
+  LeitnerCardDto,
+  LeitnerStatsResponseDto,
+  ReminderTimeResponseDto,
+  ReviewCardRequestDto,
+  SetReminderTimeRequestDto,
+} from './dto/leitnerDto.js';
 
 export { mapConfigDtoToDomain } from './mappers/configMapper.js';
 export { mapAnnouncementDtoToDomain } from './mappers/announcementMapper.js';
@@ -62,7 +69,11 @@ export {
   mapJourneyLeaderboardDtoToDomain,
   mapLeaderboardEntryDtoToDomain,
 } from './mappers/leaderboardMapper.js';
-export { mapLeitnerStatsDtoToDomain } from './mappers/leitnerMapper.js';
+export {
+  mapLeitnerCardDtoToDomain,
+  mapLeitnerStatsDtoToDomain,
+  mapReminderTimeDtoToDomain,
+} from './mappers/leitnerMapper.js';
 
 export { mapHttpStatusToAppError } from './http/httpErrorMapper.js';
 export type { HttpClientOptions, PagedResponse, RequestOptions } from './http/httpClient.js';

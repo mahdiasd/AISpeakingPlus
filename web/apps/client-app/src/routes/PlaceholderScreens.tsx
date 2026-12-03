@@ -104,15 +104,6 @@ export function SubscriptionPlaceholderPage() {
   );
 }
 
-export function LeitnerPlaceholderPage() {
-  return (
-    <FeaturePlaceholder
-      title="جعبه لایتنر"
-      description="صفحه مرور فلش‌کارت‌های لایتنر در فاز بعدی تکمیل می‌شود."
-    />
-  );
-}
-
 export function ChatPlaceholderPage() {
   const { stageId } = useParams<{ stageId: string }>();
   return (

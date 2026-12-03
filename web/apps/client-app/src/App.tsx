@@ -9,6 +9,7 @@ const LoginRoute = lazy(() => import('./routes/LoginRoute.js'));
 const HomeRoute = lazy(() => import('./routes/HomeRoute.js'));
 const StageListRoute = lazy(() => import('./routes/StageListRoute.js'));
 const LeaderboardRoute = lazy(() => import('./routes/LeaderboardRoute.js'));
+const LeitnerRoute = lazy(() => import('./routes/LeitnerRoute.js'));
 
 const ProfileRoute = lazy(() => import('./routes/ProfileRoute.js'));
 const SubscriptionPlaceholderPage = lazy(() =>
@@ -19,11 +20,6 @@ const SubscriptionPlaceholderPage = lazy(() =>
 const PlacementTestPlaceholderPage = lazy(() =>
   import('./routes/PlaceholderScreens.js').then((m) => ({
     default: m.PlacementTestPlaceholderPage,
-  })),
-);
-const LeitnerPlaceholderPage = lazy(() =>
-  import('./routes/PlaceholderScreens.js').then((m) => ({
-    default: m.LeitnerPlaceholderPage,
   })),
 );
 const ChatPlaceholderPage = lazy(() =>
@@ -57,7 +53,7 @@ export function App() {
           <Route path="/profile" element={<ProfileRoute />} />
           <Route path="/subscription" element={<SubscriptionPlaceholderPage />} />
           <Route path="/placement-test" element={<PlacementTestPlaceholderPage />} />
-          <Route path="/leitner" element={<LeitnerPlaceholderPage />} />
+          <Route path="/leitner" element={<LeitnerRoute />} />
           <Route path="/chat/:stageId" element={<ChatPlaceholderPage />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
