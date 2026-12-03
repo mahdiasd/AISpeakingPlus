@@ -99,7 +99,11 @@ export function LeaderboardScreen({ uiState, onIntent }: LeaderboardScreenProps)
           </GameText>
         </div>
       ) : (
-        <div className="leaderboard-body">
+        <div
+          className={`leaderboard-body${
+            showStandingBar ? ' leaderboard-body--with-standing-bar' : ''
+          }`}
+        >
           <TopThreePodium
             first={podium.first}
             second={podium.second}

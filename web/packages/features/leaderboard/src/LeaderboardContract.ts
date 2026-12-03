@@ -61,21 +61,33 @@ export function shouldShowCurrentUserStanding(
  * users are never duplicated into the `rest` list.
  */
 export function selectPodiumEntries(items: readonly LeaderboardEntry[]): PodiumSelection {
-  const byRank = (rank: number): LeaderboardEntry | null =>
-    items.find((entry) => entry.rank === rank) ?? null;
+  const usedUserIds = new Set<string>();
 
-  const first = byRank(1) ?? items[0] ?? null;
-  const second = byRank(2) ?? items[1] ?? null;
-  const third = byRank(3) ?? items[2] ?? null;
+  const claim = (candidate: LeaderboardEntry | null): LeaderboardEntry | null => {
+    if (candidate === null || usedUserIds.has(candidate.userId)) return null;
+    usedUserIds.add(candidate.userId);
+    return candidate;
+  };
 
-  const podiumUserIds = new Set(
-    [first, second, third]
-      .filter((entry): entry is LeaderboardEntry => entry !== null)
-      .map((entry) => entry.userId),
-  );
+  // Each podium slot prefers the entry whose explicit rank matches it, so a learner
+  // keeps their real rank (rank 2 → Silver, rank 3 → Bronze) and can never occupy
+  // two slots when e.g. `items` has no rank-1 entry.
+  let first = claim(items.find((entry) => entry.rank === 1) ?? null);
+  let second = claim(items.find((entry) => entry.rank === 2) ?? null);
+  let third = claim(items.find((entry) => entry.rank === 3) ?? null);
+
+  // Tolerate non-contiguous rank values by filling any still-empty slot from the
+  // ordered list, skipping learners already claimed by another slot.
+  for (const entry of items) {
+    if (usedUserIds.has(entry.userId)) continue;
+    if (first === null) first = claim(entry);
+    else if (second === null) second = claim(entry);
+    else if (third === null) third = claim(entry);
+    else break;
+  }
 
   const rest = items.filter(
-    (entry) => entry.rank > 3 && !podiumUserIds.has(entry.userId),
+    (entry) => entry.rank > 3 && !usedUserIds.has(entry.userId),
   );
 
   return { first, second, third, rest };

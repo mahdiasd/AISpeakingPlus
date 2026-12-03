@@ -95,6 +95,7 @@
   cursor: pointer;
   outline: none;
   flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
 }
 
 .leaderboard-refresh-btn:disabled {
@@ -153,6 +154,11 @@
   display: flex;
   flex-direction: column;
   gap: 18px;
+}
+
+/* Extra bottom clearance so the fixed standing bar never covers the last rows. */
+.leaderboard-body--with-standing-bar {
+  padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
 }
 
 /* ---------------------------------------------------------------------------
@@ -519,6 +525,10 @@
   .leaderboard-body {
     padding: 8px 24px calc(32px + env(safe-area-inset-bottom, 0px));
     gap: 22px;
+  }
+
+  .leaderboard-body--with-standing-bar {
+    padding-bottom: calc(104px + env(safe-area-inset-bottom, 0px));
   }
 
   .leaderboard-podium {
