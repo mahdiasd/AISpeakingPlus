@@ -1,7 +1,7 @@
 import type { ThemeMode } from '@aispeaking/domain/models/userProfile';
 import {
   GameText,
-  GlassPanel,
+  GlassCard,
   MoonIcon,
   SunIcon,
   SystemThemeIcon,
@@ -28,7 +28,7 @@ const OPTIONS: readonly ThemeOption[] = [
 
 export function ThemeSelectionCard({ currentThemeMode, onThemeSelected }: ThemeSelectionCardProps) {
   return (
-    <GlassPanel variant="solid" borderRadius={26} style={{ padding: '18px' }}>
+    <GlassCard as="section" tone="slate" borderRadius={26} style={{ padding: '18px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <ProfileIconBadge
@@ -97,6 +97,6 @@ export function ThemeSelectionCard({ currentThemeMode, onThemeSelected }: ThemeS
           })}
         </div>
       </div>
-    </GlassPanel>
+    </GlassCard>
   );
 }

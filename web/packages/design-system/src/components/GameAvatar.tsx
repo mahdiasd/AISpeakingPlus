@@ -1,4 +1,4 @@
-import { useState, type CSSProperties } from 'react';
+import { useEffect, useState, type CSSProperties } from 'react';
 import { GameText } from './GameText.js';
 
 export interface GameAvatarProps {
@@ -28,6 +28,11 @@ export function GameAvatar({
   style,
 }: GameAvatarProps) {
   const [imgError, setImgError] = useState(false);
+
+  useEffect(() => {
+    setImgError(false);
+  }, [imageUrl]);
+
   const showImage = Boolean(imageUrl && imageUrl.trim().length > 0 && !imgError);
 
   return (

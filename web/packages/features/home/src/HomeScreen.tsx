@@ -128,7 +128,6 @@ export function HomeScreen({ uiState, onIntent }: HomeScreenProps) {
             <HomeStageCard
               currentStage={currentStage}
               totalStagesCount={totalStagesCount}
-              completedStagesCount={uiState.completedStagesCount}
               isViewingPastStage={uiState.isViewingPastStage}
               isDesktop={isDesktop}
               onIntent={onIntent}

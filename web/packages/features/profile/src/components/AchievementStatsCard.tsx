@@ -3,7 +3,7 @@ import type { DetailedUserProfile } from '@aispeaking/domain/models/userProfile'
 import {
   GameText,
   GemIcon,
-  GlassPanel,
+  GlassCard,
   ProfileIcon,
   RoadmapIcon,
   StarIcon,
@@ -56,7 +56,7 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
   const level = profile.languageLevel.trim().length > 0 ? profile.languageLevel : 'A1';
 
   return (
-    <GlassPanel variant="solid" borderRadius={26} style={{ padding: '18px' }}>
+    <GlassCard as="section" tone="gold" borderRadius={26} style={{ padding: '18px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
           <RoadmapIcon style={{ width: '18px', height: '18px' }} aria-hidden="true" />
@@ -133,6 +133,6 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
           />
         </div>
       </div>
-    </GlassPanel>
+    </GlassCard>
   );
 }

@@ -4,7 +4,7 @@ import {
   EditIcon,
   GameAvatar,
   GameText,
-  GlassPanel,
+  GlassCard,
   resolveProfileAvatarUrl,
   toFaDigits,
 } from '@aispeaking/ui';
@@ -59,7 +59,7 @@ const ltrIsolateStyle = { unicodeBidi: 'isolate', direction: 'ltr' } as const;
 
 export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: ProfileHeaderCardProps) {
   return (
-    <GlassPanel variant="solid" borderRadius={26} style={{ padding: '18px' }}>
+    <GlassCard as="section" tone="blue" borderRadius={26} style={{ padding: '18px' }}>
       <div
         style={{
           display: 'flex',
@@ -174,6 +174,6 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
           </span>
         </button>
       </div>
-    </GlassPanel>
+    </GlassCard>
   );
 }

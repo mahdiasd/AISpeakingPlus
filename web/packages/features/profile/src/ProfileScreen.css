@@ -5,12 +5,8 @@
   overflow-x: clip;
   display: flex;
   flex-direction: column;
-  background: #0f1015;
+  background: transparent;
   box-sizing: border-box;
-}
-
-[data-theme='light'] .profile-root {
-  background: #f2f4f7;
 }
 
 .profile-topbar {
@@ -22,8 +18,8 @@
   padding-bottom: 12px;
   background: linear-gradient(
     180deg,
-    rgba(15, 16, 21, 0.92) 0%,
-    rgba(15, 16, 21, 0.5) 70%,
+    rgba(13, 14, 18, 0.92) 0%,
+    rgba(13, 14, 18, 0.56) 65%,
     transparent 100%
   );
 }
@@ -31,8 +27,8 @@
 [data-theme='light'] .profile-topbar {
   background: linear-gradient(
     180deg,
-    rgba(242, 244, 247, 0.94) 0%,
-    rgba(242, 244, 247, 0.55) 70%,
+    rgba(243, 244, 247, 0.94) 0%,
+    rgba(243, 244, 247, 0.6) 65%,
     transparent 100%
   );
 }

@@ -3,11 +3,21 @@ import {
   GameText,
   HoverTiltSurface,
   ProfileIcon,
+  resolveProfileAvatarUrl,
   RubySubscriptionButton,
   StarsBadgeButton,
 } from '@aispeaking/ui';
 import type { HomeIntent } from '../HomeContract.js';
 import { JourneyLeitnerEdgePill } from './JourneyLeitnerEdgePill.js';
+
+function resolveHudAvatarSrc(raw: string | null): string | null {
+  const trimmed = raw?.trim();
+  if (!trimmed) return null;
+  if (/^(https?:\/\/|data:|\/)/i.test(trimmed)) {
+    return trimmed;
+  }
+  return resolveProfileAvatarUrl(trimmed);
+}
 
 export interface HomeTopHudProps {
   readonly isDesktop: boolean;
@@ -28,6 +38,8 @@ export function HomeTopHud({
   dueLeitnerCardsCount,
   onIntent,
 }: HomeTopHudProps) {
+  const resolvedAvatarSrc = resolveHudAvatarSrc(userAvatarUrl);
+
   return (
     <header className="home-top-hud">
       <div className="home-hud-profile">
@@ -38,8 +50,8 @@ export function HomeTopHud({
             onClick={() => onIntent({ type: 'OPEN_PROFILE' })}
             className="home-hud-glass-btn ai-glass-surface ai-pressable ai-pressable-hover inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-0 rounded-full p-0 text-[var(--game-text-primary)] md:gap-2 md:pl-2 md:pr-3.5"
           >
-            {userAvatarUrl ? (
-              <GameAvatar name="User" imageUrl={userAvatarUrl} size={isDesktop ? 28 : 38} />
+            {resolvedAvatarSrc ? (
+              <GameAvatar name="User" imageUrl={resolvedAvatarSrc} size={isDesktop ? 28 : 38} />
             ) : (
               <ProfileIcon style={{ width: '20px', height: '20px' }} />
             )}

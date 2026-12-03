@@ -336,4 +336,42 @@ describe('HomeScreen & useHomeController', () => {
     expect(getHomeExecute).toHaveBeenCalledTimes(2);
     expect(screen.getByText('ثبت‌نام با موفقیت انجام شد و مرحله ۲ باز شد!')).toBeInTheDocument();
   });
+
+  it('renders "همه مرحله‌ها" without count and resolves preset avatar keys in Top HUD', async () => {
+    const { deps } = createDeps({
+      currentTier: 'REGISTERED_FREE',
+      totalStages: 10,
+      completedStagesCount: 4,
+      totalStarsEarned: 12,
+      hasMoreUpcoming: true,
+      stages: [makeStage({ id: 'stage-2', orderIndex: 2 })],
+    });
+
+    deps.authRepository.getCurrentUser = vi.fn().mockResolvedValue({
+      id: 'u-1',
+      phoneNumber: '09152413498',
+      nickName: 'مهدی',
+      avatar: 'avatar_g3',
+      languageLevel: 'B1',
+      isGuest: false,
+      totalStars: 12,
+      score: 120,
+      completedStagesCount: 4,
+      subscription: { isSubscriber: false, remainingDays: 0, planTitleFa: null, expiresAt: null },
+    });
+
+    render(<Harness deps={deps} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('همه مرحله‌ها')).toBeInTheDocument();
+    });
+
+    expect(screen.queryByText(/همه مرحله‌ها \(/)).not.toBeInTheDocument();
+
+    await waitFor(() => {
+      const avatarImg = screen.getByAltText('User') as HTMLImageElement;
+      expect(avatarImg.getAttribute('src')).toBeTruthy();
+      expect(avatarImg.getAttribute('src')).not.toBe('avatar_g3');
+    });
+  });
 });

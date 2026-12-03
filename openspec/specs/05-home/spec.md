@@ -52,18 +52,18 @@ Home SHALL support both mobile (`< 768px`) and desktop/tablet (`>= 768px`) viewp
 - **THEN** Home renders an ambient blurred full-viewport backdrop derived from the same `backgroundUrl` (with theme-aware scrim) behind a balanced, responsive foreground layout (preserving the portrait artwork's aspect ratio and upper-center character focal point without cropping faces/heads, alongside the Top HUD, Leitner entry, and stage action card with zero horizontal overflow)
 
 ### Requirement: Symmetrical Top HUD and Floating Leitner Pill
-Home SHALL render a symmetrical top HUD (top-right profile avatar to `/profile`, center `RubySubscriptionButton` to `/subscription`, top-left gold stars pill to leaderboard) and a floating Leitner edge pill with due-count badge navigating to `/leitner`.
+Home SHALL render a symmetrical top HUD (top-right profile avatar to `/profile` resolving preset avatar keys via `resolveProfileAvatarUrl` or direct URLs when present, center `RubySubscriptionButton` to `/subscription`, top-left gold stars pill to leaderboard) and a floating Leitner edge pill with due-count badge navigating to `/leitner`.
 
 #### Scenario: Rendering Top HUD for active subscriber vs non-subscriber
 - **WHEN** `currentTier == SUBSCRIBER` with `remainingDays = 40` and `totalStarsEarned = 17`
-- **THEN** the Top HUD renders the circular `40px` profile avatar on top-right, `"۴۰ روز اشتراک"` (or `"اشتراک فعال"`) with gem icon in the center, and `"۱۷"` with star icon on top-left (opening `GET /api/v2/leaderboard/journey`)
+- **THEN** the Top HUD renders the circular `40px` profile avatar on top-right (loading the resolved avatar image when available), `"۴۰ روز اشتراک"` (or `"اشتراک فعال"`) with gem icon in the center, and `"۱۷"` with star icon on top-left (opening `GET /api/v2/leaderboard/journey`)
 
 #### Scenario: Floating Leitner edge pill auto-collapse and badge
 - **WHEN** Home renders `JourneyLeitnerEdgePill` with `dueLeitnerCardsCount = 5`
 - **THEN** it shows the flashcard icon, a cyan `"۵"` badge, and `"جعبه لایتنر"` text that auto-collapses after 2 seconds, and navigates to `/leitner` on tap
 
 ### Requirement: Bottom Glass Stage Card and Lock-Status CTA Handling
-Home SHALL display a frosted `GlassPanel` card showing `"مرحله X از Y"` (`orderIndex` / `totalStages`), LTR-isolated `characterName`, `titleFa`, a lock-status-driven primary CTA button, and a secondary glass button (`"همه مرحله‌ها (N تا کامل شده)"` using `completedStagesCount`, or `"همه مرحله‌ها و پیشرفت"`) that navigates to StageList (`/stages`).
+Home SHALL display a frosted `GlassPanel` card showing `"مرحله X از Y"` (`orderIndex` / `totalStages`), LTR-isolated `characterName`, `titleFa`, a lock-status-driven primary CTA button, and a secondary glass button (`"همه مرحله‌ها"`, without a completed count suffix) that navigates to StageList (`/stages`).
 
 #### Scenario: Primary CTA behavior for UNLOCKED stage and briefing dialog
 - **WHEN** the user taps `"شروع مرحله"` (or `"تکرار مرحله"`) on an `UNLOCKED` stage
@@ -74,7 +74,7 @@ Home SHALL display a frosted `GlassPanel` card showing `"مرحله X از Y"` (
 - **THEN** `LOCKED_REGISTRATION` (`"ورود و باز کردن مرحله"`) opens `RegisterBottomSheet`, `LOCKED_SUBSCRIPTION` (`"باز کردن با اشتراک"`) navigates to `/subscription`, and `LOCKED_PREVIOUS_STAGE` (`"اول مرحله قبل رو تموم کن"`) shows a 3.5-second toast `"برای باز شدن این مرحله، مرحله قبل را تکمیل کنید."`
 
 #### Scenario: Navigating from Home to StageList
-- **WHEN** the user taps `"همه مرحله‌ها (۱۳ تا کامل شده)"` on the bottom card
+- **WHEN** the user taps `"همه مرحله‌ها"` on the bottom card
 - **THEN** Home navigates to `/stages`
 
 ### Requirement: In-Place Guest Registration Sheet and Progress Synchronization

@@ -4,6 +4,7 @@ import {
   GameButton,
   GameText,
   GlassPanel,
+  NoiseBg,
   SignOutIcon,
   SupportDialog,
 } from '@aispeaking/ui';
@@ -63,6 +64,7 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
 
   return (
     <main dir="rtl" className="profile-root">
+      <NoiseBg />
       <header className="profile-topbar">
         <div className="profile-topbar-inner">
           <div className="profile-topbar-start">

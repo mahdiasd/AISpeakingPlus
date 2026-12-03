@@ -34,3 +34,10 @@ The system SHALL persist selected `ThemeMode` (Light, Dark, System) via `ThemeRe
 #### Scenario: Signing out of the account
 - **WHEN** a user confirms sign-out in `SignOutConfirmDialog`
 - **THEN** the client logs `EVENT_LOGOUT`, executes `authRepository.logout()`, and invokes the post-logout navigation callback
+
+### Requirement: Grain Backdrop and Frosted GlassCard Presentation on Web
+The web `ProfileScreen` SHALL render over the shared theme-aware grain backdrop (`NoiseBg`) used by StageList (transparent root background in both light and dark themes) and SHALL render all profile section cards (`ProfileHeaderCard`, `GuestBannerCard`, `SubscriptionCard`, `AchievementStatsCard`, `PlacementTestCard`, `ThemeSelectionCard`, `StoryVideoCard`, `SupportCard`) using the frosted `GlassCard` system with tone-based accents.
+
+#### Scenario: Rendering Profile cards over NoiseBg
+- **WHEN** a user opens `/profile` in light or dark theme
+- **THEN** `ProfileScreen` renders `<NoiseBg />` behind the scrollable body and displays each profile card inside a translucent `GlassCard` with top specular hairline and tone-appropriate accent glow

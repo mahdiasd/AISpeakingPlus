@@ -46,7 +46,6 @@ function getStageCtaConfig(stage: Stage, isReplay: boolean) {
 export interface HomeStageCardProps {
   readonly currentStage: Stage;
   readonly totalStagesCount: number;
-  readonly completedStagesCount: number;
   readonly isViewingPastStage: boolean;
   readonly isDesktop: boolean;
   readonly onIntent: (intent: HomeIntent) => void;
@@ -55,7 +54,6 @@ export interface HomeStageCardProps {
 export function HomeStageCard({
   currentStage,
   totalStagesCount,
-  completedStagesCount,
   isViewingPastStage,
   isDesktop,
   onIntent,
@@ -204,11 +202,7 @@ export function HomeStageCard({
             </div>
             <div data-guide-target="journey_stages_list" className="min-w-0 flex-1">
               <GameButton
-                text={
-                  completedStagesCount > 0
-                    ? `همه مرحله‌ها (${toFaDigits(completedStagesCount)})`
-                    : 'همه مرحله‌ها'
-                }
+                text="همه مرحله‌ها"
                 variant="glass"
                 height={46}
                 textSize={13}
