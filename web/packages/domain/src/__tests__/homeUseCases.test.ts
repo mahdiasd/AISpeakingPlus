@@ -208,6 +208,15 @@ describe('Home UseCases', () => {
       getDueCardsSummary: vi.fn(async () =>
         okResult({ totalCards: 20, dueCards: 5, boxCounts: { 1: 5 } }),
       ),
+      getStats: vi.fn(async () =>
+        okResult({ totalCards: 20, dueCards: 5, boxCounts: { 1: 5 } }),
+      ),
+      getCards: vi.fn(async () => okResult([])),
+      addCard: vi.fn(),
+      deleteCard: vi.fn(),
+      reviewCard: vi.fn(),
+      getReminderTime: vi.fn(),
+      setReminderTime: vi.fn(),
     };
 
     const subStatus = await new CheckSubscriptionStatusUseCase(subRepo).execute();

@@ -26,20 +26,27 @@ import { notifyThemeChange } from '../theme/useThemeMode.js';
 import {
   CheckAuthStatusUseCase,
   CheckSubscriptionStatusUseCase,
+  AddLeitnerCardUseCase,
+  DeleteLeitnerCardUseCase,
   GetActiveAnnouncementUseCase,
   GetAppConfigUseCase,
   GetCurrentAccessTierUseCase,
   GetDueCardsCountUseCase,
   GetHomeStagesUseCase,
   GetJourneyLeaderboardUseCase,
+  GetLeitnerCardsUseCase,
+  GetLeitnerReminderUseCase,
+  GetLeitnerStatsUseCase,
   GetStageDetailUseCase,
   GetStagesPageUseCase,
   GetThemeModeUseCase,
   GetUserProfileUseCase,
   HasSeenIntroVideoUseCase,
   LogoutUseCase,
+  ReviewLeitnerCardUseCase,
   SendOtpUseCase,
   SetHasSeenIntroVideoUseCase,
+  SetLeitnerReminderUseCase,
   SetThemeModeUseCase,
   SuppressAnnouncementUseCase,
   SyncGuestProgressUseCase,
@@ -83,6 +90,13 @@ export interface AppContainer {
   readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
   readonly getJourneyLeaderboardUseCase: GetJourneyLeaderboardUseCase;
   readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
+  readonly getLeitnerStatsUseCase: GetLeitnerStatsUseCase;
+  readonly getLeitnerCardsUseCase: GetLeitnerCardsUseCase;
+  readonly addLeitnerCardUseCase: AddLeitnerCardUseCase;
+  readonly deleteLeitnerCardUseCase: DeleteLeitnerCardUseCase;
+  readonly reviewLeitnerCardUseCase: ReviewLeitnerCardUseCase;
+  readonly getLeitnerReminderUseCase: GetLeitnerReminderUseCase;
+  readonly setLeitnerReminderUseCase: SetLeitnerReminderUseCase;
   readonly getUserProfileUseCase: GetUserProfileUseCase;
   readonly updateUserProfileUseCase: UpdateUserProfileUseCase;
   readonly getThemeModeUseCase: GetThemeModeUseCase;
@@ -152,6 +166,13 @@ export function createAppContainer(): AppContainer {
     checkSubscriptionStatusUseCase: new CheckSubscriptionStatusUseCase(subscriptionRepository),
     getJourneyLeaderboardUseCase: new GetJourneyLeaderboardUseCase(leaderboardRepository),
     getDueCardsCountUseCase: new GetDueCardsCountUseCase(leitnerRepository),
+    getLeitnerStatsUseCase: new GetLeitnerStatsUseCase(leitnerRepository),
+    getLeitnerCardsUseCase: new GetLeitnerCardsUseCase(leitnerRepository),
+    addLeitnerCardUseCase: new AddLeitnerCardUseCase(leitnerRepository),
+    deleteLeitnerCardUseCase: new DeleteLeitnerCardUseCase(leitnerRepository),
+    reviewLeitnerCardUseCase: new ReviewLeitnerCardUseCase(leitnerRepository),
+    getLeitnerReminderUseCase: new GetLeitnerReminderUseCase(leitnerRepository),
+    setLeitnerReminderUseCase: new SetLeitnerReminderUseCase(leitnerRepository),
     getUserProfileUseCase: new GetUserProfileUseCase(userProfileRepository),
     updateUserProfileUseCase: new UpdateUserProfileUseCase(userProfileRepository),
     getThemeModeUseCase: new GetThemeModeUseCase(themeRepository),

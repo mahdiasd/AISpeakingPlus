@@ -42,7 +42,24 @@ export type {
   JourneyLeaderboard,
   LeaderboardEntry,
 } from './models/leaderboard.js';
-export type { LeitnerDueSummary } from './models/leitner.js';
+export type { LeitnerDueSummary, LeitnerStats } from './models/leitner.js';
+export type {
+  AddLeitnerCardInput,
+  LeitnerBox,
+  LeitnerCard,
+  LeitnerCardsQuery,
+  LeitnerReminder,
+  SetLeitnerReminderInput,
+} from './models/leitner.js';
+export {
+  formatLeitnerTime,
+  isLeitnerCardDue,
+  LEITNER_BOX_INTERVALS,
+  LEITNER_BOX_MAX,
+  LEITNER_BOX_MIN,
+  parseLeitnerTime,
+  resolveLeitnerBox,
+} from './models/leitner.js';
 
 export type { AuthRepository } from './repositories/authRepository.js';
 export type { ConfigRepository } from './repositories/configRepository.js';
@@ -83,7 +100,20 @@ export {
   GetCurrentAccessTierUseCase,
 } from './usecases/subscriptionUseCases.js';
 export { GetJourneyLeaderboardUseCase } from './usecases/leaderboardUseCases.js';
-export { GetDueCardsCountUseCase } from './usecases/leitnerUseCases.js';
+export {
+  AddLeitnerCardUseCase,
+  DeleteLeitnerCardUseCase,
+  GetDueCardsCountUseCase,
+  GetLeitnerCardsUseCase,
+  GetLeitnerReminderUseCase,
+  GetLeitnerStatsUseCase,
+  isLatinLeitnerWord,
+  LEITNER_MEANING_VALIDATION_MESSAGE,
+  LEITNER_WORD_MAX_LENGTH,
+  LEITNER_WORD_VALIDATION_MESSAGE,
+  ReviewLeitnerCardUseCase,
+  SetLeitnerReminderUseCase,
+} from './usecases/leitnerUseCases.js';
 export {
   GetThemeModeUseCase,
   GetUserProfileUseCase,
