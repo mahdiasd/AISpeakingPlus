@@ -11,6 +11,10 @@ export {
   type ProfileHeaderCardProps,
 } from './components/ProfileHeaderCard.js';
 export { GuestBannerCard, type GuestBannerCardProps } from './components/GuestBannerCard.js';
+export {
+  ProfileIconBadge,
+  type ProfileIconBadgeProps,
+} from './components/ProfileIconBadge.js';
 export { SubscriptionCard, type SubscriptionCardProps } from './components/SubscriptionCard.js';
 export {
   AchievementStatsCard,

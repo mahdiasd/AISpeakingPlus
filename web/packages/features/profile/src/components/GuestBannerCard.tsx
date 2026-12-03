@@ -1,4 +1,5 @@
 import { GameButton, GameText, GlassCard } from '@aispeaking/ui';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface GuestBannerCardProps {
   readonly onLoginClick: () => void;
@@ -16,22 +17,14 @@ export function GuestBannerCard({ onLoginClick }: GuestBannerCardProps) {
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-          <span
-            aria-hidden="true"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '38px',
-              height: '38px',
-              borderRadius: '10px',
-              background: 'color-mix(in srgb, var(--game-violet) 18%, transparent)',
-              border: '1px solid color-mix(in srgb, var(--game-violet) 40%, transparent)',
-              color: 'var(--game-violet)',
-            }}
+          <ProfileIconBadge
+            accent="var(--game-violet)"
+            radius={10}
+            backgroundMix={18}
+            borderMix={40}
           >
             ★
-          </span>
+          </ProfileIconBadge>
           <GameText size={15} bold>
             ذخیره همیشگی پیشرفت و مراحل
           </GameText>

@@ -1,4 +1,5 @@
 import { GameText, GlassCard, SupportIcon } from '@aispeaking/ui';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface SupportCardProps {
   readonly onClick: () => void;
@@ -15,23 +16,15 @@ export function SupportCard({ onClick }: SupportCardProps) {
           padding: '18px',
         }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '44px',
-            height: '44px',
-            borderRadius: '14px',
-            background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
-            border: '1px solid color-mix(in srgb, var(--game-blue) 28%, transparent)',
-            color: 'var(--game-blue)',
-            flexShrink: 0,
-          }}
+        <ProfileIconBadge
+          accent="var(--game-blue)"
+          size={44}
+          radius={14}
+          backgroundMix={14}
+          borderMix={28}
         >
           <SupportIcon style={{ width: '24px', height: '24px' }} />
-        </span>
+        </ProfileIconBadge>
 
         <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
           <GameText size={15} bold>

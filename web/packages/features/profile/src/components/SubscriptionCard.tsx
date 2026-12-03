@@ -72,8 +72,11 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
                     </span>
                   </div>
                   {expiresAt && expiresAt.trim().length > 0 ? (
-                    <GameText size={11} color="var(--game-text-secondary)" dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-                      {`اعتبار تا ${toFaDigits(expiresAt.slice(0, 10))}`}
+                    <GameText size={11} color="var(--game-text-secondary)">
+                      {'اعتبار تا '}
+                      <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                        {toFaDigits(expiresAt.slice(0, 10))}
+                      </span>
                     </GameText>
                   ) : null}
                 </>

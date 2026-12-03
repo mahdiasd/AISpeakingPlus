@@ -1,3 +1,4 @@
+import type { ReactNode } from 'react';
 import type { DetailedUserProfile } from '@aispeaking/domain/models/userProfile';
 import { GameText, GlassCard, PlacementIcon } from '@aispeaking/ui';
 
@@ -8,9 +9,17 @@ export interface PlacementTestCardProps {
 
 export function PlacementTestCard({ profile, onClick }: PlacementTestCardProps) {
   const hasLevel = profile.languageLevel.trim().length > 0;
-  const subtitle = hasLevel
-    ? `سطح ثبت‌شده: ${profile.languageLevel} • برای ارتقا دوباره آزمون بده`
-    : 'سطح تسلط زبان انگلیسیت رو در ۵ دقیقه دقیق بسنج';
+  const subtitle: ReactNode = hasLevel ? (
+    <>
+      {'سطح ثبت‌شده: '}
+      <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+        {profile.languageLevel}
+      </span>
+      {' • برای ارتقا دوباره آزمون بده'}
+    </>
+  ) : (
+    'سطح تسلط زبان انگلیسیت رو در ۵ دقیقه دقیق بسنج'
+  );
 
   return (
     <GlassCard tone="blue" interactive onClick={onClick} aria-label="آزمون تعیین سطح انگلیسی">

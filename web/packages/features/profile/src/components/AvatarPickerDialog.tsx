@@ -83,6 +83,8 @@ export function AvatarPickerDialog({
                   <img
                     src={avatar.url}
                     alt={avatar.key}
+                    loading="lazy"
+                    decoding="async"
                     style={{ width: '86%', height: '86%', objectFit: 'cover', borderRadius: '50%' }}
                   />
                 </span>

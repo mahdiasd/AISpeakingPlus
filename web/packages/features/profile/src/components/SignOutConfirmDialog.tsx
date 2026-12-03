@@ -1,4 +1,5 @@
 import { GameButton, GameModal, GameText, SignOutIcon } from '@aispeaking/ui';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface SignOutConfirmDialogProps {
   readonly visible: boolean;
@@ -18,22 +19,15 @@ export function SignOutConfirmDialog({ visible, onConfirm, onDismiss }: SignOutC
           padding: '24px',
         }}
       >
-        <span
-          aria-hidden="true"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '54px',
-            height: '54px',
-            borderRadius: '16px',
-            background: 'color-mix(in srgb, var(--game-coral) 14%, transparent)',
-            border: '1px solid color-mix(in srgb, var(--game-coral) 35%, transparent)',
-            color: 'var(--game-coral)',
-          }}
+        <ProfileIconBadge
+          accent="var(--game-coral)"
+          size={54}
+          radius={16}
+          backgroundMix={14}
+          borderMix={35}
         >
           <SignOutIcon style={{ width: '26px', height: '26px' }} />
-        </span>
+        </ProfileIconBadge>
 
         <GameText size={18} bold align="center">
           می‌خوای از حساب خارج بشی؟

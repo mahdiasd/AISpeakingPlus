@@ -7,6 +7,7 @@ import {
   SystemThemeIcon,
 } from '@aispeaking/ui';
 import type { ReactNode } from 'react';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface ThemeSelectionCardProps {
   readonly currentThemeMode: ThemeMode;
@@ -30,23 +31,15 @@ export function ThemeSelectionCard({ currentThemeMode, onThemeSelected }: ThemeS
     <GlassPanel variant="solid" borderRadius={26} style={{ padding: '18px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
-          <span
-            aria-hidden="true"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '40px',
-              height: '40px',
-              borderRadius: '13px',
-              background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
-              border: '1px solid color-mix(in srgb, var(--game-blue) 30%, transparent)',
-              color: 'var(--game-blue)',
-              flexShrink: 0,
-            }}
+          <ProfileIconBadge
+            accent="var(--game-blue)"
+            size={40}
+            radius={13}
+            backgroundMix={14}
+            borderMix={30}
           >
             <SystemThemeIcon style={{ width: '20px', height: '20px' }} />
-          </span>
+          </ProfileIconBadge>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
             <GameText size={16} bold>
               ظاهر برنامه

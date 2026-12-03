@@ -86,15 +86,6 @@ export function StagesPlaceholderPage() {
   );
 }
 
-export function ProfilePlaceholderPage() {
-  return (
-    <FeaturePlaceholder
-      title="پروفایل کاربری"
-      description="صفحه پروفایل و تنظیمات در فاز بعدی تکمیل می‌شود."
-    />
-  );
-}
-
 export function PlacementTestPlaceholderPage() {
   return (
     <FeaturePlaceholder

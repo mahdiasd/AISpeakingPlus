@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import type { CSSProperties, ReactNode } from 'react';
 import type { DetailedUserProfile } from '@aispeaking/domain/models/userProfile';
 import {
   GameText,
@@ -9,11 +9,25 @@ import {
   StarIcon,
   toFaDigits,
 } from '@aispeaking/ui';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface AchievementStatsCardProps {
   readonly profile: DetailedUserProfile;
   readonly onLevelClick: () => void;
 }
+
+/** Shared base styling for the 2×2 stat tiles (static + interactive level tile). */
+const tileBaseStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  justifyContent: 'space-between',
+  gap: '12px',
+  minHeight: '104px',
+  padding: '14px',
+  borderRadius: '20px',
+  background: 'var(--game-panel)',
+  boxSizing: 'border-box',
+};
 
 interface StatTileProps {
   readonly title: string;
@@ -24,37 +38,9 @@ interface StatTileProps {
 
 function StatTile({ title, value, icon, accent }: StatTileProps) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        justifyContent: 'space-between',
-        gap: '12px',
-        minHeight: '104px',
-        padding: '14px',
-        borderRadius: '20px',
-        background: 'var(--game-panel)',
-        border: '1px solid var(--game-stroke)',
-        boxSizing: 'border-box',
-      }}
-    >
+    <div style={{ ...tileBaseStyle, border: '1px solid var(--game-stroke)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <span
-          aria-hidden="true"
-          style={{
-            display: 'inline-flex',
-            alignItems: 'center',
-            justifyContent: 'center',
-            width: '38px',
-            height: '38px',
-            borderRadius: '12px',
-            background: `color-mix(in srgb, ${accent} 15%, transparent)`,
-            border: `1px solid color-mix(in srgb, ${accent} 32%, transparent)`,
-            color: accent,
-          }}
-        >
-          {icon}
-        </span>
+        <ProfileIconBadge accent={accent}>{icon}</ProfileIconBadge>
         <GameText size={22} bold>
           {value}
         </GameText>
@@ -105,38 +91,17 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
             onClick={onLevelClick}
             className="ai-pressable ai-pressable-hover"
             style={{
-              display: 'flex',
-              flexDirection: 'column',
-              justifyContent: 'space-between',
-              gap: '12px',
-              minHeight: '104px',
-              padding: '14px',
-              borderRadius: '20px',
-              background: 'var(--game-panel)',
+              ...tileBaseStyle,
               border: '1px solid color-mix(in srgb, var(--game-violet) 32%, transparent)',
               cursor: 'pointer',
               textAlign: 'start',
               font: 'inherit',
-              boxSizing: 'border-box',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <span
-                aria-hidden="true"
-                style={{
-                  display: 'inline-flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  width: '38px',
-                  height: '38px',
-                  borderRadius: '12px',
-                  background: 'color-mix(in srgb, var(--game-violet) 15%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--game-violet) 32%, transparent)',
-                  color: 'var(--game-violet)',
-                }}
-              >
+              <ProfileIconBadge accent="var(--game-violet)">
                 <ProfileIcon style={{ width: '20px', height: '20px' }} />
-              </span>
+              </ProfileIconBadge>
               <span
                 style={{
                   padding: '5px 9px',

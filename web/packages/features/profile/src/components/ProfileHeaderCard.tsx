@@ -1,6 +1,13 @@
 import type { DetailedUserProfile } from '@aispeaking/domain/models/userProfile';
 import { resolveProfileDisplayName } from '@aispeaking/domain/models/userProfile';
-import { EditIcon, GameText, GlassPanel, resolveProfileAvatarUrl, toFaDigits } from '@aispeaking/ui';
+import {
+  EditIcon,
+  GameAvatar,
+  GameText,
+  GlassPanel,
+  resolveProfileAvatarUrl,
+  toFaDigits,
+} from '@aispeaking/ui';
 
 export interface ProfileHeaderCardProps {
   readonly profile: DetailedUserProfile;
@@ -47,6 +54,9 @@ const pillBase = {
   lineHeight: '16px',
 } as const;
 
+/** Keeps embedded LTR tokens (CEFR codes, phone numbers) isolated inside RTL Persian copy. */
+const ltrIsolateStyle = { unicodeBidi: 'isolate', direction: 'ltr' } as const;
+
 export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: ProfileHeaderCardProps) {
   return (
     <GlassPanel variant="solid" borderRadius={26} style={{ padding: '18px' }}>
@@ -88,7 +98,7 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
                   aria-hidden="true"
                   style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--game-blue)' }}
                 />
-                <GameText size={11} color="var(--game-text-secondary)" dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                <GameText size={11} color="var(--game-text-secondary)" dir="ltr" style={ltrIsolateStyle}>
                   {toFaDigits(profile.phoneNumber)}
                 </GameText>
               </span>
@@ -121,7 +131,10 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
                 }}
               >
                 <GameText size={11} bold color="var(--game-violet)">
-                  {`سطح ${profile.languageLevel}`}
+                  {'سطح '}
+                  <span dir="ltr" style={ltrIsolateStyle}>
+                    {profile.languageLevel}
+                  </span>
                 </GameText>
               </span>
             ) : null}
@@ -135,25 +148,12 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
           style={avatarButtonStyle}
           className="ai-pressable ai-pressable-hover"
         >
-          <span
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '76px',
-              height: '76px',
-              borderRadius: '50%',
-              overflow: 'hidden',
-              background: 'var(--game-panel-raised)',
-              border: '2px solid var(--game-stroke-strong)',
-            }}
-          >
-            <img
-              src={resolveProfileAvatarUrl(profile.avatar)}
-              alt="تصویر کاربر"
-              style={{ width: '72px', height: '72px', objectFit: 'cover', display: 'block' }}
-            />
-          </span>
+          <GameAvatar
+            name={resolveProfileDisplayName(profile)}
+            imageUrl={resolveProfileAvatarUrl(profile.avatar)}
+            size={76}
+            ringColor="var(--game-stroke-strong)"
+          />
           <span
             aria-hidden="true"
             style={{
@@ -169,7 +169,9 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
               background: 'linear-gradient(180deg, var(--game-blue) 0%, var(--game-blue-deep) 100%)',
               border: '2px solid var(--game-panel-solid)',
             }}
-          />
+          >
+            <EditIcon style={{ width: '13px', height: '13px', color: '#FFFFFF' }} />
+          </span>
         </button>
       </div>
     </GlassPanel>

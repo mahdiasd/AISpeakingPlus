@@ -59,6 +59,11 @@ export function useThemeSync(): void {
     const handleThemeChange = () => apply();
     window.addEventListener(THEME_CHANGE_EVENT, handleThemeChange);
 
+    const handleStorage = (event: StorageEvent) => {
+      if (event.key === StorageKeys.THEME_MODE) apply();
+    };
+    window.addEventListener('storage', handleStorage);
+
     const mql =
       typeof window.matchMedia === 'function'
         ? window.matchMedia('(prefers-color-scheme: dark)')
@@ -70,6 +75,7 @@ export function useThemeSync(): void {
 
     return () => {
       window.removeEventListener(THEME_CHANGE_EVENT, handleThemeChange);
+      window.removeEventListener('storage', handleStorage);
       mql?.removeEventListener('change', handleSystemChange);
     };
   }, []);
