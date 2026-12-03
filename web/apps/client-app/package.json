@@ -9,6 +9,7 @@
     "@aispeaking/feature-auth": "workspace:*",
     "@aispeaking/feature-home": "workspace:*",
     "@aispeaking/feature-intro": "workspace:*",
+    "@aispeaking/feature-leaderboard": "workspace:*",
     "@aispeaking/feature-profile": "workspace:*",
     "@aispeaking/feature-splash": "workspace:*",
     "@aispeaking/feature-stage-list": "workspace:*",

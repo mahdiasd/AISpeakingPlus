@@ -1,0 +1,549 @@
+.leaderboard-root {
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------------------
+   Floating symmetrical RTL glass header (back start / title centre / refresh end)
+   --------------------------------------------------------------------------- */
+.leaderboard-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-bottom: 14px;
+  background: linear-gradient(
+    180deg,
+    rgba(13, 14, 18, 0.92) 0%,
+    rgba(13, 14, 18, 0.56) 65%,
+    transparent 100%
+  );
+  pointer-events: none;
+  box-sizing: border-box;
+}
+
+[data-theme='light'] .leaderboard-topbar {
+  background: linear-gradient(
+    180deg,
+    rgba(243, 244, 247, 0.94) 0%,
+    rgba(243, 244, 247, 0.6) 65%,
+    transparent 100%
+  );
+}
+
+.leaderboard-topbar-inner {
+  max-width: 760px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.leaderboard-topbar-start {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.leaderboard-topbar-title {
+  justify-self: center;
+  text-align: center;
+  pointer-events: auto;
+}
+
+.leaderboard-title-pill {
+  padding: 7px 18px;
+  border-radius: 9999px;
+  background: var(--ai-hud-glass-bg);
+  backdrop-filter: blur(14px) saturate(1.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  border: 1px solid var(--ai-hud-glass-border);
+  box-shadow: var(--ai-hud-glass-shadow);
+}
+
+.leaderboard-topbar-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+  pointer-events: auto;
+}
+
+.leaderboard-refresh-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 38px;
+  height: 38px;
+  padding: 0;
+  border-radius: 50%;
+  background: var(--ai-hud-glass-bg);
+  border: 1px solid var(--ai-hud-glass-border);
+  box-shadow: var(--ai-hud-glass-shadow);
+  color: var(--game-text-primary);
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.leaderboard-refresh-btn:disabled {
+  cursor: default;
+}
+
+.leaderboard-refresh-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.leaderboard-refresh-icon.is-spinning {
+  animation: leaderboard-refresh-spin 0.9s linear infinite;
+}
+
+@keyframes leaderboard-refresh-spin {
+  from {
+    transform: rotate(0deg);
+  }
+  to {
+    transform: rotate(360deg);
+  }
+}
+
+/* ---------------------------------------------------------------------------
+   Centre states (loading / error / empty)
+   --------------------------------------------------------------------------- */
+.leaderboard-center-state {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 420px;
+  margin: 0 auto;
+  padding: 32px 20px calc(40px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  box-sizing: border-box;
+}
+
+/* ---------------------------------------------------------------------------
+   Main body
+   --------------------------------------------------------------------------- */
+.leaderboard-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 760px;
+  margin: 0 auto;
+  padding: 4px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+
+/* ---------------------------------------------------------------------------
+   Top-3 tiered podium (composed LTR: Silver #2 · Gold #1 · Bronze #3)
+   --------------------------------------------------------------------------- */
+.leaderboard-podium {
+  display: flex;
+  align-items: flex-end;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  padding-top: 10px;
+  box-sizing: border-box;
+}
+
+.leaderboard-podium-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 6px;
+  flex: 1 1 0;
+  min-width: 0;
+}
+
+.leaderboard-podium-col--gold {
+  flex: 1.18 1 0;
+}
+
+.leaderboard-podium-head {
+  display: flex;
+  justify-content: center;
+}
+
+.leaderboard-podium-avatar-wrap {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.leaderboard-podium-avatar-wrap.is-current-user::after {
+  content: '';
+  position: absolute;
+  inset: -4px;
+  border-radius: 9999px;
+  border: 2px solid var(--game-sky);
+  box-shadow: 0 0 18px color-mix(in srgb, var(--game-sky) 55%, transparent);
+  pointer-events: none;
+}
+
+.leaderboard-podium-empty-avatar {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 54px;
+  height: 54px;
+  border-radius: 9999px;
+  background: rgba(148, 163, 184, 0.14);
+  border: 1.5px dashed var(--game-stroke-strong);
+  color: var(--game-text-secondary);
+  font-size: 18px;
+  font-weight: 700;
+}
+
+.leaderboard-podium-medal {
+  position: absolute;
+  top: -6px;
+  inset-inline-end: -6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 9999px;
+  background: var(--game-panel-solid);
+  border: 1px solid var(--ai-hud-glass-border);
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.24);
+  font-size: 12px;
+  line-height: 1;
+}
+
+.leaderboard-podium-name {
+  width: 100%;
+  min-width: 0;
+  display: flex;
+  justify-content: center;
+  padding: 0 2px;
+}
+
+.leaderboard-podium-name .leaderboard-name {
+  max-width: 100%;
+}
+
+.leaderboard-podium-empty-name {
+  color: var(--game-text-muted);
+  font-size: 11px;
+  font-weight: 700;
+}
+
+.leaderboard-podium-pedestal {
+  position: relative;
+  width: 100%;
+  border-radius: 10px 10px 4px 4px;
+  overflow: hidden;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  background: linear-gradient(
+    180deg,
+    rgba(51, 55, 72, 0.92) 0%,
+    rgba(35, 38, 52, 0.92) 55%,
+    rgba(22, 24, 34, 0.94) 100%
+  );
+  border: 1px solid var(--ai-hud-glass-border);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.12);
+}
+
+[data-theme='light'] .leaderboard-podium-pedestal {
+  background: linear-gradient(
+    180deg,
+    rgba(226, 232, 240, 0.95) 0%,
+    rgba(203, 213, 225, 0.95) 55%,
+    rgba(148, 163, 184, 0.95) 100%
+  );
+  border-color: rgba(15, 23, 42, 0.1);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.85);
+}
+
+.leaderboard-podium-pedestal-rim {
+  position: absolute;
+  top: 0;
+  left: 0;
+  right: 0;
+  height: 6px;
+  background: linear-gradient(180deg, rgba(255, 255, 255, 0.25), transparent);
+  pointer-events: none;
+}
+
+.leaderboard-podium-rank-number {
+  font-family: var(--font-latin);
+  font-weight: 700;
+  font-size: 40px;
+  line-height: 1;
+  color: color-mix(in srgb, var(--game-text-primary) 22%, transparent);
+}
+
+.leaderboard-podium-col--gold .leaderboard-podium-pedestal {
+  height: 128px;
+}
+
+.leaderboard-podium-col--gold .leaderboard-podium-rank-number {
+  font-size: 54px;
+  color: color-mix(in srgb, var(--game-text-primary) 26%, transparent);
+}
+
+.leaderboard-podium-col--silver .leaderboard-podium-pedestal {
+  height: 92px;
+}
+
+.leaderboard-podium-col--bronze .leaderboard-podium-pedestal {
+  height: 74px;
+}
+
+/* ---------------------------------------------------------------------------
+   Rank 4+ glass list
+   --------------------------------------------------------------------------- */
+.leaderboard-list-card {
+  padding: 0;
+}
+
+.leaderboard-list-content {
+  display: flex;
+  flex-direction: column;
+  padding: 6px 4px;
+}
+
+.leaderboard-list-empty {
+  padding: 26px 20px;
+}
+
+.leaderboard-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  transition: background 180ms var(--ease-out);
+}
+
+.leaderboard-row + .leaderboard-row {
+  border-top: 1px solid color-mix(in srgb, var(--game-stroke) 60%, transparent);
+  border-radius: 0;
+}
+
+.leaderboard-row.is-current-user {
+  background: color-mix(in srgb, var(--game-sky) 14%, transparent);
+  border-radius: 16px;
+}
+
+.leaderboard-row-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.leaderboard-row-rank {
+  width: 28px;
+  flex-shrink: 0;
+  text-align: center;
+  font-family: var(--font-latin);
+  font-size: 14px;
+  font-weight: 700;
+  color: var(--game-text-secondary);
+}
+
+.leaderboard-row.is-current-user .leaderboard-row-rank {
+  color: var(--game-sky);
+}
+
+.leaderboard-row-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.leaderboard-row-name-line {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  min-width: 0;
+}
+
+.leaderboard-row-you-badge {
+  flex-shrink: 0;
+  padding: 1px 5px;
+  border-radius: 5px;
+  font-size: 9px;
+  font-weight: 700;
+  color: var(--game-sky);
+  background: color-mix(in srgb, var(--game-sky) 22%, transparent);
+}
+
+.leaderboard-row-sub {
+  font-size: 11px;
+  color: var(--game-text-secondary);
+}
+
+/* ---------------------------------------------------------------------------
+   Shared star score capsule
+   --------------------------------------------------------------------------- */
+.leaderboard-star-pill {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  padding: 3px 9px;
+  border-radius: 12px;
+  flex-shrink: 0;
+  background: color-mix(in srgb, var(--game-violet) 16%, transparent);
+  border: 1px solid color-mix(in srgb, var(--star-pill-accent, var(--game-gold)) 42%, transparent);
+}
+
+[data-theme='light'] .leaderboard-star-pill {
+  background: color-mix(in srgb, var(--game-violet) 10%, transparent);
+}
+
+/* ---------------------------------------------------------------------------
+   Pinned bottom current-user standing bar
+   --------------------------------------------------------------------------- */
+.leaderboard-standing-bar {
+  position: fixed;
+  left: 50%;
+  bottom: calc(14px + env(safe-area-inset-bottom, 0px));
+  transform: translateX(-50%);
+  z-index: 30;
+  width: calc(100% - 32px);
+  max-width: 728px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 11px 16px;
+  border-radius: 22px;
+  background: var(--game-panel-solid);
+  backdrop-filter: blur(20px) saturate(180%);
+  -webkit-backdrop-filter: blur(20px) saturate(180%);
+  border: 1px solid color-mix(in srgb, var(--game-sky) 60%, transparent);
+  box-shadow:
+    0 16px 40px rgba(0, 0, 0, 0.34),
+    0 0 24px color-mix(in srgb, var(--game-sky) 32%, transparent);
+  box-sizing: border-box;
+}
+
+.leaderboard-standing-main {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  min-width: 0;
+  flex: 1;
+}
+
+.leaderboard-standing-rank {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  flex-shrink: 0;
+  border-radius: 9999px;
+  font-family: var(--font-latin);
+  font-size: 12px;
+  font-weight: 700;
+  color: #ffffff;
+  background: linear-gradient(135deg, var(--game-sky), var(--game-violet));
+}
+
+.leaderboard-standing-meta {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  min-width: 0;
+  flex: 1;
+}
+
+.leaderboard-standing-line {
+  display: flex;
+  align-items: baseline;
+  gap: 6px;
+  min-width: 0;
+}
+
+.leaderboard-standing-label {
+  flex-shrink: 0;
+  font-size: 11px;
+  font-weight: 700;
+  color: var(--game-sky);
+}
+
+.leaderboard-standing-line .leaderboard-name {
+  min-width: 0;
+}
+
+.leaderboard-standing-rank-text {
+  font-size: 13px;
+  font-weight: 700;
+  color: var(--game-text-primary);
+}
+
+/* ---------------------------------------------------------------------------
+   Hover affordances (fine pointers only) + reduced-motion
+   --------------------------------------------------------------------------- */
+@media (hover: hover) and (pointer: fine) {
+  .leaderboard-refresh-btn:hover:not(:disabled) {
+    background: color-mix(in srgb, var(--ai-hud-glass-bg) 70%, #ffffff 30%);
+  }
+}
+
+@media (min-width: 768px) {
+  .leaderboard-body {
+    padding: 8px 24px calc(32px + env(safe-area-inset-bottom, 0px));
+    gap: 22px;
+  }
+
+  .leaderboard-podium {
+    gap: 14px;
+  }
+
+  .leaderboard-podium-col--gold .leaderboard-podium-pedestal {
+    height: 140px;
+  }
+
+  .leaderboard-podium-col--silver .leaderboard-podium-pedestal {
+    height: 100px;
+  }
+
+  .leaderboard-row {
+    padding: 14px 18px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .leaderboard-row {
+    transition: none;
+  }
+
+  .leaderboard-refresh-icon.is-spinning {
+    animation-duration: 1.8s;
+  }
+}

@@ -8,6 +8,7 @@ const IntroRoute = lazy(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazy(() => import('./routes/LoginRoute.js'));
 const HomeRoute = lazy(() => import('./routes/HomeRoute.js'));
 const StageListRoute = lazy(() => import('./routes/StageListRoute.js'));
+const LeaderboardRoute = lazy(() => import('./routes/LeaderboardRoute.js'));
 
 const ProfileRoute = lazy(() => import('./routes/ProfileRoute.js'));
 const SubscriptionPlaceholderPage = lazy(() =>
@@ -52,6 +53,7 @@ export function App() {
           <Route path="/home" element={<HomeRoute />} />
           <Route path="/main" element={<Navigate to="/home" replace />} />
           <Route path="/stages" element={<StageListRoute />} />
+          <Route path="/leaderboard" element={<LeaderboardRoute />} />
           <Route path="/profile" element={<ProfileRoute />} />
           <Route path="/subscription" element={<SubscriptionPlaceholderPage />} />
           <Route path="/placement-test" element={<PlacementTestPlaceholderPage />} />
