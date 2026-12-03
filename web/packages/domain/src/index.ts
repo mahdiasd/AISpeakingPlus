@@ -27,6 +27,18 @@ export type {
 } from './models/stage.js';
 export type { SubscriptionStatus } from './models/subscription.js';
 export type {
+  DetailedUserProfile,
+  SubscriptionSummary,
+  ThemeMode,
+  UpdateProfileInput,
+} from './models/userProfile.js';
+export {
+  NICKNAME_MAX_LENGTH,
+  NICKNAME_MIN_LENGTH,
+  NICKNAME_VALIDATION_MESSAGE,
+  resolveProfileDisplayName,
+} from './models/userProfile.js';
+export type {
   JourneyLeaderboard,
   LeaderboardEntry,
 } from './models/leaderboard.js';
@@ -44,6 +56,8 @@ export type { SubscriptionRepository } from './repositories/subscriptionReposito
 export type { LeaderboardRepository } from './repositories/leaderboardRepository.js';
 export type { LeitnerRepository } from './repositories/leitnerRepository.js';
 export type { GuideRepository } from './repositories/guideRepository.js';
+export type { UserProfileRepository } from './repositories/userProfileRepository.js';
+export type { ThemeRepository } from './repositories/themeRepository.js';
 
 export {
   CheckAuthStatusUseCase,
@@ -70,6 +84,13 @@ export {
 } from './usecases/subscriptionUseCases.js';
 export { GetJourneyLeaderboardUseCase } from './usecases/leaderboardUseCases.js';
 export { GetDueCardsCountUseCase } from './usecases/leitnerUseCases.js';
+export {
+  GetThemeModeUseCase,
+  GetUserProfileUseCase,
+  SetThemeModeUseCase,
+  UpdateUserProfileUseCase,
+  type ThemeApplier,
+} from './usecases/profileUseCases.js';
 
 export {
   filterNumericInput,

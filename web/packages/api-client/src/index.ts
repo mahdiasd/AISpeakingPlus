@@ -30,6 +30,11 @@ export type {
 } from './dto/stageDto.js';
 export type { SubscriptionStatusResponseDto } from './dto/subscriptionDto.js';
 export type {
+  DetailedUserProfileResponseDto,
+  SubscriptionSummaryDto,
+  UpdateProfileRequestDto,
+} from './dto/userProfileDto.js';
+export type {
   LeaderboardItemDto,
   LeaderboardResponseDto,
 } from './dto/leaderboardDto.js';
@@ -50,6 +55,10 @@ export {
 } from './mappers/stageMapper.js';
 export { mapSubscriptionStatusDtoToDomain } from './mappers/subscriptionMapper.js';
 export {
+  mapDetailedUserProfileDtoToDomain,
+  mapSubscriptionSummaryDtoToDomain,
+} from './mappers/userProfileMapper.js';
+export {
   mapJourneyLeaderboardDtoToDomain,
   mapLeaderboardEntryDtoToDomain,
 } from './mappers/leaderboardMapper.js';
@@ -64,6 +73,7 @@ export { AnnouncementApi } from './api/announcementApi.js';
 export { AuthApi } from './api/authApi.js';
 export { StageApi } from './api/stageApi.js';
 export { SubscriptionApi } from './api/subscriptionApi.js';
+export { UserProfileApi } from './api/userProfileApi.js';
 export { LeaderboardApi } from './api/leaderboardApi.js';
 export { LeitnerApi } from './api/leitnerApi.js';
 
@@ -74,6 +84,8 @@ export { GuestProgressSyncAdapter } from './repositories/guestProgressSyncAdapte
 export { StageRepositoryImpl } from './repositories/stageRepositoryImpl.js';
 export { StageProgressRepositoryImpl } from './repositories/stageProgressRepositoryImpl.js';
 export { SubscriptionRepositoryImpl } from './repositories/subscriptionRepositoryImpl.js';
+export { UserProfileRepositoryImpl } from './repositories/userProfileRepositoryImpl.js';
+export { ThemeRepositoryImpl } from './repositories/themeRepositoryImpl.js';
 export { LeaderboardRepositoryImpl } from './repositories/leaderboardRepositoryImpl.js';
 export { LeitnerRepositoryImpl } from './repositories/leitnerRepositoryImpl.js';
 export { GuideRepositoryImpl } from './repositories/guideRepositoryImpl.js';

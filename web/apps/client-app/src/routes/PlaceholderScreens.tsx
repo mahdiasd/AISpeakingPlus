@@ -95,6 +95,15 @@ export function ProfilePlaceholderPage() {
   );
 }
 
+export function PlacementTestPlaceholderPage() {
+  return (
+    <FeaturePlaceholder
+      title="آزمون تعیین سطح"
+      description="صفحه آزمون تعیین سطح در فاز بعدی تکمیل می‌شود."
+    />
+  );
+}
+
 export function SubscriptionPlaceholderPage() {
   return (
     <FeaturePlaceholder

@@ -89,8 +89,21 @@ export class HttpClient {
     return okResult(result.data, result.message);
   }
 
+  async put<T, TBody = unknown>(
+    path: string,
+    body?: TBody,
+    options?: RequestOptions,
+  ): Promise<DataResult<T>> {
+    const result = await this.request<T>('PUT', path, body, false, options);
+    if (!result.ok) return result;
+    if (result.data === null) {
+      return errResult(createAppError('UNKNOWN', 'پاسخ خالی از سرور دریافت شد.'));
+    }
+    return okResult(result.data, result.message);
+  }
+
   private async request<T>(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'PUT',
     path: string,
     body: unknown,
     allowNullData: boolean,
@@ -102,7 +115,7 @@ export class HttpClient {
   }
 
   private async requestEnvelope<T>(
-    method: 'GET' | 'POST',
+    method: 'GET' | 'POST' | 'PUT',
     path: string,
     body: unknown,
     allowNullData: boolean,

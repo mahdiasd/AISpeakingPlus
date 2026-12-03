@@ -1,37 +1,76 @@
 import { useEffect } from 'react';
 import { StorageKeys } from '@aispeaking/api';
+import type { ThemeMode } from '@aispeaking/domain';
 
-function resolveTheme(): 'light' | 'dark' {
+/** Cross-component / cross-tab theme change notification event name. */
+export const THEME_CHANGE_EVENT = 'aispeaking-theme-change';
+
+function prefersDark(): boolean {
+  return typeof window !== 'undefined' && typeof window.matchMedia === 'function'
+    ? window.matchMedia('(prefers-color-scheme: dark)').matches
+    : false;
+}
+
+/** Resolves a `ThemeMode` to a concrete `light` / `dark` value (system follows the OS). */
+export function resolveTheme(mode: ThemeMode): 'light' | 'dark' {
+  if (mode === 'light' || mode === 'dark') return mode;
+  return prefersDark() ? 'dark' : 'light';
+}
+
+/** Reads the persisted theme mode from storage, defaulting to `'system'`. */
+export function readStoredThemeMode(): ThemeMode {
   try {
-    const saved = localStorage.getItem(StorageKeys.THEME_MODE);
-    if (saved === 'light' || saved === 'dark') {
+    const saved = globalThis.localStorage?.getItem(StorageKeys.THEME_MODE);
+    if (saved === 'system' || saved === 'dark' || saved === 'light') {
       return saved;
     }
   } catch {
     // ignore storage errors
   }
-
-  if (
-    typeof window !== 'undefined' &&
-    typeof window.matchMedia === 'function' &&
-    window.matchMedia('(prefers-color-scheme: dark)').matches
-  ) {
-    return 'dark';
-  }
-  return 'light';
+  return 'system';
 }
 
-export function useThemeSync() {
-  useEffect(() => {
-    const apply = () => {
-      document.documentElement.setAttribute('data-theme', resolveTheme());
-    };
+/** Applies a theme mode to `document.documentElement[data-theme]` immediately. */
+export function applyThemeMode(mode: ThemeMode): void {
+  if (typeof document === 'undefined') return;
+  document.documentElement.setAttribute('data-theme', resolveTheme(mode));
+}
 
+/**
+ * Applies the mode to the DOM and notifies every listener (other components / tabs)
+ * so the appearance updates instantly without a reload.
+ */
+export function notifyThemeChange(mode: ThemeMode): void {
+  applyThemeMode(mode);
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent<ThemeMode>(THEME_CHANGE_EVENT, { detail: mode }));
+  }
+}
+
+/**
+ * Keeps `document.documentElement[data-theme]` in sync with the persisted `ThemeMode`,
+ * the OS `prefers-color-scheme` (when mode is `system`) and in-app theme changes.
+ */
+export function useThemeSync(): void {
+  useEffect(() => {
+    const apply = () => applyThemeMode(readStoredThemeMode());
     apply();
 
-    if (typeof window.matchMedia !== 'function') return;
-    const mq = window.matchMedia('(prefers-color-scheme: dark)');
-    mq.addEventListener('change', apply);
-    return () => mq.removeEventListener('change', apply);
+    const handleThemeChange = () => apply();
+    window.addEventListener(THEME_CHANGE_EVENT, handleThemeChange);
+
+    const mql =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(prefers-color-scheme: dark)')
+        : null;
+    const handleSystemChange = () => {
+      if (readStoredThemeMode() === 'system') apply();
+    };
+    mql?.addEventListener('change', handleSystemChange);
+
+    return () => {
+      window.removeEventListener(THEME_CHANGE_EVENT, handleThemeChange);
+      mql?.removeEventListener('change', handleSystemChange);
+    };
   }, []);
 }

@@ -18,7 +18,11 @@ import {
   StorageKeys,
   SubscriptionApi,
   SubscriptionRepositoryImpl,
+  ThemeRepositoryImpl,
+  UserProfileApi,
+  UserProfileRepositoryImpl,
 } from '@aispeaking/api';
+import { notifyThemeChange } from '../theme/useThemeMode.js';
 import {
   CheckAuthStatusUseCase,
   CheckSubscriptionStatusUseCase,
@@ -30,12 +34,16 @@ import {
   GetJourneyLeaderboardUseCase,
   GetStageDetailUseCase,
   GetStagesPageUseCase,
+  GetThemeModeUseCase,
+  GetUserProfileUseCase,
   HasSeenIntroVideoUseCase,
   LogoutUseCase,
   SendOtpUseCase,
   SetHasSeenIntroVideoUseCase,
+  SetThemeModeUseCase,
   SuppressAnnouncementUseCase,
   SyncGuestProgressUseCase,
+  UpdateUserProfileUseCase,
   VerifyOtpUseCase,
   type AuthRepository,
   type GuideRepository,
@@ -44,6 +52,8 @@ import {
   type StageProgressRepository,
   type StageRepository,
   type SubscriptionRepository,
+  type ThemeRepository,
+  type UserProfileRepository,
 } from '@aispeaking/domain';
 
 export interface AppContainer {
@@ -51,6 +61,8 @@ export interface AppContainer {
   readonly stageRepository: StageRepository;
   readonly stageProgressRepository: StageProgressRepository;
   readonly subscriptionRepository: SubscriptionRepository;
+  readonly userProfileRepository: UserProfileRepository;
+  readonly themeRepository: ThemeRepository;
   readonly leaderboardRepository: LeaderboardRepository;
   readonly leitnerRepository: LeitnerRepository;
   readonly guideRepository: GuideRepository;
@@ -71,6 +83,10 @@ export interface AppContainer {
   readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
   readonly getJourneyLeaderboardUseCase: GetJourneyLeaderboardUseCase;
   readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
+  readonly getUserProfileUseCase: GetUserProfileUseCase;
+  readonly updateUserProfileUseCase: UpdateUserProfileUseCase;
+  readonly getThemeModeUseCase: GetThemeModeUseCase;
+  readonly setThemeModeUseCase: SetThemeModeUseCase;
 }
 
 export function createAppContainer(): AppContainer {
@@ -92,6 +108,7 @@ export function createAppContainer(): AppContainer {
   const subscriptionApi = new SubscriptionApi(httpClient);
   const leaderboardApi = new LeaderboardApi(httpClient);
   const leitnerApi = new LeitnerApi(httpClient);
+  const userProfileApi = new UserProfileApi(httpClient);
 
   const configRepository = new ConfigRepositoryImpl(configApi);
   const announcementRepository = new AnnouncementRepositoryImpl(announcementApi, storage);
@@ -102,12 +119,16 @@ export function createAppContainer(): AppContainer {
   const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi);
   const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi);
   const guideRepository = new GuideRepositoryImpl(storage);
+  const userProfileRepository = new UserProfileRepositoryImpl(userProfileApi, storage);
+  const themeRepository = new ThemeRepositoryImpl(storage);
 
   return {
     authRepository,
     stageRepository,
     stageProgressRepository,
     subscriptionRepository,
+    userProfileRepository,
+    themeRepository,
     leaderboardRepository,
     leitnerRepository,
     guideRepository,
@@ -131,6 +152,12 @@ export function createAppContainer(): AppContainer {
     checkSubscriptionStatusUseCase: new CheckSubscriptionStatusUseCase(subscriptionRepository),
     getJourneyLeaderboardUseCase: new GetJourneyLeaderboardUseCase(leaderboardRepository),
     getDueCardsCountUseCase: new GetDueCardsCountUseCase(leitnerRepository),
+    getUserProfileUseCase: new GetUserProfileUseCase(userProfileRepository),
+    updateUserProfileUseCase: new UpdateUserProfileUseCase(userProfileRepository),
+    getThemeModeUseCase: new GetThemeModeUseCase(themeRepository),
+    setThemeModeUseCase: new SetThemeModeUseCase(themeRepository, (mode) =>
+      notifyThemeChange(mode),
+    ),
   };
 }
 

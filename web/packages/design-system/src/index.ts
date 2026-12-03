@@ -2,6 +2,13 @@ export type { ThemeMode } from './tokens/gameTokens.js';
 export { GameTokens } from './tokens/gameTokens.js';
 
 export { toFaDigits } from './utils/faDigits.js';
+export type { ProfileAvatar } from './utils/avatars.js';
+export {
+  normalizeAvatarKey,
+  PROFILE_AVATARS,
+  resolveProfileAvatar,
+  resolveProfileAvatarUrl,
+} from './utils/avatars.js';
 export { useIsDesktop, useMediaQuery } from './hooks/useMediaQuery.js';
 
 export type { AppSnackbarProps } from './components/AppSnackbar.js';
@@ -114,15 +121,21 @@ export {
   HistoryIcon,
   homeDesktopBgSrc,
   LockIcon,
+  MoonIcon,
+  PlacementIcon,
   PlayIcon,
   ProfileIcon,
   RefreshIcon,
   RoadmapIcon,
   RubikaIcon,
   ScenarioIcon,
+  SignOutIcon,
   StarIcon,
   StarOutlineIcon,
   SupportIcon,
+  SunIcon,
+  SystemThemeIcon,
   TelegramIcon,
   UncheckedIcon,
+  VideoIcon,
 } from './icons/Icons.js';
