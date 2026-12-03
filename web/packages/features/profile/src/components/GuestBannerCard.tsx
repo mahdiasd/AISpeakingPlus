@@ -1,4 +1,4 @@
-import { GameButton, GameText, GlassCard } from '@aispeaking/ui';
+import { GameButton, GameText, GlassCard, StarIcon } from '@aispeaking/ui';
 import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface GuestBannerCardProps {
@@ -7,7 +7,7 @@ export interface GuestBannerCardProps {
 
 export function GuestBannerCard({ onLoginClick }: GuestBannerCardProps) {
   return (
-    <GlassCard tone="violet" interactive aria-label="ذخیره پیشرفت">
+    <GlassCard as="section" tone="violet" borderRadius={24} aria-label="ذخیره پیشرفت">
       <div
         style={{
           display: 'flex',
@@ -19,27 +19,28 @@ export function GuestBannerCard({ onLoginClick }: GuestBannerCardProps) {
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <ProfileIconBadge
             accent="var(--game-violet)"
-            radius={10}
-            backgroundMix={18}
-            borderMix={40}
+            size={38}
+            radius={12}
+            backgroundMix={16}
+            borderMix={34}
           >
-            ★
+            <StarIcon style={{ width: '18px', height: '18px' }} />
           </ProfileIconBadge>
           <GameText size={15} bold>
             ذخیره همیشگی پیشرفت و مراحل
           </GameText>
         </div>
 
-        <GameText size={12} lineHeight={18} color="var(--game-text-secondary)">
-          الان داری به‌عنوان مهمان تمرین می‌کنی! اگه شماره موبایلت رو ثبت کنی، تمام مراحل، ستاره‌ها و
-          امتیازاتت همیشه امن ذخیره میشن و پاک نمیشن.
+        <GameText size={13} lineHeight={20} color="var(--profile-text-secondary)">
+          الان به‌عنوان مهمان تمرین می‌کنی. با ثبت شماره موبایل، تمام مراحل، ستاره‌ها و امتیازاتت
+          همیشه ذخیره می‌ماند.
         </GameText>
 
         <div style={{ display: 'flex', justifyContent: 'flex-end' }}>
           <GameButton
             text="ورود یا ثبت‌نام رایگان"
             variant="primary"
-            height={42}
+            height={44}
             textSize={13}
             onClick={onLoginClick}
           />

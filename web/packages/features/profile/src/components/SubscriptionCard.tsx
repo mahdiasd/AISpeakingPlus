@@ -1,5 +1,6 @@
 import type { SubscriptionSummary } from '@aispeaking/domain/models/userProfile';
 import { CrownIcon, GameText, GlassCard, toFaDigits } from '@aispeaking/ui';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface SubscriptionCardProps {
   readonly subscription: SubscriptionSummary;
@@ -17,12 +18,24 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
 
   return (
     <GlassCard
-      tone={isSubscriber ? 'gold' : 'ruby'}
+      tone={isSubscriber ? 'gold' : 'slate'}
+      borderRadius={24}
       interactive
       onClick={onUpgradeClick}
       aria-label={isSubscriber ? 'مدیریت اشتراک' : 'خرید اشتراک'}
+      style={{ height: '100%' }}
     >
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', padding: '16px' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          justifyContent: 'space-between',
+          gap: '14px',
+          padding: '18px',
+          height: '100%',
+          boxSizing: 'border-box',
+        }}
+      >
         <div
           style={{
             display: 'flex',
@@ -32,24 +45,15 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
           }}
         >
           <div style={{ display: 'flex', alignItems: 'center', gap: '12px', minWidth: 0 }}>
-            <span
-              aria-hidden="true"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '42px',
-                height: '42px',
-                borderRadius: '13px',
-                background: isSubscriber
-                  ? 'color-mix(in srgb, var(--game-gold) 18%, transparent)'
-                  : 'color-mix(in srgb, var(--game-ruby) 14%, transparent)',
-                color: isSubscriber ? 'var(--game-gold)' : 'var(--game-text-secondary)',
-                flexShrink: 0,
-              }}
+            <ProfileIconBadge
+              accent={isSubscriber ? 'var(--game-gold)' : 'var(--game-blue)'}
+              size={42}
+              radius={13}
+              backgroundMix={15}
+              borderMix={30}
             >
-              <CrownIcon style={{ width: '22px', height: '22px' }} />
-            </span>
+              <CrownIcon style={{ width: '21px', height: '21px' }} />
+            </ProfileIconBadge>
 
             <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
               {isSubscriber ? (
@@ -62,7 +66,7 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
                       style={{
                         padding: '3px 8px',
                         borderRadius: '10px',
-                        background: 'color-mix(in srgb, var(--game-gold) 20%, transparent)',
+                        background: 'color-mix(in srgb, var(--game-gold) 18%, transparent)',
                         border: '1px solid color-mix(in srgb, var(--game-gold) 35%, transparent)',
                       }}
                     >
@@ -72,7 +76,7 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
                     </span>
                   </div>
                   {expiresAt && expiresAt.trim().length > 0 ? (
-                    <GameText size={11} color="var(--game-text-secondary)">
+                    <GameText size={12} color="var(--profile-text-secondary)">
                       {'اعتبار تا '}
                       <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
                         {toFaDigits(expiresAt.slice(0, 10))}
@@ -85,8 +89,8 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
                   <GameText size={15} bold>
                     طرح رایگان
                   </GameText>
-                  <GameText size={11} lineHeight={17} color="var(--game-text-secondary)">
-                    دسترسی نامحدود به تمامی مراحل، سناریوها و مکالمه هوش مصنوعی
+                  <GameText size={12} lineHeight={18} color="var(--profile-text-secondary)">
+                    دسترسی نامحدود به تمامی مراحل و مکالمه‌ها
                   </GameText>
                 </>
               )}
@@ -105,9 +109,9 @@ export function SubscriptionCard({ subscription, onUpgradeClick }: SubscriptionC
               alignItems: 'center',
               gap: '8px',
               padding: '9px 12px',
-              borderRadius: '14px',
-              background: 'color-mix(in srgb, var(--game-coral) 15%, transparent)',
-              border: '1px solid color-mix(in srgb, var(--game-coral) 30%, transparent)',
+              borderRadius: '12px',
+              background: 'color-mix(in srgb, var(--game-coral) 14%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--game-coral) 32%, transparent)',
             }}
           >
             <GameText size={12} bold color="var(--game-coral)">

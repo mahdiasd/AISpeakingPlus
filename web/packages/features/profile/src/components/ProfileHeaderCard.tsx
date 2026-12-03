@@ -24,21 +24,24 @@ const avatarButtonStyle = {
   height: '80px',
   padding: 0,
   border: 'none',
+  borderRadius: '50%',
   background: 'transparent',
   cursor: 'pointer',
   flexShrink: 0,
 };
 
-const iconButtonStyle = {
+const editNameButtonStyle = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '30px',
-  height: '30px',
-  borderRadius: '50%',
-  background: 'var(--game-panel-raised)',
-  border: '1px solid var(--game-stroke)',
-  color: 'var(--game-text-secondary)',
+  minWidth: '44px',
+  minHeight: '44px',
+  width: '44px',
+  height: '44px',
+  borderRadius: '14px',
+  background: 'var(--profile-tile-bg)',
+  border: '1px solid var(--profile-tile-border)',
+  color: 'var(--profile-text-secondary)',
   cursor: 'pointer',
   padding: 0,
   flexShrink: 0,
@@ -47,10 +50,10 @@ const iconButtonStyle = {
 const pillBase = {
   display: 'inline-flex',
   alignItems: 'center',
-  gap: '5px',
-  padding: '4px 8px',
-  borderRadius: '8px',
-  fontSize: '11px',
+  gap: '6px',
+  padding: '5px 10px',
+  borderRadius: '10px',
+  fontSize: '12px',
   lineHeight: '16px',
 } as const;
 
@@ -59,28 +62,34 @@ const ltrIsolateStyle = { unicodeBidi: 'isolate', direction: 'ltr' } as const;
 
 export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: ProfileHeaderCardProps) {
   return (
-    <GlassCard as="section" tone="blue" borderRadius={26} style={{ padding: '18px' }}>
+    <GlassCard
+      as="section"
+      tone="blue"
+      borderRadius={24}
+      style={{ padding: '20px', height: '100%' }}
+    >
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '16px',
+          height: '100%',
         }}
       >
         <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', minWidth: 0, flex: 1 }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <GameText size={19} bold maxLines={1}>
+          <div style={{ display: 'flex', alignItems: 'center', gap: '8px', minWidth: 0 }}>
+            <GameText size={20} bold maxLines={1}>
               {resolveProfileDisplayName(profile)}
             </GameText>
             <button
               type="button"
               aria-label="ویرایش نام"
               onClick={onEditNameClick}
-              style={iconButtonStyle}
-              className="ai-pressable ai-pressable-hover"
+              style={editNameButtonStyle}
+              className="profile-focusable ai-pressable ai-pressable-hover"
             >
-              <EditIcon style={{ width: '14px', height: '14px' }} />
+              <EditIcon style={{ width: '16px', height: '16px' }} aria-hidden="true" />
             </button>
           </div>
 
@@ -89,16 +98,12 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
               <span
                 style={{
                   ...pillBase,
-                  background: 'var(--game-panel-raised)',
-                  border: '1px solid var(--game-stroke)',
-                  color: 'var(--game-text-secondary)',
+                  background: 'var(--profile-tile-bg)',
+                  border: '1px solid var(--profile-tile-border)',
+                  color: 'var(--profile-text-secondary)',
                 }}
               >
-                <span
-                  aria-hidden="true"
-                  style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--game-blue)' }}
-                />
-                <GameText size={11} color="var(--game-text-secondary)" dir="ltr" style={ltrIsolateStyle}>
+                <GameText size={12} color="var(--profile-text-secondary)" dir="ltr" style={ltrIsolateStyle}>
                   {toFaDigits(profile.phoneNumber)}
                 </GameText>
               </span>
@@ -110,11 +115,7 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
                   border: '1px solid color-mix(in srgb, var(--game-gold) 35%, transparent)',
                 }}
               >
-                <span
-                  aria-hidden="true"
-                  style={{ width: '5px', height: '5px', borderRadius: '50%', background: 'var(--game-gold)' }}
-                />
-                <GameText size={11} bold color="var(--game-gold)">
+                <GameText size={12} bold color="var(--game-gold)">
                   حالت مهمان
                 </GameText>
               </span>
@@ -124,13 +125,13 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
               <span
                 style={{
                   ...pillBase,
-                  minWidth: '56px',
+                  minWidth: '58px',
                   justifyContent: 'center',
-                  background: 'color-mix(in srgb, var(--game-violet) 15%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--game-violet) 35%, transparent)',
+                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--game-blue) 32%, transparent)',
                 }}
               >
-                <GameText size={11} bold color="var(--game-violet)">
+                <GameText size={12} bold color="var(--game-blue)">
                   {'سطح '}
                   <span dir="ltr" style={ltrIsolateStyle}>
                     {profile.languageLevel}
@@ -146,7 +147,7 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
           aria-label="ویرایش تصویر پروفایل"
           onClick={onAvatarClick}
           style={avatarButtonStyle}
-          className="ai-pressable ai-pressable-hover"
+          className="profile-focusable ai-pressable ai-pressable-hover"
         >
           <GameAvatar
             name={resolveProfileDisplayName(profile)}
@@ -163,10 +164,10 @@ export function ProfileHeaderCard({ profile, onAvatarClick, onEditNameClick }: P
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '26px',
-              height: '26px',
+              width: '28px',
+              height: '28px',
               borderRadius: '50%',
-              background: 'linear-gradient(180deg, var(--game-blue) 0%, var(--game-blue-deep) 100%)',
+              background: 'var(--game-blue)',
               border: '2px solid var(--game-panel-solid)',
             }}
           >

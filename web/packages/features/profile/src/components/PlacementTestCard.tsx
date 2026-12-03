@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import type { DetailedUserProfile } from '@aispeaking/domain/models/userProfile';
 import { GameText, GlassCard, PlacementIcon } from '@aispeaking/ui';
+import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface PlacementTestCardProps {
   readonly profile: DetailedUserProfile;
@@ -22,33 +23,26 @@ export function PlacementTestCard({ profile, onClick }: PlacementTestCardProps) 
   );
 
   return (
-    <GlassCard tone="blue" interactive onClick={onClick} aria-label="آزمون تعیین سطح انگلیسی">
+    <GlassCard tone="blue" borderRadius={22} interactive onClick={onClick} aria-label="آزمون تعیین سطح انگلیسی">
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           justifyContent: 'space-between',
           gap: '14px',
-          padding: '16px',
+          padding: '16px 18px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '14px', minWidth: 0 }}>
-          <span
-            aria-hidden="true"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '46px',
-              height: '46px',
-              borderRadius: '50%',
-              background: 'linear-gradient(135deg, var(--game-sky) 0%, var(--game-violet) 100%)',
-              color: '#FFFFFF',
-              flexShrink: 0,
-            }}
+          <ProfileIconBadge
+            accent="var(--game-blue)"
+            size={44}
+            radius={14}
+            backgroundMix={16}
+            borderMix={32}
           >
-            <PlacementIcon style={{ width: '24px', height: '24px' }} />
-          </span>
+            <PlacementIcon style={{ width: '22px', height: '22px' }} />
+          </ProfileIconBadge>
 
           <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', minWidth: 0 }}>
             <div style={{ display: 'flex', alignItems: 'center', gap: '8px', flexWrap: 'wrap' }}>
@@ -58,16 +52,17 @@ export function PlacementTestCard({ profile, onClick }: PlacementTestCardProps) 
               <span
                 style={{
                   padding: '2px 8px',
-                  borderRadius: '9999px',
-                  background: 'color-mix(in srgb, var(--game-sky) 16%, transparent)',
+                  borderRadius: '8px',
+                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--game-blue) 26%, transparent)',
                 }}
               >
-                <GameText size={10} bold color="var(--game-sky)">
+                <GameText size={11} bold color="var(--game-blue)">
                   رایگان
                 </GameText>
               </span>
             </div>
-            <GameText size={12} color="var(--game-text-secondary)">
+            <GameText size={12} color="var(--profile-text-secondary)">
               {subtitle}
             </GameText>
           </div>

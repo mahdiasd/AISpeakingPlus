@@ -22,10 +22,10 @@ const tileBaseStyle: CSSProperties = {
   flexDirection: 'column',
   justifyContent: 'space-between',
   gap: '12px',
-  minHeight: '104px',
+  minHeight: '98px',
   padding: '14px',
-  borderRadius: '20px',
-  background: 'var(--game-panel)',
+  borderRadius: '18px',
+  background: 'var(--profile-tile-bg)',
   boxSizing: 'border-box',
 };
 
@@ -38,14 +38,16 @@ interface StatTileProps {
 
 function StatTile({ title, value, icon, accent }: StatTileProps) {
   return (
-    <div style={{ ...tileBaseStyle, border: '1px solid var(--game-stroke)' }}>
+    <div style={{ ...tileBaseStyle, border: '1px solid var(--profile-tile-border)' }}>
       <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <ProfileIconBadge accent={accent}>{icon}</ProfileIconBadge>
+        <ProfileIconBadge accent={accent} size={36} radius={11} backgroundMix={12} borderMix={24}>
+          {icon}
+        </ProfileIconBadge>
         <GameText size={22} bold>
           {value}
         </GameText>
       </div>
-      <GameText size={12} color="var(--game-text-secondary)">
+      <GameText size={12} color="var(--profile-text-secondary)">
         {title}
       </GameText>
     </div>
@@ -56,11 +58,11 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
   const level = profile.languageLevel.trim().length > 0 ? profile.languageLevel : 'A1';
 
   return (
-    <GlassCard as="section" tone="gold" borderRadius={26} style={{ padding: '18px' }}>
+    <GlassCard as="section" tone="slate" borderRadius={24} style={{ padding: '18px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <RoadmapIcon style={{ width: '18px', height: '18px' }} aria-hidden="true" />
-          <GameText size={16} bold>
+          <RoadmapIcon style={{ width: '18px', height: '18px', color: 'var(--game-blue)' }} aria-hidden="true" />
+          <GameText size={15} bold>
             آمار و پیشرفت یادگیری
           </GameText>
         </div>
@@ -69,54 +71,54 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: '12px',
+            gap: '10px',
           }}
         >
           <StatTile
             title="ستاره‌های دریافتی"
             value={toFaDigits(profile.totalStars)}
             accent="var(--game-gold)"
-            icon={<StarIcon style={{ width: '20px', height: '20px' }} />}
+            icon={<StarIcon style={{ width: '18px', height: '18px' }} />}
           />
           <StatTile
             title="امتیاز کل"
             value={toFaDigits(profile.score)}
             accent="var(--game-blue)"
-            icon={<GemIcon style={{ width: '20px', height: '20px' }} />}
+            icon={<GemIcon style={{ width: '18px', height: '18px' }} />}
           />
 
           <button
             type="button"
             aria-label="تغییر سطح زبان انگلیسی"
             onClick={onLevelClick}
-            className="ai-pressable ai-pressable-hover"
+            className="profile-focusable ai-pressable ai-pressable-hover"
             style={{
               ...tileBaseStyle,
-              border: '1px solid color-mix(in srgb, var(--game-violet) 32%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--game-blue) 34%, transparent)',
               cursor: 'pointer',
               textAlign: 'start',
               font: 'inherit',
             }}
           >
             <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <ProfileIconBadge accent="var(--game-violet)">
-                <ProfileIcon style={{ width: '20px', height: '20px' }} />
+              <ProfileIconBadge accent="var(--game-blue)" size={36} radius={11} backgroundMix={14} borderMix={28}>
+                <ProfileIcon style={{ width: '18px', height: '18px' }} />
               </ProfileIconBadge>
               <span
                 style={{
-                  padding: '5px 9px',
+                  padding: '4px 10px',
                   borderRadius: '10px',
-                  background: 'color-mix(in srgb, var(--game-violet) 16%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--game-violet) 32%, transparent)',
+                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
+                  border: '1px solid color-mix(in srgb, var(--game-blue) 28%, transparent)',
                 }}
               >
-                <GameText size={11} bold color="var(--game-text-secondary)">
+                <GameText size={11} bold color="var(--game-blue)">
                   تغییر
                 </GameText>
               </span>
             </div>
             <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <GameText size={12} color="var(--game-text-secondary)">
+              <GameText size={12} color="var(--profile-text-secondary)">
                 سطح زبان انگلیسی
               </GameText>
               <GameText size={19} bold latin>
@@ -128,8 +130,8 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
           <StatTile
             title="مراحل تمام‌شده"
             value={toFaDigits(profile.completedStagesCount)}
-            accent="var(--game-green)"
-            icon={<RoadmapIcon style={{ width: '20px', height: '20px' }} />}
+            accent="var(--game-blue)"
+            icon={<RoadmapIcon style={{ width: '18px', height: '18px' }} />}
           />
         </div>
       </div>

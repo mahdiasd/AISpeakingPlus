@@ -1,4 +1,8 @@
 .profile-root {
+  --profile-text-secondary: rgba(235, 235, 245, 0.74);
+  --profile-section-label: rgba(235, 235, 245, 0.68);
+  --profile-tile-bg: rgba(255, 255, 255, 0.045);
+  --profile-tile-border: rgba(255, 255, 255, 0.11);
   position: relative;
   min-height: 100dvh;
   width: 100%;
@@ -9,32 +13,33 @@
   box-sizing: border-box;
 }
 
+[data-theme='light'] .profile-root {
+  --profile-text-secondary: #4b5563;
+  --profile-section-label: #4b5563;
+  --profile-tile-bg: rgba(255, 255, 255, 0.56);
+  --profile-tile-border: rgba(15, 23, 42, 0.1);
+}
+
 .profile-topbar {
   position: sticky;
   top: 0;
   z-index: 20;
   width: 100%;
   padding-top: calc(10px + env(safe-area-inset-top, 0px));
-  padding-bottom: 12px;
-  background: linear-gradient(
-    180deg,
-    rgba(13, 14, 18, 0.92) 0%,
-    rgba(13, 14, 18, 0.56) 65%,
-    transparent 100%
-  );
+  padding-bottom: 10px;
+  background: rgba(13, 14, 18, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
 }
 
 [data-theme='light'] .profile-topbar {
-  background: linear-gradient(
-    180deg,
-    rgba(243, 244, 247, 0.94) 0%,
-    rgba(243, 244, 247, 0.6) 65%,
-    transparent 100%
-  );
+  background: rgba(243, 244, 247, 0.88);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
 }
 
 .profile-topbar-inner {
-  max-width: 680px;
+  max-width: 880px;
   width: 100%;
   margin: 0 auto;
   padding: 0 16px;
@@ -54,6 +59,11 @@
 .profile-topbar-title {
   justify-self: center;
   text-align: center;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--game-text-primary);
 }
 
 .profile-topbar-end {
@@ -67,13 +77,62 @@
   z-index: 1;
   flex: 1;
   width: 100%;
-  max-width: 680px;
+  max-width: 880px;
   margin: 0 auto;
-  padding: 6px 16px calc(28px + env(safe-area-inset-bottom, 0px));
+  padding: 8px 16px calc(32px + env(safe-area-inset-bottom, 0px));
   box-sizing: border-box;
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 24px;
+}
+
+.profile-group {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  min-width: 0;
+}
+
+.profile-section-heading {
+  margin: 0;
+  padding: 0 4px;
+  font-size: 13px;
+  font-weight: 700;
+  line-height: 20px;
+  color: var(--profile-section-label);
+}
+
+.profile-hero-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+.profile-utility-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 12px;
+}
+
+@media (min-width: 720px) {
+  .profile-body {
+    padding: 12px 24px calc(40px + env(safe-area-inset-bottom, 0px));
+    gap: 28px;
+  }
+
+  .profile-hero-grid {
+    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    align-items: stretch;
+  }
+
+  .profile-hero-grid > .profile-hero-span {
+    grid-column: 1 / -1;
+  }
+
+  .profile-utility-grid {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    align-items: stretch;
+  }
 }
 
 .profile-center-state {
@@ -92,7 +151,33 @@
   box-sizing: border-box;
 }
 
-.profile-toast {
+.profile-focusable:focus-visible {
+  outline: 2px solid var(--game-blue);
+  outline-offset: 2px;
+}
+
+.profile-signout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 18px;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--game-coral) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--game-coral) 34%, transparent);
+  color: var(--game-coral);
+  cursor: pointer;
+  font-family: inherit;
+}
+
+.profile-signout-btn:focus-visible {
+  outline: 2px solid var(--game-coral);
+  outline-offset: 2px;
+}
+
+.profile-toast-btn {
   position: fixed;
   top: calc(62px + env(safe-area-inset-top, 0px));
   left: 50%;
@@ -101,4 +186,24 @@
   max-width: 440px;
   z-index: 40;
   cursor: pointer;
+  padding: 0;
+  border: none;
+  background: transparent;
+  text-align: start;
+  font-family: inherit;
+}
+
+.profile-toast-btn:focus-visible {
+  outline: 2px solid var(--game-coral);
+  outline-offset: 3px;
+  border-radius: 18px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .profile-root *,
+  .profile-root *::before,
+  .profile-root *::after {
+    transition-duration: 0.01ms !important;
+    animation-duration: 0.01ms !important;
+  }
 }

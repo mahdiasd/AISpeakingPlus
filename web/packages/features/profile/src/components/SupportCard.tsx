@@ -7,30 +7,37 @@ export interface SupportCardProps {
 
 export function SupportCard({ onClick }: SupportCardProps) {
   return (
-    <GlassCard tone="slate" interactive onClick={onClick} aria-label="پشتیبانی و ارتباط با ما">
+    <GlassCard
+      tone="slate"
+      borderRadius={20}
+      interactive
+      onClick={onClick}
+      aria-label="پشتیبانی و ارتباط با ما"
+      style={{ height: '100%' }}
+    >
       <div
         style={{
           display: 'flex',
           alignItems: 'center',
           gap: '14px',
-          padding: '18px',
+          padding: '16px',
         }}
       >
         <ProfileIconBadge
           accent="var(--game-blue)"
-          size={44}
-          radius={14}
+          size={42}
+          radius={13}
           backgroundMix={14}
           borderMix={28}
         >
-          <SupportIcon style={{ width: '24px', height: '24px' }} />
+          <SupportIcon style={{ width: '21px', height: '21px' }} />
         </ProfileIconBadge>
 
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
           <GameText size={15} bold>
             پشتیبانی و ارتباط با ما
           </GameText>
-          <GameText size={12} color="var(--game-text-secondary)">
+          <GameText size={12} lineHeight={18} color="var(--profile-text-secondary)">
             ارتباط سریع در تلگرام و روبیکا
           </GameText>
         </div>

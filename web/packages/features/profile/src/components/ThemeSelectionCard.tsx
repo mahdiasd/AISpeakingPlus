@@ -28,23 +28,23 @@ const OPTIONS: readonly ThemeOption[] = [
 
 export function ThemeSelectionCard({ currentThemeMode, onThemeSelected }: ThemeSelectionCardProps) {
   return (
-    <GlassCard as="section" tone="slate" borderRadius={26} style={{ padding: '18px' }}>
+    <GlassCard as="section" tone="slate" borderRadius={22} style={{ padding: '18px' }}>
       <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '12px' }}>
           <ProfileIconBadge
             accent="var(--game-blue)"
             size={40}
-            radius={13}
+            radius={12}
             backgroundMix={14}
-            borderMix={30}
+            borderMix={28}
           >
             <SystemThemeIcon style={{ width: '20px', height: '20px' }} />
           </ProfileIconBadge>
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px', minWidth: 0 }}>
-            <GameText size={16} bold>
+            <GameText size={15} bold>
               ظاهر برنامه
             </GameText>
-            <GameText size={12} color="var(--game-text-secondary)">
+            <GameText size={12} color="var(--profile-text-secondary)">
               انتخاب حالت تیره، روشن یا هماهنگ با سیستم
             </GameText>
           </div>
@@ -56,11 +56,11 @@ export function ThemeSelectionCard({ currentThemeMode, onThemeSelected }: ThemeS
           style={{
             display: 'grid',
             gridTemplateColumns: 'repeat(3, minmax(0, 1fr))',
-            gap: '4px',
+            gap: '6px',
             padding: '4px',
             borderRadius: '16px',
-            background: 'var(--game-ink-soft)',
-            border: '1px solid var(--game-stroke)',
+            background: 'var(--profile-tile-bg)',
+            border: '1px solid var(--profile-tile-border)',
           }}
         >
           {OPTIONS.map((option) => {
@@ -73,22 +73,25 @@ export function ThemeSelectionCard({ currentThemeMode, onThemeSelected }: ThemeS
                 aria-checked={isSelected}
                 aria-label={option.label}
                 onClick={() => onThemeSelected(option.mode)}
-                className="ai-pressable ai-pressable-hover"
+                className="profile-focusable ai-pressable ai-pressable-hover"
                 style={{
                   display: 'inline-flex',
                   alignItems: 'center',
                   justifyContent: 'center',
                   gap: '6px',
-                  height: '44px',
+                  minHeight: '44px',
                   borderRadius: '12px',
                   border: `1px solid ${isSelected ? 'var(--game-stroke-strong)' : 'transparent'}`,
                   background: isSelected ? 'var(--game-panel-raised)' : 'transparent',
-                  color: isSelected ? 'var(--game-blue)' : 'var(--game-text-secondary)',
+                  color: isSelected ? 'var(--game-blue)' : 'var(--profile-text-secondary)',
                   cursor: 'pointer',
-                  padding: 0,
+                  padding: '0 8px',
+                  fontFamily: 'inherit',
                 }}
               >
-                {option.icon}
+                <span aria-hidden="true" style={{ display: 'inline-flex' }}>
+                  {option.icon}
+                </span>
                 <GameText size={13} bold={isSelected} color="currentColor">
                   {option.label}
                 </GameText>

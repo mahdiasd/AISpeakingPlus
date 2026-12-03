@@ -29,29 +29,15 @@ export interface ProfileScreenProps {
   readonly onIntent: (intent: ProfileIntent) => void;
 }
 
-/** Apple-style destructive sign-out button (authenticated users only). */
-function AppleSignOutButton({ onClick }: { readonly onClick: () => void }) {
+/** Destructive sign-out button (authenticated users only). */
+function SignOutActionButton({ onClick }: { readonly onClick: () => void }) {
   return (
     <button
       type="button"
       onClick={onClick}
-      className="ai-pressable ai-pressable-hover"
-      style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
-        gap: '8px',
-        width: '100%',
-        height: '52px',
-        marginTop: '4px',
-        borderRadius: '18px',
-        background: 'color-mix(in srgb, var(--game-coral) 13%, transparent)',
-        border: '1px solid color-mix(in srgb, var(--game-coral) 32%, transparent)',
-        color: 'var(--game-coral)',
-        cursor: 'pointer',
-      }}
+      className="profile-signout-btn ai-pressable ai-pressable-hover"
     >
-      <SignOutIcon style={{ width: '18px', height: '18px' }} />
+      <SignOutIcon style={{ width: '18px', height: '18px' }} aria-hidden="true" />
       <GameText size={14} bold color="var(--game-coral)">
         خروج از حساب کاربری
       </GameText>
@@ -70,67 +56,80 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
           <div className="profile-topbar-start">
             <AppBackButton onClick={() => onIntent({ type: 'BACK_CLICKED' })} />
           </div>
-          <div className="profile-topbar-title">
-            <GameText size={18} bold align="center">
-              پروفایل کاربری
-            </GameText>
-          </div>
+          <h1 className="profile-topbar-title">پروفایل کاربری</h1>
           <div className="profile-topbar-end">
-            <div style={{ width: '38px', height: '38px' }} aria-hidden="true" />
+            <div style={{ width: '44px', height: '44px' }} aria-hidden="true" />
           </div>
         </div>
       </header>
 
       {uiState.isLoading && user === null ? (
-        <div className="profile-center-state">
+        <div className="profile-center-state" role="status" aria-live="polite">
           <AppLoadingIndicator size={38} color="var(--game-blue)" />
-          <GameText size={13} color="var(--game-text-secondary)" align="center">
+          <GameText size={13} color="var(--profile-text-secondary)" align="center">
             در حال دریافت اطلاعات کاربر…
           </GameText>
         </div>
       ) : user !== null ? (
         <div className="profile-body">
-          <ProfileHeaderCard
-            profile={user}
-            onAvatarClick={() => onIntent({ type: 'AVATAR_PICKER_OPENED' })}
-            onEditNameClick={() => onIntent({ type: 'EDIT_NAME_OPENED' })}
-          />
+          <section className="profile-group" aria-label="هویت و اشتراک">
+            <div className="profile-hero-grid">
+              <ProfileHeaderCard
+                profile={user}
+                onAvatarClick={() => onIntent({ type: 'AVATAR_PICKER_OPENED' })}
+                onEditNameClick={() => onIntent({ type: 'EDIT_NAME_OPENED' })}
+              />
 
-          {user.isGuest ? (
-            <GuestBannerCard onLoginClick={() => onIntent({ type: 'LOGIN_CLICKED' })} />
-          ) : null}
+              <SubscriptionCard
+                subscription={user.subscription}
+                onUpgradeClick={() => onIntent({ type: 'UPGRADE_CLICKED' })}
+              />
 
-          <SubscriptionCard
-            subscription={user.subscription}
-            onUpgradeClick={() => onIntent({ type: 'UPGRADE_CLICKED' })}
-          />
+              {user.isGuest ? (
+                <div className="profile-hero-span">
+                  <GuestBannerCard onLoginClick={() => onIntent({ type: 'LOGIN_CLICKED' })} />
+                </div>
+              ) : null}
+            </div>
+          </section>
 
-          <AchievementStatsCard
-            profile={user}
-            onLevelClick={() => onIntent({ type: 'LEVEL_PICKER_OPENED' })}
-          />
+          <section className="profile-group" aria-labelledby="profile-progress-heading">
+            <h2 id="profile-progress-heading" className="profile-section-heading">
+              پیشرفت و سطح زبان
+            </h2>
+            <AchievementStatsCard
+              profile={user}
+              onLevelClick={() => onIntent({ type: 'LEVEL_PICKER_OPENED' })}
+            />
+            <PlacementTestCard
+              profile={user}
+              onClick={() => onIntent({ type: 'PLACEMENT_CARD_CLICKED' })}
+            />
+          </section>
 
-          <PlacementTestCard
-            profile={user}
-            onClick={() => onIntent({ type: 'PLACEMENT_CARD_CLICKED' })}
-          />
-
-          <ThemeSelectionCard
-            currentThemeMode={uiState.themeMode}
-            onThemeSelected={(mode) => onIntent({ type: 'THEME_SELECTED', mode })}
-          />
-
-          <StoryVideoCard onPlay={() => onIntent({ type: 'STORY_VIDEO_CLICKED' })} />
-
-          <SupportCard onClick={() => onIntent({ type: 'SUPPORT_CLICKED' })} />
+          <section className="profile-group" aria-labelledby="profile-settings-heading">
+            <h2 id="profile-settings-heading" className="profile-section-heading">
+              تنظیمات و پشتیبانی
+            </h2>
+            <ThemeSelectionCard
+              currentThemeMode={uiState.themeMode}
+              onThemeSelected={(mode) => onIntent({ type: 'THEME_SELECTED', mode })}
+            />
+            <div className="profile-utility-grid">
+              <StoryVideoCard onPlay={() => onIntent({ type: 'STORY_VIDEO_CLICKED' })} />
+              <SupportCard onClick={() => onIntent({ type: 'SUPPORT_CLICKED' })} />
+            </div>
+          </section>
 
           {!user.isGuest ? (
-            <AppleSignOutButton onClick={() => onIntent({ type: 'SIGN_OUT_CLICKED' })} />
+            <section className="profile-group" aria-label="مدیریت حساب">
+              <SignOutActionButton onClick={() => onIntent({ type: 'SIGN_OUT_CLICKED' })} />
+            </section>
           ) : null}
         </div>
       ) : uiState.errorMessage !== null ? (
-        <div className="profile-center-state">
-          <GameText size={14} lineHeight={22} color="var(--game-text-secondary)" align="center">
+        <div className="profile-center-state" role="alert">
+          <GameText size={14} lineHeight={22} color="var(--profile-text-secondary)" align="center">
             {uiState.errorMessage}
           </GameText>
           <GameButton
@@ -188,10 +187,12 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
       />
 
       {uiState.errorMessage !== null && user !== null ? (
-        <div
+        <button
+          type="button"
           role="status"
           aria-live="polite"
-          className="profile-toast"
+          aria-label={`بستن پیام خطا: ${uiState.errorMessage}`}
+          className="profile-toast-btn"
           onClick={() => onIntent({ type: 'DISMISS_ERROR' })}
         >
           <GlassPanel
@@ -204,7 +205,7 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
               {uiState.errorMessage}
             </GameText>
           </GlassPanel>
-        </div>
+        </button>
       ) : null}
     </main>
   );
