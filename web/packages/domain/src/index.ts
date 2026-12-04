@@ -27,6 +27,32 @@ export type {
 } from './models/stage.js';
 export type { SubscriptionStatus } from './models/subscription.js';
 export type {
+  DirectCheckoutResult,
+  PaymentResultParams,
+  PaymentResultStatus,
+  SubscriptionPlan,
+  ValidatePromoResult,
+} from './models/subscription.js';
+export {
+  calculateDiscountedPrice,
+  calculateMonthlyEquivalent,
+  DEFAULT_SELECTED_PLAN_ID,
+  DEFAULT_SUBSCRIPTION_PLANS,
+  formatTomansFa,
+  isPlanCurrentlyActive,
+  PLAN_ACCENT_EMERALD,
+  PLAN_ACCENT_PEACH,
+  PLAN_ACCENT_SKY,
+  resolveActivePlanTitle,
+  resolveDiscountPercent,
+  resolveMarketLabel,
+  resolvePaymentErrorMessage,
+  resolvePaymentResultStatus,
+  resolvePlanAccentColor,
+  resolvePlanSubtitle,
+  SUBSCRIPTION_PLAN_FEATURES,
+} from './models/subscription.js';
+export type {
   DetailedUserProfile,
   SubscriptionSummary,
   ThemeMode,
@@ -97,7 +123,10 @@ export {
 } from './usecases/stageUseCases.js';
 export {
   CheckSubscriptionStatusUseCase,
+  CreateDirectCheckoutUseCase,
   GetCurrentAccessTierUseCase,
+  GetSubscriptionPlansUseCase,
+  ValidatePromoCodeUseCase,
 } from './usecases/subscriptionUseCases.js';
 export { GetJourneyLeaderboardUseCase } from './usecases/leaderboardUseCases.js';
 export {

@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Defines the learning journey leaderboard ranked by total earned stars, including paginated retrieval from the server and display in both the standalone screen and journey map sheet.
+Defines the learning journey leaderboard ranked by total earned stars, including paginated retrieval from the server and display in a dedicated standalone screen (`/leaderboard`) with a glassmorphic design matching the Compose layout structure.
 
 ## Requirements
 
@@ -13,8 +13,8 @@ The server SHALL expose `GET /api/v2/leaderboard/journey` with optional JWT auth
 - **WHEN** the client sends `GET /api/v2/leaderboard/journey?page=1&pageSize=50`
 - **THEN** the server returns users ordered by total stars along with the current user's rank when authenticated
 
-### Requirement: Leaderboard Screen and Journey Sheet Display
-The client SHALL render the leaderboard both in `LeaderboardScreen` (via `LeaderboardViewModel`) and inside `JourneyLeaderboardSheet` on the journey map, supporting pull-to-refresh and network error feedback.
+### Requirement: Dedicated Leaderboard Screen Display
+The client SHALL navigate to and render the leaderboard in a dedicated standalone `LeaderboardScreen` (`/leaderboard`, via `LeaderboardViewModel`), following the Compose layout structure (top bar, top-3 podium, ranked list for 4+, and pinned current-user standing bar) with a glassmorphic (`GlassCard`) visual style, supporting refresh and network error feedback.
 
 #### Scenario: Loading and refreshing the leaderboard
 - **WHEN** a user opens `LeaderboardScreen` or triggers `isRefresh = true`

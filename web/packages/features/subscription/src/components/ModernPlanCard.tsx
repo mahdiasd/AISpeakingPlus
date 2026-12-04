@@ -1,0 +1,188 @@
+import type { CSSProperties } from 'react';
+import type { SubscriptionPlan } from '@aispeaking/domain';
+import {
+  calculateMonthlyEquivalent,
+  formatTomansFa,
+  resolveDiscountPercent,
+  resolvePlanAccentColor,
+  resolvePlanSubtitle,
+  SUBSCRIPTION_PLAN_FEATURES,
+} from '@aispeaking/domain';
+import {
+  CrownIcon,
+  DoneIcon,
+  GameButton,
+  GameText,
+  GlassCard,
+  toFaDigits,
+  type GlassCardTone,
+} from '@aispeaking/ui';
+import { PlanHeroIcon } from './PlanHeroIcon.js';
+
+export interface ModernPlanCardProps {
+  readonly plan: SubscriptionPlan;
+  readonly finalPriceTomans: number;
+  readonly isSelected: boolean;
+  readonly isPurchasing: boolean;
+  readonly purchaseProgressMessage: string | null;
+  readonly isCurrentActivePlan: boolean;
+  readonly remainingDays: number;
+  readonly onPurchaseClick: () => void;
+  readonly onCardClick: () => void;
+}
+
+function resolveCardTone(accentColor: string): GlassCardTone {
+  if (accentColor === '#FF7A45') return 'peach';
+  if (accentColor === '#22C55E') return 'emerald';
+  return 'sky';
+}
+
+/**
+ * Frosted `GlassCard` pricing tier matching the Compose `ModernPlanCard`: hero emblem,
+ * badge, title, subtitle, ornamental divider, discount + monthly pricing, shared feature
+ * checklist, and an active-plan badge or purchase CTA.
+ */
+export function ModernPlanCard({
+  plan,
+  finalPriceTomans,
+  isSelected,
+  isPurchasing,
+  purchaseProgressMessage,
+  isCurrentActivePlan,
+  remainingDays,
+  onPurchaseClick,
+  onCardClick,
+}: ModernPlanCardProps) {
+  const accentColor = resolvePlanAccentColor(plan);
+  const tone = resolveCardTone(accentColor);
+  const subtitle = resolvePlanSubtitle(plan);
+  const discountPercent = resolveDiscountPercent(plan, finalPriceTomans);
+  const monthlyPrice = calculateMonthlyEquivalent(plan, finalPriceTomans);
+  const originalPrice = plan.originalPriceTomans;
+  const hasDiscount = originalPrice !== null && originalPrice > finalPriceTomans;
+
+  return (
+    <div
+      className="plan-card-cell"
+      data-testid={`plan-card-${plan.id}`}
+      data-plan-selected={isSelected ? 'true' : 'false'}
+      onClick={onCardClick}
+    >
+      <GlassCard
+        tone={tone}
+        borderRadius={28}
+        interactive={false}
+        className={`plan-card${isSelected ? ' plan-card--selected' : ''}`}
+        contentClassName="plan-card-inner"
+        style={{ '--plan-accent': accentColor } as CSSProperties}
+      >
+        <div className="plan-card-hero">
+          <PlanHeroIcon accentColor={accentColor} size={44} />
+        </div>
+
+        {plan.badge ? (
+          <span className="plan-card-badge" style={{ color: accentColor }}>
+            {plan.badge}
+          </span>
+        ) : null}
+
+        <GameText size={19} lineHeight={26} bold align="center" className="plan-card-title">
+          {plan.titleFa}
+        </GameText>
+
+        <GameText
+          size={11}
+          lineHeight={16}
+          align="center"
+          color="var(--game-text-secondary)"
+          className="plan-card-subtitle"
+        >
+          {subtitle}
+        </GameText>
+
+        <div className="plan-card-divider" aria-hidden="true">
+          <span className="plan-card-divider-line plan-card-divider-line--start" />
+          <span className="plan-card-divider-dot" />
+          <span className="plan-card-divider-line plan-card-divider-line--end" />
+        </div>
+
+        <div className="plan-card-pricing">
+          {hasDiscount && originalPrice !== null ? (
+            <div className="plan-card-original">
+              <GameText size={12} color="var(--game-text-muted)" style={{ textDecoration: 'line-through' }}>
+                {`${formatTomansFa(originalPrice)} تومان`}
+              </GameText>
+              {discountPercent > 0 ? (
+                <span className="plan-card-discount-pill" style={{ color: accentColor }}>
+                  {`${toFaDigits(discountPercent)}٪ تخفیف`}
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          <div className="plan-card-final">
+            <GameText size={23} bold style={{ letterSpacing: 0 }}>
+              {formatTomansFa(finalPriceTomans)}
+            </GameText>
+            <GameText size={12} color="var(--game-text-secondary)">
+              تومان
+            </GameText>
+          </div>
+
+          {monthlyPrice !== null ? (
+            <GameText size={11} bold style={{ color: accentColor }}>
+              {`معادل ماهانه ${formatTomansFa(monthlyPrice)} تومان`}
+            </GameText>
+          ) : null}
+        </div>
+
+        <ul className="plan-card-features">
+          {SUBSCRIPTION_PLAN_FEATURES.map((feature) => (
+            <li key={feature} className="plan-card-feature">
+              <span className="plan-card-feature-badge" style={{ background: accentColor }}>
+                <DoneIcon style={{ width: '11px', height: '11px', color: '#FFFFFF' }} />
+              </span>
+              <GameText size={11.5} lineHeight={17} bold>
+                {feature}
+              </GameText>
+            </li>
+          ))}
+        </ul>
+
+        <div className="plan-card-footer">
+          {isCurrentActivePlan ? (
+            <div className="plan-card-active-badge" style={{ borderColor: accentColor }}>
+              <CrownIcon style={{ width: '18px', height: '18px', color: '#FFC83D' }} />
+              <GameText size={13} bold color="var(--sub-emerald-strong)" maxLines={1}>
+                {remainingDays > 0
+                  ? `اشتراک فعال (${toFaDigits(remainingDays)} روز باقی‌مانده)`
+                  : 'اشتراک فعال'}
+              </GameText>
+            </div>
+          ) : (
+            <GameButton
+              text={`خرید ${plan.titleFa}`}
+              onClick={onPurchaseClick}
+              loading={isPurchasing && isSelected}
+              disabled={isPurchasing && !isSelected}
+              icon={
+                !(isPurchasing && isSelected) ? (
+                  <CrownIcon style={{ width: '16px', height: '16px', color: accentColor }} />
+                ) : undefined
+              }
+              fullWidth
+              height={46}
+              textSize={13.5}
+            />
+          )}
+        </div>
+
+        {isPurchasing && isSelected && purchaseProgressMessage ? (
+          <GameText size={11} align="center" color="var(--game-text-secondary)" maxLines={1}>
+            {purchaseProgressMessage}
+          </GameText>
+        ) : null}
+      </GlassCard>
+    </div>
+  );
+}

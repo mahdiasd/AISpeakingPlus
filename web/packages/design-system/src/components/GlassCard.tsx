@@ -2,7 +2,7 @@ import type { CSSProperties, ReactNode } from 'react';
 import { clsx } from 'clsx';
 import { HoverTiltSurface } from './HoverTiltSurface.js';
 
-export type GlassCardTone = 'blue' | 'gold' | 'violet' | 'ruby' | 'sky' | 'slate';
+export type GlassCardTone = 'blue' | 'gold' | 'violet' | 'ruby' | 'sky' | 'slate' | 'peach' | 'emerald';
 
 export interface GlassCardProps {
   readonly children: ReactNode;

@@ -71,6 +71,23 @@ class SubscriptionRoutingTest {
         assertTrue(plansBody.contains("1_MONTH") || plansBody.contains("MONTHLY"))
         assertTrue(plansBody.contains("3_MONTHS") || plansBody.contains("QUARTERLY"))
 
+        // 1.1 Validate a valid promo code -> 200 with discount details
+        val validPromo = client.post("/api/v2/subscriptions/validate-promo") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"promoCode":"GOLD20","planId":"plan-3m"}""")
+        }
+        assertEquals(HttpStatusCode.OK, validPromo.status)
+        val validPromoData = json.parseToJsonElement(validPromo.bodyAsText()).jsonObject["data"]?.jsonObject
+        assertNotNull(validPromoData)
+        assertEquals("20", validPromoData["discountPercent"]?.jsonPrimitive?.content)
+
+        // 1.2 Validate an invalid promo code -> 400
+        val invalidPromo = client.post("/api/v2/subscriptions/validate-promo") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"promoCode":"INVALID_PROMO","planId":"plan-3m"}""")
+        }
+        assertEquals(HttpStatusCode.BadRequest, invalidPromo.status)
+
         // 2. Stage 3 unauthenticated or non-subscriber should return 401 or 402
         val stage3Response = client.get("/api/v2/stages/stage-03-baggage-claim")
         assertTrue(
@@ -207,7 +224,10 @@ class SubscriptionRoutingTest {
         assertEquals(HttpStatusCode.Found, callbackRes.status)
         val redirectLocation = callbackRes.headers[HttpHeaders.Location]
         assertNotNull(redirectLocation)
+        assertTrue(redirectLocation.contains("/payment-result?"))
+        assertTrue(!redirectLocation.contains("#payment-result"))
         assertTrue(redirectLocation.contains("payment_status=success"))
+        assertTrue(redirectLocation.contains("market=ZARINPAL"))
 
         // 7. Verified cumulative subscription status -> true, extended by 30 days
         val finalStatusRes = client.get("/api/v2/subscriptions/status") {
@@ -220,6 +240,91 @@ class SubscriptionRoutingTest {
         assertEquals("true", finalData["isSubscriber"]?.jsonPrimitive?.content)
         val cumulativeDays = finalData["remainingDays"]?.jsonPrimitive?.content?.toInt() ?: 0
         assertTrue(cumulativeDays >= firstRemainingDays + 29)
+    }
+
+    @Test
+    fun `test promo validation, free direct-checkout and callback redirect alignment`() = testApplication {
+        application {
+            install(ContentNegotiation) {
+                json(json)
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+
+            val smsMock = SmsApiService(httpClient = io.ktor.client.HttpClient())
+            val subscriptionRepo = SubscriptionRepo()
+            val userRepo = UserRepo(subscriptionRepo = subscriptionRepo)
+            val authService = AuthService(userRepo, smsMock)
+            val dynamicDiscountService = DynamicDiscountService()
+            val adminPromoService = AdminPromoService()
+            val zarinPalService = ZarinPalService()
+
+            install(Koin) {
+                modules(module {
+                    single { userRepo }
+                    single { subscriptionRepo }
+                    single { smsMock }
+                    single { authService }
+                    single { dynamicDiscountService }
+                    single { adminPromoService }
+                    single { zarinPalService }
+                })
+            }
+
+            authRouting()
+            subscriptionRouting()
+        }
+
+        // Obtain token via bypass OTP login
+        val verifyRes = client.post("/api/v2/auth/otp/verify") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"mobile": "09152413498", "otpCode": "87799"}""")
+        }
+        assertEquals(HttpStatusCode.OK, verifyRes.status)
+        val token = json.parseToJsonElement(verifyRes.bodyAsText()).jsonObject["data"]
+            ?.jsonObject?.get("token")?.jsonPrimitive?.content
+        assertNotNull(token)
+
+        // Valid promo code -> 200 with 20% discount
+        val validRes = client.post("/api/v2/subscriptions/validate-promo") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"promoCode":"GOLD20","planId":"plan-3m"}""")
+        }
+        assertEquals(HttpStatusCode.OK, validRes.status)
+        val validData = json.parseToJsonElement(validRes.bodyAsText()).jsonObject["data"]?.jsonObject
+        assertNotNull(validData)
+        assertEquals("20", validData["discountPercent"]?.jsonPrimitive?.content)
+
+        // 100% promo direct checkout -> clean BrowserRouter /payment-result URL with market=PROMO
+        val freeCheckoutRes = client.post("/api/v2/subscriptions/direct-checkout") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody("""{"planId":"plan-6m","promoCode":"FREE100"}""")
+        }
+        assertEquals(HttpStatusCode.OK, freeCheckoutRes.status)
+        val freeData = json.parseToJsonElement(freeCheckoutRes.bodyAsText()).jsonObject["data"]?.jsonObject
+        assertNotNull(freeData)
+        val freeUrl = freeData["paymentUrl"]?.jsonPrimitive?.content
+        assertNotNull(freeUrl)
+        assertTrue(freeUrl.contains("/payment-result?"))
+        assertTrue(freeUrl.contains("status=success"))
+        assertTrue(freeUrl.contains("payment_status=success"))
+        assertTrue(freeUrl.contains("plan=plan-6m"))
+        assertTrue(freeUrl.contains("market=PROMO"))
+        assertTrue(!freeUrl.contains("#"))
+
+        // Unknown authority callback -> redirect to /payment-result with failure status (no hash)
+        val noRedirectClient = createClient {
+            followRedirects = false
+        }
+        val failCb = noRedirectClient.get("/api/v2/subscriptions/payment/callback?Authority=UNKNOWN-AUTHORITY-XYZ&Status=OK")
+        assertEquals(HttpStatusCode.Found, failCb.status)
+        val failLocation = failCb.headers[HttpHeaders.Location]
+        assertNotNull(failLocation)
+        assertTrue(failLocation.contains("/payment-result?"))
+        assertTrue(failLocation.contains("status=failed"))
+        assertTrue(failLocation.contains("market=ZARINPAL"))
+        assertTrue(!failLocation.contains("#"))
     }
 
     @Test

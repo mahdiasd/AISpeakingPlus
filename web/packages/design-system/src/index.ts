@@ -115,6 +115,7 @@ export {
   ChevronRightIcon,
   ClockIcon,
   CloseIcon,
+  CopyIcon,
   CrownIcon,
   dialogMessageVectorSrc,
   DoneIcon,
