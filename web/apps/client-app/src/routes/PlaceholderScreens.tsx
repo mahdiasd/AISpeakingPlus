@@ -1,4 +1,4 @@
-import { useNavigate, useParams } from 'react-router-dom';
+import { useNavigate } from 'react-router-dom';
 import { AppBackButton, GameButton, GameText, GlassPanel } from '@aispeaking/ui';
 
 interface PlaceholderProps {
@@ -91,16 +91,6 @@ export function PlacementTestPlaceholderPage() {
     <FeaturePlaceholder
       title="آزمون تعیین سطح"
       description="صفحه آزمون تعیین سطح در فاز بعدی تکمیل می‌شود."
-    />
-  );
-}
-
-export function ChatPlaceholderPage() {
-  const { stageId } = useParams<{ stageId: string }>();
-  return (
-    <FeaturePlaceholder
-      title="مکالمه مرحله"
-      description={`گفتگو برای مرحله ${stageId ?? ''} در فاز بعدی تکمیل می‌شود.`}
     />
   );
 }

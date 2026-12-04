@@ -25,6 +25,34 @@ export type {
   StageLockStatus,
   StageProgress,
 } from './models/stage.js';
+export type {
+  AiVoiceState,
+  ChatAiMessage,
+  ChatMessage,
+  ChatStatus,
+  ChatUserMessage,
+  ChatWaitingForAi,
+  EvaluationSession,
+  GrammarErrorDetail,
+  HintSuggestion,
+  StageChatStreamEvent,
+  StageChatTurnResult,
+} from './models/chat.js';
+export {
+  createAiMessage,
+  createChatUid,
+  createUserMessage,
+  createWaitingForAi,
+  lastUserMessage,
+} from './models/chat.js';
+export type { SttConnectionStatus, SttEngine, SttStreamEvent, SttTranscribeResult } from './models/stt.js';
+export { parseSttEngine, serializeSttEngine, STT_ENGINE_STORAGE_VALUE } from './models/stt.js';
+export type {
+  SynthesizeAudioResult,
+  TtsVoice,
+  TtsVoiceAccent,
+  TtsVoiceGender,
+} from './models/tts.js';
 export type { SubscriptionStatus } from './models/subscription.js';
 export type {
   DirectCheckoutResult,
@@ -108,6 +136,14 @@ export type { SubscriptionRepository } from './repositories/subscriptionReposito
 export type { LeaderboardRepository } from './repositories/leaderboardRepository.js';
 export type { LeitnerRepository } from './repositories/leitnerRepository.js';
 export type { DictionaryRepository } from './repositories/dictionaryRepository.js';
+export type {
+  ChatHistoryMessage,
+  ChatRepository,
+  ChatTurnParams,
+  EvaluationSubmission,
+} from './repositories/chatRepository.js';
+export type { SttRepository, SttSession } from './repositories/sttRepository.js';
+export type { TtsRepository } from './repositories/ttsRepository.js';
 export type { GuideRepository } from './repositories/guideRepository.js';
 export type { UserProfileRepository } from './repositories/userProfileRepository.js';
 export type { ThemeRepository } from './repositories/themeRepository.js';
@@ -155,6 +191,20 @@ export {
 } from './usecases/leitnerUseCases.js';
 export { LookupDictionaryUseCase } from './usecases/dictionaryUseCases.js';
 export {
+  buildChatHistory,
+  calculateEvaluationRubric,
+  collectLocalGrammarErrors,
+  EVALUATION_INCOMPLETE_FEEDBACK_FA,
+  EVALUATION_LOCAL_FALLBACK_FEEDBACK_FA,
+  RequestStageHintUseCase,
+  SendStageChatMessageStreamUseCase,
+  SendStageChatMessageUseCase,
+  SubmitStageEvaluationUseCase,
+  type EvaluationRubric,
+} from './usecases/chatUseCases.js';
+export { GetSttEngineUseCase, SaveSttEngineUseCase } from './usecases/sttUseCases.js';
+export { GetTtsVoicesUseCase, SynthesizeTtsUseCase } from './usecases/ttsUseCases.js';
+export {
   GetThemeModeUseCase,
   GetUserProfileUseCase,
   SetThemeModeUseCase,
@@ -167,3 +217,18 @@ export {
   isValidIranianMobile,
   normalizeDigits,
 } from './utils/phoneUtils.js';
+
+export type {
+  LanguageLevel,
+  PlacementEvaluationResult,
+  PlacementQuestion,
+  PlacementQuestionsResponse,
+  PlacementSubmission,
+  QuestionReviewItem,
+} from './models/placement.js';
+export { parseLanguageLevel } from './models/placement.js';
+export type { PlacementTestRepository } from './repositories/placementTestRepository.js';
+export {
+  GetPlacementQuestionsUseCase,
+  SubmitPlacementTestUseCase,
+} from './usecases/placementUseCases.js';
