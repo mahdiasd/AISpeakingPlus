@@ -1,5 +1,15 @@
 export type { ThemeMode } from './tokens/gameTokens.js';
 export { GameTokens } from './tokens/gameTokens.js';
+export type { ChatGlassPalette } from './tokens/chatTokens.js';
+export {
+  ChatColor,
+  DARK_CHAT_PALETTE,
+  LIGHT_CHAT_PALETTE,
+  resolveChatPalette,
+} from './tokens/chatTokens.js';
+
+export type { DictionaryDetailSheetProps } from './components/DictionaryDetailSheet.js';
+export { DictionaryDetailSheet } from './components/DictionaryDetailSheet.js';
 
 export { toFaDigits } from './utils/faDigits.js';
 export type { ProfileAvatar } from './utils/avatars.js';
@@ -147,3 +157,17 @@ export {
   VideoIcon,
   VolumeIcon,
 } from './icons/Icons.js';
+export {
+  ArchiveIcon,
+  ClearIcon,
+  ExitIcon,
+  KeyboardIcon,
+  LampIcon,
+  MicrophoneIcon,
+  MicrophoneOffIcon,
+  PauseIcon,
+  SendIcon,
+  SettingsIcon,
+  SpellCheckIcon,
+  TranslateIcon,
+} from './icons/ChatIcons.js';

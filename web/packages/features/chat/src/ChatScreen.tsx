@@ -1,0 +1,487 @@
+import { useCallback, useEffect, useRef } from 'react';
+import type { ChatMessage } from '@aispeaking/domain';
+import {
+  AppGuideHost,
+  AppLoadingIndicator,
+  GameChip,
+  GameAvatar,
+  GameText,
+  DoneIcon,
+  useIsDesktop,
+} from '@aispeaking/ui';
+import { buildGuideSteps, deriveIsAtBottom, type ChatUiState } from './ChatContract.js';
+import type { ChatActions } from './useChatController.js';
+import { useIsDarkTheme } from './theme.js';
+import { ChatToolbar } from './components/ChatToolbar.js';
+import { UserChatItem } from './components/UserChatItem.js';
+import { AiChatItem } from './components/AiChatItem.js';
+import { ChatBottomBar } from './components/ChatBottomBar.js';
+import { HintSuggestionCue } from './components/HintSuggestionCue.js';
+import { HintConfirmDialog } from './components/HintConfirmDialog.js';
+import { ObjectiveSheet } from './components/ObjectiveSheet.js';
+import { LanguageLevelSheet } from './components/LanguageLevelSheet.js';
+import { ChatSettingsSheet } from './components/ChatSettingsSheet.js';
+import { MicPermissionDialog } from './components/MicPermissionDialog.js';
+import { ChatExitConfirmDialog } from './components/ChatExitConfirmDialog.js';
+import { FinishConversationDialog } from './components/FinishConversationDialog.js';
+import { WordTokenSelectorSheet } from './components/WordTokenSelectorSheet.js';
+import { DictionaryDetailSheet } from '@aispeaking/ui';
+import './ChatScreen.css';
+
+export interface ChatScreenProps {
+  readonly uiState: ChatUiState;
+  readonly actions: ChatActions;
+  readonly onNavigateBack: () => void;
+}
+
+/**
+ * 2026 Apple Liquid Glass AI stage chat screen. Renders the responsive scene, HUD toolbar,
+ * LTR transcript, dockless footer, all sheets/dialogs and the first-visit spotlight guide.
+ */
+export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps) {
+  const isDark = useIsDarkTheme();
+  const isDesktop = useIsDesktop();
+  const transcriptRef = useRef<HTMLDivElement>(null);
+  const userScrolledAwayRef = useRef(false);
+  const lastAutoScrollRef = useRef(0);
+
+  const scrollToBottom = useCallback((behavior: ScrollBehavior = 'auto') => {
+    const node = transcriptRef.current;
+    if (!node) return;
+    node.scrollTo({ top: node.scrollHeight, behavior });
+  }, []);
+
+  // Throttled auto-scroll as the transcript grows or streams.
+  const lastMessage = uiState.messages[uiState.messages.length - 1];
+  const lastTextLength = lastMessage
+    ? lastMessage.kind === 'waiting'
+      ? 0
+      : lastMessage.message.length
+    : 0;
+
+  useEffect(() => {
+    if (userScrolledAwayRef.current) return;
+    const now = Date.now();
+    if (now - lastAutoScrollRef.current < 90) return;
+    lastAutoScrollRef.current = now;
+    scrollToBottom('auto');
+  }, [
+    uiState.messages.length,
+    lastTextLength,
+    uiState.isModelSpeaking,
+    uiState.inputMode,
+    scrollToBottom,
+  ]);
+
+  const handleScroll = () => {
+    const node = transcriptRef.current;
+    if (!node) return;
+    userScrolledAwayRef.current = !deriveIsAtBottom(
+      node.scrollHeight,
+      node.scrollTop,
+      node.clientHeight,
+    );
+  };
+
+  // Keep the newest message in view when the mobile keyboard opens in TEXT mode.
+  useEffect(() => {
+    if (uiState.inputMode !== 'TEXT') return undefined;
+    const viewport = window.visualViewport;
+    if (!viewport) return undefined;
+    let frame = 0;
+    const handleResize = () => {
+      cancelAnimationFrame(frame);
+      frame = requestAnimationFrame(() => scrollToBottom('smooth'));
+    };
+    viewport.addEventListener('resize', handleResize);
+    return () => {
+      viewport.removeEventListener('resize', handleResize);
+      cancelAnimationFrame(frame);
+    };
+  }, [uiState.inputMode, scrollToBottom]);
+
+  const stage = uiState.stage;
+  const backgroundUrl = stage?.backgroundUrl ?? '';
+  const vignette = isDark
+    ? 'linear-gradient(0deg, rgba(7,8,16,0.98) 0%, rgba(9,12,24,0.43) 20%, rgba(9,12,24,0.43) 55%, rgba(7,8,16,0.98) 100%)'
+    : 'linear-gradient(0deg, rgba(0,0,0,0.43) 0%, rgba(0,0,0,0.15) 20%, rgba(0,0,0,0.20) 55%, rgba(0,0,0,0.43) 100%)';
+  // Lighter scrim for the artwork rendered inside the desktop glass column, so the
+  // stage scene stays crisp while the transcript and controls remain high-contrast.
+  const stageInnerScrim = isDark
+    ? 'linear-gradient(0deg, rgba(7,8,16,0.82) 0%, rgba(9,12,24,0.28) 22%, rgba(9,12,24,0.28) 62%, rgba(7,8,16,0.82) 100%)'
+    : 'linear-gradient(0deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.10) 22%, rgba(0,0,0,0.14) 62%, rgba(0,0,0,0.34) 100%)';
+
+  const showEmptyState = !uiState.stageLoadError && stage != null && uiState.messages.length === 0 && stage.initialSpeaker !== 'Model';
+  const showLoading = !uiState.stageLoadError && stage == null;
+
+  return (
+    <div dir="rtl" className="chat-screen">
+      {/* Background layers */}
+      {isDesktop ? (
+        <>
+          <div className="chat-screen__desktop-backdrop" style={{ backgroundImage: `url(${backgroundUrl})` }} aria-hidden="true" />
+          <div className="chat-screen__scrim" style={{ background: vignette }} />
+        </>
+      ) : (
+        <>
+          <div className="chat-screen__bg" style={{ backgroundImage: `url(${backgroundUrl})` }} aria-hidden="true" />
+          <div className="chat-screen__scrim" style={{ background: vignette }} />
+        </>
+      )}
+
+      <div className="chat-screen__column">
+        <div className="chat-screen__glass-stage">
+          {isDesktop ? (
+            <>
+              <div
+                className="chat-screen__stage-bg"
+                style={{ backgroundImage: `url(${backgroundUrl})` }}
+                aria-hidden="true"
+              />
+              <div
+                className="chat-screen__stage-scrim"
+                style={{ background: stageInnerScrim }}
+                aria-hidden="true"
+              />
+            </>
+          ) : null}
+          <ChatToolbar
+            stage={stage}
+            userLevel={uiState.userLevel}
+            turnsCount={uiState.turnsCount}
+            isFinishing={uiState.isSubmittingEvaluation}
+            isDark={isDark}
+            onObjectiveClick={actions.openObjectiveSheet}
+            onHeaderClick={actions.openLanguageLevelSheet}
+            onFinishConversationClick={() => actions.openExitConfirmDialog(true)}
+          />
+
+          {/* Transcript viewport */}
+          <div
+            className="chat-screen__transcript"
+            ref={transcriptRef}
+            onScroll={handleScroll}
+            dir="ltr"
+            data-testid="chat-transcript"
+          >
+            {uiState.stageLoadError ? (
+              <StageLoadErrorState
+                title={stage != null ? 'خطا در شروع گفتگو' : 'خطا در باز کردن مرحله'}
+                message={uiState.stageLoadError}
+                onRetry={actions.retryLoadStage}
+                onBack={onNavigateBack}
+              />
+            ) : showLoading ? (
+              <LoadingState />
+            ) : (
+              <>
+                {showEmptyState && stage ? (
+                  <YourTurnState characterName={stage.characterName} avatarUrl={stage.characterAvatarUrl} />
+                ) : null}
+                {uiState.messages.map((message: ChatMessage) => (
+                  <div key={message.uid} style={{ display: 'flex', width: '100%', justifyContent: 'flex-start' }}>
+                    {message.kind === 'user' ? (
+                      <div style={{ marginInlineStart: 'auto', width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
+                        <UserChatItem chat={message} onRetry={actions.retrySendMessage} />
+                      </div>
+                    ) : message.kind === 'ai' ? (
+                      <AiChatItem
+                        chat={message}
+                        characterName={stage?.characterName ?? ''}
+                        characterAvatarUrl={stage?.characterAvatarUrl ?? null}
+                        isStreaming={
+                          uiState.isModelSpeaking &&
+                          message.uid === uiState.messages[uiState.messages.length - 1]?.uid
+                        }
+                        onPlayVoice={() => actions.playAiVoice(message.uid)}
+                        onStopVoice={() => actions.stopAiVoice(message.uid)}
+                        onCopied={() => actions.showToast('متن پیام در کلیپ‌بورد کپی شد')}
+                        onOpenDictionary={(sentence) => actions.openWordSelector(sentence)}
+                      />
+                    ) : (
+                      <TypingBubble characterName={stage?.characterName ?? ''} avatarUrl={stage?.characterAvatarUrl ?? null} />
+                    )}
+                  </div>
+                ))}
+                <div style={{ height: '8px' }} aria-hidden="true" />
+              </>
+            )}
+          </div>
+
+          {!uiState.stageLoadError && stage != null ? (
+            <>
+              <HintSuggestionCue
+                visible={uiState.hintSuggestion != null || uiState.hintError != null}
+                suggestion={uiState.hintSuggestion}
+                errorMessage={uiState.hintError}
+                onApplySuggestion={(suggestion) => {
+                  actions.onMessageTextChanged(suggestion);
+                  actions.setInputMode('TEXT');
+                  actions.dismissHint();
+                }}
+                onDismiss={actions.dismissHint}
+                onRetry={actions.requestHint}
+              />
+
+              <ChatBottomBar
+                inputMode={uiState.inputMode}
+                text={uiState.messageText}
+                isRecording={uiState.isRecording}
+                isRecordingPreparing={uiState.isRecordingPreparing}
+                isModelSpeaking={uiState.isModelSpeaking}
+                enabled={!uiState.isModelSpeaking && !uiState.isSubmittingEvaluation}
+                hintsUsedCount={uiState.hintsUsedCount}
+                isRequestingHint={uiState.isRequestingHint}
+                sttEngine={uiState.sttEngine}
+                sttConnectionStatus={uiState.sttConnectionStatus}
+                onReconnectStt={actions.reconnectSttSocket}
+                onTextChange={actions.onMessageTextChanged}
+                onInputModeChange={actions.setInputMode}
+                onVoiceToggle={actions.toggleRecording}
+                onSendClick={actions.sendMessage}
+                onHintClick={actions.openHintConfirmDialog}
+                isGuideActive={uiState.isGuideActive}
+              />
+            </>
+          ) : null}
+        </div>
+      </div>
+
+      {/* Sheets & dialogs */}
+      <ObjectiveSheet visible={uiState.showObjectiveSheet} stage={stage} onDismiss={actions.closeObjectiveSheet} />
+      <LanguageLevelSheet
+        visible={uiState.showLanguageLevelSheet}
+        userLevel={uiState.userLevel}
+        onDismiss={actions.closeLanguageLevelSheet}
+      />
+      <ChatSettingsSheet
+        visible={uiState.showSettingsSheet}
+        currentEngine={uiState.sttEngine}
+        connectionStatus={uiState.sttConnectionStatus}
+        hasBrowserSupport={uiState.hasBrowserSupport}
+        onSelectEngine={actions.setSttEngine}
+        onReconnect={actions.reconnectSttSocket}
+        onDismiss={() => actions.setSettingsSheetVisible(false)}
+      />
+      <WordTokenSelectorSheet
+        visible={uiState.showWordSelectorSheet}
+        sentence={uiState.wordSelectorSentence}
+        onDismiss={actions.closeWordSelector}
+        onWordSelected={(word, context) => actions.lookupWord(word, context)}
+      />
+      <DictionaryDetailSheet
+        visible={uiState.showDictionarySheet}
+        targetWord={uiState.dictionaryTargetWord}
+        entry={uiState.dictionaryEntry}
+        isLoading={uiState.isDictionaryLoading}
+        errorMessage={uiState.dictionaryError}
+        isInvalidWordError={uiState.isDictionaryInvalidWord}
+        isAudioPlaying={uiState.isDictionaryAudioPlaying}
+        isAddedToLeitner={uiState.isCardAddedToLeitner}
+        isAddingToLeitner={uiState.isAddingCardToLeitner}
+        onDismiss={actions.closeDictionarySheet}
+        onRetry={actions.retryDictionaryLookup}
+        onPlayAudio={(url) => actions.playDictionaryAudio(url)}
+        onStopAudio={actions.stopDictionaryAudio}
+        onAddToLeitner={(entry) => actions.addCardToLeitner(entry)}
+      />
+      <HintConfirmDialog
+        visible={uiState.showHintConfirmDialog}
+        hintsUsedCount={uiState.hintsUsedCount}
+        onConfirm={() => {
+          actions.closeHintConfirmDialog();
+          actions.requestHint();
+        }}
+        onDismiss={actions.closeHintConfirmDialog}
+      />
+      <MicPermissionDialog
+        visible={uiState.showMicPermissionDialog}
+        isPermanentlyDenied={uiState.isMicPermissionPermanentlyDenied}
+        onGrant={actions.requestMicrophonePermission}
+        onDismiss={actions.dismissMicPermissionDialog}
+      />
+      <ChatExitConfirmDialog
+        visible={uiState.showExitConfirmDialog}
+        isFinishAction={uiState.exitConfirmIsFinishAction}
+        turnsCount={uiState.turnsCount}
+        onConfirmFinish={actions.confirmFinish}
+        onConfirmExit={actions.confirmExitWithoutSave}
+        onDismiss={actions.closeExitConfirmDialog}
+      />
+      {uiState.evaluationSession ? (
+        <FinishConversationDialog
+          visible
+          evaluation={uiState.evaluationSession}
+          onContinueChatting={actions.continueChattingAfterFinish}
+          onReplayStage={actions.replayStage}
+          onConfirmAndNext={() => {
+            actions.dismissFinishConfirmDialog();
+            onNavigateBack();
+          }}
+          onDismissRequest={actions.continueChattingAfterFinish}
+          onExitWithoutSave={() => {
+            actions.dismissFinishConfirmDialog();
+            onNavigateBack();
+          }}
+        />
+      ) : null}
+
+      {uiState.toastMessage ? (
+        <div className="chat-screen__toast" role="status">
+          <DoneIcon style={{ width: '16px', height: '16px', color: '#64D2FF' }} />
+          <GameText size={13} bold>
+            {uiState.toastMessage}
+          </GameText>
+        </div>
+      ) : null}
+
+      <AppGuideHost
+        visible={uiState.isGuideActive}
+        steps={buildGuideSteps()}
+        stepIndex={uiState.guideStepIndex}
+        onNext={actions.nextGuideStep}
+        onPrevious={undefined}
+        onSkip={actions.dismissGuide}
+      />
+    </div>
+  );
+}
+
+function LoadingState() {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }}>
+      <div
+        style={{
+          display: 'inline-flex',
+          alignItems: 'center',
+          gap: '12px',
+          padding: '14px 22px',
+          borderRadius: '22px',
+          background: 'var(--game-panel-raised)',
+          border: '1px solid var(--game-stroke)',
+        }}
+      >
+        <AppLoadingIndicator size={20} color="#0A84FF" />
+        <GameText size={14} color="var(--game-text-secondary)">
+          در حال آماده‌سازی گفتگو…
+        </GameText>
+      </div>
+    </div>
+  );
+}
+
+function StageLoadErrorState({
+  title,
+  message,
+  onRetry,
+  onBack,
+}: {
+  readonly title: string;
+  readonly message: string;
+  readonly onRetry: () => void;
+  readonly onBack: () => void;
+}) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '14px',
+          maxWidth: '360px',
+          padding: '22px',
+          borderRadius: '24px',
+          background: 'var(--game-panel-raised)',
+          border: '1px solid color-mix(in srgb, #FF453A 50%, transparent)',
+        }}
+      >
+        <GameText size={16} bold color="#FF453A" dir="rtl">
+          {title}
+        </GameText>
+        <GameText size={13} lineHeight={21} align="center" color="var(--game-text-secondary)" dir="rtl">
+          {message}
+        </GameText>
+        <div dir="rtl" style={{ display: 'flex', gap: '10px' }}>
+          <GameChip text="تلاش مجدد" accent="blue" onClick={onRetry} />
+          <GameChip text="بازگشت" accent="secondary" active={false} onClick={onBack} />
+        </div>
+      </div>
+    </div>
+  );
+}
+
+function YourTurnState({
+  characterName,
+  avatarUrl,
+}: {
+  readonly characterName: string;
+  readonly avatarUrl: string | null;
+}) {
+  return (
+    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '48px' }}>
+      <div
+        dir="rtl"
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '12px',
+          maxWidth: '360px',
+          padding: '22px',
+          borderRadius: '26px',
+          background: 'var(--game-panel-raised)',
+          border: '1px solid var(--game-stroke)',
+        }}
+      >
+        <GameAvatar name={characterName} imageUrl={avatarUrl} size={58} ringColor="#0A84FF" />
+        <GameText size={18} bold>
+          نوبت توئه!
+        </GameText>
+        <GameText size={13} lineHeight={22} align="center" color="var(--game-text-secondary)">
+          {characterName} منتظرته! اولین جمله رو به انگلیسی بگو تا شروع کنیم.
+        </GameText>
+      </div>
+    </div>
+  );
+}
+
+function TypingBubble({
+  characterName,
+  avatarUrl,
+}: {
+  readonly characterName: string;
+  readonly avatarUrl: string | null;
+}) {
+  return (
+    <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+      <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="var(--game-stroke)" />
+      <div
+        style={{
+          padding: '14px 18px',
+          borderRadius: '6px 20px 20px 20px',
+          background: 'var(--game-panel-raised)',
+          border: '1px solid var(--game-stroke)',
+          display: 'flex',
+          gap: '8px',
+        }}
+        data-testid="ai-typing-dots"
+      >
+        {[0, 1, 2, 3].map((index) => (
+          <span
+            key={index}
+            className="ai-typing-dot"
+            style={{
+              display: 'block',
+              width: '10px',
+              height: '10px',
+              borderRadius: '9999px',
+              background: '#38BDF8',
+              animationDelay: `${index * 130}ms`,
+            }}
+          />
+        ))}
+      </div>
+    </div>
+  );
+}

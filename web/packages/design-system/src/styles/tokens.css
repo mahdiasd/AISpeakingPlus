@@ -758,3 +758,110 @@ button.ai-glass-card:focus-visible {
     transform: none;
   }
 }
+
+/* Audio equalizer bars (dictionary pronunciation + AI voice chips) */
+@keyframes aiEqBar {
+  from {
+    transform: scaleY(0.28);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.ai-eq-bar {
+  transform-origin: center;
+  animation: aiEqBar 0.42s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-eq-bar {
+    animation: none;
+    transform: scaleY(0.7);
+  }
+}
+
+/* AI iridescent typing dots (4-dot bounce) */
+@keyframes aiTypingDot {
+  0%,
+  22% {
+    transform: translateY(-7px) scale(1.15);
+    opacity: 1;
+  }
+  44%,
+  100% {
+    transform: translateY(0) scale(0.9);
+    opacity: 0.3;
+  }
+}
+
+.ai-typing-dot {
+  animation: aiTypingDot 1.2s ease-in-out infinite;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-typing-dot {
+    animation: none;
+    opacity: 0.6;
+  }
+}
+
+/* Recording cursor pulse (compact transcript capsule) */
+@keyframes aiCursorPulse {
+  from {
+    opacity: 0.25;
+  }
+  to {
+    opacity: 1;
+  }
+}
+
+.ai-cursor-pulse {
+  animation: aiCursorPulse 0.65s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-cursor-pulse {
+    animation: none;
+    opacity: 1;
+  }
+}
+
+/* Active recording 13-bar waveform */
+@keyframes aiWaveBar {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+
+.ai-wave-bar {
+  transform-origin: center;
+  animation: aiWaveBar 0.62s ease-in-out infinite alternate;
+}
+
+/* Recording bottom aura */
+@keyframes aiRecordingAura {
+  from {
+    opacity: 0.5;
+  }
+  to {
+    opacity: 0.95;
+  }
+}
+
+.ai-recording-aura {
+  animation: aiRecordingAura 1.4s ease-in-out infinite alternate;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-wave-bar,
+  .ai-recording-aura {
+    animation: none;
+  }
+  .ai-wave-bar {
+    transform: scaleY(0.7);
+  }
+}
