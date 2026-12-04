@@ -95,15 +95,6 @@ export function PlacementTestPlaceholderPage() {
   );
 }
 
-export function SubscriptionPlaceholderPage() {
-  return (
-    <FeaturePlaceholder
-      title="اشتراک پلاس"
-      description="صفحه خرید و مدیریت اشتراک در فاز بعدی تکمیل می‌شود."
-    />
-  );
-}
-
 export function ChatPlaceholderPage() {
   const { stageId } = useParams<{ stageId: string }>();
   return (

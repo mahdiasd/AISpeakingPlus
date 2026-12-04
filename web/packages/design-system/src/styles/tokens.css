@@ -404,11 +404,11 @@ button.ai-glass-card:focus-visible {
 }
 
 .ai-glass-card--gold {
-  --glass-card-tone-glow: rgba(245, 158, 11, 0.22);
-  --glass-card-tone-glow-secondary: rgba(255, 214, 10, 0.1);
-  --glass-card-tone-border: rgba(245, 158, 11, 0.42);
-  --glass-card-tone-border-hover: rgba(251, 191, 36, 0.68);
-  --glass-card-tone-shadow: 0 10px 28px rgba(245, 158, 11, 0.14);
+  --glass-card-tone-glow: rgba(249, 115, 22, 0.22);
+  --glass-card-tone-glow-secondary: rgba(244, 63, 94, 0.11);
+  --glass-card-tone-border: rgba(251, 146, 60, 0.42);
+  --glass-card-tone-border-hover: rgba(253, 186, 116, 0.68);
+  --glass-card-tone-shadow: 0 10px 28px rgba(234, 88, 12, 0.16);
 }
 
 .ai-glass-card--violet {
@@ -448,9 +448,9 @@ button.ai-glass-card:focus-visible {
 }
 
 [data-theme='light'] .ai-glass-card--gold {
-  --glass-card-tone-glow: rgba(217, 119, 6, 0.13);
-  --glass-card-tone-glow-secondary: rgba(245, 158, 11, 0.07);
-  --glass-card-tone-shadow: 0 8px 24px rgba(180, 83, 9, 0.1);
+  --glass-card-tone-glow: rgba(234, 88, 12, 0.13);
+  --glass-card-tone-glow-secondary: rgba(225, 29, 72, 0.07);
+  --glass-card-tone-shadow: 0 8px 24px rgba(194, 65, 12, 0.1);
 }
 
 [data-theme='light'] .ai-glass-card--violet {
@@ -466,6 +466,35 @@ button.ai-glass-card:focus-visible {
 [data-theme='light'] .ai-glass-card--sky {
   --glass-card-tone-glow: rgba(2, 132, 199, 0.12);
   --glass-card-tone-glow-secondary: transparent;
+}
+
+/* Subscription plan tier tones (peach 1M, emerald 3M / sky 6M) */
+.ai-glass-card--peach {
+  --glass-card-tone-glow: rgba(255, 122, 69, 0.24);
+  --glass-card-tone-glow-secondary: rgba(251, 191, 36, 0.12);
+  --glass-card-tone-border: rgba(255, 122, 69, 0.44);
+  --glass-card-tone-border-hover: rgba(255, 154, 108, 0.72);
+  --glass-card-tone-shadow: 0 12px 32px rgba(255, 122, 69, 0.18);
+}
+
+.ai-glass-card--emerald {
+  --glass-card-tone-glow: rgba(34, 197, 94, 0.22);
+  --glass-card-tone-glow-secondary: rgba(16, 185, 129, 0.11);
+  --glass-card-tone-border: rgba(34, 197, 94, 0.42);
+  --glass-card-tone-border-hover: rgba(74, 222, 128, 0.70);
+  --glass-card-tone-shadow: 0 12px 32px rgba(34, 197, 94, 0.18);
+}
+
+[data-theme='light'] .ai-glass-card--peach {
+  --glass-card-tone-glow: rgba(255, 122, 69, 0.16);
+  --glass-card-tone-glow-secondary: rgba(251, 146, 60, 0.08);
+  --glass-card-tone-shadow: 0 10px 28px rgba(234, 88, 12, 0.14);
+}
+
+[data-theme='light'] .ai-glass-card--emerald {
+  --glass-card-tone-glow: rgba(22, 163, 74, 0.15);
+  --glass-card-tone-glow-secondary: rgba(16, 185, 129, 0.08);
+  --glass-card-tone-shadow: 0 10px 28px rgba(22, 163, 74, 0.14);
 }
 
 /* Reusable GlassCard CTA Pill (AI Canvas translucent tinted glass button) */
@@ -557,6 +586,34 @@ button.ai-glass-card:focus-visible {
   background: linear-gradient(135deg, rgba(14, 165, 233, 0.15), rgba(59, 130, 246, 0.08));
   border-color: rgba(2, 132, 199, 0.28);
   box-shadow: 0 2px 10px rgba(2, 132, 199, 0.08);
+}
+
+.ai-glass-cta--peach {
+  color: rgba(255, 247, 242, 0.9);
+  background: linear-gradient(135deg, rgba(255, 122, 69, 0.26), rgba(251, 191, 36, 0.16));
+  border: 1px solid rgba(255, 122, 69, 0.4);
+  box-shadow: 0 2px 12px rgba(255, 122, 69, 0.18);
+}
+
+.ai-glass-cta--emerald {
+  color: rgba(240, 253, 244, 0.9);
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.24), rgba(16, 185, 129, 0.16));
+  border: 1px solid rgba(34, 197, 94, 0.38);
+  box-shadow: 0 2px 12px rgba(34, 197, 94, 0.18);
+}
+
+[data-theme='light'] .ai-glass-cta--peach {
+  color: #C2410C;
+  background: linear-gradient(135deg, rgba(255, 122, 69, 0.16), rgba(251, 191, 36, 0.1));
+  border-color: rgba(234, 88, 12, 0.3);
+  box-shadow: 0 2px 10px rgba(234, 88, 12, 0.1);
+}
+
+[data-theme='light'] .ai-glass-cta--emerald {
+  color: #15803D;
+  background: linear-gradient(135deg, rgba(34, 197, 94, 0.16), rgba(16, 185, 129, 0.1));
+  border-color: rgba(22, 163, 74, 0.3);
+  box-shadow: 0 2px 10px rgba(22, 163, 74, 0.1);
 }
 
 [data-theme='light'] .ai-glass-cta--slate {

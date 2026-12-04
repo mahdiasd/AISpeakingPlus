@@ -1,0 +1,559 @@
+/* ==========================================================================
+   Subscription Screen (Compose parity, frosted GlassCard over NoiseBg)
+   ========================================================================== */
+
+.subscription-root {
+  --sub-emerald-fg: #15803D;
+  --sub-emerald-strong: #16A34A;
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  box-sizing: border-box;
+}
+
+[data-theme='dark'] .subscription-root {
+  --sub-emerald-fg: #4ADE80;
+  --sub-emerald-strong: #4ADE80;
+}
+
+/* Dynamic bottom ambient glow — stacked layers cross-faded on opacity only */
+.subscription-glow {
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: 60vh;
+  z-index: 0;
+  pointer-events: none;
+  overflow: hidden;
+}
+
+.subscription-glow-layer {
+  position: absolute;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 400ms var(--ease-out);
+  will-change: opacity;
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--sub-accent) 40%, transparent) 0%,
+    color-mix(in srgb, var(--sub-accent) 14%, transparent) 38%,
+    transparent 72%
+  );
+}
+
+[data-theme='light'] .subscription-glow-layer {
+  background: linear-gradient(
+    to top,
+    color-mix(in srgb, var(--sub-accent) 30%, transparent) 0%,
+    color-mix(in srgb, var(--sub-accent) 10%, transparent) 40%,
+    transparent 74%
+  );
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscription-glow-layer {
+    transition: none;
+  }
+}
+
+/* Symmetrical RTL top bar */
+.subscription-topbar {
+  position: relative;
+  z-index: 2;
+  width: 100%;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-bottom: 10px;
+  box-sizing: border-box;
+}
+
+.subscription-topbar-inner {
+  max-width: 1080px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 18px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.subscription-topbar-start {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+}
+
+.subscription-topbar-title {
+  justify-self: center;
+  text-align: center;
+}
+
+.subscription-topbar-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+.subscription-title-pill {
+  padding: 7px 18px;
+  border-radius: 9999px;
+  background: var(--ai-hud-glass-bg);
+  backdrop-filter: blur(14px) saturate(1.6);
+  -webkit-backdrop-filter: blur(14px) saturate(1.6);
+  border: 1px solid var(--ai-hud-glass-border);
+  box-shadow: var(--ai-hud-glass-shadow);
+}
+
+.subscription-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  padding: 6px 18px calc(40px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  box-sizing: border-box;
+}
+
+.subscription-center-state {
+  flex: 1;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 16px;
+  padding: 48px 20px;
+}
+
+/* Active subscriber emerald banner */
+.subscription-active-banner {
+  width: 100%;
+  padding: 10px 14px;
+  border-radius: 14px;
+  background: color-mix(in srgb, #22C55E 14%, transparent);
+  border: 1px solid color-mix(in srgb, #22C55E 40%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+  box-sizing: border-box;
+}
+
+/* --------------------------------------------------------------------------
+   Collapsible promo row
+   -------------------------------------------------------------------------- */
+.subscription-promo-row {
+  display: flex;
+  justify-content: center;
+}
+
+.subscription-promo-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-card-border);
+  backdrop-filter: blur(14px) saturate(1.5);
+  -webkit-backdrop-filter: blur(14px) saturate(1.5);
+  cursor: pointer;
+  outline: none;
+}
+
+.subscription-promo-pill-chip {
+  padding: 2px 8px;
+  border-radius: 8px;
+  background: color-mix(in srgb, #FFC83D 20%, transparent);
+  border: 1px solid color-mix(in srgb, #FFC83D 42%, transparent);
+}
+
+.subscription-promo-applied {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 14px;
+  border-radius: 9999px;
+  background: color-mix(in srgb, #22C55E 16%, transparent);
+  border: 1px solid color-mix(in srgb, #22C55E 48%, transparent);
+  backdrop-filter: blur(12px) saturate(1.4);
+  -webkit-backdrop-filter: blur(12px) saturate(1.4);
+}
+
+.subscription-promo-applied-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: #22C55E;
+  flex-shrink: 0;
+}
+
+.subscription-promo-clear {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-surface-item-border);
+  color: var(--game-text-primary);
+  cursor: pointer;
+  outline: none;
+  margin-inline-start: 2px;
+}
+
+.subscription-promo-card {
+  width: 100%;
+  max-width: 560px;
+}
+
+.subscription-promo-input-row {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+}
+
+.subscription-promo-input {
+  flex: 1;
+  min-width: 0;
+}
+
+.subscription-promo-input .game-text-field > div {
+  min-height: 44px;
+}
+
+.subscription-promo-apply {
+  flex-shrink: 0;
+}
+
+.subscription-promo-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 50%;
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-surface-item-border);
+  color: var(--game-text-secondary);
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+  margin-top: 4px;
+}
+
+.subscription-promo-feedback {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 4px 0;
+}
+
+/* --------------------------------------------------------------------------
+   Plan cards
+   -------------------------------------------------------------------------- */
+.subscription-content {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: 100%;
+}
+
+.subscription-inline-error {
+  padding: 8px 12px;
+  border-radius: 14px;
+  background: color-mix(in srgb, var(--game-coral) 12%, transparent);
+  border: 1px solid color-mix(in srgb, var(--game-coral) 36%, transparent);
+}
+
+.subscription-grid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 18px;
+  width: 100%;
+  max-width: 1080px;
+  margin: 0 auto;
+  align-items: stretch;
+}
+
+.plan-card-cell {
+  min-width: 0;
+  display: flex;
+}
+
+@media (min-width: 768px) {
+  .subscription-grid {
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 22px;
+  }
+}
+
+.plan-card {
+  height: 100%;
+  transition: transform 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+}
+
+.plan-card-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 4px;
+  padding: 18px;
+  height: 100%;
+  box-sizing: border-box;
+}
+
+.plan-card-hero {
+  display: flex;
+  justify-content: center;
+  margin-bottom: 4px;
+}
+
+.plan-card-badge {
+  padding: 3px 10px;
+  border-radius: 10px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  border: 1px solid color-mix(in srgb, currentColor 40%, transparent);
+  font-size: 11px;
+  font-weight: 700;
+  margin-bottom: 2px;
+}
+
+.plan-card-title {
+  padding-top: 2px;
+}
+
+.plan-card-subtitle {
+  padding: 0 6px;
+}
+
+.plan-card-divider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  padding: 8px 16px 4px;
+  box-sizing: border-box;
+}
+
+.plan-card-divider-line {
+  flex: 1;
+  height: 1px;
+}
+
+.plan-card-divider-line--start {
+  background: linear-gradient(90deg, transparent, color-mix(in srgb, var(--plan-accent) 35%, transparent));
+}
+
+.plan-card-divider-line--end {
+  background: linear-gradient(90deg, color-mix(in srgb, var(--plan-accent) 35%, transparent), transparent);
+}
+
+.plan-card-divider-dot {
+  width: 7px;
+  height: 7px;
+  border-radius: 50%;
+  background: var(--plan-accent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--plan-accent) 60%, transparent);
+  flex-shrink: 0;
+}
+
+.plan-card-pricing {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 2px;
+  padding: 4px 0 2px;
+}
+
+.plan-card-original {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.plan-card-discount-pill {
+  padding: 1px 6px;
+  border-radius: 8px;
+  background: color-mix(in srgb, currentColor 16%, transparent);
+  font-size: 10px;
+  font-weight: 700;
+}
+
+.plan-card-final {
+  display: flex;
+  align-items: baseline;
+  gap: 4px;
+}
+
+.plan-card-features {
+  list-style: none;
+  margin: 8px 0 0;
+  padding: 0 4px;
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+  width: 100%;
+  box-sizing: border-box;
+}
+
+.plan-card-feature {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.plan-card-feature-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 17px;
+  height: 17px;
+  border-radius: 50%;
+  flex-shrink: 0;
+}
+
+.plan-card-footer {
+  width: 100%;
+  margin-top: auto;
+  padding-top: 14px;
+}
+
+.plan-card-active-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  height: 46px;
+  width: 100%;
+  border-radius: 24px;
+  background: linear-gradient(135deg, rgba(19, 47, 35, 0.9), rgba(25, 61, 46, 0.9));
+  border: 1px solid var(--plan-accent);
+  box-sizing: border-box;
+  padding: 0 12px;
+}
+
+[data-theme='light'] .plan-card-active-badge {
+  background: linear-gradient(135deg, rgba(232, 245, 233, 0.94), rgba(200, 230, 201, 0.94));
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .plan-card-cell:hover .plan-card {
+    transform: translateY(-4px);
+  }
+}
+
+@media (min-width: 768px) {
+  .plan-card-cell[data-plan-selected='true'] .plan-card {
+    box-shadow: 0 18px 44px color-mix(in srgb, var(--plan-accent) 26%, transparent);
+  }
+}
+
+/* --------------------------------------------------------------------------
+   Mobile coverflow / snap carousel
+   -------------------------------------------------------------------------- */
+.subscription-carousel {
+  display: flex;
+  gap: 12px;
+  width: 100%;
+  padding: 8px 28px 12px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  scroll-snap-type: x mandatory;
+  scroll-padding-inline: 28px;
+  box-sizing: border-box;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.subscription-carousel::-webkit-scrollbar {
+  display: none;
+}
+
+.subscription-carousel .plan-card-cell {
+  flex: 0 0 min(84%, 340px);
+  scroll-snap-align: center;
+}
+
+@media (max-width: 767px) {
+  .subscription-carousel .plan-card-cell {
+    transform: scale(0.92);
+    opacity: 0.82;
+    transition: transform 220ms var(--ease-out), opacity 220ms var(--ease-out);
+  }
+  .subscription-carousel .plan-card-cell[data-plan-selected='true'] {
+    transform: scale(1);
+    opacity: 1;
+  }
+  /* Compact the card on mobile so the full CTA label (e.g. "خرید اشتراک ۳ ماهه ویژه")
+     fits without ellipsis while the side-card peek is preserved. */
+  .subscription-carousel .plan-card-inner {
+    padding: 14px;
+  }
+  /* GameButton sets padding/font-size inline, so these targeted overrides need `!important`. */
+  .subscription-carousel .plan-card-footer .ai-pressable {
+    padding: 0 10px !important;
+  }
+  .subscription-carousel .plan-card-footer .ai-pressable > span {
+    font-size: 12.5px !important;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscription-carousel .plan-card-cell {
+    transition: none;
+  }
+}
+
+.subscription-dots {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding-top: 2px;
+}
+
+.subscription-dot {
+  width: 7px;
+  height: 6px;
+  padding: 0;
+  border-radius: 9999px;
+  border: none;
+  background: rgba(148, 163, 184, 0.4);
+  cursor: pointer;
+  outline: none;
+  transition: width 300ms var(--ease-out), background 300ms var(--ease-out);
+}
+
+[data-theme='light'] .subscription-dot {
+  background: rgba(15, 23, 42, 0.16);
+}
+
+.subscription-dot--active {
+  width: 22px;
+  background: var(--sub-accent, #22C55E);
+}
+
+/* --------------------------------------------------------------------------
+   Guest register sheet
+   -------------------------------------------------------------------------- */
+.subscription-register-sheet {
+  box-sizing: border-box;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 14px;
+  width: 100%;
+  padding: 12px 22px 24px;
+}

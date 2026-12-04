@@ -26,6 +26,7 @@ import { notifyThemeChange } from '../theme/useThemeMode.js';
 import {
   CheckAuthStatusUseCase,
   CheckSubscriptionStatusUseCase,
+  CreateDirectCheckoutUseCase,
   AddLeitnerCardUseCase,
   DeleteLeitnerCardUseCase,
   GetActiveAnnouncementUseCase,
@@ -39,6 +40,7 @@ import {
   GetLeitnerStatsUseCase,
   GetStageDetailUseCase,
   GetStagesPageUseCase,
+  GetSubscriptionPlansUseCase,
   GetThemeModeUseCase,
   GetUserProfileUseCase,
   HasSeenIntroVideoUseCase,
@@ -51,6 +53,7 @@ import {
   SuppressAnnouncementUseCase,
   SyncGuestProgressUseCase,
   UpdateUserProfileUseCase,
+  ValidatePromoCodeUseCase,
   VerifyOtpUseCase,
   type AuthRepository,
   type GuideRepository,
@@ -88,6 +91,9 @@ export interface AppContainer {
   readonly getStageDetailUseCase: GetStageDetailUseCase;
   readonly getCurrentAccessTierUseCase: GetCurrentAccessTierUseCase;
   readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
+  readonly getSubscriptionPlansUseCase: GetSubscriptionPlansUseCase;
+  readonly validatePromoCodeUseCase: ValidatePromoCodeUseCase;
+  readonly createDirectCheckoutUseCase: CreateDirectCheckoutUseCase;
   readonly getJourneyLeaderboardUseCase: GetJourneyLeaderboardUseCase;
   readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
   readonly getLeitnerStatsUseCase: GetLeitnerStatsUseCase;
@@ -164,6 +170,9 @@ export function createAppContainer(): AppContainer {
       subscriptionRepository,
     ),
     checkSubscriptionStatusUseCase: new CheckSubscriptionStatusUseCase(subscriptionRepository),
+    getSubscriptionPlansUseCase: new GetSubscriptionPlansUseCase(subscriptionRepository),
+    validatePromoCodeUseCase: new ValidatePromoCodeUseCase(subscriptionRepository),
+    createDirectCheckoutUseCase: new CreateDirectCheckoutUseCase(subscriptionRepository),
     getJourneyLeaderboardUseCase: new GetJourneyLeaderboardUseCase(leaderboardRepository),
     getDueCardsCountUseCase: new GetDueCardsCountUseCase(leitnerRepository),
     getLeitnerStatsUseCase: new GetLeitnerStatsUseCase(leitnerRepository),

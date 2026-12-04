@@ -53,6 +53,9 @@ importers:
       '@aispeaking/feature-stage-list':
         specifier: workspace:*
         version: link:../../packages/features/stage-list
+      '@aispeaking/feature-subscription':
+        specifier: workspace:*
+        version: link:../../packages/features/subscription
       '@aispeaking/ui':
         specifier: workspace:*
         version: link:../../packages/design-system
@@ -342,6 +345,37 @@ importers:
         version: 19.3.1(react@19.3.1)
 
   packages/features/stage-list:
+    dependencies:
+      '@aispeaking/domain':
+        specifier: workspace:*
+        version: link:../../domain
+      '@aispeaking/ui':
+        specifier: workspace:*
+        version: link:../../design-system
+    devDependencies:
+      '@testing-library/jest-dom':
+        specifier: ^6.6.3
+        version: 6.9.1
+      '@testing-library/react':
+        specifier: ^16.2.0
+        version: 16.3.3(@testing-library/dom@10.4.2)(@types/react-dom@19.3.0(@types/react@19.3.3))(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)
+      '@types/react':
+        specifier: ^19.0.10
+        version: 19.3.3
+      '@types/react-dom':
+        specifier: ^19.0.4
+        version: 19.3.0(@types/react@19.3.3)
+      jsdom:
+        specifier: ^26.0.0
+        version: 26.1.0
+      react:
+        specifier: ^19.0.0
+        version: 19.3.1
+      react-dom:
+        specifier: ^19.0.0
+        version: 19.3.1(react@19.3.1)
+
+  packages/features/subscription:
     dependencies:
       '@aispeaking/domain':
         specifier: workspace:*

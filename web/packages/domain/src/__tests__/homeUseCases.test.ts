@@ -69,16 +69,34 @@ function createMockAuthRepository(overrides: Partial<AuthRepository> = {}): Auth
   };
 }
 
+function createMockSubscriptionRepository(
+  overrides: Partial<SubscriptionRepository> = {},
+): SubscriptionRepository {
+  return {
+    getSubscriptionStatus: vi.fn(async () =>
+      okResult({ isSubscriber: false, planType: null, expiresAt: null, remainingDays: 0 }),
+    ),
+    getSubscriptionPlans: vi.fn(async () => okResult([])),
+    validatePromoCode: vi.fn(async () =>
+      errResult(createAppError('BAD_REQUEST', 'invalid promo', 400)),
+    ),
+    createDirectCheckout: vi.fn(async () =>
+      errResult(createAppError('UNKNOWN', 'not implemented in test')),
+    ),
+    ...overrides,
+  };
+}
+
 describe('Home UseCases', () => {
   it('returns GUEST without calling subscription endpoint when token is missing', async () => {
     const authRepo = createMockAuthRepository({
       getToken: vi.fn(async () => null),
     });
-    const subRepo: SubscriptionRepository = {
+    const subRepo = createMockSubscriptionRepository({
       getSubscriptionStatus: vi.fn(async () =>
         okResult({ isSubscriber: true, planType: 'MONTHLY', expiresAt: null, remainingDays: 30 }),
       ),
-    };
+    });
 
     const useCase = new GetCurrentAccessTierUseCase(authRepo, subRepo);
     const tier = await useCase.execute();
@@ -91,11 +109,11 @@ describe('Home UseCases', () => {
     const authRepo = createMockAuthRepository({
       getToken: vi.fn(async () => 'valid-jwt'),
     });
-    const subRepo: SubscriptionRepository = {
+    const subRepo = createMockSubscriptionRepository({
       getSubscriptionStatus: vi.fn(async () =>
         okResult({ isSubscriber: true, planType: 'YEARLY', expiresAt: '2027-01-01', remainingDays: 365 }),
       ),
-    };
+    });
 
     const useCase = new GetCurrentAccessTierUseCase(authRepo, subRepo);
     const tier = await useCase.execute();
@@ -107,11 +125,11 @@ describe('Home UseCases', () => {
     const authRepo = createMockAuthRepository({
       getToken: vi.fn(async () => 'expired-jwt'),
     });
-    const subRepo: SubscriptionRepository = {
+    const subRepo = createMockSubscriptionRepository({
       getSubscriptionStatus: vi.fn(async () =>
         errResult(createAppError('UNAUTHORIZED', 'Expired token', 401)),
       ),
-    };
+    });
 
     const useCase = new GetCurrentAccessTierUseCase(authRepo, subRepo);
     const tier = await useCase.execute();
@@ -124,11 +142,11 @@ describe('Home UseCases', () => {
     const authRepo = createMockAuthRepository({
       getToken: vi.fn(async () => 'valid-jwt'),
     });
-    const subRepo: SubscriptionRepository = {
+    const subRepo = createMockSubscriptionRepository({
       getSubscriptionStatus: vi.fn(async () =>
         okResult({ isSubscriber: false, planType: null, expiresAt: null, remainingDays: 0 }),
       ),
-    };
+    });
 
     const useCase = new GetCurrentAccessTierUseCase(authRepo, subRepo);
     const tier = await useCase.execute();
@@ -181,11 +199,11 @@ describe('Home UseCases', () => {
   });
 
   it('checks subscription status, journey leaderboard, and Leitner due cards count', async () => {
-    const subRepo: SubscriptionRepository = {
+    const subRepo = createMockSubscriptionRepository({
       getSubscriptionStatus: vi.fn(async () =>
         okResult({ isSubscriber: true, planType: 'MONTHLY', expiresAt: '2026-12-30', remainingDays: 25 }),
       ),
-    };
+    });
     const leaderboardRepo: LeaderboardRepository = {
       getJourneyLeaderboard: vi.fn(async () =>
         okResult({

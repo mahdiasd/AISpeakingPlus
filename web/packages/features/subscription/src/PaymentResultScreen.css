@@ -1,0 +1,274 @@
+/* ==========================================================================
+   Payment Result Screen (frosted glass success / failure over NoiseBg)
+   ========================================================================== */
+
+.payment-result-root {
+  --sub-emerald-strong: #16A34A;
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  box-sizing: border-box;
+}
+
+[data-theme='dark'] .payment-result-root {
+  --sub-emerald-strong: #4ADE80;
+}
+
+.payment-result-aura {
+  position: fixed;
+  inset-inline: 0;
+  top: 0;
+  height: 340px;
+  z-index: 0;
+  pointer-events: none;
+}
+
+.payment-result-aura--success {
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(16, 185, 129, 0.24) 0%,
+    rgba(5, 150, 105, 0.08) 42%,
+    transparent 72%
+  );
+}
+
+.payment-result-aura--failure {
+  background: radial-gradient(
+    circle at 50% 0%,
+    rgba(244, 63, 94, 0.24) 0%,
+    rgba(190, 18, 60, 0.08) 42%,
+    transparent 72%
+  );
+}
+
+.payment-result-topbar {
+  position: relative;
+  z-index: 2;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: calc(12px + env(safe-area-inset-top, 0px)) 18px 12px;
+  box-sizing: border-box;
+}
+
+.payment-result-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  width: 100%;
+  max-width: 640px;
+  margin: 0 auto;
+  padding: 0 20px calc(28px + env(safe-area-inset-bottom, 0px));
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 10px;
+  box-sizing: border-box;
+  animation: fadeIn 220ms var(--ease-out) forwards;
+}
+
+/* Glowing badge with pulsing aura (transform/opacity only) */
+.payment-result-badge {
+  position: relative;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 104px;
+  height: 104px;
+  margin-top: 8px;
+}
+
+.payment-result-badge-aura {
+  position: absolute;
+  width: 96px;
+  height: 96px;
+  border-radius: 50%;
+  animation: paymentAuraPulse 2.4s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+.payment-result-badge--success .payment-result-badge-aura {
+  background: rgba(16, 185, 129, 0.18);
+}
+
+.payment-result-badge--failure .payment-result-badge-aura {
+  background: rgba(244, 63, 94, 0.18);
+}
+
+.payment-result-badge-core {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 76px;
+  height: 76px;
+  border-radius: 26px;
+}
+
+.payment-result-badge--success .payment-result-badge-core {
+  background: linear-gradient(135deg, rgba(16, 185, 129, 0.35), rgba(4, 120, 87, 0.2));
+  border: 1.5px solid rgba(52, 211, 153, 0.7);
+  color: #34D399;
+}
+
+.payment-result-badge--failure .payment-result-badge-core {
+  background: linear-gradient(135deg, rgba(244, 63, 94, 0.35), rgba(159, 18, 57, 0.2));
+  border: 1.5px solid rgba(251, 113, 133, 0.7);
+  color: #FB7185;
+}
+
+@keyframes paymentAuraPulse {
+  0%,
+  100% {
+    transform: scale(0.94);
+    opacity: 0.8;
+  }
+  50% {
+    transform: scale(1.06);
+    opacity: 1;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .payment-result-badge-aura {
+    animation: none;
+  }
+  .payment-result-body {
+    animation: none;
+  }
+}
+
+.payment-result-pill {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 6px 14px;
+  border-radius: 20px;
+}
+
+.payment-result-pill--success {
+  background: rgba(245, 158, 11, 0.14);
+  border: 1px solid rgba(251, 191, 36, 0.35);
+}
+
+.payment-result-pill--failure {
+  background: rgba(225, 29, 72, 0.14);
+  border: 1px solid rgba(251, 113, 133, 0.35);
+}
+
+.payment-result-card {
+  margin-top: 14px;
+}
+
+.payment-result-card-inner {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 18px;
+  box-sizing: border-box;
+}
+
+.payment-result-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+}
+
+.payment-result-status-dot {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
+
+.payment-result-status-dot-mark {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #10B981;
+  flex-shrink: 0;
+}
+
+.payment-result-divider {
+  height: 1px;
+  width: 100%;
+  background: var(--game-stroke);
+}
+
+.payment-result-row {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  min-width: 0;
+}
+
+.payment-result-tracking {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  min-width: 0;
+}
+
+.payment-result-tracking-code {
+  unicode-bidi: isolate;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+
+.payment-result-copy {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 8px;
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-surface-item-border);
+  cursor: pointer;
+  outline: none;
+  flex-shrink: 0;
+}
+
+.payment-result-features-card {
+  margin-top: 2px;
+}
+
+.payment-result-features {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding: 16px;
+  box-sizing: border-box;
+}
+
+.payment-result-feature {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+
+.payment-result-feature-badge {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 20px;
+  height: 20px;
+  border-radius: 50%;
+  background: rgba(16, 185, 129, 0.2);
+  flex-shrink: 0;
+}
+
+.payment-result-actions {
+  width: 100%;
+  margin-top: 18px;
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+}

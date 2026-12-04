@@ -119,6 +119,17 @@ data class VerifyMarketPurchaseResponseData(
     val transactionId: String
 )
 
+/**
+ * Resolves the Persian display title for a plan SKU (`plan-1m`, `1_month`) or plan type
+ * (`1_MONTH`). Shared by the ZarinPal `/payment/callback` and `/direct-checkout` flows.
+ */
+private fun planTitleFor(skuOrType: String?): String = when (skuOrType?.trim()?.lowercase()) {
+    "plan-1m", "1_month" -> "اشتراک ۱ ماهه"
+    "plan-3m", "3_months" -> "اشتراک ۳ ماهه ویژه"
+    "plan-6m", "6_months" -> "اشتراک ۶ ماهه طلایی"
+    else -> "اشتراک ویژه"
+}
+
 @OptIn(ExperimentalKtorApi::class)
 fun Application.subscriptionRouting() {
     val subscriptionRepo by inject<SubscriptionRepo>()
@@ -297,8 +308,9 @@ fun Application.subscriptionRouting() {
                 val status = call.request.queryParameters["Status"]
                 val webappBaseUrl = System.getenv("WEBAPP_BASE_URL") ?: "https://staging.aispeaking.ir/app"
 
+                // Clean BrowserRouter path (no legacy `#` hash) so the React SPA matches `/payment-result` directly.
                 if (authority.isNullOrBlank()) {
-                    call.respondRedirect("$webappBaseUrl/#payment-result?status=failed&payment_status=failed&error=missing_authority")
+                    call.respondRedirect("$webappBaseUrl/payment-result?status=failed&payment_status=failed&error=missing_authority&market=ZARINPAL")
                     return@get
                 }
 
@@ -309,7 +321,7 @@ fun Application.subscriptionRouting() {
                             it[updatedAt] = Clock.System.now()
                         }
                     }
-                    call.respondRedirect("$webappBaseUrl/#payment-result?status=cancelled&payment_status=cancelled&ref_id=$authority")
+                    call.respondRedirect("$webappBaseUrl/payment-result?status=cancelled&payment_status=cancelled&ref_id=$authority&error=cancelled_by_user&market=ZARINPAL")
                     return@get
                 }
 
@@ -320,7 +332,7 @@ fun Application.subscriptionRouting() {
                 }
 
                 if (tx == null) {
-                    call.respondRedirect("$webappBaseUrl/#payment-result?status=failed&payment_status=failed&error=tx_not_found")
+                    call.respondRedirect("$webappBaseUrl/payment-result?status=failed&payment_status=failed&error=tx_not_found&market=ZARINPAL")
                     return@get
                 }
 
@@ -333,7 +345,8 @@ fun Application.subscriptionRouting() {
 
                 if (currentStatus == "VERIFIED") {
                     val refId = tx[MarketPaymentTable.orderId] ?: ""
-                    call.respondRedirect("$webappBaseUrl/#payment-result?status=success&payment_status=success&ref_id=$refId&plan=$sku")
+                    val planTitle = planTitleFor(sku).encodeURLParameter()
+                    call.respondRedirect("$webappBaseUrl/payment-result?status=success&payment_status=success&ref_id=$refId&plan=$sku&plan_title=$planTitle&market=ZARINPAL")
                     return@get
                 }
 
@@ -387,7 +400,7 @@ fun Application.subscriptionRouting() {
                         }
                     }
 
-                    call.respondRedirect("$webappBaseUrl/#payment-result?status=success&payment_status=success&ref_id=$refId&plan=$sku")
+                    call.respondRedirect("$webappBaseUrl/payment-result?status=success&payment_status=success&ref_id=$refId&plan=$sku&plan_title=${planTitleFor(sku).encodeURLParameter()}&market=ZARINPAL")
                 } else {
                     suspendTransaction {
                         MarketPaymentTable.update({ MarketPaymentTable.purchaseToken eq authority }) {
@@ -397,7 +410,7 @@ fun Application.subscriptionRouting() {
                         }
                     }
                     val err = verifyResult.errorMessage ?: "verification_failed"
-                    call.respondRedirect("$webappBaseUrl/#payment-result?status=failed&payment_status=failed&error=$err&ref_id=$authority")
+                    call.respondRedirect("$webappBaseUrl/payment-result?status=failed&payment_status=failed&ref_id=$authority&error=${err.encodeURLParameter()}&plan=$sku&plan_title=${planTitleFor(sku).encodeURLParameter()}&market=ZARINPAL")
                 }
             }.describe {
                 tag("Subscriptions")
@@ -763,10 +776,12 @@ fun Application.subscriptionRouting() {
                             )
                         }
                         val webappBaseUrl = System.getenv("WEBAPP_BASE_URL") ?: "https://staging.aispeaking.ir/app"
+                        val freeTxId = "FREE_PROMO_${UUID.randomUUID().toString().take(8)}"
+                        val freePlanTitle = planTitleFor(planType)
                         call.successRespond(
                             DirectCheckoutResponse(
-                                paymentUrl = "$webappBaseUrl/#subscription?payment_status=success",
-                                transactionId = "FREE_PROMO_${UUID.randomUUID().toString().take(8)}",
+                                paymentUrl = "$webappBaseUrl/payment-result?status=success&payment_status=success&ref_id=$freeTxId&plan=${request.planId}&plan_title=${freePlanTitle.encodeURLParameter()}&market=PROMO",
+                                transactionId = freeTxId,
                                 amountTomans = 0L
                             ),
                             message = "اشتراک رایگان با موفقیت فعال شد"
@@ -782,12 +797,7 @@ fun Application.subscriptionRouting() {
 
                     val serverPublicUrl = System.getenv("SERVER_PUBLIC_URL") ?: "https://staging.aispeaking.ir"
                     val callbackUrl = "$serverPublicUrl/api/v2/subscriptions/payment/callback"
-                    val planTitle = when (planType) {
-                        "1_MONTH" -> "اشتراک ۱ ماهه"
-                        "3_MONTHS" -> "اشتراک ۳ ماهه"
-                        "6_MONTHS" -> "اشتراک ۶ ماهه"
-                        else -> "اشتراک"
-                    }
+                    val planTitle = planTitleFor(planType)
 
                     val paymentResult = zarinPalService.requestPayment(
                         amountTomans = finalPrice,

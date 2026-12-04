@@ -14,6 +14,7 @@
     "@aispeaking/feature-profile": "workspace:*",
     "@aispeaking/feature-splash": "workspace:*",
     "@aispeaking/feature-stage-list": "workspace:*",
+    "@aispeaking/feature-subscription": "workspace:*",
     "@aispeaking/ui": "workspace:*",
     "react": "^19.0.0",
     "react-dom": "^19.0.0",

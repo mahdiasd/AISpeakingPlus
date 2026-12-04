@@ -28,7 +28,14 @@ export type {
   SyncProgressRequestDto,
   SyncProgressResponseDto,
 } from './dto/stageDto.js';
-export type { SubscriptionStatusResponseDto } from './dto/subscriptionDto.js';
+export type {
+  DirectCheckoutRequestDto,
+  DirectCheckoutResponseDto,
+  SubscriptionPlanDto,
+  SubscriptionStatusResponseDto,
+  ValidatePromoRequestDto,
+  ValidatePromoResponseDto,
+} from './dto/subscriptionDto.js';
 export type {
   DetailedUserProfileResponseDto,
   SubscriptionSummaryDto,
@@ -60,7 +67,12 @@ export {
   mapStageSummaryDtoToDomain,
   mapSyncProgressItemResultDtoToDomain,
 } from './mappers/stageMapper.js';
-export { mapSubscriptionStatusDtoToDomain } from './mappers/subscriptionMapper.js';
+export {
+  mapDirectCheckoutDtoToDomain,
+  mapSubscriptionPlanDtoToDomain,
+  mapSubscriptionStatusDtoToDomain,
+  mapValidatePromoDtoToDomain,
+} from './mappers/subscriptionMapper.js';
 export {
   mapDetailedUserProfileDtoToDomain,
   mapSubscriptionSummaryDtoToDomain,

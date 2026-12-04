@@ -36,4 +36,21 @@ describe('GlassCard', () => {
     fireEvent.click(button);
     expect(handleClick).toHaveBeenCalledTimes(1);
   });
+
+  it('renders the subscription peach and emerald plan tones', () => {
+    const { container } = render(
+      <>
+        <GlassCard tone="peach" aria-label="پلن ۱ ماهه">
+          <span>۱ ماهه</span>
+        </GlassCard>
+        <GlassCard tone="emerald" aria-label="پلن ۳ ماهه">
+          <span>۳ ماهه</span>
+        </GlassCard>
+      </>,
+    );
+
+    expect(screen.getByLabelText('پلن ۱ ماهه').classList.contains('ai-glass-card--peach')).toBe(true);
+    expect(screen.getByLabelText('پلن ۳ ماهه').classList.contains('ai-glass-card--emerald')).toBe(true);
+    expect(container.querySelectorAll('.ai-glass-card-glow').length).toBe(2);
+  });
 });
