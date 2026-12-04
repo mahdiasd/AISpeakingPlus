@@ -7,19 +7,16 @@ import {
   PLAN_ACCENT_EMERALD,
   PLAN_ACCENT_PEACH,
   PLAN_ACCENT_SKY,
-  resolveActivePlanTitle,
   resolvePlanAccentColor,
 } from '@aispeaking/domain';
 import {
   AppLoadingIndicator,
   AppSnackbar,
-  GameButton,
   GameText,
   NoiseBg,
   useIsDesktop,
 } from '@aispeaking/ui';
 import type { SubscriptionIntent, SubscriptionUiState } from './SubscriptionContract.js';
-import { ActiveSubscriberBanner } from './components/ActiveSubscriberBanner.js';
 import { ModernPlanCard } from './components/ModernPlanCard.js';
 import { ModernPromoRow } from './components/ModernPromoRow.js';
 import { ModernSubscriptionHeader } from './components/ModernSubscriptionHeader.js';
@@ -138,9 +135,19 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
       isSelected={plan.id === selectedPlan?.id}
       isPurchasing={uiState.isPurchasing}
       purchaseProgressMessage={uiState.purchaseProgressMessage}
+      isSubscriber={isSubscriber}
       isCurrentActivePlan={isPlanCurrentlyActive(uiState.currentStatus, plan)}
       remainingDays={uiState.currentStatus?.remainingDays ?? 0}
       onCardClick={() => selectPlan(plan.id)}
+      onCardHover={
+        isDesktop
+          ? () => {
+              if (plan.id !== uiState.selectedPlanId) {
+                onIntent({ type: 'SELECT_PLAN', planId: plan.id });
+              }
+            }
+          : undefined
+      }
       onPurchaseClick={() => {
         selectPlan(plan.id);
         onIntent({ type: 'PURCHASE_SELECTED_PLAN' });
@@ -156,24 +163,6 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
       <ModernSubscriptionHeader onNavigateBack={() => onIntent({ type: 'BACK_CLICKED' })} />
 
       <div className="subscription-body">
-        {isSubscriber ? (
-          <ActiveSubscriberBanner
-            activePlanTitle={resolveActivePlanTitle(effectivePlans, uiState.currentStatus)}
-            remainingDays={uiState.currentStatus?.remainingDays ?? 0}
-          />
-        ) : null}
-
-        <ModernPromoRow
-          promoCode={uiState.promoCodeInput}
-          appliedDiscountPercent={uiState.appliedDiscountPercent}
-          feedbackMessage={uiState.promoFeedbackMessage}
-          isError={uiState.isPromoError}
-          isLoading={uiState.isPromoLoading}
-          onPromoCodeChanged={(code) => onIntent({ type: 'ON_PROMO_CODE_CHANGED', code })}
-          onApplyClicked={() => onIntent({ type: 'APPLY_PROMO_CODE' })}
-          onClearClicked={() => onIntent({ type: 'CLEAR_PROMO_CODE' })}
-        />
-
         {uiState.isLoading && uiState.plans.length === 0 ? (
           <div className="subscription-center-state" data-testid="subscription-loading">
             <AppLoadingIndicator size={40} color={activeAccent} />
@@ -227,6 +216,17 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
                 </div>
               </>
             )}
+
+            <ModernPromoRow
+              promoCode={uiState.promoCodeInput}
+              appliedDiscountPercent={uiState.appliedDiscountPercent}
+              feedbackMessage={uiState.promoFeedbackMessage}
+              isError={uiState.isPromoError}
+              isLoading={uiState.isPromoLoading}
+              onPromoCodeChanged={(code) => onIntent({ type: 'ON_PROMO_CODE_CHANGED', code })}
+              onApplyClicked={() => onIntent({ type: 'APPLY_PROMO_CODE' })}
+              onClearClicked={() => onIntent({ type: 'CLEAR_PROMO_CODE' })}
+            />
           </div>
         )}
       </div>

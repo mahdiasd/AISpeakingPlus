@@ -214,49 +214,91 @@
 
 .subscription-promo-card {
   width: 100%;
-  max-width: 560px;
+  max-width: 440px;
+  padding: 6px 8px;
+  box-sizing: border-box;
+  animation: sub-promo-enter 200ms cubic-bezier(0.23, 1, 0.32, 1) both;
+}
+
+@keyframes sub-promo-enter {
+  from {
+    opacity: 0;
+    transform: translateY(4px) scale(0.98);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .subscription-promo-card {
+    animation: none;
+  }
 }
 
 .subscription-promo-input-row {
   display: flex;
-  align-items: flex-start;
+  align-items: center;
   gap: 8px;
+  min-height: 40px;
 }
 
-.subscription-promo-input {
+.subscription-promo-native-input {
   flex: 1;
   min-width: 0;
+  height: 38px;
+  padding: 0 6px;
+  border: none;
+  background: transparent;
+  color: var(--game-text-primary);
+  font-family: var(--font-latin), var(--font-persian);
+  font-size: 16px;
+  font-weight: 600;
+  letter-spacing: 0.04em;
+  outline: none;
 }
 
-.subscription-promo-input .game-text-field > div {
-  min-height: 44px;
+.subscription-promo-native-input::placeholder {
+  color: var(--game-text-muted);
+  font-weight: 500;
+  font-size: 14px;
 }
 
 .subscription-promo-apply {
   flex-shrink: 0;
+  height: 36px;
+  padding: 0 16px;
+  border-radius: 12px;
+  cursor: pointer;
+  outline: none;
+}
+
+.subscription-promo-apply:disabled {
+  opacity: 0.48;
+  cursor: default;
 }
 
 .subscription-promo-close {
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 36px;
-  height: 36px;
-  border-radius: 50%;
+  width: 34px;
+  height: 34px;
+  border-radius: 10px;
   background: var(--game-surface-item-bg);
   border: 1px solid var(--game-surface-item-border);
   color: var(--game-text-secondary);
   cursor: pointer;
   outline: none;
   flex-shrink: 0;
-  margin-top: 4px;
 }
 
 .subscription-promo-feedback {
   display: flex;
   align-items: center;
   gap: 6px;
-  padding: 6px 4px 0;
+  padding: 6px 8px 2px;
 }
 
 /* --------------------------------------------------------------------------
@@ -430,6 +472,23 @@
   padding-top: 14px;
 }
 
+.plan-card-cta-btn {
+  width: 100%;
+  height: 46px;
+  padding: 0 14px;
+  border-radius: 16px;
+  font-size: 13.5px;
+  font-weight: 700;
+  cursor: pointer;
+  outline: none;
+  box-sizing: border-box;
+}
+
+.plan-card-cta-btn:disabled {
+  opacity: 0.6;
+  cursor: default;
+}
+
 .plan-card-active-badge {
   display: flex;
   align-items: center;
@@ -437,7 +496,7 @@
   gap: 8px;
   height: 46px;
   width: 100%;
-  border-radius: 24px;
+  border-radius: 16px;
   background: linear-gradient(135deg, rgba(19, 47, 35, 0.9), rgba(25, 61, 46, 0.9));
   border: 1px solid var(--plan-accent);
   box-sizing: border-box;
@@ -496,17 +555,13 @@
     transform: scale(1);
     opacity: 1;
   }
-  /* Compact the card on mobile so the full CTA label (e.g. "خرید اشتراک ۳ ماهه ویژه")
-     fits without ellipsis while the side-card peek is preserved. */
+  /* Compact the card on mobile so the full CTA label fits without ellipsis while keeping side-card peek. */
   .subscription-carousel .plan-card-inner {
     padding: 14px;
   }
-  /* GameButton sets padding/font-size inline, so these targeted overrides need `!important`. */
-  .subscription-carousel .plan-card-footer .ai-pressable {
-    padding: 0 10px !important;
-  }
-  .subscription-carousel .plan-card-footer .ai-pressable > span {
-    font-size: 12.5px !important;
+  .subscription-carousel .plan-card-cta-btn {
+    padding: 0 10px;
+    font-size: 12.5px;
   }
 }
 
