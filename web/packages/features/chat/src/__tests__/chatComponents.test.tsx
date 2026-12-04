@@ -127,11 +127,14 @@ describe('ChatBottomBar', () => {
     expect(screen.getByPlaceholderText('Type in English…')).toBeInTheDocument();
   });
 
-  it('shows the transcript capsule with edit/clear actions while recording', () => {
-    render(<ChatBottomBar {...baseProps} inputMode="VOICE" text="hello world" />);
+  it('shows the transcript capsule with edit/clear actions and live highlight while recording', () => {
+    const { container } = render(
+      <ChatBottomBar {...baseProps} inputMode="VOICE" isRecording text="hello world" />,
+    );
     expect(screen.getByText('رونویسی همزمان صدا')).toBeInTheDocument();
     expect(screen.getByText('ویرایش متن')).toBeInTheDocument();
     expect(screen.getByText('پاک کردن')).toBeInTheDocument();
+    expect(container.querySelector('.chat-stt-capsule--live')).not.toBeNull();
   });
 });
 

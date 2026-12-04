@@ -6,6 +6,8 @@ import {
   GameChip,
   GameAvatar,
   GameText,
+  GlassCard,
+  NoiseBg,
   DoneIcon,
   useIsDesktop,
 } from '@aispeaking/ui';
@@ -103,28 +105,33 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
   const stage = uiState.stage;
   const backgroundUrl = stage?.backgroundUrl ?? '';
   const vignette = isDark
-    ? 'linear-gradient(0deg, rgba(7,8,16,0.98) 0%, rgba(9,12,24,0.43) 20%, rgba(9,12,24,0.43) 55%, rgba(7,8,16,0.98) 100%)'
-    : 'linear-gradient(0deg, rgba(0,0,0,0.43) 0%, rgba(0,0,0,0.15) 20%, rgba(0,0,0,0.20) 55%, rgba(0,0,0,0.43) 100%)';
-  // Lighter scrim for the artwork rendered inside the desktop glass column, so the
-  // stage scene stays crisp while the transcript and controls remain high-contrast.
+    ? 'linear-gradient(0deg, rgba(7,8,16,0.78) 0%, rgba(9,12,24,0.34) 24%, rgba(9,12,24,0.30) 60%, rgba(7,8,16,0.74) 100%)'
+    : 'linear-gradient(0deg, rgba(241,245,249,0.58) 0%, rgba(248,250,252,0.22) 26%, rgba(248,250,252,0.24) 62%, rgba(241,245,249,0.58) 100%)';
+  // Soft veil for the artwork rendered inside the desktop glass column, so the
+  // frosted glass shell stays luminous while transcript and controls remain high-contrast.
   const stageInnerScrim = isDark
-    ? 'linear-gradient(0deg, rgba(7,8,16,0.82) 0%, rgba(9,12,24,0.28) 22%, rgba(9,12,24,0.28) 62%, rgba(7,8,16,0.82) 100%)'
-    : 'linear-gradient(0deg, rgba(0,0,0,0.34) 0%, rgba(0,0,0,0.10) 22%, rgba(0,0,0,0.14) 62%, rgba(0,0,0,0.34) 100%)';
+    ? 'linear-gradient(0deg, rgba(9,11,22,0.68) 0%, rgba(12,15,28,0.32) 26%, rgba(12,15,28,0.28) 64%, rgba(9,11,22,0.64) 100%)'
+    : 'linear-gradient(0deg, rgba(248,250,252,0.76) 0%, rgba(248,250,252,0.48) 28%, rgba(248,250,252,0.48) 64%, rgba(248,250,252,0.76) 100%)';
 
   const showEmptyState = !uiState.stageLoadError && stage != null && uiState.messages.length === 0 && stage.initialSpeaker !== 'Model';
   const showLoading = !uiState.stageLoadError && stage == null;
 
   return (
     <div dir="rtl" className="chat-screen">
+      <NoiseBg />
       {/* Background layers */}
       {isDesktop ? (
         <>
-          <div className="chat-screen__desktop-backdrop" style={{ backgroundImage: `url(${backgroundUrl})` }} aria-hidden="true" />
+          {backgroundUrl ? (
+            <div className="chat-screen__desktop-backdrop" style={{ backgroundImage: `url(${backgroundUrl})` }} aria-hidden="true" />
+          ) : null}
           <div className="chat-screen__scrim" style={{ background: vignette }} />
         </>
       ) : (
         <>
-          <div className="chat-screen__bg" style={{ backgroundImage: `url(${backgroundUrl})` }} aria-hidden="true" />
+          {backgroundUrl ? (
+            <div className="chat-screen__bg" style={{ backgroundImage: `url(${backgroundUrl})` }} aria-hidden="true" />
+          ) : null}
           <div className="chat-screen__scrim" style={{ background: vignette }} />
         </>
       )}
@@ -179,7 +186,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
                   <YourTurnState characterName={stage.characterName} avatarUrl={stage.characterAvatarUrl} />
                 ) : null}
                 {uiState.messages.map((message: ChatMessage) => (
-                  <div key={message.uid} style={{ display: 'flex', width: '100%', justifyContent: 'flex-start' }}>
+                  <div key={message.uid} className="chat-bubble-row" style={{ display: 'flex', width: '100%', justifyContent: 'flex-start' }}>
                     {message.kind === 'user' ? (
                       <div style={{ marginInlineStart: 'auto', width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
                         <UserChatItem chat={message} onRetry={actions.retrySendMessage} />
@@ -349,23 +356,15 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
 
 function LoadingState() {
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }}>
-      <div
-        style={{
-          display: 'inline-flex',
-          alignItems: 'center',
-          gap: '12px',
-          padding: '14px 22px',
-          borderRadius: '22px',
-          background: 'var(--game-panel-raised)',
-          border: '1px solid var(--game-stroke)',
-        }}
-      >
-        <AppLoadingIndicator size={20} color="#0A84FF" />
-        <GameText size={14} color="var(--game-text-secondary)">
-          در حال آماده‌سازی گفتگو…
-        </GameText>
-      </div>
+    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }} role="status" aria-live="polite">
+      <GlassCard tone="blue" borderRadius={22} style={{ width: 'auto', padding: '14px 22px' }}>
+        <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
+          <AppLoadingIndicator size={20} color="#0A84FF" />
+          <GameText size={14} color="var(--game-text-secondary)">
+            در حال آماده‌سازی گفتگو…
+          </GameText>
+        </div>
+      </GlassCard>
     </div>
   );
 }
@@ -382,31 +381,21 @@ function StageLoadErrorState({
   readonly onBack: () => void;
 }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }}>
-      <div
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '14px',
-          maxWidth: '360px',
-          padding: '22px',
-          borderRadius: '24px',
-          background: 'var(--game-panel-raised)',
-          border: '1px solid color-mix(in srgb, #FF453A 50%, transparent)',
-        }}
-      >
-        <GameText size={16} bold color="#FF453A" dir="rtl">
-          {title}
-        </GameText>
-        <GameText size={13} lineHeight={21} align="center" color="var(--game-text-secondary)" dir="rtl">
-          {message}
-        </GameText>
-        <div dir="rtl" style={{ display: 'flex', gap: '10px' }}>
-          <GameChip text="تلاش مجدد" accent="blue" onClick={onRetry} />
-          <GameChip text="بازگشت" accent="secondary" active={false} onClick={onBack} />
+    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }} role="alert">
+      <GlassCard tone="ruby" borderRadius={24} style={{ maxWidth: '360px', padding: '22px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
+          <GameText size={16} bold color="var(--game-coral)" dir="rtl">
+            {title}
+          </GameText>
+          <GameText size={13} lineHeight={21} align="center" color="var(--game-text-secondary)" dir="rtl">
+            {message}
+          </GameText>
+          <div dir="rtl" style={{ display: 'flex', gap: '10px' }}>
+            <GameChip text="تلاش مجدد" accent="blue" onClick={onRetry} />
+            <GameChip text="بازگشت" accent="secondary" active={false} onClick={onBack} />
+          </div>
         </div>
-      </div>
+      </GlassCard>
     </div>
   );
 }
@@ -420,28 +409,25 @@ function YourTurnState({
 }) {
   return (
     <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '48px' }}>
-      <div
-        dir="rtl"
-        style={{
-          display: 'flex',
-          flexDirection: 'column',
-          alignItems: 'center',
-          gap: '12px',
-          maxWidth: '360px',
-          padding: '22px',
-          borderRadius: '26px',
-          background: 'var(--game-panel-raised)',
-          border: '1px solid var(--game-stroke)',
-        }}
-      >
-        <GameAvatar name={characterName} imageUrl={avatarUrl} size={58} ringColor="#0A84FF" />
-        <GameText size={18} bold>
-          نوبت توئه!
-        </GameText>
-        <GameText size={13} lineHeight={22} align="center" color="var(--game-text-secondary)">
-          {characterName} منتظرته! اولین جمله رو به انگلیسی بگو تا شروع کنیم.
-        </GameText>
-      </div>
+      <GlassCard tone="blue" borderRadius={26} style={{ maxWidth: '360px', padding: '24px 22px' }}>
+        <div
+          dir="rtl"
+          style={{
+            display: 'flex',
+            flexDirection: 'column',
+            alignItems: 'center',
+            gap: '12px',
+          }}
+        >
+          <GameAvatar name={characterName} imageUrl={avatarUrl} size={58} ringColor="#0A84FF" />
+          <GameText size={18} bold>
+            نوبت توئه!
+          </GameText>
+          <GameText size={13} lineHeight={22} align="center" color="var(--game-text-secondary)">
+            {characterName} منتظرته! اولین جمله رو به انگلیسی بگو تا شروع کنیم.
+          </GameText>
+        </div>
+      </GlassCard>
     </div>
   );
 }
@@ -457,11 +443,9 @@ function TypingBubble({
     <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
       <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="var(--game-stroke)" />
       <div
+        className="chat-ai-bubble"
         style={{
           padding: '14px 18px',
-          borderRadius: '6px 20px 20px 20px',
-          background: 'var(--game-panel-raised)',
-          border: '1px solid var(--game-stroke)',
           display: 'flex',
           gap: '8px',
         }}
@@ -473,8 +457,8 @@ function TypingBubble({
             className="ai-typing-dot"
             style={{
               display: 'block',
-              width: '10px',
-              height: '10px',
+              width: '9px',
+              height: '9px',
               borderRadius: '9999px',
               background: '#38BDF8',
               animationDelay: `${index * 130}ms`,

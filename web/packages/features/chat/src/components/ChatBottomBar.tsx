@@ -25,7 +25,8 @@ export interface ChatBottomBarProps {
 
 /**
  * 2026 Apple Liquid Glass dockless floating footer. In VOICE mode the three controls
- * cluster near the centre and glide to the edges during active recording or TEXT mode.
+ * cluster near the centre using compositor-only transform gliding, and expand smoothly
+ * during active recording or TEXT mode.
  */
 export function ChatBottomBar(props: ChatBottomBarProps) {
   const {
@@ -65,12 +66,8 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
   return (
     <div
       dir="ltr"
+      className="chat-dock-wrap"
       style={{
-        position: 'relative',
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        transition: 'transform 360ms var(--ease-out), opacity 260ms var(--ease-out)',
         transform: visible ? 'translateY(0)' : 'translateY(140%)',
         opacity: visible ? 1 : 0,
         pointerEvents: visible ? 'auto' : 'none',
@@ -119,9 +116,10 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
       ) : null}
 
       {showTranscript ? (
-        <div style={{ padding: '4px 14px' }}>
+        <div className="chat-stt-shell">
           <CompactTranscriptCapsule
             text={text}
+            isLive={isLiveRecordingActive}
             enabled={isInteractive}
             onEdit={() => onInputModeChange('TEXT')}
             onClear={() => {
@@ -132,74 +130,53 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
         </div>
       ) : null}
 
-      <div style={{ position: 'relative', padding: '4px 0 16px' }}>
+      <div style={{ position: 'relative' }}>
         {isLiveRecordingActive ? <RecordingAura /> : null}
 
-        <div
-          style={{
-            position: 'relative',
-            display: 'flex',
-            alignItems: 'center',
-            paddingInline: isClustered ? 'max(16px, calc(50% - 140px))' : '16px',
-            transition: 'padding 650ms var(--ease-out)',
-          }}
-        >
+        <div className="chat-dock-row">
           {/* Hint lamp */}
-          <button
-            type="button"
-            data-guide-target="chat_hint"
-            aria-label="راهنما"
-            disabled={!isInteractive}
-            onClick={() => isInteractive && onHintClick()}
-            className={isInteractive ? 'ai-pressable' : undefined}
-            style={{
-              position: 'relative',
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '48px',
-              height: '48px',
-              borderRadius: '9999px',
-              border: `1.2px solid ${hintsUsedCount > 0 ? 'rgba(255,178,54,0.7)' : 'var(--game-stroke)'}`,
-              background:
-                isRequestingHint
-                  ? 'color-mix(in srgb, #FF7A45 40%, transparent)'
-                  : hintsUsedCount > 0
-                    ? 'color-mix(in srgb, #FFB236 28%, transparent)'
-                    : 'var(--game-panel-raised)',
-              color: isRequestingHint ? '#FF7A45' : hintsUsedCount > 0 ? '#FFB236' : 'var(--game-text-secondary)',
-              opacity: enabled ? 1 : 0.38,
-              cursor: isInteractive ? 'pointer' : 'default',
-              flexShrink: 0,
-            }}
-          >
-            <LampIcon style={{ width: '22px', height: '22px' }} />
-            {hintsUsedCount > 0 && !isRequestingHint ? (
-              <span
-                style={{
-                  position: 'absolute',
-                  top: '3px',
-                  right: '3px',
-                  width: '8px',
-                  height: '8px',
-                  borderRadius: '9999px',
-                  background: '#FFB236',
-                }}
-              />
-            ) : null}
-          </button>
+          <div className={isClustered ? 'chat-dock-side chat-dock-side--start-clustered' : 'chat-dock-side'}>
+            <button
+              type="button"
+              data-guide-target="chat_hint"
+              aria-label="راهنما"
+              disabled={!isInteractive}
+              onClick={() => isInteractive && onHintClick()}
+              className={isInteractive ? 'chat-dock-btn ai-pressable' : 'chat-dock-btn'}
+              style={{
+                width: '48px',
+                height: '48px',
+                borderColor: hintsUsedCount > 0 ? 'rgba(255,178,54,0.7)' : undefined,
+                background:
+                  isRequestingHint
+                    ? 'color-mix(in srgb, #FF7A45 36%, transparent)'
+                    : hintsUsedCount > 0
+                      ? 'color-mix(in srgb, #FFB236 22%, transparent)'
+                      : undefined,
+                color: isRequestingHint ? '#FF7A45' : hintsUsedCount > 0 ? '#FFB236' : 'var(--game-text-secondary)',
+                opacity: enabled ? 1 : 0.38,
+                cursor: isInteractive ? 'pointer' : 'default',
+              }}
+            >
+              <LampIcon style={{ width: '22px', height: '22px' }} />
+              {hintsUsedCount > 0 && !isRequestingHint ? (
+                <span
+                  style={{
+                    position: 'absolute',
+                    top: '4px',
+                    right: '4px',
+                    width: '8px',
+                    height: '8px',
+                    borderRadius: '9999px',
+                    background: '#FFB236',
+                  }}
+                />
+              ) : null}
+            </button>
+          </div>
 
-          {/* Center control */}
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: inputMode === 'TEXT' ? '0 8px' : 0,
-              minWidth: 0,
-            }}
-          >
+          {/* Center control (keyed by inputMode for crisp compositor-only morph entry) */}
+          <div key={inputMode} className="chat-dock-center chat-dock-mode-enter">
             {inputMode === 'VOICE' ? (
               <VoiceControl
                 isRecording={isRecording}
@@ -223,48 +200,52 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
           </div>
 
           {/* Right action */}
-          {actionTarget === 'SEND' ? (
-            <button
-              type="button"
-              aria-label="ارسال پیام"
-              disabled={!isInteractive || text.trim().length === 0}
-              onClick={() => isInteractive && text.trim().length > 0 && onSendClick()}
-              className="ai-pressable"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '48px',
-                height: '48px',
-                borderRadius: '9999px',
-                border: '1.2px solid rgba(255,255,255,0.35)',
-                background: 'linear-gradient(180deg, #0A84FF, #5E5CE6)',
-                color: '#FFFFFF',
-                opacity: isInteractive && text.trim().length > 0 ? 1 : 0.4,
-                cursor: isInteractive ? 'pointer' : 'default',
-                flexShrink: 0,
-              }}
-            >
-              <SendIcon style={{ width: '22px', height: '22px' }} />
-            </button>
-          ) : actionTarget === 'KEYBOARD' ? (
-            <IconCircleButton
-              label="تایپ متنی"
-              onClick={() => isInteractive && onInputModeChange('TEXT')}
-              disabled={!isInteractive}
-            >
-              <KeyboardIcon style={{ width: '22px', height: '22px' }} />
-            </IconCircleButton>
-          ) : (
-            <IconCircleButton
-              label="مکالمه صوتی"
-              onClick={() => isInteractive && onInputModeChange('VOICE')}
-              disabled={!isInteractive}
-              tint="#38BDF8"
-            >
-              <MicrophoneIcon style={{ width: '22px', height: '22px' }} />
-            </IconCircleButton>
-          )}
+          <div className={isClustered ? 'chat-dock-side chat-dock-side--end-clustered' : 'chat-dock-side'}>
+            {actionTarget === 'SEND' ? (
+              <button
+                type="button"
+                aria-label="ارسال پیام"
+                disabled={!isInteractive || text.trim().length === 0}
+                onClick={() => isInteractive && text.trim().length > 0 && onSendClick()}
+                className="chat-dock-btn ai-pressable"
+                style={{
+                  width: '48px',
+                  height: '48px',
+                  border: '1.2px solid rgba(255,255,255,0.38)',
+                  background: 'linear-gradient(155deg, #0A84FF, #5E5CE6)',
+                  boxShadow: '0 8px 22px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255,255,255,0.42)',
+                  color: '#FFFFFF',
+                  opacity: isInteractive && text.trim().length > 0 ? 1 : 0.4,
+                  cursor: isInteractive ? 'pointer' : 'default',
+                }}
+              >
+                <span key={actionTarget} className="chat-dock-icon-enter">
+                  <SendIcon style={{ width: '21px', height: '21px' }} />
+                </span>
+              </button>
+            ) : actionTarget === 'KEYBOARD' ? (
+              <IconCircleButton
+                label="تایپ متنی"
+                onClick={() => isInteractive && onInputModeChange('TEXT')}
+                disabled={!isInteractive}
+              >
+                <span key={actionTarget} className="chat-dock-icon-enter">
+                  <KeyboardIcon style={{ width: '22px', height: '22px' }} />
+                </span>
+              </IconCircleButton>
+            ) : (
+              <IconCircleButton
+                label="مکالمه صوتی"
+                onClick={() => isInteractive && onInputModeChange('VOICE')}
+                disabled={!isInteractive}
+                tint="var(--chat-chip-accent, #38BDF8)"
+              >
+                <span key={actionTarget} className="chat-dock-icon-enter">
+                  <MicrophoneIcon style={{ width: '22px', height: '22px' }} />
+                </span>
+              </IconCircleButton>
+            )}
+          </div>
         </div>
       </div>
     </div>
@@ -300,8 +281,13 @@ function VoiceControl({
         type="button"
         aria-label="اتصال مجدد به سرویس صوتی"
         onClick={onReconnect}
-        className="ai-pressable"
-        style={circleButtonStyle(68, 'color-mix(in srgb, #FF453A 16%, transparent)', '1.2px solid color-mix(in srgb, #FF453A 60%, transparent)')}
+        className="chat-dock-btn ai-pressable"
+        style={{
+          width: '68px',
+          height: '68px',
+          background: 'color-mix(in srgb, #FF453A 16%, transparent)',
+          border: '1.2px solid color-mix(in srgb, #FF453A 60%, transparent)',
+        }}
       >
         <RefreshIcon style={{ width: '28px', height: '28px', color: '#FF453A' }} />
       </button>
@@ -317,9 +303,10 @@ function VoiceControl({
       aria-label="ضبط صدا"
       disabled={!isInteractive}
       onClick={() => isInteractive && onStart()}
-      className={isInteractive ? 'ai-pressable' : undefined}
+      className={isInteractive ? 'chat-dock-btn ai-pressable' : 'chat-dock-btn'}
       style={{
-        ...circleButtonStyle(68, 'var(--game-panel-raised)', '1.2px solid var(--game-stroke)'),
+        width: '68px',
+        height: '68px',
         opacity: isInteractive ? 1 : 0.5,
         cursor: isInteractive ? 'pointer' : 'default',
       }}
@@ -334,16 +321,13 @@ function RecordingPreparingButton({ onStop }: { readonly onStop: () => void }) {
     <button
       type="button"
       onClick={onStop}
-      className="ai-pressable"
+      className="chat-dock-btn ai-pressable"
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
         gap: '8px',
         height: '50px',
         padding: '8px 20px',
         borderRadius: '25px',
         border: '1.4px solid #FF7A45',
-        background: 'var(--game-panel-raised)',
         cursor: 'pointer',
       }}
     >
@@ -362,17 +346,14 @@ function RecordingWaveformButton({ onStop }: { readonly onStop: () => void }) {
       type="button"
       aria-label="توقف ضبط"
       onClick={onStop}
-      className="ai-pressable"
+      className="chat-dock-btn ai-pressable"
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
         gap: '3px',
-        height: '48px',
-        padding: '6px 14px',
+        height: '50px',
+        padding: '6px 16px',
         borderRadius: '26px',
-        border: '1.4px solid #38BDF8',
-        background: 'var(--game-panel-raised)',
+        border: '1.4px solid rgba(56, 189, 248, 0.72)',
+        boxShadow: '0 8px 24px rgba(10, 132, 255, 0.24), inset 0 1px 0 rgba(255,255,255,0.28)',
         cursor: 'pointer',
       }}
     >
@@ -385,7 +366,7 @@ function RecordingWaveformButton({ onStop }: { readonly onStop: () => void }) {
             width: '4.2px',
             height: `${6 + factor * 30}px`,
             borderRadius: '3px',
-            background: '#0066FF',
+            background: 'linear-gradient(180deg, #38BDF8, #0A84FF)',
             animationDelay: `${index * 70}ms`,
           }}
         />
@@ -398,8 +379,12 @@ function ConnectingButton() {
   return (
     <span
       aria-label="در حال اتصال به سرور صوتی"
+      className="chat-dock-btn"
       style={{
-        ...circleButtonStyle(62, 'color-mix(in srgb, #0EA5E9 12%, transparent)', '1px solid color-mix(in srgb, #0EA5E9 45%, transparent)'),
+        width: '62px',
+        height: '62px',
+        background: 'color-mix(in srgb, #0EA5E9 12%, transparent)',
+        border: '1px solid color-mix(in srgb, #0EA5E9 45%, transparent)',
         boxShadow: '0 0 0 6px color-mix(in srgb, #0EA5E9 12%, transparent)',
       }}
     >
@@ -418,8 +403,8 @@ function RecordingAura() {
         left: 0,
         right: 0,
         bottom: 0,
-        height: '52px',
-        background: 'linear-gradient(180deg, transparent, rgba(0,122,255,0.08), rgba(0,102,255,0.18))',
+        height: '56px',
+        background: 'linear-gradient(180deg, transparent, rgba(56,189,248,0.08), rgba(10,132,255,0.18))',
         pointerEvents: 'none',
       }}
     />
@@ -428,50 +413,64 @@ function RecordingAura() {
 
 function CompactTranscriptCapsule({
   text,
+  isLive,
   enabled,
   onEdit,
   onClear,
 }: {
   readonly text: string;
+  readonly isLive: boolean;
   readonly enabled: boolean;
   readonly onEdit: () => void;
   readonly onClear: () => void;
 }) {
   return (
-    <div
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        gap: '8px',
-        padding: '10px 14px',
-        borderRadius: '20px',
-        background: 'var(--game-panel-raised)',
-        border: '1px solid var(--game-stroke)',
-      }}
-    >
+    <div className={isLive ? 'chat-stt-capsule chat-stt-capsule--live' : 'chat-stt-capsule'}>
       <div dir="rtl" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span style={{ width: '7px', height: '7px', borderRadius: '9999px', background: '#34D399' }} />
-          <GameText size={12} bold color="#34D399">
+          <span
+            style={{
+              width: '7px',
+              height: '7px',
+              borderRadius: '9999px',
+              background: 'var(--chat-stt-status-fg, #34D399)',
+            }}
+          />
+          <GameText size={12} bold color="var(--chat-stt-status-fg, #34D399)">
             رونویسی همزمان صدا
           </GameText>
         </div>
         <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <button type="button" onClick={() => enabled && onEdit()} style={capsulePillStyle('#64D2FF')}>
+          <button
+            type="button"
+            onClick={() => enabled && onEdit()}
+            className="chat-stt-pill chat-stt-pill--edit ai-pressable"
+          >
             ویرایش متن
           </button>
-          <button type="button" onClick={() => enabled && onClear()} style={capsulePillStyle('#FF453A')}>
+          <button
+            type="button"
+            onClick={() => enabled && onClear()}
+            className="chat-stt-pill chat-stt-pill--clear ai-pressable"
+          >
             پاک کردن
           </button>
         </div>
       </div>
       <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-        <GameText size={14.5} lineHeight={21} latin dir="ltr" maxLines={3}>
+        <GameText size={14.5} lineHeight={22} latin dir="ltr" maxLines={3}>
           {text}
         </GameText>
         <span
           className="ai-cursor-pulse"
-          style={{ display: 'inline-block', width: '2.5px', height: '16px', borderRadius: '1.5px', background: '#64D2FF', flexShrink: 0 }}
+          style={{
+            display: 'inline-block',
+            width: '2.5px',
+            height: '16px',
+            borderRadius: '1.5px',
+            background: 'var(--chat-stt-edit-fg, #64D2FF)',
+            flexShrink: 0,
+          }}
         />
       </div>
     </div>
@@ -492,7 +491,7 @@ function CompactInputField({
   readonly onSendClick: () => void;
 }) {
   return (
-    <div dir="ltr" style={{ flex: 1, minWidth: 0 }}>
+    <div dir="ltr" className="chat-text-field-wrap">
       <textarea
         value={text}
         disabled={!isInteractive}
@@ -500,29 +499,13 @@ function CompactInputField({
         placeholder={isModelSpeaking ? 'Waiting for response…' : 'Type in English…'}
         aria-label="پیام انگلیسی شما"
         rows={1}
+        className="chat-text-field"
         onChange={(event) => isInteractive && onTextChange(event.target.value)}
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault();
             if (isInteractive && text.trim().length > 0) onSendClick();
           }
-        }}
-        style={{
-          width: '100%',
-          boxSizing: 'border-box',
-          minHeight: '48px',
-          maxHeight: '110px',
-          resize: 'none',
-          borderRadius: '22px',
-          border: '1px solid var(--game-stroke)',
-          background: 'var(--game-panel-raised)',
-          color: 'var(--game-text-primary)',
-          fontFamily: 'var(--font-latin)',
-          fontSize: '16px',
-          lineHeight: '22px',
-          padding: '12px 14px',
-          outline: 'none',
-          unicodeBidi: 'isolate',
         }}
       />
     </div>
@@ -548,52 +531,16 @@ function IconCircleButton({
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
-      className={disabled ? undefined : 'ai-pressable'}
+      className={!disabled ? 'chat-dock-btn ai-pressable' : 'chat-dock-btn'}
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        justifyContent: 'center',
         width: '48px',
         height: '48px',
-        borderRadius: '9999px',
-        border: '1.2px solid var(--game-stroke)',
-        background: 'var(--game-panel-raised)',
         color: tint ?? 'var(--game-text-secondary)',
         opacity: disabled ? 0.38 : 1,
         cursor: disabled ? 'default' : 'pointer',
-        flexShrink: 0,
       }}
     >
       {children}
     </button>
   );
-}
-
-function circleButtonStyle(size: number, background: string, border: string) {
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    justifyContent: 'center',
-    width: `${size}px`,
-    height: `${size}px`,
-    borderRadius: '9999px',
-    background,
-    border,
-  } as const;
-}
-
-function capsulePillStyle(accent: string) {
-  return {
-    display: 'inline-flex',
-    alignItems: 'center',
-    gap: '4px',
-    padding: '4px 8px',
-    borderRadius: '12px',
-    border: `0.8px solid color-mix(in srgb, ${accent} 45%, transparent)`,
-    background: `color-mix(in srgb, ${accent} 12%, transparent)`,
-    color: accent,
-    fontSize: '11px',
-    fontWeight: 700,
-    cursor: 'pointer',
-  } as const;
 }

@@ -15,8 +15,7 @@ export interface AiChatItemProps {
 
 /**
  * 2026 Apple Liquid Glass AI message bubble: progressive typewriter reveal during
- * streaming, an expandable RTL translation, and a 4-action row (play/stop, translate,
- * dictionary, copy).
+ * streaming, an expandable RTL translation, and a 4-action glass pill row.
  */
 export function AiChatItem({
   chat,
@@ -35,6 +34,7 @@ export function AiChatItem({
   messageRef.current = chat.message;
 
   const hasTranslation = chat.translatedMessage != null && chat.translatedMessage.trim().length > 0;
+  const isPlaying = chat.voiceState === 'Playing';
 
   // Typewriter reveal while the AI is streaming.
   useEffect(() => {
@@ -61,6 +61,7 @@ export function AiChatItem({
   }, [copied]);
 
   const visibleText = displayedLength >= chat.message.length ? chat.message : chat.message.slice(0, displayedLength);
+  const accentColor = 'var(--chat-chip-accent, #0A84FF)';
 
   const handleCopy = () => {
     try {
@@ -73,30 +74,32 @@ export function AiChatItem({
   };
 
   return (
-    <div dir="ltr" style={{ display: 'flex', alignItems: 'flex-start', gap: '8px', width: '100%' }}>
-      <GameAvatar name={characterName} imageUrl={characterAvatarUrl} size={36} ringColor="var(--game-stroke)" />
+    <div dir="ltr" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
+      <GameAvatar
+        name={characterName}
+        imageUrl={characterAvatarUrl}
+        size={36}
+        ringColor={isPlaying ? '#38BDF8' : 'var(--game-stroke)'}
+      />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: 'min(520px, 82vw)' }}>
-        <div
-          style={{
-            padding: '10px 14px',
-            borderRadius: '6px 20px 20px 20px',
-            background: 'var(--game-panel-raised)',
-            border: '1px solid var(--game-stroke)',
-            boxShadow: '0 6px 18px rgba(0,0,0,0.12)',
-          }}
-        >
+        {characterName.trim().length > 0 ? (
+          <GameText size={11.5} color="var(--game-text-secondary)" latin dir="ltr" style={{ paddingInlineStart: '4px' }}>
+            {characterName}
+          </GameText>
+        ) : null}
+
+        <div className={isPlaying ? 'chat-ai-bubble chat-ai-bubble--speaking' : 'chat-ai-bubble'}>
           {visibleText.length === 0 ? (
             <TypingDots />
           ) : (
             <>
-              <GameText size={14} lineHeight={21} latin dir="ltr">
+              <GameText size={14.5} lineHeight={23} latin dir="ltr">
                 {visibleText}
               </GameText>
               {showTranslation && hasTranslation ? (
-                <div dir="rtl" style={{ marginTop: '8px' }}>
-                  <div style={{ height: '1px', background: 'var(--game-stroke)', marginBottom: '6px' }} />
-                  <GameText size={13} lineHeight={20} color="var(--game-text-secondary)">
+                <div dir="rtl" className="chat-ai-translation">
+                  <GameText size={13} lineHeight={21} color="var(--game-text-secondary)">
                     {chat.translatedMessage}
                   </GameText>
                 </div>
@@ -106,20 +109,20 @@ export function AiChatItem({
         </div>
 
         {chat.message.trim().length > 0 ? (
-          <div style={{ display: 'flex', alignItems: 'center', gap: '5px' }} dir="ltr">
+          <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }} dir="ltr">
             <ActionChip
-              onClick={chat.voiceState === 'Playing' ? onStopVoice : chat.audioUrl ? onPlayVoice : undefined}
+              onClick={isPlaying ? onStopVoice : chat.audioUrl ? onPlayVoice : undefined}
               disabled={!chat.audioUrl}
-              active={chat.voiceState === 'Playing'}
+              active={isPlaying}
             >
-              {chat.voiceState === 'Playing' ? (
+              {isPlaying ? (
                 <>
-                  <PauseIcon style={{ width: '13px', height: '13px', color: '#0A84FF' }} />
+                  <PauseIcon style={{ width: '13px', height: '13px', color: accentColor }} />
                   <Equalizer />
                 </>
               ) : (
                 <>
-                  <PlayIcon style={{ width: '13px', height: '13px', color: chat.audioUrl ? '#0A84FF' : 'var(--game-text-muted)' }} />
+                  <PlayIcon style={{ width: '13px', height: '13px', color: chat.audioUrl ? accentColor : 'var(--game-text-muted)' }} />
                   <GameText size={12} color={chat.audioUrl ? 'var(--game-text-primary)' : 'var(--game-text-muted)'}>
                     پخش
                   </GameText>
@@ -136,7 +139,7 @@ export function AiChatItem({
                 style={{
                   width: '13px',
                   height: '13px',
-                  color: hasTranslation ? '#0A84FF' : 'var(--game-text-muted)',
+                  color: hasTranslation ? accentColor : 'var(--game-text-muted)',
                 }}
               />
               <GameText
@@ -144,7 +147,7 @@ export function AiChatItem({
                 bold={showTranslation && hasTranslation}
                 color={
                   showTranslation && hasTranslation
-                    ? '#0A84FF'
+                    ? accentColor
                     : hasTranslation
                       ? 'var(--game-text-primary)'
                       : 'var(--game-text-muted)'
@@ -155,7 +158,7 @@ export function AiChatItem({
             </ActionChip>
 
             <ActionChip onClick={() => onOpenDictionary(chat.message)}>
-              <SpellCheckIcon style={{ width: '13px', height: '13px', color: '#0A84FF' }} />
+              <SpellCheckIcon style={{ width: '13px', height: '13px', color: accentColor }} />
               <GameText size={12}>دیکشنری</GameText>
             </ActionChip>
 
@@ -163,19 +166,7 @@ export function AiChatItem({
               type="button"
               aria-label={copied ? 'کپی شد' : 'کپی'}
               onClick={handleCopy}
-              className="ai-pressable"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '30px',
-                height: '30px',
-                borderRadius: '9999px',
-                border: `1px solid ${copied ? 'rgba(10,132,255,0.65)' : 'var(--game-stroke)'}`,
-                background: 'var(--game-panel-raised)',
-                color: copied ? '#0A84FF' : 'var(--game-text-secondary)',
-                cursor: 'pointer',
-              }}
+              className={copied ? 'chat-copy-btn ai-pressable chat-copy-btn--copied' : 'chat-copy-btn ai-pressable'}
             >
               {copied ? <CheckGlyph /> : <CopyIcon style={{ width: '13px', height: '13px' }} />}
             </button>
@@ -202,18 +193,10 @@ function ActionChip({
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={disabled ? undefined : 'ai-pressable'}
+      className={['chat-action-chip', active && 'chat-action-chip--active', !disabled && 'ai-pressable']
+        .filter(Boolean)
+        .join(' ')}
       style={{
-        display: 'inline-flex',
-        alignItems: 'center',
-        gap: '4px',
-        minHeight: '30px',
-        padding: '5px 8px',
-        borderRadius: '9999px',
-        border: `${active ? '1.5px' : '1px'} solid ${
-          active ? 'rgba(10,132,255,0.65)' : 'var(--game-stroke)'
-        }`,
-        background: 'var(--game-panel-raised)',
         opacity: disabled ? 0.42 : 1,
         cursor: disabled ? 'default' : 'pointer',
       }}
@@ -235,7 +218,7 @@ function Equalizer() {
             width: '2px',
             height: '13px',
             borderRadius: '1px',
-            background: 'linear-gradient(180deg, #0A84FF, #5E5CE6)',
+            background: 'linear-gradient(180deg, #38BDF8, #0A84FF)',
             animationDelay: `${phase * 110}ms`,
           }}
         />
@@ -253,8 +236,8 @@ function TypingDots() {
           className="ai-typing-dot"
           style={{
             display: 'block',
-            width: '10px',
-            height: '10px',
+            width: '9px',
+            height: '9px',
             borderRadius: '9999px',
             background: '#38BDF8',
             animationDelay: `${index * 130}ms`,
