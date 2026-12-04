@@ -5,7 +5,6 @@ import type { HomeStagesWindow, Stage } from '@aispeaking/domain/models/stage';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
 import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepository';
 import type { SendOtpUseCase, VerifyOtpUseCase } from '@aispeaking/domain/usecases/authUseCases';
-import type { GetJourneyLeaderboardUseCase } from '@aispeaking/domain/usecases/leaderboardUseCases';
 import type { GetDueCardsCountUseCase } from '@aispeaking/domain/usecases/leitnerUseCases';
 import type { GetCurrentAccessTierUseCase } from '@aispeaking/domain';
 import type {
@@ -79,17 +78,6 @@ function createDeps(
     getDueCardsCountUseCase: {
       execute: leitnerExecute,
     } as unknown as GetDueCardsCountUseCase,
-    getJourneyLeaderboardUseCase: {
-      execute: vi.fn().mockResolvedValue(
-        okResult({
-          currentUserRank: null,
-          items: [],
-          page: 1,
-          pageSize: 20,
-          totalCount: 0,
-        }),
-      ),
-    } as unknown as GetJourneyLeaderboardUseCase,
     sendOtpUseCase: {
       execute: vi.fn().mockResolvedValue(okResult(120)),
     } as unknown as SendOtpUseCase,
@@ -373,5 +361,25 @@ describe('HomeScreen & useHomeController', () => {
       expect(avatarImg.getAttribute('src')).toBeTruthy();
       expect(avatarImg.getAttribute('src')).not.toBe('avatar_g3');
     });
+  });
+
+  it('navigates directly to /leaderboard when clicking the stars badge without opening a sheet', async () => {
+    const { deps, onEffect } = createDeps({
+      currentTier: 'REGISTERED_FREE',
+      totalStages: 10,
+      completedStagesCount: 4,
+      totalStarsEarned: 17,
+      hasMoreUpcoming: true,
+      stages: [makeStage({ id: 'stage-1', orderIndex: 1 })],
+    });
+
+    render(<Harness deps={deps} />);
+
+    await waitFor(() => {
+      expect(screen.getByText('۱۷')).toBeInTheDocument();
+    });
+
+    fireEvent.click(screen.getByText('۱۷').closest('button')!);
+    expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_LEADERBOARD' });
   });
 });

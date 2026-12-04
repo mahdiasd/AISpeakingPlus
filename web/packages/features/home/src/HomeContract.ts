@@ -1,4 +1,3 @@
-import type { JourneyLeaderboard } from '@aispeaking/domain/models/leaderboard';
 import type { AccessTier, Stage } from '@aispeaking/domain/models/stage';
 
 export interface HomeUiState {
@@ -22,9 +21,6 @@ export interface HomeUiState {
   readonly isRegisterLoading: boolean;
   readonly registerStep: 1 | 2;
   readonly registerError: string | null;
-  readonly showLeaderboardSheet: boolean;
-  readonly isLeaderboardLoading: boolean;
-  readonly leaderboard: JourneyLeaderboard | null;
   readonly snackbarMessage: string | null;
   readonly showGuide: boolean;
   readonly guideStepIndex: number;
@@ -45,7 +41,6 @@ export type HomeIntent =
   | { readonly type: 'SEND_REGISTER_OTP'; readonly phone: string }
   | { readonly type: 'VERIFY_REGISTER_OTP'; readonly phone: string; readonly otp: string }
   | { readonly type: 'RESET_REGISTER_STEP' }
-  | { readonly type: 'DISMISS_LEADERBOARD' }
   | { readonly type: 'RESET_TO_ACTIVE_STAGE' }
   | { readonly type: 'DISMISS_SNACKBAR' }
   | { readonly type: 'NEXT_GUIDE_STEP' }
@@ -59,4 +54,5 @@ export type HomeEffect =
   | { readonly type: 'NAVIGATE_TO_STAGES_LIST' }
   | { readonly type: 'NAVIGATE_TO_PROFILE' }
   | { readonly type: 'NAVIGATE_TO_SUBSCRIPTION' }
+  | { readonly type: 'NAVIGATE_TO_LEADERBOARD' }
   | { readonly type: 'NAVIGATE_TO_LEITNER' };

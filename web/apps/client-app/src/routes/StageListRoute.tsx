@@ -22,6 +22,9 @@ export function StageListRoute() {
         case 'NAVIGATE_TO_SUBSCRIPTION':
           navigate('/subscription');
           break;
+        case 'NAVIGATE_TO_LEADERBOARD':
+          navigate('/leaderboard');
+          break;
         case 'NAVIGATE_TO_LOGIN':
           navigate('/login');
           break;

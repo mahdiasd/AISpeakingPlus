@@ -27,6 +27,9 @@ export function HomeRoute() {
         case 'NAVIGATE_TO_SUBSCRIPTION':
           navigate('/subscription');
           break;
+        case 'NAVIGATE_TO_LEADERBOARD':
+          navigate('/leaderboard');
+          break;
         case 'NAVIGATE_TO_LEITNER':
           navigate('/leitner');
           break;
@@ -41,7 +44,6 @@ export function HomeRoute() {
     getCurrentAccessTierUseCase: appContainer.getCurrentAccessTierUseCase,
     checkSubscriptionStatusUseCase: appContainer.checkSubscriptionStatusUseCase,
     getDueCardsCountUseCase: appContainer.getDueCardsCountUseCase,
-    getJourneyLeaderboardUseCase: appContainer.getJourneyLeaderboardUseCase,
     sendOtpUseCase: appContainer.sendOtpUseCase,
     verifyOtpUseCase: appContainer.verifyOtpUseCase,
     syncGuestProgressUseCase: appContainer.syncGuestProgressUseCase,

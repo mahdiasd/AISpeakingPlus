@@ -234,6 +234,9 @@ export function useStageListController(deps: UseStageListControllerDeps) {
         case 'BACK_CLICKED':
           depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
           break;
+        case 'OPEN_LEADERBOARD':
+          depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEADERBOARD' });
+          break;
         case 'DISMISS_TOAST':
           setState((prev) => ({ ...prev, toastMessage: null }));
           break;

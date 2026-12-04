@@ -7,5 +7,3 @@ export type { StageBriefingDialogProps } from './StageBriefingDialog.js';
 export { StageBriefingDialog } from './StageBriefingDialog.js';
 export type { RegisterBottomSheetProps } from './RegisterBottomSheet.js';
 export { RegisterBottomSheet } from './RegisterBottomSheet.js';
-export type { JourneyLeaderboardSheetProps } from './JourneyLeaderboardSheet.js';
-export { JourneyLeaderboardSheet } from './JourneyLeaderboardSheet.js';

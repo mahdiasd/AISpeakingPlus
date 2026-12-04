@@ -25,6 +25,7 @@ export type StageListIntent =
   | { readonly type: 'REFRESH' }
   | { readonly type: 'STAGE_CLICKED'; readonly stage: Stage }
   | { readonly type: 'BACK_CLICKED' }
+  | { readonly type: 'OPEN_LEADERBOARD' }
   | { readonly type: 'DISMISS_TOAST' }
   | { readonly type: 'RETRY_LOAD_MORE' };
 
@@ -32,6 +33,7 @@ export type StageListEffect =
   | { readonly type: 'NAVIGATE_BACK' }
   | { readonly type: 'NAVIGATE_TO_CHAT'; readonly stageId: string }
   | { readonly type: 'NAVIGATE_TO_SUBSCRIPTION' }
+  | { readonly type: 'NAVIGATE_TO_LEADERBOARD' }
   | { readonly type: 'NAVIGATE_TO_LOGIN' };
 
 export interface StagePhaseGroup {

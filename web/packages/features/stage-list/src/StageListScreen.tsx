@@ -118,7 +118,10 @@ export function StageListScreen({ uiState, onIntent }: StageListScreenProps) {
 
           <div className="stage-list-topbar-end">
             {uiState.stages.length > 0 ? (
-              <StarsBadgeButton starsCount={uiState.totalStarsEarned} />
+              <StarsBadgeButton
+                starsCount={uiState.totalStarsEarned}
+                onClick={() => onIntent({ type: 'OPEN_LEADERBOARD' })}
+              />
             ) : (
               <div style={{ width: '40px', height: '40px' }} aria-hidden="true" />
             )}

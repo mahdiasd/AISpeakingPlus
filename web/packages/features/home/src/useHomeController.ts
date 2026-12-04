@@ -3,7 +3,6 @@ import type { AuthRepository } from '@aispeaking/domain/repositories/authReposit
 import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepository';
 import type { AccessTier, Stage } from '@aispeaking/domain/models/stage';
 import type { SendOtpUseCase, VerifyOtpUseCase } from '@aispeaking/domain/usecases/authUseCases';
-import type { GetJourneyLeaderboardUseCase } from '@aispeaking/domain/usecases/leaderboardUseCases';
 import type { GetDueCardsCountUseCase } from '@aispeaking/domain/usecases/leitnerUseCases';
 import type { GetCurrentAccessTierUseCase } from '@aispeaking/domain';
 import type {
@@ -22,7 +21,6 @@ export interface UseHomeControllerDeps {
   readonly getCurrentAccessTierUseCase: GetCurrentAccessTierUseCase;
   readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
   readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
-  readonly getJourneyLeaderboardUseCase: GetJourneyLeaderboardUseCase;
   readonly sendOtpUseCase: SendOtpUseCase;
   readonly verifyOtpUseCase: VerifyOtpUseCase;
   readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
@@ -83,9 +81,6 @@ const INITIAL_STATE: HomeControllerState = {
   isRegisterLoading: false,
   registerStep: 1,
   registerError: null,
-  showLeaderboardSheet: false,
-  isLeaderboardLoading: false,
-  leaderboard: null,
   snackbarMessage: null,
   showGuide: false,
   guideStepIndex: 0,
@@ -341,23 +336,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEITNER' });
           break;
         case 'OPEN_LEADERBOARD':
-          setState((prev) => ({
-            ...prev,
-            showLeaderboardSheet: true,
-            isLeaderboardLoading: true,
-          }));
-          void depsRef.current.getJourneyLeaderboardUseCase.execute(1, 20).then((res) => {
-            if (!isMountedRef.current) return;
-            setState((prev) => ({
-              ...prev,
-              isLeaderboardLoading: false,
-              leaderboard: res.ok ? res.data : prev.leaderboard,
-              snackbarMessage: res.ok ? prev.snackbarMessage : res.error.message,
-            }));
-          });
-          break;
-        case 'DISMISS_LEADERBOARD':
-          setState((prev) => ({ ...prev, showLeaderboardSheet: false }));
+          depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEADERBOARD' });
           break;
         case 'DISMISS_BRIEFING':
           setState((prev) => ({ ...prev, selectedStageForBriefing: null }));

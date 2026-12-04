@@ -16,7 +16,6 @@ import { HomeGuideModal } from './components/HomeGuideModal.js';
 import { HomeStageCard } from './components/HomeStageCard.js';
 import { HomeTopHud } from './components/HomeTopHud.js';
 import { JourneyLeitnerEdgePill } from './components/JourneyLeitnerEdgePill.js';
-import { JourneyLeaderboardSheet } from './JourneyLeaderboardSheet.js';
 import { RegisterBottomSheet } from './RegisterBottomSheet.js';
 import { StageBriefingDialog } from './StageBriefingDialog.js';
 import './HomeScreen.css';
@@ -169,13 +168,6 @@ export function HomeScreen({ uiState, onIntent }: HomeScreenProps) {
         onSendOtp={(phone) => onIntent({ type: 'SEND_REGISTER_OTP', phone })}
         onVerifyOtp={(phone, otp) => onIntent({ type: 'VERIFY_REGISTER_OTP', phone, otp })}
         onEditPhone={() => onIntent({ type: 'RESET_REGISTER_STEP' })}
-      />
-
-      <JourneyLeaderboardSheet
-        visible={uiState.showLeaderboardSheet}
-        isLoading={uiState.isLeaderboardLoading}
-        leaderboard={uiState.leaderboard}
-        onDismiss={() => onIntent({ type: 'DISMISS_LEADERBOARD' })}
       />
     </main>
   );
