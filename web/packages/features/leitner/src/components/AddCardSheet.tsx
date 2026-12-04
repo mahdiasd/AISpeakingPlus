@@ -64,11 +64,12 @@ export function AddCardSheet({
 
   return (
     <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="افزودن واژه یا جمله به لایتنر">
-      <form className="leitner-sheet" data-testid="leitner-add-sheet" onSubmit={handleSubmitForm}>
-        <GameText size={17} bold align="center">
-          افزودن واژه یا جمله به لایتنر
-        </GameText>
-        <GameText size={12} lineHeight={20} color="var(--game-text-secondary)" align="center">
+      <form className="leitner-sheet leitner-sheet--add" data-testid="leitner-add-sheet" onSubmit={handleSubmitForm}>
+        <div className="leitner-sheet-scroll">
+          <GameText size={17} bold align="center" color="var(--game-text-primary)">
+            افزودن واژه یا جمله به لایتنر
+          </GameText>
+          <GameText size={12} lineHeight={20} color="var(--game-text-secondary)" align="center">
           {lookupEntry
             ? 'معنی و مثال دریافت شد. در صورت تمایل آن را به جعبه لایتنر خود اضافه کنید.'
             : 'واژه، اصطلاح یا جمله انگلیسی را بنویسید و دکمه «مشاهده معنی و مثال» را بزنید.'}
@@ -150,8 +151,9 @@ export function AddCardSheet({
             پس از زدن دکمه، معنی فارسی، تلفظ و مثال از سرور دریافت می‌شود تا پیش از ذخیره بررسی کنید.
           </GameText>
         )}
+        </div>
 
-        <div className="leitner-sheet-actions">
+        <div className="leitner-sheet-actions leitner-sheet-actions--pinned">
           {lookupEntry ? (
             <>
               <GameButton
