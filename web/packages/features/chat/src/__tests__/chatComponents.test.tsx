@@ -1,0 +1,258 @@
+import { fireEvent, render, screen } from '@testing-library/react';
+import { describe, expect, it, vi } from 'vitest';
+import type { ChatAiMessage, ChatUserMessage, EvaluationSession } from '@aispeaking/domain';
+import { createAiMessage, createUserMessage } from '@aispeaking/domain';
+import { UserChatItem } from '../components/UserChatItem.js';
+import { AiChatItem } from '../components/AiChatItem.js';
+import { ChatBottomBar } from '../components/ChatBottomBar.js';
+import { ChatSettingsSheet } from '../components/ChatSettingsSheet.js';
+import { WordTokenSelectorSheet } from '../components/WordTokenSelectorSheet.js';
+import { HintConfirmDialog } from '../components/HintConfirmDialog.js';
+import { MicPermissionDialog } from '../components/MicPermissionDialog.js';
+import { ObjectiveSheet } from '../components/ObjectiveSheet.js';
+import { FinishConversationDialog } from '../components/FinishConversationDialog.js';
+
+describe('UserChatItem', () => {
+  it('shows the grammar-loading badge while a message is being evaluated', () => {
+    const chat = createUserMessage('u1', 'I want coffee', { kind: 'sending' });
+    render(<UserChatItem chat={chat} />);
+    expect(screen.getByText('بررسی گرامر…')).toBeInTheDocument();
+  });
+
+  it('shows the success badge for correct grammar', () => {
+    const chat: ChatUserMessage = createUserMessage('u1', 'I want coffee', {
+      kind: 'answered',
+      grammar: '',
+      correctedSentence: null,
+      hasGrammarError: false,
+    });
+    render(<UserChatItem chat={chat} />);
+    expect(screen.getByText('گرامرت درسته!')).toBeInTheDocument();
+  });
+
+  it('renders the grammar tip card and badge for a flagged sentence', () => {
+    const chat: ChatUserMessage = createUserMessage('u1', 'I wants coffee', {
+      kind: 'answered',
+      grammar: 'بهتر است بگویی I want.',
+      correctedSentence: 'I want coffee.',
+      hasGrammarError: true,
+    });
+    render(<UserChatItem chat={chat} />);
+    expect(screen.getAllByText('نکته گرامری').length).toBeGreaterThan(0);
+    expect(screen.getByText('I want coffee.')).toBeInTheDocument();
+  });
+
+  it('shows the retry chip and fires the retry callback on failure', () => {
+    const onRetry = vi.fn();
+    const chat: ChatUserMessage = createUserMessage('u1', 'hello', { kind: 'failed' });
+    render(<UserChatItem chat={chat} onRetry={onRetry} />);
+    fireEvent.click(screen.getByText('ارسال نشد؛ دوباره تلاش کن'));
+    expect(onRetry).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe('AiChatItem', () => {
+  it('renders iridescent typing dots while the message is empty', () => {
+    const chat = createAiMessage('a1', '');
+    render(<AiChatItem chat={chat} characterName="Emily" characterAvatarUrl={null} />);
+    expect(screen.getByTestId('ai-typing-dots')).toBeInTheDocument();
+  });
+
+  it('renders the 4-action row and wires dictionary + copy callbacks', () => {
+    const onOpenDictionary = vi.fn();
+    const onCopied = vi.fn();
+    const chat: ChatAiMessage = createAiMessage('a1', 'Hello there friend', {
+      audioUrl: '/api/v2/tts/audio/a.wav',
+      translatedMessage: 'سلام دوست من',
+    });
+    render(
+      <AiChatItem
+        chat={chat}
+        characterName="Emily"
+        characterAvatarUrl={null}
+        onOpenDictionary={onOpenDictionary}
+        onCopied={onCopied}
+      />,
+    );
+    expect(screen.getByText('پخش')).toBeInTheDocument();
+    expect(screen.getByText('ترجمه')).toBeInTheDocument();
+    expect(screen.getByText('دیکشنری')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('دیکشنری'));
+    expect(onOpenDictionary).toHaveBeenCalledWith('Hello there friend');
+
+    fireEvent.click(screen.getByLabelText('کپی'));
+    expect(onCopied).toHaveBeenCalledTimes(1);
+  });
+
+  it('reveals the Persian translation when the translate chip is tapped', () => {
+    const chat: ChatAiMessage = createAiMessage('a1', 'Hello there', {
+      translatedMessage: 'سلام',
+    });
+    render(<AiChatItem chat={chat} characterName="Emily" characterAvatarUrl={null} />);
+    expect(screen.queryByText('سلام')).toBeNull();
+    fireEvent.click(screen.getByText('ترجمه'));
+    expect(screen.getByText('سلام')).toBeInTheDocument();
+  });
+});
+
+describe('ChatBottomBar', () => {
+  const baseProps = {
+    text: '',
+    isRecording: false,
+    isRecordingPreparing: false,
+    isModelSpeaking: false,
+    enabled: true,
+    hintsUsedCount: 0,
+    isRequestingHint: false,
+    sttEngine: 'APP' as const,
+    sttConnectionStatus: 'CONNECTED' as const,
+    onReconnectStt: () => {},
+    onTextChange: () => {},
+    onInputModeChange: () => {},
+    onVoiceToggle: () => {},
+    onSendClick: () => {},
+    onHintClick: () => {},
+    isGuideActive: false,
+  };
+
+  it('renders the clustered voice dock with a keyboard toggle in VOICE mode', () => {
+    render(<ChatBottomBar {...baseProps} inputMode="VOICE" />);
+    expect(screen.getByLabelText('ضبط صدا')).toBeInTheDocument();
+    expect(screen.getByLabelText('تایپ متنی')).toBeInTheDocument();
+  });
+
+  it('renders the compact English input field in TEXT mode', () => {
+    render(<ChatBottomBar {...baseProps} inputMode="TEXT" />);
+    expect(screen.getByPlaceholderText('Type in English…')).toBeInTheDocument();
+  });
+
+  it('shows the transcript capsule with edit/clear actions while recording', () => {
+    render(<ChatBottomBar {...baseProps} inputMode="VOICE" text="hello world" />);
+    expect(screen.getByText('رونویسی همزمان صدا')).toBeInTheDocument();
+    expect(screen.getByText('ویرایش متن')).toBeInTheDocument();
+    expect(screen.getByText('پاک کردن')).toBeInTheDocument();
+  });
+});
+
+describe('ChatSettingsSheet', () => {
+  it('hides the browser STT option when unsupported (iOS WebKit)', () => {
+    render(
+      <ChatSettingsSheet
+        visible
+        currentEngine="APP"
+        connectionStatus="CONNECTED"
+        hasBrowserSupport={false}
+        onSelectEngine={() => {}}
+        onReconnect={() => {}}
+        onDismiss={() => {}}
+      />,
+    );
+    expect(screen.getByText('سرویس صوتی هوشمند اپلیکیشن')).toBeInTheDocument();
+    expect(screen.queryByText('تشخیص گفتار مرورگر / دستگاه')).toBeNull();
+  });
+});
+
+describe('WordTokenSelectorSheet', () => {
+  it('expands a contiguous multi-word phrase and forwards the selection', () => {
+    const onWordSelected = vi.fn();
+    render(
+      <WordTokenSelectorSheet
+        visible
+        sentence="Hello, world! Nice to meet you."
+        onDismiss={() => {}}
+        onWordSelected={onWordSelected}
+      />,
+    );
+    fireEvent.click(screen.getByText('Hello,'));
+    fireEvent.click(screen.getByText('world!'));
+    expect(screen.getByText('Hello world')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('مشاهده در دیکشنری'));
+    expect(onWordSelected).toHaveBeenCalledWith('Hello world', 'Hello, world! Nice to meet you.');
+  });
+});
+
+describe('dialogs and sheets render required copy', () => {
+  it('renders the hint confirm dialog penalty copy', () => {
+    render(<HintConfirmDialog visible hintsUsedCount={2} onConfirm={() => {}} onDismiss={() => {}} />);
+    expect(screen.getByText('راهنما می‌خوای؟')).toBeInTheDocument();
+    expect(screen.getByText(/تا الان ۲ بار از راهنما استفاده کردی/)).toBeInTheDocument();
+  });
+
+  it('renders the mic permission dialog and its permanently-denied state', () => {
+    const { rerender } = render(
+      <MicPermissionDialog visible isPermanentlyDenied={false} onGrant={() => {}} onDismiss={() => {}} />,
+    );
+    expect(screen.getByText('دسترسی به میکروفون')).toBeInTheDocument();
+
+    rerender(<MicPermissionDialog visible isPermanentlyDenied onGrant={() => {}} onDismiss={() => {}} />);
+    expect(screen.getByText('دسترسی مسدود شده است')).toBeInTheDocument();
+  });
+
+  it('renders the objective sheet goal and briefing sections', () => {
+    render(
+      <ObjectiveSheet
+        visible
+        stage={{
+          id: 'stage-1',
+          orderIndex: 1,
+          seasonNumber: 1,
+          seasonTitleFa: 'فصل ۱',
+          phaseNumber: 1,
+          phaseTitleFa: 'فاز ۱',
+          title: 'Ordering Coffee',
+          titleFa: 'سفارش قهوه',
+          briefing: '',
+          briefingFa: 'در یک کافه هستی.',
+          targetObjective: '',
+          targetObjectiveFa: 'یک قهوه سفارش بده.',
+          characterBehavior: null,
+          backgroundUrl: '',
+          characterName: 'Emily',
+          characterAvatarUrl: null,
+          characterGender: 'female',
+          voiceId: null,
+          initialSpeaker: 'Model',
+          maxTurns: 8,
+          lockStatus: 'UNLOCKED',
+          userProgress: null,
+        }}
+        onDismiss={() => {}}
+      />,
+    );
+    expect(screen.getByText('هدف تو در این مرحله')).toBeInTheDocument();
+    expect(screen.getByText('ماجرا چیست؟')).toBeInTheDocument();
+  });
+
+  it('renders the finish dialog summary and opens the grammar review', () => {
+    const evaluation: EvaluationSession = {
+      stageId: 'stage-1',
+      hintsUsedCount: 1,
+      grammarErrorsCount: 1,
+      objectiveCompleted: true,
+      grammarErrors: [{ original: 'I goes', correction: 'I go', explanationFa: 'زمان فعل' }],
+      calculatedStars: 2,
+      score: 85,
+      isHighScore: true,
+      unlockedNextStage: true,
+      feedbackFa: 'عالی بود!',
+    };
+    render(
+      <FinishConversationDialog
+        visible
+        evaluation={evaluation}
+        onContinueChatting={() => {}}
+        onReplayStage={() => {}}
+        onConfirmAndNext={() => {}}
+        onDismissRequest={() => {}}
+      />,
+    );
+    expect(screen.getByText('آفرین! خیلی خوب صحبت کردی 👏')).toBeInTheDocument();
+    expect(screen.getByText('+۸۵ امتیاز')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByText('مشاهده خطاها'));
+    expect(screen.getByText('بررسی خطاهای گرامری (۱)')).toBeInTheDocument();
+    expect(screen.getByText('I go')).toBeInTheDocument();
+  });
+});

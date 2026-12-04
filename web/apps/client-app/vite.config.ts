@@ -21,6 +21,11 @@ const sharedProxy = {
     changeOrigin: true,
     secure: true,
   },
+  '/audio_cache': {
+    target: apiProxyTarget,
+    changeOrigin: true,
+    secure: true,
+  },
 };
 
 export default defineConfig({

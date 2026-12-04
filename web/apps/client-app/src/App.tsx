@@ -13,16 +13,8 @@ const LeitnerRoute = lazy(() => import('./routes/LeitnerRoute.js'));
 const ProfileRoute = lazy(() => import('./routes/ProfileRoute.js'));
 const SubscriptionRoute = lazy(() => import('./routes/SubscriptionRoute.js'));
 const PaymentResultRoute = lazy(() => import('./routes/PaymentResultRoute.js'));
-const PlacementTestPlaceholderPage = lazy(() =>
-  import('./routes/PlaceholderScreens.js').then((m) => ({
-    default: m.PlacementTestPlaceholderPage,
-  })),
-);
-const ChatPlaceholderPage = lazy(() =>
-  import('./routes/PlaceholderScreens.js').then((m) => ({
-    default: m.ChatPlaceholderPage,
-  })),
-);
+const ChatRoute = lazy(() => import('./routes/ChatRoute.js'));
+const PlacementTestRoute = lazy(() => import('./routes/PlacementTestRoute.js'));
 
 const LEGACY_PAYMENT_HASH_PREFIX = '#payment-result';
 
@@ -69,9 +61,9 @@ export function App() {
           <Route path="/profile" element={<ProfileRoute />} />
           <Route path="/subscription" element={<SubscriptionRoute />} />
           <Route path="/payment-result" element={<PaymentResultRoute />} />
-          <Route path="/placement-test" element={<PlacementTestPlaceholderPage />} />
+          <Route path="/placement-test" element={<PlacementTestRoute />} />
           <Route path="/leitner" element={<LeitnerRoute />} />
-          <Route path="/chat/:stageId" element={<ChatPlaceholderPage />} />
+          <Route path="/chat/:stageId" element={<ChatRoute />} />
           <Route path="*" element={<Navigate to="/" replace />} />
         </Routes>
       </Suspense>

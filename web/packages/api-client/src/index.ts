@@ -57,6 +57,24 @@ export type {
   DictionaryLookupRequestDto,
   DictionaryLookupResponseDto,
 } from './dto/dictionaryDto.js';
+export type {
+  EvaluationRequestDto,
+  EvaluationResponseDto,
+  GrammarErrorDto,
+  HintRequestDto,
+  HintResponseDto,
+  StageChatMessageDto,
+  StageChatRequestDto,
+  StageChatResponseDto,
+  StageChatStreamDonePayloadDto,
+  StageChatStreamServerEventDto,
+} from './dto/chatDto.js';
+export type { SttTranscribeResponseDto } from './dto/sttDto.js';
+export type {
+  SynthesizeRequestDto,
+  SynthesizeResponseDto,
+  TtsVoiceDto,
+} from './dto/ttsDto.js';
 
 export { mapConfigDtoToDomain } from './mappers/configMapper.js';
 export { mapAnnouncementDtoToDomain } from './mappers/announcementMapper.js';
@@ -91,10 +109,24 @@ export {
   mapReminderTimeDtoToDomain,
 } from './mappers/leitnerMapper.js';
 export { mapDictionaryLookupDtoToDomain } from './mappers/dictionaryMapper.js';
+export {
+  mapEvaluationResponseToDomain,
+  mapHintResponseToDomain,
+  mapStageChatResponseToDomain,
+  mapStreamDonePayloadToDomain,
+} from './mappers/chatMapper.js';
+export { mapTtsVoiceDtoToDomain } from './mappers/ttsMapper.js';
 
 export { mapHttpStatusToAppError } from './http/httpErrorMapper.js';
 export type { HttpClientOptions, PagedResponse, RequestOptions } from './http/httpClient.js';
 export { HttpClient } from './http/httpClient.js';
+export { SseParser } from './http/sseParser.js';
+export type { RawFetchOptions } from './api/chatApi.js';
+export { ChatApi } from './api/chatApi.js';
+export { SttApi, type SttApiOptions } from './api/sttApi.js';
+export { TtsApi } from './api/ttsApi.js';
+export type { SttWebSocketClientOptions } from './ws/sttWebSocketClient.js';
+export { STT_PRECONNECT_BUFFER_LIMIT, SttWebSocketClient } from './ws/sttWebSocketClient.js';
 
 export { ConfigApi } from './api/configApi.js';
 export { AnnouncementApi } from './api/announcementApi.js';
@@ -118,4 +150,21 @@ export { ThemeRepositoryImpl } from './repositories/themeRepositoryImpl.js';
 export { LeaderboardRepositoryImpl } from './repositories/leaderboardRepositoryImpl.js';
 export { LeitnerRepositoryImpl } from './repositories/leitnerRepositoryImpl.js';
 export { DictionaryRepositoryImpl } from './repositories/dictionaryRepositoryImpl.js';
+export { ChatRepositoryImpl } from './repositories/chatRepositoryImpl.js';
+export { SttRepositoryImpl } from './repositories/sttRepositoryImpl.js';
+export { TtsRepositoryImpl } from './repositories/ttsRepositoryImpl.js';
 export { GuideRepositoryImpl } from './repositories/guideRepositoryImpl.js';
+
+export type {
+  PlacementEvaluationResponseServerDto,
+  PlacementQuestionServerDto,
+  PlacementQuestionsResponseServerDto,
+  PlacementSubmitRequestServerDto,
+  QuestionReviewServerDto,
+} from './dto/placementDto.js';
+export {
+  mapPlacementEvaluationDtoToDomain,
+  mapPlacementQuestionsDtoToDomain,
+} from './mappers/placementMapper.js';
+export { PlacementApi } from './api/placementApi.js';
+export { PlacementTestRepositoryImpl } from './repositories/placementTestRepositoryImpl.js';

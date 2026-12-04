@@ -4,6 +4,8 @@ import {
   AuthApi,
   AuthRepositoryImpl,
   BrowserStorageAdapter,
+  ChatApi,
+  ChatRepositoryImpl,
   ConfigApi,
   ConfigRepositoryImpl,
   DictionaryApi,
@@ -14,13 +16,19 @@ import {
   LeaderboardRepositoryImpl,
   LeitnerApi,
   LeitnerRepositoryImpl,
+  PlacementApi,
+  PlacementTestRepositoryImpl,
   StageApi,
   StageProgressRepositoryImpl,
   StageRepositoryImpl,
+  SttApi,
+  SttRepositoryImpl,
   StorageKeys,
   SubscriptionApi,
   SubscriptionRepositoryImpl,
   ThemeRepositoryImpl,
+  TtsApi,
+  TtsRepositoryImpl,
   UserProfileApi,
   UserProfileRepositoryImpl,
 } from '@aispeaking/api';
@@ -40,33 +48,47 @@ import {
   GetLeitnerCardsUseCase,
   GetLeitnerReminderUseCase,
   GetLeitnerStatsUseCase,
+  GetPlacementQuestionsUseCase,
   GetStageDetailUseCase,
   GetStagesPageUseCase,
+  GetSttEngineUseCase,
   GetSubscriptionPlansUseCase,
   GetThemeModeUseCase,
+  GetTtsVoicesUseCase,
   GetUserProfileUseCase,
   HasSeenIntroVideoUseCase,
   LogoutUseCase,
   LookupDictionaryUseCase,
+  RequestStageHintUseCase,
   ReviewLeitnerCardUseCase,
+  SaveSttEngineUseCase,
   SendOtpUseCase,
+  SendStageChatMessageStreamUseCase,
+  SendStageChatMessageUseCase,
   SetHasSeenIntroVideoUseCase,
   SetLeitnerReminderUseCase,
   SetThemeModeUseCase,
+  SubmitPlacementTestUseCase,
+  SubmitStageEvaluationUseCase,
   SuppressAnnouncementUseCase,
   SyncGuestProgressUseCase,
+  SynthesizeTtsUseCase,
   UpdateUserProfileUseCase,
   ValidatePromoCodeUseCase,
   VerifyOtpUseCase,
   type AuthRepository,
+  type ChatRepository,
   type DictionaryRepository,
   type GuideRepository,
   type LeaderboardRepository,
   type LeitnerRepository,
+  type PlacementTestRepository,
   type StageProgressRepository,
   type StageRepository,
+  type SttRepository,
   type SubscriptionRepository,
   type ThemeRepository,
+  type TtsRepository,
   type UserProfileRepository,
 } from '@aispeaking/domain';
 
@@ -79,7 +101,11 @@ export interface AppContainer {
   readonly themeRepository: ThemeRepository;
   readonly leaderboardRepository: LeaderboardRepository;
   readonly leitnerRepository: LeitnerRepository;
+  readonly placementTestRepository: PlacementTestRepository;
   readonly dictionaryRepository: DictionaryRepository;
+  readonly chatRepository: ChatRepository;
+  readonly sttRepository: SttRepository;
+  readonly ttsRepository: TtsRepository;
   readonly guideRepository: GuideRepository;
   readonly getAppConfigUseCase: GetAppConfigUseCase;
   readonly checkAuthStatusUseCase: CheckAuthStatusUseCase;
@@ -109,6 +135,16 @@ export interface AppContainer {
   readonly reviewLeitnerCardUseCase: ReviewLeitnerCardUseCase;
   readonly getLeitnerReminderUseCase: GetLeitnerReminderUseCase;
   readonly setLeitnerReminderUseCase: SetLeitnerReminderUseCase;
+  readonly getPlacementQuestionsUseCase: GetPlacementQuestionsUseCase;
+  readonly submitPlacementTestUseCase: SubmitPlacementTestUseCase;
+  readonly sendStageChatMessageStreamUseCase: SendStageChatMessageStreamUseCase;
+  readonly sendStageChatMessageUseCase: SendStageChatMessageUseCase;
+  readonly requestStageHintUseCase: RequestStageHintUseCase;
+  readonly submitStageEvaluationUseCase: SubmitStageEvaluationUseCase;
+  readonly getSttEngineUseCase: GetSttEngineUseCase;
+  readonly saveSttEngineUseCase: SaveSttEngineUseCase;
+  readonly getTtsVoicesUseCase: GetTtsVoicesUseCase;
+  readonly synthesizeTtsUseCase: SynthesizeTtsUseCase;
   readonly getUserProfileUseCase: GetUserProfileUseCase;
   readonly updateUserProfileUseCase: UpdateUserProfileUseCase;
   readonly getThemeModeUseCase: GetThemeModeUseCase;
@@ -134,8 +170,13 @@ export function createAppContainer(): AppContainer {
   const subscriptionApi = new SubscriptionApi(httpClient);
   const leaderboardApi = new LeaderboardApi(httpClient);
   const leitnerApi = new LeitnerApi(httpClient);
+  const placementApi = new PlacementApi(httpClient);
   const dictionaryApi = new DictionaryApi(httpClient);
   const userProfileApi = new UserProfileApi(httpClient);
+  const getToken = () => storage.getItem(StorageKeys.TOKEN);
+  const chatApi = new ChatApi(httpClient, { getToken });
+  const sttApi = new SttApi({ getToken });
+  const ttsApi = new TtsApi(httpClient);
 
   const configRepository = new ConfigRepositoryImpl(configApi);
   const announcementRepository = new AnnouncementRepositoryImpl(announcementApi, storage);
@@ -145,7 +186,11 @@ export function createAppContainer(): AppContainer {
   const subscriptionRepository = new SubscriptionRepositoryImpl(subscriptionApi);
   const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi);
   const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi);
+  const placementTestRepository = new PlacementTestRepositoryImpl(placementApi);
   const dictionaryRepository = new DictionaryRepositoryImpl(dictionaryApi);
+  const chatRepository = new ChatRepositoryImpl(chatApi);
+  const sttRepository = new SttRepositoryImpl(sttApi, storage);
+  const ttsRepository = new TtsRepositoryImpl(ttsApi);
   const guideRepository = new GuideRepositoryImpl(storage);
   const userProfileRepository = new UserProfileRepositoryImpl(userProfileApi, storage);
   const themeRepository = new ThemeRepositoryImpl(storage);
@@ -159,7 +204,11 @@ export function createAppContainer(): AppContainer {
     themeRepository,
     leaderboardRepository,
     leitnerRepository,
+    placementTestRepository,
     dictionaryRepository,
+    chatRepository,
+    sttRepository,
+    ttsRepository,
     guideRepository,
     getAppConfigUseCase: new GetAppConfigUseCase(configRepository),
     checkAuthStatusUseCase: new CheckAuthStatusUseCase(authRepository),
@@ -192,6 +241,16 @@ export function createAppContainer(): AppContainer {
     reviewLeitnerCardUseCase: new ReviewLeitnerCardUseCase(leitnerRepository),
     getLeitnerReminderUseCase: new GetLeitnerReminderUseCase(leitnerRepository),
     setLeitnerReminderUseCase: new SetLeitnerReminderUseCase(leitnerRepository),
+    getPlacementQuestionsUseCase: new GetPlacementQuestionsUseCase(placementTestRepository),
+    submitPlacementTestUseCase: new SubmitPlacementTestUseCase(placementTestRepository),
+    sendStageChatMessageStreamUseCase: new SendStageChatMessageStreamUseCase(chatRepository),
+    sendStageChatMessageUseCase: new SendStageChatMessageUseCase(chatRepository),
+    requestStageHintUseCase: new RequestStageHintUseCase(chatRepository),
+    submitStageEvaluationUseCase: new SubmitStageEvaluationUseCase(chatRepository),
+    getSttEngineUseCase: new GetSttEngineUseCase(sttRepository),
+    saveSttEngineUseCase: new SaveSttEngineUseCase(sttRepository),
+    getTtsVoicesUseCase: new GetTtsVoicesUseCase(ttsRepository),
+    synthesizeTtsUseCase: new SynthesizeTtsUseCase(ttsRepository),
     getUserProfileUseCase: new GetUserProfileUseCase(userProfileRepository),
     updateUserProfileUseCase: new UpdateUserProfileUseCase(userProfileRepository),
     getThemeModeUseCase: new GetThemeModeUseCase(themeRepository),
