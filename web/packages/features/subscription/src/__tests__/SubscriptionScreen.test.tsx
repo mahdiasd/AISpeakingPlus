@@ -123,7 +123,7 @@ describe('SubscriptionScreen', () => {
     expect(onIntent).toHaveBeenCalledWith({ type: 'CLEAR_PROMO_CODE' });
   });
 
-  it('shows the active subscriber banner for subscribers', () => {
+  it('shows active-plan badge on the active tier and add-to-subscription CTA on other tiers', () => {
     render(
       <SubscriptionScreen
         uiState={makeState({
@@ -132,7 +132,9 @@ describe('SubscriptionScreen', () => {
         onIntent={vi.fn()}
       />,
     );
-    expect(screen.getAllByText(/اشتراک فعال/).length).toBeGreaterThanOrEqual(1);
+    expect(screen.getByText(/اشتراک فعال \(۴۵ روز باقی‌مانده\)/)).toBeInTheDocument();
+    expect(screen.getByText('افزودن ۱ ماه به اشتراک')).toBeInTheDocument();
+    expect(screen.getByText('افزودن ۶ ماه به اشتراک')).toBeInTheDocument();
   });
 
   it('opens the guest register sheet when requested', () => {

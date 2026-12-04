@@ -9,9 +9,9 @@ import {
   SUBSCRIPTION_PLAN_FEATURES,
 } from '@aispeaking/domain';
 import {
+  AppLoadingIndicator,
   CrownIcon,
   DoneIcon,
-  GameButton,
   GameText,
   GlassCard,
   toFaDigits,
@@ -25,10 +25,12 @@ export interface ModernPlanCardProps {
   readonly isSelected: boolean;
   readonly isPurchasing: boolean;
   readonly purchaseProgressMessage: string | null;
+  readonly isSubscriber: boolean;
   readonly isCurrentActivePlan: boolean;
   readonly remainingDays: number;
   readonly onPurchaseClick: () => void;
   readonly onCardClick: () => void;
+  readonly onCardHover?: () => void;
 }
 
 function resolveCardTone(accentColor: string): GlassCardTone {
@@ -37,10 +39,21 @@ function resolveCardTone(accentColor: string): GlassCardTone {
   return 'sky';
 }
 
+function resolvePurchaseCtaLabel(plan: SubscriptionPlan, isSubscriber: boolean): string {
+  if (!isSubscriber) {
+    return `خرید ${plan.titleFa}`;
+  }
+  const months = Math.round(plan.durationDays / 30);
+  if (months > 0) {
+    return `افزودن ${toFaDigits(months)} ماه به اشتراک`;
+  }
+  return 'افزودن به اشتراک';
+}
+
 /**
  * Frosted `GlassCard` pricing tier matching the Compose `ModernPlanCard`: hero emblem,
  * badge, title, subtitle, ornamental divider, discount + monthly pricing, shared feature
- * checklist, and an active-plan badge or purchase CTA.
+ * checklist, and an active-plan badge or stage-list-style glass CTA.
  */
 export function ModernPlanCard({
   plan,
@@ -48,10 +61,12 @@ export function ModernPlanCard({
   isSelected,
   isPurchasing,
   purchaseProgressMessage,
+  isSubscriber,
   isCurrentActivePlan,
   remainingDays,
   onPurchaseClick,
   onCardClick,
+  onCardHover,
 }: ModernPlanCardProps) {
   const accentColor = resolvePlanAccentColor(plan);
   const tone = resolveCardTone(accentColor);
@@ -60,6 +75,9 @@ export function ModernPlanCard({
   const monthlyPrice = calculateMonthlyEquivalent(plan, finalPriceTomans);
   const originalPrice = plan.originalPriceTomans;
   const hasDiscount = originalPrice !== null && originalPrice > finalPriceTomans;
+  const ctaLabel = resolvePurchaseCtaLabel(plan, isSubscriber);
+  const isButtonLoading = isPurchasing && isSelected;
+  const isButtonDisabled = isPurchasing && !isSelected;
 
   return (
     <div
@@ -67,6 +85,11 @@ export function ModernPlanCard({
       data-testid={`plan-card-${plan.id}`}
       data-plan-selected={isSelected ? 'true' : 'false'}
       onClick={onCardClick}
+      onPointerEnter={(event) => {
+        if (event.pointerType === 'mouse') {
+          onCardHover?.();
+        }
+      }}
     >
       <GlassCard
         tone={tone}
@@ -160,20 +183,27 @@ export function ModernPlanCard({
               </GameText>
             </div>
           ) : (
-            <GameButton
-              text={`خرید ${plan.titleFa}`}
-              onClick={onPurchaseClick}
-              loading={isPurchasing && isSelected}
-              disabled={isPurchasing && !isSelected}
-              icon={
-                !(isPurchasing && isSelected) ? (
-                  <CrownIcon style={{ width: '16px', height: '16px', color: accentColor }} />
-                ) : undefined
-              }
-              fullWidth
-              height={46}
-              textSize={13.5}
-            />
+            <button
+              type="button"
+              className={`ai-glass-cta ai-glass-cta--${tone} ai-pressable ai-pressable-hover plan-card-cta-btn`}
+              onClick={(event) => {
+                event.stopPropagation();
+                onPurchaseClick();
+              }}
+              disabled={isButtonDisabled || isButtonLoading}
+            >
+              {isButtonLoading ? (
+                <AppLoadingIndicator
+                  size={17}
+                  strokeWidth={2}
+                  color={accentColor}
+                  trackColor="rgba(255, 255, 255, 0.24)"
+                />
+              ) : (
+                <CrownIcon style={{ width: '16px', height: '16px', color: accentColor }} />
+              )}
+              <span>{ctaLabel}</span>
+            </button>
           )}
         </div>
 

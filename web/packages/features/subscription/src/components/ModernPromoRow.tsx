@@ -1,10 +1,9 @@
 import { useState } from 'react';
 import {
   AlertCircleIcon,
+  AppLoadingIndicator,
   CheckIcon,
   CloseIcon,
-  GameButton,
-  GameTextField,
   GameText,
   GemIcon,
   GlassPanel,
@@ -87,39 +86,62 @@ export function ModernPromoRow({
       ) : (
         <GlassPanel
           variant="solid"
-          borderRadius={16}
+          borderRadius={18}
           borderColor={
             isError
               ? 'color-mix(in srgb, var(--game-coral) 60%, transparent)'
-              : 'var(--game-stroke)'
+              : 'var(--glass-card-border)'
           }
           className="subscription-promo-card"
-          style={{ padding: '10px' }}
         >
-          <div className="subscription-promo-input-row">
-            <div className="subscription-promo-input">
-              <GameTextField
-                label="کد تخفیف"
-                placeholder="MIX1122"
-                value={promoCode}
-                onChange={(value) => onPromoCodeChanged(value.toUpperCase())}
-                ltr
-                autoComplete="off"
-                isError={isError}
-                onSubmit={onApplyClicked}
-              />
-            </div>
-
-            <GameButton
-              text="اعمال"
-              onClick={onApplyClicked}
-              disabled={isLoading || promoCode.trim().length === 0}
-              loading={isLoading}
-              height={44}
-              textSize={13}
-              className="subscription-promo-apply"
-              style={{ background: 'linear-gradient(180deg, #22C55E 0%, #16A34A 100%)' }}
+          <form
+            className="subscription-promo-input-row"
+            onSubmit={(event) => {
+              event.preventDefault();
+              if (!isLoading && promoCode.trim().length > 0) {
+                onApplyClicked();
+              }
+            }}
+          >
+            <GemIcon
+              style={{
+                width: '16px',
+                height: '16px',
+                color: '#FFC83D',
+                flexShrink: 0,
+                marginInlineStart: '6px',
+              }}
             />
+
+            <input
+              type="text"
+              dir="ltr"
+              aria-label="کد تخفیف"
+              placeholder="MIX1122"
+              value={promoCode}
+              onChange={(event) => onPromoCodeChanged(event.target.value.toUpperCase())}
+              autoComplete="off"
+              autoCapitalize="characters"
+              spellCheck={false}
+              className="subscription-promo-native-input"
+            />
+
+            <button
+              type="submit"
+              className="ai-glass-cta ai-glass-cta--emerald ai-pressable ai-pressable-hover subscription-promo-apply"
+              disabled={isLoading || promoCode.trim().length === 0}
+            >
+              {isLoading ? (
+                <AppLoadingIndicator
+                  size={15}
+                  strokeWidth={2}
+                  color="#22C55E"
+                  trackColor="rgba(255, 255, 255, 0.24)"
+                />
+              ) : (
+                <span>اعمال</span>
+              )}
+            </button>
 
             <button
               type="button"
@@ -127,15 +149,15 @@ export function ModernPromoRow({
               aria-label="بستن"
               onClick={() => setIsExpanded(false)}
             >
-              <CloseIcon style={{ width: '15px', height: '15px' }} />
+              <CloseIcon style={{ width: '14px', height: '14px' }} />
             </button>
-          </div>
+          </form>
 
           {feedbackMessage ? (
             <div className="subscription-promo-feedback">
               {isError ? (
                 <AlertCircleIcon
-                  style={{ width: '13px', height: '13px', color: 'var(--game-coral)' }}
+                  style={{ width: '13px', height: '13px', color: 'var(--game-coral)', flexShrink: 0 }}
                 />
               ) : null}
               <GameText
