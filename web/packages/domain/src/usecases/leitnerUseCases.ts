@@ -57,17 +57,22 @@ export class GetLeitnerCardsUseCase {
   }
 }
 
-/** Validates and adds a custom flashcard to the user deck (Box 1). */
+/** Validates and adds a flashcard (by `lexiconId` or custom fields) to the user deck (Box 1). */
 export class AddLeitnerCardUseCase {
   constructor(private readonly leitnerRepository: LeitnerRepository) {}
 
   async execute(input: AddLeitnerCardInput): Promise<DataResult<LeitnerCard>> {
-    const customWord = input.customWord.trim();
+    const lexiconId = input.lexiconId?.trim();
+    if (lexiconId && lexiconId.length > 0) {
+      return this.leitnerRepository.addCard({ lexiconId });
+    }
+
+    const customWord = (input.customWord ?? '').trim();
     if (!isLatinLeitnerWord(customWord)) {
       return errResult(createAppError('BAD_REQUEST', LEITNER_WORD_VALIDATION_MESSAGE, 400));
     }
 
-    const customMeaning = input.customMeaning.trim();
+    const customMeaning = (input.customMeaning ?? '').trim();
     if (customMeaning.length === 0) {
       return errResult(createAppError('BAD_REQUEST', LEITNER_MEANING_VALIDATION_MESSAGE, 400));
     }
@@ -78,7 +83,7 @@ export class AddLeitnerCardUseCase {
       customWord,
       customMeaning,
       customExample: customExample && customExample.length > 0 ? customExample : null,
-      lexiconId: input.lexiconId ?? null,
+      lexiconId: null,
     });
   }
 }

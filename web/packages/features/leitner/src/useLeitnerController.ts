@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
+import type { LookupDictionaryUseCase } from '@aispeaking/domain/usecases/dictionaryUseCases';
 import type {
   AddLeitnerCardUseCase,
   DeleteLeitnerCardUseCase,
@@ -22,6 +23,7 @@ import {
 } from './LeitnerContract.js';
 
 const LOAD_ERROR = 'خطا در دریافت کارت‌های لایتنر. لطفاً دوباره تلاش کنید.';
+const LOOKUP_ERROR = 'خطا در دریافت معنی از دیکشنری. لطفاً دوباره تلاش کنید.';
 const ADD_ERROR = 'خطا در افزودن کارت. لطفاً دوباره تلاش کنید.';
 const DELETE_ERROR = 'خطا در حذف کارت. لطفاً دوباره تلاش کنید.';
 const REVIEW_ERROR = 'خطا در ثبت نتیجه مرور. لطفاً دوباره تلاش کنید.';
@@ -30,6 +32,7 @@ const REMINDER_ERROR = 'خطا در ذخیره ساعت یادآور. لطفاً
 export interface UseLeitnerControllerDeps {
   readonly getLeitnerCardsUseCase: GetLeitnerCardsUseCase;
   readonly getLeitnerStatsUseCase: GetLeitnerStatsUseCase;
+  readonly lookupDictionaryUseCase: LookupDictionaryUseCase;
   readonly addLeitnerCardUseCase: AddLeitnerCardUseCase;
   readonly deleteLeitnerCardUseCase: DeleteLeitnerCardUseCase;
   readonly reviewLeitnerCardUseCase: ReviewLeitnerCardUseCase;
@@ -52,6 +55,9 @@ const INITIAL_STATE: LeitnerUiState = {
   mutationError: null,
   selectedCardId: null,
   showAddSheet: false,
+  isLookingUp: false,
+  lookupError: null,
+  lookupEntry: null,
   addError: null,
   reminder: null,
   showReminderSheet: false,
@@ -180,6 +186,70 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
       return false;
     }
     return true;
+  }, []);
+
+  const lookupWord = useCallback(async (query: string) => {
+    if (isMutatingRef.current) return;
+    isMutatingRef.current = true;
+    setState((prev) => ({
+      ...prev,
+      isLookingUp: true,
+      lookupError: null,
+      addError: null,
+      lookupEntry: null,
+    }));
+    try {
+      const result = await depsRef.current.lookupDictionaryUseCase.execute(query);
+      if (!isMountedRef.current) return;
+      if (!result.ok) {
+        setState((prev) => ({
+          ...prev,
+          isLookingUp: false,
+          lookupError: result.error.message || LOOKUP_ERROR,
+          lookupEntry: null,
+        }));
+        return;
+      }
+      setState((prev) => ({
+        ...prev,
+        isLookingUp: false,
+        lookupError: null,
+        lookupEntry: result.data,
+      }));
+    } finally {
+      isMutatingRef.current = false;
+    }
+  }, []);
+
+  const addLexiconCard = useCallback(async (lexiconId: string) => {
+    if (isMutatingRef.current) return;
+    isMutatingRef.current = true;
+    setState((prev) => ({ ...prev, isMutating: true, addError: null }));
+    try {
+      const result = await depsRef.current.addLeitnerCardUseCase.execute({ lexiconId });
+      if (!isMountedRef.current) return;
+      if (!result.ok) {
+        setState((prev) => ({
+          ...prev,
+          isMutating: false,
+          addError: result.error.message || ADD_ERROR,
+        }));
+        return;
+      }
+      depsRef.current.onAnalyticsEvent?.('leitner_card_added', {});
+      setState((prev) => ({
+        ...prev,
+        isMutating: false,
+        addError: null,
+        lookupError: null,
+        lookupEntry: null,
+        showAddSheet: false,
+        cards: [...prev.cards, result.data],
+        stats: applyLeitnerCardAddedToStats(prev.stats),
+      }));
+    } finally {
+      isMutatingRef.current = false;
+    }
   }, []);
 
   const addCard = useCallback(async (customWord: string, customMeaning: string, customExample: string) => {
@@ -408,11 +478,39 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
           break;
         case 'ADD_CARD_OPENED':
           if (requireLogin()) {
-            setState((prev) => ({ ...prev, showAddSheet: true, addError: null }));
+            setState((prev) => ({
+              ...prev,
+              showAddSheet: true,
+              isLookingUp: false,
+              lookupError: null,
+              lookupEntry: null,
+              addError: null,
+            }));
           }
           break;
         case 'ADD_CARD_DISMISSED':
-          setState((prev) => ({ ...prev, showAddSheet: false, addError: null }));
+          setState((prev) => ({
+            ...prev,
+            showAddSheet: false,
+            isLookingUp: false,
+            lookupError: null,
+            lookupEntry: null,
+            addError: null,
+          }));
+          break;
+        case 'LOOKUP_WORD':
+          void lookupWord(intent.query);
+          break;
+        case 'LOOKUP_RESET':
+          setState((prev) => ({
+            ...prev,
+            lookupError: null,
+            lookupEntry: null,
+            addError: null,
+          }));
+          break;
+        case 'ADD_LEXICON_CARD':
+          void addLexiconCard(intent.lexiconId);
           break;
         case 'ADD_CARD_SUBMITTED':
           void addCard(intent.customWord, intent.customMeaning, intent.customExample);
@@ -445,7 +543,18 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
           break;
       }
     },
-    [addCard, answerReview, closeReview, deleteCard, load, requireLogin, saveReminder, startReview],
+    [
+      addCard,
+      addLexiconCard,
+      answerReview,
+      closeReview,
+      deleteCard,
+      load,
+      lookupWord,
+      requireLogin,
+      saveReminder,
+      startReview,
+    ],
   );
 
   return { uiState: state, processIntent };

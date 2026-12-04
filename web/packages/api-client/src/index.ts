@@ -53,6 +53,10 @@ export type {
   ReviewCardRequestDto,
   SetReminderTimeRequestDto,
 } from './dto/leitnerDto.js';
+export type {
+  DictionaryLookupRequestDto,
+  DictionaryLookupResponseDto,
+} from './dto/dictionaryDto.js';
 
 export { mapConfigDtoToDomain } from './mappers/configMapper.js';
 export { mapAnnouncementDtoToDomain } from './mappers/announcementMapper.js';
@@ -86,6 +90,7 @@ export {
   mapLeitnerStatsDtoToDomain,
   mapReminderTimeDtoToDomain,
 } from './mappers/leitnerMapper.js';
+export { mapDictionaryLookupDtoToDomain } from './mappers/dictionaryMapper.js';
 
 export { mapHttpStatusToAppError } from './http/httpErrorMapper.js';
 export type { HttpClientOptions, PagedResponse, RequestOptions } from './http/httpClient.js';
@@ -99,6 +104,7 @@ export { SubscriptionApi } from './api/subscriptionApi.js';
 export { UserProfileApi } from './api/userProfileApi.js';
 export { LeaderboardApi } from './api/leaderboardApi.js';
 export { LeitnerApi } from './api/leitnerApi.js';
+export { DictionaryApi } from './api/dictionaryApi.js';
 
 export { ConfigRepositoryImpl } from './repositories/configRepositoryImpl.js';
 export { AnnouncementRepositoryImpl } from './repositories/announcementRepositoryImpl.js';
@@ -111,4 +117,5 @@ export { UserProfileRepositoryImpl } from './repositories/userProfileRepositoryI
 export { ThemeRepositoryImpl } from './repositories/themeRepositoryImpl.js';
 export { LeaderboardRepositoryImpl } from './repositories/leaderboardRepositoryImpl.js';
 export { LeitnerRepositoryImpl } from './repositories/leitnerRepositoryImpl.js';
+export { DictionaryRepositoryImpl } from './repositories/dictionaryRepositoryImpl.js';
 export { GuideRepositoryImpl } from './repositories/guideRepositoryImpl.js';

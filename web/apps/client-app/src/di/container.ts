@@ -6,6 +6,8 @@ import {
   BrowserStorageAdapter,
   ConfigApi,
   ConfigRepositoryImpl,
+  DictionaryApi,
+  DictionaryRepositoryImpl,
   GuideRepositoryImpl,
   HttpClient,
   LeaderboardApi,
@@ -45,6 +47,7 @@ import {
   GetUserProfileUseCase,
   HasSeenIntroVideoUseCase,
   LogoutUseCase,
+  LookupDictionaryUseCase,
   ReviewLeitnerCardUseCase,
   SendOtpUseCase,
   SetHasSeenIntroVideoUseCase,
@@ -56,6 +59,7 @@ import {
   ValidatePromoCodeUseCase,
   VerifyOtpUseCase,
   type AuthRepository,
+  type DictionaryRepository,
   type GuideRepository,
   type LeaderboardRepository,
   type LeitnerRepository,
@@ -75,6 +79,7 @@ export interface AppContainer {
   readonly themeRepository: ThemeRepository;
   readonly leaderboardRepository: LeaderboardRepository;
   readonly leitnerRepository: LeitnerRepository;
+  readonly dictionaryRepository: DictionaryRepository;
   readonly guideRepository: GuideRepository;
   readonly getAppConfigUseCase: GetAppConfigUseCase;
   readonly checkAuthStatusUseCase: CheckAuthStatusUseCase;
@@ -98,6 +103,7 @@ export interface AppContainer {
   readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
   readonly getLeitnerStatsUseCase: GetLeitnerStatsUseCase;
   readonly getLeitnerCardsUseCase: GetLeitnerCardsUseCase;
+  readonly lookupDictionaryUseCase: LookupDictionaryUseCase;
   readonly addLeitnerCardUseCase: AddLeitnerCardUseCase;
   readonly deleteLeitnerCardUseCase: DeleteLeitnerCardUseCase;
   readonly reviewLeitnerCardUseCase: ReviewLeitnerCardUseCase;
@@ -128,6 +134,7 @@ export function createAppContainer(): AppContainer {
   const subscriptionApi = new SubscriptionApi(httpClient);
   const leaderboardApi = new LeaderboardApi(httpClient);
   const leitnerApi = new LeitnerApi(httpClient);
+  const dictionaryApi = new DictionaryApi(httpClient);
   const userProfileApi = new UserProfileApi(httpClient);
 
   const configRepository = new ConfigRepositoryImpl(configApi);
@@ -138,6 +145,7 @@ export function createAppContainer(): AppContainer {
   const subscriptionRepository = new SubscriptionRepositoryImpl(subscriptionApi);
   const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi);
   const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi);
+  const dictionaryRepository = new DictionaryRepositoryImpl(dictionaryApi);
   const guideRepository = new GuideRepositoryImpl(storage);
   const userProfileRepository = new UserProfileRepositoryImpl(userProfileApi, storage);
   const themeRepository = new ThemeRepositoryImpl(storage);
@@ -151,6 +159,7 @@ export function createAppContainer(): AppContainer {
     themeRepository,
     leaderboardRepository,
     leitnerRepository,
+    dictionaryRepository,
     guideRepository,
     getAppConfigUseCase: new GetAppConfigUseCase(configRepository),
     checkAuthStatusUseCase: new CheckAuthStatusUseCase(authRepository),
@@ -177,6 +186,7 @@ export function createAppContainer(): AppContainer {
     getDueCardsCountUseCase: new GetDueCardsCountUseCase(leitnerRepository),
     getLeitnerStatsUseCase: new GetLeitnerStatsUseCase(leitnerRepository),
     getLeitnerCardsUseCase: new GetLeitnerCardsUseCase(leitnerRepository),
+    lookupDictionaryUseCase: new LookupDictionaryUseCase(dictionaryRepository),
     addLeitnerCardUseCase: new AddLeitnerCardUseCase(leitnerRepository),
     deleteLeitnerCardUseCase: new DeleteLeitnerCardUseCase(leitnerRepository),
     reviewLeitnerCardUseCase: new ReviewLeitnerCardUseCase(leitnerRepository),

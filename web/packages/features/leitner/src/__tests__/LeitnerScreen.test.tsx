@@ -46,6 +46,9 @@ function makeState(overrides: Partial<LeitnerUiState> = {}): LeitnerUiState {
     mutationError: null,
     selectedCardId: null,
     showAddSheet: false,
+    isLookingUp: false,
+    lookupError: null,
+    lookupEntry: null,
     addError: null,
     reminder: { reminderTime: '20:00', enabled: true },
     showReminderSheet: false,
@@ -141,29 +144,56 @@ describe('LeitnerScreen', () => {
     expect(onIntent).toHaveBeenCalledWith({ type: 'CARD_OPENED', cardId: 'card-9' });
   });
 
-  it('submits a new custom card only once word and meaning are provided', () => {
+  it('triggers dictionary lookup when an English word or sentence is entered and button is clicked', () => {
     const { onIntent } = renderScreen({ showAddSheet: true });
 
     expect(screen.getByTestId('leitner-add-sheet')).toBeInTheDocument();
-    const submit = screen.getByRole('button', { name: 'افزودن کارت' });
-    expect(submit).toBeDisabled();
+    const lookupBtn = screen.getByRole('button', { name: 'مشاهده معنی و مثال' });
+    expect(lookupBtn).toBeDisabled();
 
-    fireEvent.change(screen.getByLabelText('واژه انگلیسی'), { target: { value: 'serendipity' } });
-    fireEvent.change(screen.getByLabelText('معنی فارسی'), { target: { value: 'خوش‌اقبالی' } });
-    expect(submit).toBeEnabled();
+    fireEvent.change(screen.getByLabelText('واژه، اصطلاح یا جمله انگلیسی'), {
+      target: { value: 'serendipity' },
+    });
+    expect(lookupBtn).toBeEnabled();
 
-    fireEvent.click(submit);
+    fireEvent.click(lookupBtn);
     expect(onIntent).toHaveBeenCalledWith({
-      type: 'ADD_CARD_SUBMITTED',
-      customWord: 'serendipity',
-      customMeaning: 'خوش‌اقبالی',
-      customExample: '',
+      type: 'LOOKUP_WORD',
+      query: 'serendipity',
     });
   });
 
-  it('shows a Persian add error inside the sheet', () => {
-    renderScreen({ showAddSheet: true, addError: 'واژه باید فقط شامل حروف انگلیسی باشد.' });
-    expect(screen.getByRole('alert')).toHaveTextContent('واژه باید فقط شامل حروف انگلیسی باشد.');
+  it('renders dictionary preview and lets the user add the looked-up entry to Leitner', () => {
+    const { onIntent } = renderScreen({
+      showAddSheet: true,
+      lookupEntry: {
+        id: 'lex-42',
+        headword: 'serendipity',
+        phonetic: "/ˌsɛrənˈdɪpɪti/",
+        partOfSpeech: 'noun',
+        contextMeaningFa: 'خوش‌اقبالی غیرمنتظره',
+        otherMeaningsFa: ['توفیق اجباری'],
+        definitionEn: 'Finding good things by chance.',
+        sampleSentenceEn: 'Meeting her was pure serendipity.',
+        sampleSentenceFa: 'ملاقات با او یک خوش‌اقبالی محض بود.',
+        audioUrl: '/audio_cache/words/lex-42.mp3',
+      },
+    });
+
+    expect(screen.getByTestId('leitner-lookup-preview')).toBeInTheDocument();
+    expect(screen.getByText('خوش‌اقبالی غیرمنتظره')).toBeInTheDocument();
+    expect(screen.getByText('Meeting her was pure serendipity.')).toBeInTheDocument();
+
+    fireEvent.click(screen.getByRole('button', { name: 'افزودن به لایتنر' }));
+    expect(onIntent).toHaveBeenCalledWith({
+      type: 'ADD_LEXICON_CARD',
+      lexiconId: 'lex-42',
+    });
+  });
+
+  it('shows a Persian lookup or add error inside the sheet', () => {
+    renderScreen({ showAddSheet: true, lookupError: 'عبارت واردشده معتبر نیست.' });
+    expect(screen.getByRole('alert')).toHaveTextContent('عبارت واردشده معتبر نیست.');
   });
 
   it('adjusts the reminder via the stepper and saves the new time', () => {

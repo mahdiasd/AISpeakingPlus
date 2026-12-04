@@ -70,6 +70,15 @@ export type {
 } from './models/leaderboard.js';
 export type { LeitnerDueSummary, LeitnerStats } from './models/leitner.js';
 export type {
+  DictionaryEntry,
+  DictionaryValidationResult,
+} from './models/dictionary.js';
+export {
+  DICTIONARY_QUERY_MAX_LENGTH,
+  DICTIONARY_QUERY_MAX_WORDS,
+  validateDictionaryQuery,
+} from './models/dictionary.js';
+export type {
   AddLeitnerCardInput,
   LeitnerBox,
   LeitnerCard,
@@ -98,6 +107,7 @@ export type {
 export type { SubscriptionRepository } from './repositories/subscriptionRepository.js';
 export type { LeaderboardRepository } from './repositories/leaderboardRepository.js';
 export type { LeitnerRepository } from './repositories/leitnerRepository.js';
+export type { DictionaryRepository } from './repositories/dictionaryRepository.js';
 export type { GuideRepository } from './repositories/guideRepository.js';
 export type { UserProfileRepository } from './repositories/userProfileRepository.js';
 export type { ThemeRepository } from './repositories/themeRepository.js';
@@ -143,6 +153,7 @@ export {
   ReviewLeitnerCardUseCase,
   SetLeitnerReminderUseCase,
 } from './usecases/leitnerUseCases.js';
+export { LookupDictionaryUseCase } from './usecases/dictionaryUseCases.js';
 export {
   GetThemeModeUseCase,
   GetUserProfileUseCase,

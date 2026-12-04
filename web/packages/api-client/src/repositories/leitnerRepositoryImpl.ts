@@ -48,10 +48,10 @@ export class LeitnerRepositoryImpl implements LeitnerRepository {
 
   async addCard(input: AddLeitnerCardInput): Promise<DataResult<LeitnerCard>> {
     const result = await this.leitnerApi.addCard({
-      customWord: input.customWord,
-      customMeaning: input.customMeaning,
-      customExample: input.customExample ?? null,
       lexiconId: input.lexiconId ?? null,
+      customWord: input.customWord ?? null,
+      customMeaning: input.customMeaning ?? null,
+      customExample: input.customExample ?? null,
     });
     if (!result.ok) {
       return errResult(result.error);

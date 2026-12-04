@@ -12,6 +12,17 @@ The server SHALL require `USER_JWT_NAME` authentication on `/api/v2/leitner/card
 - **WHEN** an authenticated user posts a valid `customWord` or `lexiconId` to `POST /api/v2/leitner/cards`
 - **THEN** the server persists the flashcard in Box 1 and returns `UserFlashcard`
 
+### Requirement: Web Leitner Dictionary Lookup Before Card Creation
+The web client SHALL allow learners to enter an English word, phrase, or sentence (up to 100 characters and 12 words) in the Add Card sheet, present an explicit lookup action button to query `POST /api/v2/dictionary/lookup`, and render the returned meaning, phonetic transcription, part of speech, alternative meanings, bilingual example sentence, and pronunciation audio before the learner chooses to add the card.
+
+#### Scenario: Looking up a word or sentence before adding
+- **WHEN** an authenticated learner types an English word or sentence in the Add Card sheet and clicks the lookup button
+- **THEN** the client calls `POST /api/v2/dictionary/lookup` and displays the fetched Persian meaning, phonetic transcription, part of speech, example sentence, and audio playback control
+
+#### Scenario: Adding the looked-up entry to Leitner
+- **WHEN** the learner reviews the dictionary preview and clicks «افزودن به لایتنر»
+- **THEN** the client posts `{ lexiconId }` to `POST /api/v2/leitner/cards`, appends the returned card to Box 1, updates statistics, and closes the sheet
+
 ### Requirement: 5-Box Spaced Repetition Review Progression
 The server SHALL process card reviews on `POST /api/v2/leitner/review`, advancing remembered cards by 1 box (up to Box 5) using intervals `{1: 1, 2: 3, 3: 7, 4: 14, 5: 30}` days and dropping forgotten cards by 1 box (minimum Box 1).
 

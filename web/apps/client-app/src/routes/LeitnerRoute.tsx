@@ -27,6 +27,7 @@ export function LeitnerRoute() {
   const { uiState, processIntent } = useLeitnerController({
     getLeitnerCardsUseCase: appContainer.getLeitnerCardsUseCase,
     getLeitnerStatsUseCase: appContainer.getLeitnerStatsUseCase,
+    lookupDictionaryUseCase: appContainer.lookupDictionaryUseCase,
     addLeitnerCardUseCase: appContainer.addLeitnerCardUseCase,
     deleteLeitnerCardUseCase: appContainer.deleteLeitnerCardUseCase,
     reviewLeitnerCardUseCase: appContainer.reviewLeitnerCardUseCase,

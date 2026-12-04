@@ -1,9 +1,11 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, renderHook, waitFor } from '@testing-library/react';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
+import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import type { LeitnerCard, LeitnerReminder, LeitnerStats } from '@aispeaking/domain/models/leitner';
 import { createAppError } from '@aispeaking/domain/models/error';
 import { errResult, okResult } from '@aispeaking/domain/models/dataResult';
+import type { LookupDictionaryUseCase } from '@aispeaking/domain/usecases/dictionaryUseCases';
 import type {
   AddLeitnerCardUseCase,
   DeleteLeitnerCardUseCase,
@@ -65,6 +67,7 @@ function createDeps(options: {
   const getCardsExecute: ExecuteMock = vi.fn(
     async (query?: { dueOnly?: boolean }) => okResult(query?.dueOnly ? cards : cards),
   );
+  const lookupExecute: ExecuteMock = vi.fn();
   const addExecute: ExecuteMock = vi.fn();
   const deleteExecute: ExecuteMock = vi.fn();
   const reviewExecute: ExecuteMock = vi.fn();
@@ -80,6 +83,7 @@ function createDeps(options: {
   const deps: UseLeitnerControllerDeps = {
     getLeitnerCardsUseCase: { execute: getCardsExecute } as unknown as GetLeitnerCardsUseCase,
     getLeitnerStatsUseCase: { execute: getStatsExecute } as unknown as GetLeitnerStatsUseCase,
+    lookupDictionaryUseCase: { execute: lookupExecute } as unknown as LookupDictionaryUseCase,
     addLeitnerCardUseCase: { execute: addExecute } as unknown as AddLeitnerCardUseCase,
     deleteLeitnerCardUseCase: {
       execute: deleteExecute,
@@ -102,6 +106,7 @@ function createDeps(options: {
     deps,
     getStatsExecute,
     getCardsExecute,
+    lookupExecute,
     addExecute,
     deleteExecute,
     reviewExecute,
@@ -168,9 +173,24 @@ describe('useLeitnerController', () => {
     expect(result.current.uiState.activeFilter).toBe(3);
   });
 
-  it('adds a custom card and bumps the totals', async () => {
-    const created = makeCard({ id: 'new-card' });
-    const { deps, addExecute } = createDeps({ stats: makeStats({ totalCards: 0, dueCards: 0 }) });
+  it('looks up a word via dictionary and adds the lexicon entry to Leitner', async () => {
+    const entry: DictionaryEntry = {
+      id: 'lex-1',
+      headword: 'perseverance',
+      phonetic: "/ˌpɜːrsə'vɪrəns/",
+      partOfSpeech: 'noun',
+      contextMeaningFa: 'پشتکار',
+      otherMeaningsFa: ['استقامت'],
+      definitionEn: 'Continued effort.',
+      sampleSentenceEn: 'Success requires perseverance.',
+      sampleSentenceFa: 'موفقیت به پشتکار نیاز دارد.',
+      audioUrl: '/audio_cache/words/lex-1.mp3',
+    };
+    const created = makeCard({ id: 'new-card', lexiconId: 'lex-1' });
+    const { deps, lookupExecute, addExecute } = createDeps({
+      stats: makeStats({ totalCards: 0, dueCards: 0 }),
+    });
+    lookupExecute.mockResolvedValue(okResult(entry));
     addExecute.mockResolvedValue(okResult(created));
 
     const { result } = renderHook(() => useLeitnerController(deps));
@@ -178,33 +198,28 @@ describe('useLeitnerController', () => {
 
     act(() => {
       result.current.processIntent({ type: 'ADD_CARD_OPENED' });
+      result.current.processIntent({ type: 'LOOKUP_WORD', query: 'perseverance' });
     });
-    expect(result.current.uiState.showAddSheet).toBe(true);
+
+    await waitFor(() => expect(result.current.uiState.lookupEntry?.id).toBe('lex-1'));
+    expect(lookupExecute).toHaveBeenCalledWith('perseverance');
 
     act(() => {
-      result.current.processIntent({
-        type: 'ADD_CARD_SUBMITTED',
-        customWord: 'perseverance',
-        customMeaning: 'پشتکار',
-        customExample: '',
-      });
+      result.current.processIntent({ type: 'ADD_LEXICON_CARD', lexiconId: 'lex-1' });
     });
 
     await waitFor(() => expect(result.current.uiState.cards).toHaveLength(1));
-    expect(addExecute).toHaveBeenCalledWith({
-      customWord: 'perseverance',
-      customMeaning: 'پشتکار',
-      customExample: '',
-    });
+    expect(addExecute).toHaveBeenCalledWith({ lexiconId: 'lex-1' });
     expect(result.current.uiState.showAddSheet).toBe(false);
+    expect(result.current.uiState.lookupEntry).toBeNull();
     expect(result.current.uiState.stats?.totalCards).toBe(1);
     expect(result.current.uiState.stats?.boxCounts[1]).toBe(1);
   });
 
-  it('keeps the add sheet open and surfaces a Persian error on failure', async () => {
-    const { deps, addExecute } = createDeps();
-    addExecute.mockResolvedValue(
-      errResult(createAppError('BAD_REQUEST', 'واژه باید فقط شامل حروف انگلیسی باشد.')),
+  it('surfaces a Persian lookup error without closing the sheet', async () => {
+    const { deps, lookupExecute } = createDeps();
+    lookupExecute.mockResolvedValue(
+      errResult(createAppError('BAD_REQUEST', 'عبارت واردشده معتبر نیست.')),
     );
 
     const { result } = renderHook(() => useLeitnerController(deps));
@@ -212,18 +227,14 @@ describe('useLeitnerController', () => {
 
     act(() => {
       result.current.processIntent({ type: 'ADD_CARD_OPENED' });
-      result.current.processIntent({
-        type: 'ADD_CARD_SUBMITTED',
-        customWord: 'سلام',
-        customMeaning: '',
-        customExample: '',
-      });
+      result.current.processIntent({ type: 'LOOKUP_WORD', query: 'سلام' });
     });
 
     await waitFor(() => {
-      expect(result.current.uiState.addError).toBe('واژه باید فقط شامل حروف انگلیسی باشد.');
+      expect(result.current.uiState.lookupError).toBe('عبارت واردشده معتبر نیست.');
     });
     expect(result.current.uiState.showAddSheet).toBe(true);
+    expect(result.current.uiState.lookupEntry).toBeNull();
   });
 
   it('routes guest add/reminder intents to login instead of opening sheets', async () => {

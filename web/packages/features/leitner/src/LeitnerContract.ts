@@ -1,4 +1,5 @@
 import { toFaDigits } from '@aispeaking/ui';
+import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import type {
   LeitnerBox,
   LeitnerCard,
@@ -38,6 +39,9 @@ export interface LeitnerUiState {
   readonly mutationError: string | null;
   readonly selectedCardId: string | null;
   readonly showAddSheet: boolean;
+  readonly isLookingUp: boolean;
+  readonly lookupError: string | null;
+  readonly lookupEntry: DictionaryEntry | null;
   readonly addError: string | null;
   readonly reminder: LeitnerReminder | null;
   readonly showReminderSheet: boolean;
@@ -62,6 +66,9 @@ export type LeitnerIntent =
   | { readonly type: 'DELETE_CARD'; readonly cardId: string }
   | { readonly type: 'ADD_CARD_OPENED' }
   | { readonly type: 'ADD_CARD_DISMISSED' }
+  | { readonly type: 'LOOKUP_WORD'; readonly query: string }
+  | { readonly type: 'LOOKUP_RESET' }
+  | { readonly type: 'ADD_LEXICON_CARD'; readonly lexiconId: string }
   | {
       readonly type: 'ADD_CARD_SUBMITTED';
       readonly customWord: string;

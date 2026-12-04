@@ -222,12 +222,15 @@ export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
 
       <AddCardSheet
         visible={uiState.showAddSheet}
+        isLookingUp={uiState.isLookingUp}
         isSubmitting={uiState.isMutating}
+        lookupError={uiState.lookupError}
+        lookupEntry={uiState.lookupEntry}
         errorMessage={uiState.addError}
         onDismiss={() => onIntent({ type: 'ADD_CARD_DISMISSED' })}
-        onSubmit={(customWord, customMeaning, customExample) =>
-          onIntent({ type: 'ADD_CARD_SUBMITTED', customWord, customMeaning, customExample })
-        }
+        onLookup={(query) => onIntent({ type: 'LOOKUP_WORD', query })}
+        onResetLookup={() => onIntent({ type: 'LOOKUP_RESET' })}
+        onAddLexiconCard={(lexiconId) => onIntent({ type: 'ADD_LEXICON_CARD', lexiconId })}
       />
 
       <ReminderSheet
