@@ -1,0 +1,202 @@
+import type { SttStreamEvent } from '@aispeaking/domain/models/stt';
+import type { SttSession } from '@aispeaking/domain/repositories/sttRepository';
+import { AsyncEventQueue } from '../ws/sttWebSocketClient.js';
+
+export interface OnDeviceSttClientOptions {
+  /** Base path where `/cactus/v4.2.2/` and `/whistle/v1/` are hosted (default `/models/stt`). */
+  readonly baseUrl?: string;
+  /** BCP-47 language code for Whistle (default `'en'`). */
+  readonly language?: string;
+  /** Optional comma-separated stage keywords for Whistle keyword biasing. */
+  readonly keywords?: string | null;
+  /** Download progress callback for the initial ~18.4 MB model fetch. */
+  readonly onDownloadProgress?: (loadedBytes: number, totalBytes: number) => void;
+  /** Injectable worker factory for unit tests. */
+  readonly workerFactory?: () => Worker;
+}
+
+type WorkerOutMessage =
+  | { readonly type: 'ready' }
+  | { readonly type: 'download-progress'; readonly loadedBytes: number; readonly totalBytes: number }
+  | { readonly type: 'chunk'; readonly committed: string; readonly pending: string }
+  | { readonly type: 'final'; readonly committed: string }
+  | { readonly type: 'error'; readonly message: string };
+
+/** Converts little-endian signed PCM16 bytes to normalized [-1, 1] Float32 samples. */
+export function pcm16ToFloat32(pcmBytes: Uint8Array): Float32Array {
+  const sampleCount = Math.floor(pcmBytes.byteLength / 2);
+  const output = new Float32Array(sampleCount);
+  const view = new DataView(pcmBytes.buffer, pcmBytes.byteOffset, pcmBytes.byteLength);
+  for (let i = 0; i < sampleCount; i += 1) {
+    const sample = view.getInt16(i * 2, true);
+    output[i] = sample < 0 ? sample / 0x8000 : sample / 0x7fff;
+  }
+  return output;
+}
+
+/**
+ * On-device STT session backed by a persistent-cached Cactus Whistle Web Worker.
+ *
+ * Implements {@link SttSession} identically to {@link SttWebSocketClient} so
+ * callers can switch engines transparently.
+ */
+export class OnDeviceSttClient {
+  private sharedWorker: Worker | null = null;
+
+  constructor(private readonly defaultBaseUrl = '/models/stt') {}
+
+  /** Checks whether all Cactus WASM + Whistle model assets are already persisted in Cache API. */
+  async isCached(): Promise<boolean> {
+    if (typeof caches === 'undefined') return false;
+    try {
+      const cache = await caches.open('aispeaking-stt-cactus-v4.2.2');
+      const normalized = this.defaultBaseUrl.replace(/\/+$/, '');
+      const required = [
+        `${normalized}/cactus/v4.2.2/cactus.js`,
+        `${normalized}/cactus/v4.2.2/cactus.wasm`,
+        `${normalized}/whistle/v1/whistle.cact`,
+      ];
+      const matches = await Promise.all(required.map((url) => cache.match(url)));
+      return matches.every(Boolean);
+    } catch {
+      return false;
+    }
+  }
+
+  connect(options: OnDeviceSttClientOptions = {}): SttSession {
+    const queue = new AsyncEventQueue<SttStreamEvent>();
+    const language = options.language ?? 'en';
+    const keywords = options.keywords ?? null;
+    const baseUrl = options.baseUrl ?? this.defaultBaseUrl;
+
+    let worker: Worker;
+    try {
+      worker = this.getOrCreateWorker(options.workerFactory);
+    } catch (error) {
+      const message = error instanceof Error ? error.message : 'راه‌اندازی موتور آفلاین ممکن نشد.';
+      queue.push({ type: 'error', message });
+      queue.close();
+      return {
+        events: queue,
+        sendAudioFrame: () => {},
+        sendFloatSamples: () => {},
+        stop: () => {},
+        close: () => {},
+      };
+    }
+
+    let closed = false;
+    let ready = false;
+    let committedSoFar = '';
+    const pendingFloatFrames: Float32Array[] = [];
+
+    const postAudio = (samples: Float32Array) => {
+      if (closed) return;
+      if (!ready) {
+        if (pendingFloatFrames.length >= 60) pendingFloatFrames.shift();
+        pendingFloatFrames.push(samples);
+        return;
+      }
+      const copy = new Float32Array(samples);
+      worker.postMessage(
+        { type: 'audio', samples: copy, language, keywords },
+        [copy.buffer],
+      );
+    };
+
+    const handleMessage = (event: MessageEvent<WorkerOutMessage>) => {
+      if (closed) return;
+      const msg = event.data;
+      switch (msg.type) {
+        case 'download-progress':
+          options.onDownloadProgress?.(msg.loadedBytes, msg.totalBytes);
+          break;
+        case 'ready':
+          ready = true;
+          queue.push({ type: 'ready', message: 'on_device_ready' });
+          while (pendingFloatFrames.length > 0) {
+            const frame = pendingFloatFrames.shift();
+            if (frame) postAudio(frame);
+          }
+          break;
+        case 'chunk': {
+          if (msg.committed.trim()) {
+            committedSoFar = [committedSoFar, msg.committed.trim()]
+              .filter(Boolean)
+              .join(' ');
+          }
+          const combined = [committedSoFar, msg.pending.trim()]
+            .filter(Boolean)
+            .join(' ');
+          if (combined) {
+            queue.push({ type: 'partial', text: combined });
+          }
+          break;
+        }
+        case 'final': {
+          const finalText = [committedSoFar, msg.committed.trim()]
+            .filter(Boolean)
+            .join(' ');
+          committedSoFar = '';
+          queue.push({ type: 'final', text: finalText });
+          break;
+        }
+        case 'error':
+          queue.push({ type: 'error', message: msg.message });
+          break;
+      }
+    };
+
+    const handleError = (event: ErrorEvent) => {
+      if (closed) return;
+      queue.push({
+        type: 'error',
+        message: event.message || 'خطا در پردازشگر صوتی آفلاین.',
+      });
+    };
+
+    worker.addEventListener('message', handleMessage);
+    worker.addEventListener('error', handleError);
+    worker.postMessage({ type: 'reset' });
+    worker.postMessage({ type: 'init', baseUrl });
+
+    return {
+      events: queue,
+      sendAudioFrame(frame: Uint8Array) {
+        postAudio(pcm16ToFloat32(frame));
+      },
+      sendFloatSamples(samples: Float32Array) {
+        postAudio(samples);
+      },
+      stop() {
+        if (closed) return;
+        worker.postMessage({ type: 'stop', language, keywords });
+      },
+      close() {
+        if (closed) return;
+        closed = true;
+        worker.removeEventListener('message', handleMessage);
+        worker.removeEventListener('error', handleError);
+        worker.postMessage({ type: 'reset' });
+        queue.push({ type: 'disconnected' });
+        queue.close();
+      },
+    };
+  }
+
+  private getOrCreateWorker(workerFactory?: () => Worker): Worker {
+    if (workerFactory) {
+      return workerFactory();
+    }
+    if (!this.sharedWorker) {
+      if (typeof Worker === 'undefined') {
+        throw new Error('Web Workers are not supported in this environment');
+      }
+      this.sharedWorker = new Worker(
+        new URL('./cactusStt.worker.ts', import.meta.url),
+        { type: 'module' },
+      );
+    }
+    return this.sharedWorker;
+  }
+}

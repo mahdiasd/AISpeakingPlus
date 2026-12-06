@@ -18,7 +18,11 @@ import type {
 import type { GetCurrentAccessTierUseCase } from '@aispeaking/domain';
 import type { GetUserProfileUseCase } from '@aispeaking/domain';
 import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepository';
-import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
+import type {
+  OnDeviceSttDownloadState,
+  SttConnectionStatus,
+  SttEngine,
+} from '@aispeaking/domain/models/stt';
 import type { SttRepository } from '@aispeaking/domain/repositories/sttRepository';
 import type { TtsRepository } from '@aispeaking/domain/repositories/ttsRepository';
 import type { GuideStep } from '@aispeaking/ui';
@@ -66,8 +70,10 @@ export interface ChatUiState {
   readonly isMicPermissionPermanentlyDenied: boolean;
   readonly sttEngine: SttEngine;
   readonly sttConnectionStatus: SttConnectionStatus;
+  readonly onDeviceDownloadState: OnDeviceSttDownloadState;
   readonly hasBrowserSupport: boolean;
   readonly showSettingsSheet: boolean;
+  readonly showModelDownloadDialog: boolean;
   readonly showObjectiveSheet: boolean;
   readonly showLanguageLevelSheet: boolean;
   readonly showHintConfirmDialog: boolean;
@@ -137,10 +143,12 @@ export function createInitialChatState(overrides: Partial<ChatUiState> = {}): Ch
     showMicPermissionDialog: false,
     isMicPermissionGranted: false,
     isMicPermissionPermanentlyDenied: false,
-    sttEngine: 'APP',
+    sttEngine: 'ON_DEVICE',
     sttConnectionStatus: 'DISCONNECTED',
+    onDeviceDownloadState: { status: 'idle', loadedBytes: 0, totalBytes: 0, errorMessage: null },
     hasBrowserSupport: false,
     showSettingsSheet: false,
+    showModelDownloadDialog: false,
     showObjectiveSheet: false,
     showLanguageLevelSheet: false,
     showHintConfirmDialog: false,

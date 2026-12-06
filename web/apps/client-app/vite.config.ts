@@ -26,6 +26,11 @@ const sharedProxy = {
     changeOrigin: true,
     secure: true,
   },
+  '/models': {
+    target: apiProxyTarget,
+    changeOrigin: true,
+    secure: true,
+  },
 };
 
 export default defineConfig({

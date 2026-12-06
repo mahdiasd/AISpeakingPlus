@@ -160,6 +160,7 @@ export class SilenceTimer {
 
 export interface WebSpeechRecorderCallbacks {
   readonly onAudioChunk?: (pcm16: Uint8Array) => void;
+  readonly onFloatSamples?: (samples: Float32Array) => void;
   readonly onSpeech?: (text: string) => void;
   readonly onSilence?: () => void;
   readonly onReady?: () => void;
@@ -347,7 +348,10 @@ export class WebSpeechRecorder {
         if (computeRms(downsampled) > VOICE_RMS_THRESHOLD) {
           this.silence?.reset();
         }
-        this.callbacks.onAudioChunk?.(floatToPcm16(downsampled));
+        this.callbacks.onFloatSamples?.(downsampled);
+        if (this.callbacks.onAudioChunk) {
+          this.callbacks.onAudioChunk(floatToPcm16(downsampled));
+        }
       };
 
       source.connect(processor);

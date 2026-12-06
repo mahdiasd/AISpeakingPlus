@@ -234,8 +234,8 @@ describe('HomeScreen & useHomeController', () => {
     });
 
     fireEvent.click(screen.getByText('شروع مرحله'));
-    expect(screen.getByText('هدفت توی این مکالمه')).toBeInTheDocument();
-    expect(screen.getByText('ماجرا و موقعیت')).toBeInTheDocument();
+    expect(screen.getByText(/هدف:/)).toBeInTheDocument();
+    expect(screen.getByText('شروع گفتگو')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('شروع گفتگو'));
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_CHAT', stageId: 'stage-1' });

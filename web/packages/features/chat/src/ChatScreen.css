@@ -376,6 +376,8 @@
   border-radius: 9999px;
   border: 1px solid var(--chat-chip-border);
   background: var(--chat-chip-bg);
+  backdrop-filter: blur(18px) saturate(1.65);
+  -webkit-backdrop-filter: blur(18px) saturate(1.65);
   box-shadow: inset 0 1px 0 var(--chat-ai-specular);
   transition:
     transform 140ms var(--ease-out),
@@ -817,6 +819,8 @@
 @media (prefers-reduced-transparency: reduce) {
   .chat-toolbar__objective,
   .chat-toolbar__capsule,
+  .chat-action-chip,
+  .chat-copy-btn,
   .chat-stt-capsule,
   .chat-dock-btn,
   .chat-text-field,

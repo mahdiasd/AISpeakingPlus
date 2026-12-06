@@ -38,6 +38,8 @@ export interface ChatActions {
   readonly reconnectSttSocket: () => void;
   readonly setSttEngine: (engine: SttEngine) => void;
   readonly setSettingsSheetVisible: (visible: boolean) => void;
+  readonly startOnDeviceModelDownload: () => void;
+  readonly useServerSttInstead: () => void;
   readonly requestMicrophonePermission: () => void;
   readonly dismissMicPermissionDialog: () => void;
   readonly playAiVoice: (uid: string) => void;
@@ -98,6 +100,7 @@ export function useChatController(deps: UseChatControllerDeps): {
   depsRef.current = deps;
 
   const mountedRef = useRef(true);
+  const stageLoadedRef = useRef(false);
   const recorderRef = useRef<WebSpeechRecorder | null>(null);
   const playbackRef = useRef<WebAudioPlaybackEngine | null>(null);
   const sessionRef = useRef<import('@aispeaking/domain/repositories/sttRepository').SttSession | null>(null);
@@ -163,7 +166,7 @@ export function useChatController(deps: UseChatControllerDeps): {
   const connectSttSocket = useCallback(
     (force = false) => {
       const current = stateRef.current;
-      if (current.sttEngine !== 'APP') {
+      if (current.sttEngine === 'BROWSER') {
         patch({ sttConnectionStatus: 'CONNECTED' });
         return;
       }
@@ -174,9 +177,40 @@ export function useChatController(deps: UseChatControllerDeps): {
         return;
       }
       sessionRef.current?.close();
-      patch({ sttConnectionStatus: 'CONNECTING', sttError: null });
+      const activeEngine = current.sttEngine;
+      let hadConnected = false;
+      patch({
+        sttConnectionStatus: 'CONNECTING',
+        sttError: null,
+        ...(activeEngine === 'ON_DEVICE'
+          ? {
+              onDeviceDownloadState: {
+                status: 'downloading',
+                loadedBytes: 0,
+                totalBytes: 0,
+                errorMessage: null,
+              },
+            }
+          : {}),
+      });
 
-      const session = depsRef.current.sttRepository.connect();
+      const session = depsRef.current.sttRepository.connect({
+        engine: activeEngine,
+        onDownloadProgress:
+          activeEngine === 'ON_DEVICE'
+            ? (loadedBytes, totalBytes) => {
+                if (!mountedRef.current || stateRef.current.sttEngine !== 'ON_DEVICE') return;
+                patch({
+                  onDeviceDownloadState: {
+                    status: 'downloading',
+                    loadedBytes,
+                    totalBytes,
+                    errorMessage: null,
+                  },
+                });
+              }
+            : undefined,
+      });
       sessionRef.current = session;
 
       void (async () => {
@@ -185,7 +219,26 @@ export function useChatController(deps: UseChatControllerDeps): {
             if (!mountedRef.current) break;
             switch (event.type) {
               case 'ready':
-                patch({ sttConnectionStatus: 'CONNECTED', sttError: null });
+                hadConnected = true;
+                patch({
+                  sttConnectionStatus: 'CONNECTED',
+                  sttError: null,
+                  ...(activeEngine === 'ON_DEVICE'
+                    ? {
+                        showModelDownloadDialog: false,
+                        onDeviceDownloadState: {
+                          status: 'ready',
+                          loadedBytes: 1,
+                          totalBytes: 1,
+                          errorMessage: null,
+                        },
+                      }
+                    : {}),
+                });
+                if (!stageLoadedRef.current) {
+                  stageLoadedRef.current = true;
+                  loadStage(depsRef.current.stageId);
+                }
                 break;
               case 'partial':
                 if (stateRef.current.isRecording && !stateRef.current.isModelSpeaking && event.text) {
@@ -202,6 +255,22 @@ export function useChatController(deps: UseChatControllerDeps): {
                 }
                 break;
               case 'error':
+                if (activeEngine === 'ON_DEVICE' && !hadConnected) {
+                  patch({
+                    sttConnectionStatus: 'ERROR',
+                    onDeviceDownloadState: {
+                      status: 'error',
+                      loadedBytes: 0,
+                      totalBytes: 0,
+                      errorMessage: event.message,
+                    },
+                  });
+                  if (!stateRef.current.showModelDownloadDialog) {
+                    patch({ sttEngine: 'APP', sttConnectionStatus: 'DISCONNECTED' });
+                    connectSttSocket(true);
+                  }
+                  return;
+                }
                 if (stateRef.current.isRecording) {
                   stopRecordingSession();
                 }
@@ -378,17 +447,38 @@ export function useChatController(deps: UseChatControllerDeps): {
     mountedRef.current = true;
     const engine = recorder().hasNativeSpeechRecognition();
     const persisted = depsRef.current.getSttEngineUseCase.execute();
-    const selected: SttEngine = persisted === 'BROWSER' && engine ? 'BROWSER' : 'APP';
+    const selected: SttEngine = persisted === 'BROWSER' && !engine ? 'ON_DEVICE' : persisted;
     patch({
       hasBrowserSupport: engine,
       sttEngine: selected,
       sttConnectionStatus: selected === 'BROWSER' ? 'CONNECTED' : 'DISCONNECTED',
     });
-    if (selected === 'APP') connectSttSocket();
-    loadStage(depsRef.current.stageId);
+    if (selected === 'ON_DEVICE') {
+      void (async () => {
+        const cached = await (depsRef.current.sttRepository.isOnDeviceCached?.() ?? Promise.resolve(false));
+        if (!mountedRef.current || stateRef.current.sttEngine !== 'ON_DEVICE') return;
+        if (cached) {
+          connectSttSocket();
+          if (!stageLoadedRef.current) {
+            stageLoadedRef.current = true;
+            loadStage(depsRef.current.stageId);
+          }
+        } else {
+          // Freeze stage loading, character audio, and guide until user downloads or chooses server STT.
+          patch({ showModelDownloadDialog: true });
+        }
+      })();
+    } else {
+      if (selected === 'APP') connectSttSocket();
+      if (!stageLoadedRef.current) {
+        stageLoadedRef.current = true;
+        loadStage(depsRef.current.stageId);
+      }
+    }
 
     return () => {
       mountedRef.current = false;
+      stageLoadedRef.current = false;
       streamAbortRef.current?.abort();
       clearAutoEvalTimer();
       if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
@@ -432,10 +522,18 @@ export function useChatController(deps: UseChatControllerDeps): {
     });
     playback().primeAudioPlayback();
 
-    const engine = stateRef.current.sttEngine === 'BROWSER' ? 'browser' : 'app';
-    void recorder().start(engine, {
+    const activeEngine = stateRef.current.sttEngine;
+    const recorderMode = activeEngine === 'BROWSER' ? 'browser' : 'app';
+    void recorder().start(recorderMode, {
       onReady: () => patch({ isRecordingPreparing: false }),
-      onAudioChunk: (pcm16) => sessionRef.current?.sendAudioFrame(pcm16),
+      onAudioChunk:
+        activeEngine === 'APP'
+          ? (pcm16) => sessionRef.current?.sendAudioFrame(pcm16)
+          : undefined,
+      onFloatSamples:
+        activeEngine === 'ON_DEVICE'
+          ? (samples) => sessionRef.current?.sendFloatSamples?.(samples)
+          : undefined,
       onSpeech: (text) => {
         if (stateRef.current.isRecording && !stateRef.current.isModelSpeaking && text) {
           patch({ messageText: text });
@@ -897,15 +995,42 @@ export function useChatController(deps: UseChatControllerDeps): {
       setSttEngine: (engine) => {
         depsRef.current.saveSttEngineUseCase.execute(engine);
         patch({ sttEngine: engine });
-        if (engine === 'APP') {
-          connectSttSocket(true);
-        } else {
+        if (engine === 'BROWSER') {
           sessionRef.current?.close();
           sessionRef.current = null;
-          patch({ sttConnectionStatus: 'CONNECTED' });
+          patch({ sttConnectionStatus: 'CONNECTED', showModelDownloadDialog: false });
+        } else if (engine === 'ON_DEVICE') {
+          void (async () => {
+            const cached = await (depsRef.current.sttRepository.isOnDeviceCached?.() ?? Promise.resolve(false));
+            if (!mountedRef.current || stateRef.current.sttEngine !== 'ON_DEVICE') return;
+            if (cached) {
+              connectSttSocket(true);
+            } else {
+              patch({ showModelDownloadDialog: true, showSettingsSheet: false });
+            }
+          })();
+        } else {
+          patch({ showModelDownloadDialog: false });
+          connectSttSocket(true);
         }
       },
       setSettingsSheetVisible: (visible) => patch({ showSettingsSheet: visible }),
+      startOnDeviceModelDownload: () => {
+        connectSttSocket(true);
+      },
+      useServerSttInstead: () => {
+        depsRef.current.saveSttEngineUseCase.execute('APP');
+        patch({
+          sttEngine: 'APP',
+          showModelDownloadDialog: false,
+          sttConnectionStatus: 'DISCONNECTED',
+        });
+        connectSttSocket(true);
+        if (!stageLoadedRef.current) {
+          stageLoadedRef.current = true;
+          loadStage(depsRef.current.stageId);
+        }
+      },
       requestMicrophonePermission: () => {
         void recorder()
           .requestMicrophonePermission()
