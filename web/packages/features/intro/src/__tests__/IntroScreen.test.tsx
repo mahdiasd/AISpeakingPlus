@@ -38,7 +38,7 @@ describe('IntroScreen & useIntroController', () => {
 
     expect(screen.getByText('داستان بازی')).toBeInTheDocument();
     expect(screen.getByText('رد کردن')).toBeInTheDocument();
-    expect(screen.getByText('ورود مستقیم به مراحل')).toBeInTheDocument();
+    expect(screen.queryByText('ورود مستقیم به مراحل')).not.toBeInTheDocument();
     expect(screen.getByText('تماشای داستان بازی')).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: 'بازگشت' })).not.toBeInTheDocument();
   });
@@ -99,7 +99,7 @@ describe('IntroScreen & useIntroController', () => {
       />,
     );
 
-    fireEvent.click(screen.getByRole('button', { name: 'پخش ویدیو' }));
+    fireEvent.click(screen.getByText('تماشای داستان بازی'));
 
     expect(await screen.findByText('🔊 برای شنیدن صدا لمس کنید')).toBeInTheDocument();
     expect(playMock).toHaveBeenCalledTimes(2);
@@ -117,7 +117,7 @@ describe('IntroScreen & useIntroController', () => {
         onEffect={onEffect}
       />,
     );
-    fireEvent.click(screen.getByText('ورود مستقیم به مراحل'));
+    fireEvent.click(screen.getByText('رد کردن'));
     expect(setSeen.execute).toHaveBeenCalledWith(true);
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_MAIN' });
 

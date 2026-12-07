@@ -1,6 +1,8 @@
-import { AppBackButton, GameButton, GameText, PlayIcon } from '@aispeaking/ui';
+import { AppBackButton, GameButton, GameText, NoiseBg } from '@aispeaking/ui';
 import { IntroVideoPlayer } from './IntroVideoPlayer.js';
+import { SpecularButton } from './SpecularButton.js';
 import type { IntroIntent, IntroUiState } from './introContract.js';
+import './IntroScreen.css';
 
 export interface IntroScreenProps {
   readonly uiState: IntroUiState;
@@ -14,20 +16,7 @@ export function IntroScreen({ uiState, onIntent }: IntroScreenProps) {
   return (
     <main
       dir="rtl"
-      style={{
-        position: 'relative',
-        width: '100%',
-        minHeight: '100dvh',
-        display: 'flex',
-        flexDirection: 'column',
-        background: uiState.isPlayingVideo
-          ? 'linear-gradient(180deg, #090A10 0%, #141726 50%, #090A10 100%)'
-          : 'var(--intro-bg)',
-        paddingTop: 'env(safe-area-inset-top)',
-        paddingBottom: 'env(safe-area-inset-bottom)',
-        boxSizing: 'border-box',
-        overflowX: 'hidden',
-      }}
+      className={uiState.isPlayingVideo ? 'intro-root intro-root--playing' : 'intro-root'}
     >
       {uiState.isPlayingVideo ? (
         <>
@@ -73,184 +62,74 @@ export function IntroScreen({ uiState, onIntent }: IntroScreenProps) {
           />
         </>
       ) : (
-        <div
-          style={{
-            flex: 1,
-            display: 'flex',
-            flexDirection: 'column',
-            width: '100%',
-          }}
-        >
-          {/* Symmetrical Top Bar (RTL: Start = Right, End = Left) */}
-          <header
-            style={{
-              position: 'relative',
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              width: '100%',
-              minHeight: '58px',
-              padding: '10px 16px',
-              boxSizing: 'border-box',
-            }}
-          >
-            {/* Start Anchor (Top-Right in RTL): Back button only when opened from Profile */}
-            <div
-              style={{
-                position: 'absolute',
-                insetInlineStart: '16px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              {isProfile ? (
-                <AppBackButton onClick={() => onIntent({ type: 'BACK' })} />
-              ) : null}
-            </div>
+        <>
+          <NoiseBg />
 
-            <GameText size={17} bold align="center">
-              داستان بازی
-            </GameText>
+          <header className="intro-topbar">
+            <div className="intro-topbar-inner">
+              <div className="intro-topbar-start">
+                {isProfile ? (
+                  <AppBackButton onClick={() => onIntent({ type: 'BACK' })} />
+                ) : (
+                  <div style={{ width: '44px', height: '44px' }} aria-hidden="true" />
+                )}
+              </div>
 
-            {/* End Anchor (Top-Left in RTL): Skip button only when opened from Splash */}
-            <div
-              style={{
-                position: 'absolute',
-                insetInlineEnd: '16px',
-                display: 'flex',
-                alignItems: 'center',
-              }}
-            >
-              {isSplash ? (
-                <GameButton
-                  text="رد کردن"
-                  onClick={() => onIntent({ type: 'SKIP' })}
-                  variant="glass"
-                  height={36}
-                  textSize={12}
-                />
-              ) : null}
+              <h1 className="intro-topbar-title">داستان بازی</h1>
+
+              <div className="intro-topbar-end">
+                {isSplash ? (
+                  <GameButton
+                    text="رد کردن"
+                    onClick={() => onIntent({ type: 'SKIP' })}
+                    variant="glass"
+                    height={36}
+                    textSize={12}
+                  />
+                ) : (
+                  <div style={{ width: '44px', height: '44px' }} aria-hidden="true" />
+                )}
+              </div>
             </div>
           </header>
 
-          {/* Centered Briefing Content */}
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              padding: '16px 24px 28px',
-            }}
-          >
-            <div
-              style={{
-                width: '100%',
-                maxWidth: '380px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-                gap: '20px',
-              }}
-            >
-              {/* Glowing Hero Play Preview Badge */}
-              <button
-                type="button"
-                aria-label="پخش ویدیو"
-                onClick={() => onIntent({ type: 'START_PLAYBACK' })}
-                className="ai-pressable ai-pressable-hover"
-                style={{
-                  width: '108px',
-                  height: '108px',
-                  borderRadius: '50%',
-                  background:
-                    'radial-gradient(circle, rgba(10, 132, 255, 0.20) 0%, rgba(10, 132, 255, 0.07) 60%, rgba(10, 132, 255, 0.02) 100%)',
-                  border: '1.5px solid rgba(10, 132, 255, 0.40)',
-                  display: 'flex',
-                  alignItems: 'center',
-                  justifyContent: 'center',
-                  cursor: 'pointer',
-                  padding: 0,
-                  outline: 'none',
-                  marginTop: '10px',
-                }}
-              >
-                <span
-                  style={{
-                    width: '56px',
-                    height: '56px',
-                    borderRadius: '50%',
-                    backgroundColor: '#007AFF',
-                    display: 'flex',
-                    alignItems: 'center',
-                    justifyContent: 'center',
-                    boxShadow: '0 8px 20px rgba(0, 122, 255, 0.35)',
-                  }}
-                >
-                  <PlayIcon style={{ width: '26px', height: '26px', color: '#FFFFFF' }} />
-                </span>
-              </button>
-
-              {/* Title & Short Story Motivation */}
-              <div
-                style={{
-                  display: 'flex',
-                  flexDirection: 'column',
-                  alignItems: 'center',
-                  gap: '8px',
-                  width: '100%',
-                }}
-              >
-                <GameText size={20} bold align="center">
-                  داستان بازی چطور شروع می‌شود؟
-                </GameText>
-
-                <GameText
-                  size={14}
-                  lineHeight={23}
-                  color="var(--game-text-secondary)"
-                  align="justify"
-                  style={{ width: '100%' }}
-                >
-                  تمام تمرین‌ها و مراحل این برنامه، مأموریت‌های یک سفر واقعی از تهران تا لندن هستند.
-                  این ویدیوی کوتاه را ببینید تا با هدف بازی و نقش خودتان در این مسیر آشنا شوید.
-                </GameText>
+          <div className="intro-body">
+            <div className="intro-content">
+              <div className="intro-copy">
+                <h2 className="intro-heading">داستان بازی چطور شروع می‌شود؟</h2>
+                <p className="intro-description">
+                  تمام تمرین‌ها و مراحل این برنامه، مأموریت‌های یک سفر واقعی از تهران تا لندن
+                  هستند. این ویدیوی کوتاه را ببینید تا با هدف بازی و نقش خودتان در این مسیر آشنا
+                  شوید.
+                </p>
               </div>
 
-              {/* Action Buttons */}
-              <div
-                style={{
-                  width: '100%',
-                  display: 'flex',
-                  flexDirection: 'column',
-                  gap: '10px',
-                  marginTop: '8px',
-                }}
-              >
-                <GameButton
-                  text="تماشای داستان بازی"
-                  icon={<PlayIcon style={{ width: '18px', height: '18px' }} />}
-                  onClick={() => onIntent({ type: 'START_PLAYBACK' })}
-                  variant="primary"
-                  height={50}
-                  textSize={15}
+              <div className="intro-actions">
+                <SpecularButton
+                  size="lg"
+                  radius={18}
+                  tint="#ffffff"
+                  tintOpacity={0.04}
+                  textColor="#f5f5f5"
+                  lineColor="#ffffff"
+                  baseColor="#525252"
+                  intensity={1}
+                  idleIntensity={0.35}
+                  shineSize={10}
+                  shineFade={34}
+                  thickness={1.2}
+                  glow={1}
+                  followMouse
+                  proximity={250}
                   fullWidth
-                />
-
-                {isSplash ? (
-                  <GameButton
-                    text="ورود مستقیم به مراحل"
-                    onClick={() => onIntent({ type: 'SKIP' })}
-                    variant="glass"
-                    height={46}
-                    textSize={14}
-                    fullWidth
-                  />
-                ) : null}
+                  onClick={() => onIntent({ type: 'START_PLAYBACK' })}
+                >
+                  تماشای داستان بازی
+                </SpecularButton>
               </div>
             </div>
           </div>
-        </div>
+        </>
       )}
     </main>
   );
