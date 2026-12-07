@@ -3,7 +3,7 @@
 ## MODIFIED Requirements
 
 ### Requirement: Client Microphone Permission and Engine Selection
-The client SHALL verify microphone permission before voice recording (displaying `MicPermissionDialog` when needed or permanently denied) and support selecting between `SttEngine.ON_DEVICE` (local browser Cactus Whistle inference), `SttEngine.APP` (server WebSocket), and `SttEngine.BROWSER` (browser-native STT where supported). On the React web client, `SttEngine.ON_DEVICE` SHALL be the default engine when no prior user selection is persisted, while `APP` and `BROWSER` remain selectable in chat settings.
+The client SHALL verify microphone permission before voice recording (displaying `MicPermissionDialog` when needed or permanently denied) and use `SttEngine.ON_DEVICE` (local browser Cactus Whistle inference) exclusively on the React web client, removing server WebSocket (`APP`) and browser-native (`BROWSER`) STT options from the web UI.
 
 #### Scenario: Recording attempt without microphone permission
 - **WHEN** a user taps the record button without granted microphone permission

@@ -5,7 +5,7 @@ export interface OnDeviceModelDownloadDialogProps {
   readonly visible: boolean;
   readonly downloadState: OnDeviceSttDownloadState;
   readonly onStartDownload: () => void;
-  readonly onUseServerInstead: () => void;
+  readonly onCancel: () => void;
 }
 
 /**
@@ -18,7 +18,7 @@ export function OnDeviceModelDownloadDialog({
   visible,
   downloadState,
   onStartDownload,
-  onUseServerInstead,
+  onCancel,
 }: OnDeviceModelDownloadDialogProps) {
   const isDownloading = downloadState.status === 'downloading';
   const isReady = downloadState.status === 'ready';
@@ -37,7 +37,7 @@ export function OnDeviceModelDownloadDialog({
   return (
     <GameModal
       visible={visible}
-      onDismiss={onUseServerInstead}
+      onDismiss={onCancel}
       dismissOnScrimClick={false}
       ariaLabel="آماده‌سازی صدای انگلیسی"
     >
@@ -157,13 +157,13 @@ export function OnDeviceModelDownloadDialog({
 
         {isError ? (
           <GameText size={12} color="#FF453A" align="center">
-            دانلود انجام نشد. دوباره روی آیکون دانلود بزن یا از سرور استفاده کن.
+            دانلود انجام نشد. دوباره روی آیکون دانلود بزن.
           </GameText>
         ) : null}
 
         <button
           type="button"
-          onClick={onUseServerInstead}
+          onClick={onCancel}
           className="ai-pressable"
           style={{
             alignSelf: 'center',
@@ -176,7 +176,7 @@ export function OnDeviceModelDownloadDialog({
             fontWeight: 500,
           }}
         >
-          استفاده از سرور به جای دانلود
+          بازگشت
         </button>
       </div>
     </GameModal>

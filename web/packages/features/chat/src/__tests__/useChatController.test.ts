@@ -61,8 +61,9 @@ function fakePlayback(): WebAudioPlaybackEngine {
 
 function fakeSttRepository(): SttRepository {
   return {
-    getSelectedEngine: () => 'APP',
+    getSelectedEngine: () => 'ON_DEVICE',
     saveSelectedEngine: vi.fn(),
+    isOnDeviceCached: async () => true,
     connect: (): SttSession => ({
       events: {
         [Symbol.asyncIterator]: async function* () {
@@ -152,7 +153,7 @@ function makeHarness(options: {
     submitStageEvaluationUseCase: { execute: async () => okResult(null) },
     lookupDictionaryUseCase: { execute: async () => okResult(null) },
     addLeitnerCardUseCase: { execute: async () => okResult(null) },
-    getSttEngineUseCase: { execute: () => 'APP' as const },
+    getSttEngineUseCase: { execute: () => 'ON_DEVICE' as const },
     saveSttEngineUseCase: { execute: vi.fn() },
     sttRepository: fakeSttRepository(),
     ttsRepository: fakeTtsRepository(),

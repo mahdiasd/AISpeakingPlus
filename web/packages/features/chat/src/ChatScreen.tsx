@@ -276,7 +276,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         visible={uiState.showModelDownloadDialog}
         downloadState={uiState.onDeviceDownloadState}
         onStartDownload={actions.startOnDeviceModelDownload}
-        onUseServerInstead={actions.useServerSttInstead}
+        onCancel={actions.cancelOnDeviceModelDownload}
       />
       <WordTokenSelectorSheet
         visible={uiState.showWordSelectorSheet}

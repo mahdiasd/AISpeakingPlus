@@ -24,24 +24,19 @@ function makeSttRepo(): SttRepository {
 }
 
 describe('STT engine persistence use cases', () => {
-  it('round-trips the selected engine through the repository', () => {
+  it('round-trips the on-device engine through the repository', () => {
     const repo = makeSttRepo();
     expect(new GetSttEngineUseCase(repo).execute()).toBe('ON_DEVICE');
-    new SaveSttEngineUseCase(repo).execute('BROWSER');
-    expect(new GetSttEngineUseCase(repo).execute()).toBe('BROWSER');
-    new SaveSttEngineUseCase(repo).execute('APP');
-    expect(new GetSttEngineUseCase(repo).execute()).toBe('APP');
+    new SaveSttEngineUseCase(repo).execute('ON_DEVICE');
+    expect(new GetSttEngineUseCase(repo).execute()).toBe('ON_DEVICE');
   });
 
-  it('parses and serializes persisted engine strings safely', () => {
+  it('normalizes any persisted engine string to ON_DEVICE', () => {
     expect(parseSttEngine(null)).toBe('ON_DEVICE');
     expect(parseSttEngine('on_device')).toBe('ON_DEVICE');
-    expect(parseSttEngine('browser')).toBe('BROWSER');
-    expect(parseSttEngine('BROWSER')).toBe('BROWSER');
-    expect(parseSttEngine('app')).toBe('APP');
+    expect(parseSttEngine('browser')).toBe('ON_DEVICE');
+    expect(parseSttEngine('app')).toBe('ON_DEVICE');
     expect(serializeSttEngine('ON_DEVICE')).toBe('on_device');
-    expect(serializeSttEngine('BROWSER')).toBe('browser');
-    expect(serializeSttEngine('APP')).toBe('app');
   });
 });
 

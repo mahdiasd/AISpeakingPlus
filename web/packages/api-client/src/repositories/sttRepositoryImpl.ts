@@ -9,12 +9,10 @@ import type {
 import type { SttApi } from '../api/sttApi.js';
 import type { StorageAdapter } from '../storage/storageAdapter.js';
 import { OnDeviceSttClient } from '../stt/onDeviceSttClient.js';
-import { SttWebSocketClient } from '../ws/sttWebSocketClient.js';
 
 /**
- * Data-layer implementation of {@link SttRepository}: persists the selected engine in
- * browser storage, opens live {@link OnDeviceSttClient} or {@link SttWebSocketClient}
- * sessions, and proxies the batch transcribe fallback.
+ * Data-layer implementation of {@link SttRepository}: routes live speech recognition
+ * exclusively through the on-device {@link OnDeviceSttClient} (Cactus Whistle).
  */
 export class SttRepositoryImpl implements SttRepository {
   private readonly onDeviceClient: OnDeviceSttClient;
@@ -36,17 +34,10 @@ export class SttRepositoryImpl implements SttRepository {
   }
 
   connect(options?: SttConnectOptions): SttSession {
-    const engine = options?.engine ?? this.getSelectedEngine();
-    if (engine === 'ON_DEVICE') {
-      return this.onDeviceClient.connect({
-        keywords: options?.keywords,
-        onDownloadProgress: options?.onDownloadProgress,
-      });
-    }
-    const client = new SttWebSocketClient({
-      buildSocketUrl: () => this.sttApi.buildLiveSocketUrl(),
+    return this.onDeviceClient.connect({
+      keywords: options?.keywords,
+      onDownloadProgress: options?.onDownloadProgress,
     });
-    return client.connect();
   }
 
   isOnDeviceCached(): Promise<boolean> {

@@ -4,8 +4,8 @@
  * Pure TypeScript: no React or DOM types (audio frames are plain `Uint8Array`).
  */
 
-/** Selectable speech engine. */
-export type SttEngine = 'ON_DEVICE' | 'APP' | 'BROWSER';
+/** Selectable speech engine (web uses on-device Cactus Whistle exclusively). */
+export type SttEngine = 'ON_DEVICE';
 
 /** Real-time WebSocket / worker connection lifecycle for STT engines. */
 export type SttConnectionStatus = 'CONNECTED' | 'CONNECTING' | 'DISCONNECTED' | 'ERROR';
@@ -35,17 +35,12 @@ export interface SttTranscribeResult {
 /** Local persistence key for the selected STT engine. */
 export const STT_ENGINE_STORAGE_VALUE = 'stt_engine';
 
-/** Parses a persisted engine string, defaulting temporarily to the on-device Whistle engine. */
-export function parseSttEngine(value: string | null | undefined): SttEngine {
-  const normalized = value?.trim().toLowerCase();
-  if (normalized === 'browser') return 'BROWSER';
-  if (normalized === 'app') return 'APP';
+/** Parses a persisted engine string; web uses `ON_DEVICE` exclusively. */
+export function parseSttEngine(_value: string | null | undefined): SttEngine {
   return 'ON_DEVICE';
 }
 
-/** Persisted representation of an engine (`"on_device"` / `"app"` / `"browser"`). */
-export function serializeSttEngine(engine: SttEngine): string {
-  if (engine === 'BROWSER') return 'browser';
-  if (engine === 'APP') return 'app';
+/** Persisted representation of the on-device engine (`"on_device"`). */
+export function serializeSttEngine(_engine: SttEngine): string {
   return 'on_device';
 }

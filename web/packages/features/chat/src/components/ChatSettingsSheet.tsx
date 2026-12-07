@@ -90,54 +90,22 @@ export function ChatSettingsSheet({
         </div>
 
         <GameText size={12} lineHeight={18} align="center" color="var(--game-text-secondary)">
-          موتور تبدیل گفتار به متن (Speech-to-Text) را متناسب با کیفیت اتصال خود تنظیم کنید.
+          وضعیت موتور تبدیل گفتار به متن روی دستگاه:
         </GameText>
 
         <SttOptionCard
-          title="مدل آفلاین دستگاه (Whistle)"
-          subtitle="پردازش صدا مستقیماً روی دستگاه شما با حداقل مصرف اینترنت (~۱۸ مگابایت دانلود یک‌باره)"
-          badgeText="آفلاین • آزمایشی"
-          isSelected={currentEngine === 'ON_DEVICE'}
+          title="تشخیص گفتار آفلاین (Whistle)"
+          subtitle="پردازش صدا مستقیماً روی دستگاه شما بدون نیاز به اینترنت اضافه"
+          badgeText="فعال"
+          isSelected
           onClick={() => onSelectEngine('ON_DEVICE')}
         >
-          {currentEngine === 'ON_DEVICE' ? (
-            <OnDeviceStatusBadge
-              connectionStatus={connectionStatus}
-              downloadState={onDeviceDownloadState}
-              onReconnect={onReconnect}
-            />
-          ) : null}
+          <OnDeviceStatusBadge
+            connectionStatus={connectionStatus}
+            downloadState={onDeviceDownloadState}
+            onReconnect={onReconnect}
+          />
         </SttOptionCard>
-
-        <SttOptionCard
-          title="سرویس صوتی هوشمند اپلیکیشن"
-          subtitle="پردازش بلادرنگ و دقیق با هوش مصنوعی اختصاصی"
-          badgeText="سروری"
-          isSelected={currentEngine === 'APP'}
-          onClick={() => onSelectEngine('APP')}
-        >
-          {currentEngine === 'APP' ? (
-            <ConnectionStatusBadge status={connectionStatus} onReconnect={onReconnect} />
-          ) : null}
-        </SttOptionCard>
-
-        {hasBrowserSupport ? (
-          <SttOptionCard
-            title="تشخیص گفتار مرورگر / دستگاه"
-            subtitle="استفاده از سیستم داخلی مرورگر برای تبدیل گفتار (نیازمند پشتیبانی مرورگر)"
-            isSelected={currentEngine === 'BROWSER'}
-            onClick={() => onSelectEngine('BROWSER')}
-          >
-            {currentEngine === 'BROWSER' ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', paddingTop: '4px' }}>
-                <span style={{ width: '7px', height: '7px', borderRadius: '9999px', background: '#64D2FF' }} />
-                <GameText size={11} color="#64D2FF">
-                  فعال • آماده تبدیل صدا
-                </GameText>
-              </div>
-            ) : null}
-          </SttOptionCard>
-        ) : null}
 
         <GameButton text="تایید و بازگشت" variant="primary" onClick={onDismiss} fullWidth height={46} textSize={14} />
       </div>
