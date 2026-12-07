@@ -1,21 +1,29 @@
 import type { DataResult } from '@aispeaking/domain/models/dataResult';
 import type { SttEngine, SttTranscribeResult } from '@aispeaking/domain/models/stt';
 import { parseSttEngine, serializeSttEngine, STT_ENGINE_STORAGE_VALUE } from '@aispeaking/domain/models/stt';
-import type { SttRepository, SttSession } from '@aispeaking/domain/repositories/sttRepository';
+import type {
+  SttConnectOptions,
+  SttRepository,
+  SttSession,
+} from '@aispeaking/domain/repositories/sttRepository';
 import type { SttApi } from '../api/sttApi.js';
 import type { StorageAdapter } from '../storage/storageAdapter.js';
-import { SttWebSocketClient } from '../ws/sttWebSocketClient.js';
+import { OnDeviceSttClient } from '../stt/onDeviceSttClient.js';
 
 /**
- * Data-layer implementation of {@link SttRepository}: persists the selected engine in
- * browser storage, opens live {@link SttWebSocketClient} sessions, and proxies the
- * batch transcribe fallback.
+ * Data-layer implementation of {@link SttRepository}: routes live speech recognition
+ * exclusively through the on-device {@link OnDeviceSttClient} (Cactus Whistle).
  */
 export class SttRepositoryImpl implements SttRepository {
+  private readonly onDeviceClient: OnDeviceSttClient;
+
   constructor(
     private readonly sttApi: SttApi,
     private readonly storage: StorageAdapter,
-  ) {}
+    onDeviceClient?: OnDeviceSttClient,
+  ) {
+    this.onDeviceClient = onDeviceClient ?? new OnDeviceSttClient();
+  }
 
   getSelectedEngine(): SttEngine {
     return parseSttEngine(this.storage.getItem(STT_ENGINE_STORAGE_VALUE));
@@ -25,11 +33,15 @@ export class SttRepositoryImpl implements SttRepository {
     this.storage.setItem(STT_ENGINE_STORAGE_VALUE, serializeSttEngine(engine));
   }
 
-  connect(): SttSession {
-    const client = new SttWebSocketClient({
-      buildSocketUrl: () => this.sttApi.buildLiveSocketUrl(),
+  connect(options?: SttConnectOptions): SttSession {
+    return this.onDeviceClient.connect({
+      keywords: options?.keywords,
+      onDownloadProgress: options?.onDownloadProgress,
     });
-    return client.connect();
+  }
+
+  isOnDeviceCached(): Promise<boolean> {
+    return this.onDeviceClient.isCached();
   }
 
   transcribe(audio: Uint8Array): Promise<DataResult<SttTranscribeResult>> {

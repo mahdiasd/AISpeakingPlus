@@ -1,11 +1,16 @@
 import type { ReactNode } from 'react';
-import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
+import type {
+  OnDeviceSttDownloadState,
+  SttConnectionStatus,
+  SttEngine,
+} from '@aispeaking/domain/models/stt';
 import { AppLoadingIndicator, GameButton, GameSheet, GameText, CloseIcon, SettingsIcon } from '@aispeaking/ui';
 
 export interface ChatSettingsSheetProps {
   readonly visible: boolean;
   readonly currentEngine: SttEngine;
   readonly connectionStatus: SttConnectionStatus;
+  readonly onDeviceDownloadState?: OnDeviceSttDownloadState;
   readonly hasBrowserSupport: boolean;
   readonly onSelectEngine: (engine: SttEngine) => void;
   readonly onReconnect: () => void;
@@ -13,13 +18,14 @@ export interface ChatSettingsSheetProps {
 }
 
 /**
- * Apple Liquid Glass speech-to-text settings sheet, letting the learner pick the app's
- * smart voice service or the browser's native recognition (only when supported).
+ * Apple Liquid Glass speech-to-text settings sheet, letting the learner pick between
+ * on-device Whistle, the app's smart voice service, or the browser's native recognition.
  */
 export function ChatSettingsSheet({
   visible,
   currentEngine,
   connectionStatus,
+  onDeviceDownloadState,
   hasBrowserSupport,
   onSelectEngine,
   onReconnect,
@@ -84,38 +90,22 @@ export function ChatSettingsSheet({
         </div>
 
         <GameText size={12} lineHeight={18} align="center" color="var(--game-text-secondary)">
-          موتور تبدیل گفتار به متن (Speech-to-Text) را متناسب با کیفیت اتصال خود تنظیم کنید.
+          وضعیت موتور تبدیل گفتار به متن روی دستگاه:
         </GameText>
 
         <SttOptionCard
-          title="سرویس صوتی هوشمند اپلیکیشن"
-          subtitle="پردازش بلادرنگ و دقیق با هوش مصنوعی اختصاصی"
-          badgeText="پیشنهادی"
-          isSelected={currentEngine === 'APP'}
-          onClick={() => onSelectEngine('APP')}
+          title="تشخیص گفتار آفلاین (Whistle)"
+          subtitle="پردازش صدا مستقیماً روی دستگاه شما بدون نیاز به اینترنت اضافه"
+          badgeText="فعال"
+          isSelected
+          onClick={() => onSelectEngine('ON_DEVICE')}
         >
-          {currentEngine === 'APP' ? (
-            <ConnectionStatusBadge status={connectionStatus} onReconnect={onReconnect} />
-          ) : null}
+          <OnDeviceStatusBadge
+            connectionStatus={connectionStatus}
+            downloadState={onDeviceDownloadState}
+            onReconnect={onReconnect}
+          />
         </SttOptionCard>
-
-        {hasBrowserSupport ? (
-          <SttOptionCard
-            title="تشخیص گفتار مرورگر / دستگاه"
-            subtitle="استفاده از سیستم داخلی مرورگر برای تبدیل گفتار (نیازمند پشتیبانی مرورگر)"
-            isSelected={currentEngine === 'BROWSER'}
-            onClick={() => onSelectEngine('BROWSER')}
-          >
-            {currentEngine === 'BROWSER' ? (
-              <div style={{ display: 'flex', alignItems: 'center', gap: '6px', paddingTop: '4px' }}>
-                <span style={{ width: '7px', height: '7px', borderRadius: '9999px', background: '#64D2FF' }} />
-                <GameText size={11} color="#64D2FF">
-                  فعال • آماده تبدیل صدا
-                </GameText>
-              </div>
-            ) : null}
-          </SttOptionCard>
-        ) : null}
 
         <GameButton text="تایید و بازگشت" variant="primary" onClick={onDismiss} fullWidth height={46} textSize={14} />
       </div>
@@ -261,4 +251,44 @@ function ConnectionStatusBadge({
       </button>
     </div>
   );
+}
+
+function OnDeviceStatusBadge({
+  connectionStatus,
+  downloadState,
+  onReconnect,
+}: {
+  readonly connectionStatus: SttConnectionStatus;
+  readonly downloadState?: OnDeviceSttDownloadState;
+  readonly onReconnect: () => void;
+}) {
+  if (connectionStatus === 'CONNECTED' || downloadState?.status === 'ready') {
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', paddingTop: '4px' }}>
+        <span style={{ width: '7px', height: '7px', borderRadius: '9999px', background: '#30D158' }} />
+        <GameText size={11} color="#30D158">
+          مدل آفلاین آماده و کش‌شده روی دستگاه
+        </GameText>
+      </div>
+    );
+  }
+  if (connectionStatus === 'CONNECTING' || downloadState?.status === 'downloading') {
+    const pct =
+      downloadState && downloadState.totalBytes > 0
+        ? Math.min(100, Math.round((downloadState.loadedBytes / downloadState.totalBytes) * 100))
+        : null;
+    return (
+      <div style={{ display: 'flex', alignItems: 'center', gap: '6px', paddingTop: '4px' }}>
+        <span className="ai-spinner" style={{ width: '12px', height: '12px', display: 'inline-flex' }}>
+          <AppLoadingIndicator size={12} color="#0A84FF" />
+        </span>
+        <GameText size={11} color="#0A84FF">
+          {pct !== null
+            ? `در حال دانلود و آماده‌سازی مدل آفلاین (${pct}٪)…`
+            : 'در حال آماده‌سازی موتور آفلاین…'}
+        </GameText>
+      </div>
+    );
+  }
+  return <ConnectionStatusBadge status={connectionStatus} onReconnect={onReconnect} />;
 }

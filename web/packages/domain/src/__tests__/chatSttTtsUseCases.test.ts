@@ -1,12 +1,13 @@
 import { describe, expect, it, vi } from 'vitest';
 import { okResult } from '../models/dataResult.js';
+import type { SttEngine } from '../models/stt.js';
 import type { SttRepository } from '../repositories/sttRepository.js';
 import { GetSttEngineUseCase, SaveSttEngineUseCase } from '../usecases/sttUseCases.js';
 import { GetTtsVoicesUseCase, SynthesizeTtsUseCase } from '../usecases/ttsUseCases.js';
 import { parseSttEngine, serializeSttEngine } from '../models/stt.js';
 
 function makeSttRepo(): SttRepository {
-  let engine: 'APP' | 'BROWSER' = 'APP';
+  let engine: SttEngine = 'ON_DEVICE';
   return {
     getSelectedEngine: () => engine,
     saveSelectedEngine: (next) => {
@@ -23,20 +24,19 @@ function makeSttRepo(): SttRepository {
 }
 
 describe('STT engine persistence use cases', () => {
-  it('round-trips the selected engine through the repository', () => {
+  it('round-trips the on-device engine through the repository', () => {
     const repo = makeSttRepo();
-    expect(new GetSttEngineUseCase(repo).execute()).toBe('APP');
-    new SaveSttEngineUseCase(repo).execute('BROWSER');
-    expect(new GetSttEngineUseCase(repo).execute()).toBe('BROWSER');
+    expect(new GetSttEngineUseCase(repo).execute()).toBe('ON_DEVICE');
+    new SaveSttEngineUseCase(repo).execute('ON_DEVICE');
+    expect(new GetSttEngineUseCase(repo).execute()).toBe('ON_DEVICE');
   });
 
-  it('parses and serializes persisted engine strings safely', () => {
-    expect(parseSttEngine(null)).toBe('APP');
-    expect(parseSttEngine('browser')).toBe('BROWSER');
-    expect(parseSttEngine('BROWSER')).toBe('BROWSER');
-    expect(parseSttEngine('app')).toBe('APP');
-    expect(serializeSttEngine('BROWSER')).toBe('browser');
-    expect(serializeSttEngine('APP')).toBe('app');
+  it('normalizes any persisted engine string to ON_DEVICE', () => {
+    expect(parseSttEngine(null)).toBe('ON_DEVICE');
+    expect(parseSttEngine('on_device')).toBe('ON_DEVICE');
+    expect(parseSttEngine('browser')).toBe('ON_DEVICE');
+    expect(parseSttEngine('app')).toBe('ON_DEVICE');
+    expect(serializeSttEngine('ON_DEVICE')).toBe('on_device');
   });
 });
 

@@ -146,7 +146,7 @@ function decodeServerMessage(data: unknown): SttStreamEvent | null {
 }
 
 /** Push-based async queue implementing {@link SttSession.events}. */
-class AsyncEventQueue<T> implements AsyncIterable<T> {
+export class AsyncEventQueue<T> implements AsyncIterable<T> {
   private readonly values: T[] = [];
   private readonly resolvers: ((result: IteratorResult<T>) => void)[] = [];
   private isDone = false;

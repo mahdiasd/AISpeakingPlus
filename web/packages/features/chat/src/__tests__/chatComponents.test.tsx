@@ -105,7 +105,7 @@ describe('ChatBottomBar', () => {
     enabled: true,
     hintsUsedCount: 0,
     isRequestingHint: false,
-    sttEngine: 'APP' as const,
+    sttEngine: 'ON_DEVICE' as const,
     sttConnectionStatus: 'CONNECTED' as const,
     onReconnectStt: () => {},
     onTextChange: () => {},
@@ -139,11 +139,11 @@ describe('ChatBottomBar', () => {
 });
 
 describe('ChatSettingsSheet', () => {
-  it('hides the browser STT option when unsupported (iOS WebKit)', () => {
+  it('renders only the on-device Whistle STT card', () => {
     render(
       <ChatSettingsSheet
         visible
-        currentEngine="APP"
+        currentEngine="ON_DEVICE"
         connectionStatus="CONNECTED"
         hasBrowserSupport={false}
         onSelectEngine={() => {}}
@@ -151,7 +151,8 @@ describe('ChatSettingsSheet', () => {
         onDismiss={() => {}}
       />,
     );
-    expect(screen.getByText('سرویس صوتی هوشمند اپلیکیشن')).toBeInTheDocument();
+    expect(screen.getByText('تشخیص گفتار آفلاین (Whistle)')).toBeInTheDocument();
+    expect(screen.queryByText('سرویس صوتی هوشمند اپلیکیشن')).toBeNull();
     expect(screen.queryByText('تشخیص گفتار مرورگر / دستگاه')).toBeNull();
   });
 });

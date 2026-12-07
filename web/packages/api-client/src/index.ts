@@ -127,6 +127,8 @@ export { SttApi, type SttApiOptions } from './api/sttApi.js';
 export { TtsApi } from './api/ttsApi.js';
 export type { SttWebSocketClientOptions } from './ws/sttWebSocketClient.js';
 export { STT_PRECONNECT_BUFFER_LIMIT, SttWebSocketClient } from './ws/sttWebSocketClient.js';
+export type { OnDeviceSttClientOptions } from './stt/onDeviceSttClient.js';
+export { OnDeviceSttClient, pcm16ToFloat32 } from './stt/onDeviceSttClient.js';
 
 export { ConfigApi } from './api/configApi.js';
 export { AnnouncementApi } from './api/announcementApi.js';
@@ -168,3 +170,10 @@ export {
 } from './mappers/placementMapper.js';
 export { PlacementApi } from './api/placementApi.js';
 export { PlacementTestRepositoryImpl } from './repositories/placementTestRepositoryImpl.js';
+
+export type {
+  RegisterTokenRequestDto,
+  RegisterTokenResponseDto,
+} from './dto/notificationDto.js';
+export { NotificationApi } from './api/notificationApi.js';
+export { NotificationRepositoryImpl } from './repositories/notificationRepositoryImpl.js';

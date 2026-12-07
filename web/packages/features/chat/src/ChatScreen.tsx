@@ -23,6 +23,7 @@ import { HintConfirmDialog } from './components/HintConfirmDialog.js';
 import { ObjectiveSheet } from './components/ObjectiveSheet.js';
 import { LanguageLevelSheet } from './components/LanguageLevelSheet.js';
 import { ChatSettingsSheet } from './components/ChatSettingsSheet.js';
+import { OnDeviceModelDownloadDialog } from './components/OnDeviceModelDownloadDialog.js';
 import { MicPermissionDialog } from './components/MicPermissionDialog.js';
 import { ChatExitConfirmDialog } from './components/ChatExitConfirmDialog.js';
 import { FinishConversationDialog } from './components/FinishConversationDialog.js';
@@ -265,10 +266,17 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         visible={uiState.showSettingsSheet}
         currentEngine={uiState.sttEngine}
         connectionStatus={uiState.sttConnectionStatus}
+        onDeviceDownloadState={uiState.onDeviceDownloadState}
         hasBrowserSupport={uiState.hasBrowserSupport}
         onSelectEngine={actions.setSttEngine}
         onReconnect={actions.reconnectSttSocket}
         onDismiss={() => actions.setSettingsSheetVisible(false)}
+      />
+      <OnDeviceModelDownloadDialog
+        visible={uiState.showModelDownloadDialog}
+        downloadState={uiState.onDeviceDownloadState}
+        onStartDownload={actions.startOnDeviceModelDownload}
+        onCancel={actions.cancelOnDeviceModelDownload}
       />
       <WordTokenSelectorSheet
         visible={uiState.showWordSelectorSheet}

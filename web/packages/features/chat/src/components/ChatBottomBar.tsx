@@ -55,7 +55,6 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
   const showConnectionWarning =
     inputMode === 'VOICE' &&
     !isModelSpeaking &&
-    sttEngine === 'APP' &&
     (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR');
   const showTranscript = text.trim().length > 0 && inputMode === 'VOICE' && !isModelSpeaking;
   const isClustered = inputMode === 'VOICE' && (!isRecording || isRecordingPreparing);
@@ -275,7 +274,7 @@ function VoiceControl({
     if (isRecordingPreparing) return <RecordingPreparingButton onStop={onStop} />;
     return <RecordingWaveformButton onStop={onStop} />;
   }
-  if (sttEngine === 'APP' && (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR')) {
+  if (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR') {
     return (
       <button
         type="button"
@@ -293,7 +292,7 @@ function VoiceControl({
       </button>
     );
   }
-  if (sttEngine === 'APP' && sttConnectionStatus === 'CONNECTING') {
+  if (sttConnectionStatus === 'CONNECTING') {
     return <ConnectingButton />;
   }
   return (
