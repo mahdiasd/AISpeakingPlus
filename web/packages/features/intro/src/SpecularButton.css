@@ -1,0 +1,98 @@
+.specular-btn {
+  --spec-x: 50%;
+  --spec-y: 0%;
+  --spec-active: 0;
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border: 0;
+  border-radius: var(--spec-radius, 18px);
+  background: var(--spec-base, #525252);
+  color: var(--spec-text, #f5f5f5);
+  font-family: inherit;
+  font-weight: 700;
+  cursor: pointer;
+  overflow: hidden;
+  isolation: isolate;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms cubic-bezier(0.22, 1, 0.36, 1),
+    filter 140ms ease;
+}
+
+.specular-btn--md {
+  min-height: 44px;
+  padding: 0 22px;
+  font-size: 14px;
+}
+
+.specular-btn--lg {
+  min-height: 52px;
+  padding: 0 28px;
+  font-size: 15px;
+}
+
+.specular-btn--full {
+  width: 100%;
+}
+
+.specular-btn:active {
+  transform: scale(0.985);
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .specular-btn:hover {
+    filter: brightness(1.06);
+  }
+}
+
+.specular-btn:focus-visible {
+  outline: 2px solid var(--game-blue, #0a84ff);
+  outline-offset: 3px;
+}
+
+.specular-btn__border {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  padding: var(--spec-thickness, 1.2px);
+  background: radial-gradient(
+    circle at var(--spec-x) var(--spec-y),
+    var(--spec-line, #ffffff) var(--spec-shine-size, 10%),
+    rgba(255, 255, 255, 0.14) var(--spec-shine-fade, 34%),
+    rgba(255, 255, 255, 0.06) 100%
+  );
+  opacity: calc(var(--spec-idle, 0.35) + (var(--spec-intensity, 1) - var(--spec-idle, 0.35)) * var(--spec-active, 0));
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+  mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  mask-composite: exclude;
+  pointer-events: none;
+}
+
+.specular-btn__tint {
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  background: radial-gradient(
+    circle at var(--spec-x) var(--spec-y),
+    var(--spec-tint, #ffffff) 0%,
+    transparent 68%
+  );
+  opacity: calc(var(--spec-tint-opacity, 0.04) * (1 + var(--spec-glow, 1) * var(--spec-active, 0) * 2.5));
+  pointer-events: none;
+}
+
+.specular-btn__label {
+  position: relative;
+  z-index: 1;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .specular-btn {
+    transition: none;
+  }
+  .specular-btn:active {
+    transform: none;
+  }
+}

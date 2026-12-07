@@ -1,0 +1,120 @@
+.intro-root {
+  --intro-text-secondary: rgba(235, 235, 245, 0.74);
+  position: relative;
+  min-height: 100dvh;
+  width: 100%;
+  overflow-x: clip;
+  display: flex;
+  flex-direction: column;
+  background: transparent;
+  box-sizing: border-box;
+  padding-bottom: env(safe-area-inset-bottom, 0px);
+}
+
+[data-theme='light'] .intro-root {
+  --intro-text-secondary: #4b5563;
+}
+
+.intro-root--playing {
+  background: linear-gradient(180deg, #090a10 0%, #141726 50%, #090a10 100%);
+}
+
+.intro-topbar {
+  position: sticky;
+  top: 0;
+  z-index: 20;
+  width: 100%;
+  padding-top: calc(10px + env(safe-area-inset-top, 0px));
+  padding-bottom: 10px;
+  background: rgba(13, 14, 18, 0.84);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  border-bottom: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='light'] .intro-topbar {
+  background: rgba(243, 244, 247, 0.88);
+  border-bottom: 1px solid rgba(15, 23, 42, 0.08);
+}
+
+.intro-topbar-inner {
+  max-width: 880px;
+  width: 100%;
+  margin: 0 auto;
+  padding: 0 16px;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  box-sizing: border-box;
+}
+
+.intro-topbar-start {
+  justify-self: start;
+  display: flex;
+  align-items: center;
+}
+
+.intro-topbar-title {
+  justify-self: center;
+  text-align: center;
+  margin: 0;
+  font-size: 18px;
+  font-weight: 700;
+  line-height: 26px;
+  color: var(--game-text-primary);
+}
+
+.intro-topbar-end {
+  justify-self: end;
+  display: flex;
+  align-items: center;
+}
+
+.intro-body {
+  position: relative;
+  z-index: 1;
+  flex: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 20px 36px;
+}
+
+.intro-content {
+  width: 100%;
+  max-width: 420px;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 28px;
+  text-align: center;
+}
+
+.intro-copy {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+}
+
+.intro-heading {
+  margin: 0;
+  font-size: 22px;
+  font-weight: 700;
+  line-height: 32px;
+  color: var(--game-text-primary);
+}
+
+.intro-description {
+  margin: 0;
+  font-size: 15px;
+  line-height: 26px;
+  color: var(--intro-text-secondary);
+}
+
+.intro-actions {
+  width: 100%;
+  max-width: 300px;
+}
