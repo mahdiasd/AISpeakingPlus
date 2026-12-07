@@ -234,10 +234,12 @@ describe('HomeScreen & useHomeController', () => {
     });
 
     fireEvent.click(screen.getByText('شروع مرحله'));
-    expect(screen.getByText('هدفت توی این مکالمه')).toBeInTheDocument();
-    expect(screen.getByText('ماجرا و موقعیت')).toBeInTheDocument();
+    expect(screen.getByText(/هدف:/)).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'بستن' })).toBeInTheDocument();
+    const startButtons = screen.getAllByText('شروع مرحله');
+    expect(startButtons).toHaveLength(2);
 
-    fireEvent.click(screen.getByText('شروع گفتگو'));
+    fireEvent.click(startButtons[1]!);
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_CHAT', stageId: 'stage-1' });
   });
 
