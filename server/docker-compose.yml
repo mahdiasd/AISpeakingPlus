@@ -41,6 +41,11 @@ services:
       - TTS_DEFAULT_SPEED=1.0
       - TTS_CACHE_DIR=/app/audio_cache
       - TTS_ENABLED=true
+      # Primary Edge-TTS (OpenAI-compatible) with Kokoro fallback
+      - EDGE_TTS_ENABLED=${EDGE_TTS_ENABLED:-true}
+      - EDGE_TTS_URL=${EDGE_TTS_URL:-http://edge-tts:5050}
+      - EDGE_TTS_DEFAULT_VOICE=${EDGE_TTS_DEFAULT_VOICE:-en-US-AvaNeural}
+      - EDGE_TTS_TIMEOUT_MS=${EDGE_TTS_TIMEOUT_MS:-12000}
     depends_on:  # Ensure these services start before the app
       db:
         condition: service_healthy  # Wait until db is healthy before starting app
@@ -88,6 +93,20 @@ services:
       timeout: 5s  # Timeout after 5 seconds
       retries: 5  # Retry 5 times before marking as unhealthy
     restart: always  # Automatically restart if it crashes
+
+  edge-tts:
+    image: travisvn/openai-edge-tts:latest-ffmpeg
+    ports:
+      - "127.0.0.1:5050:5050"
+    environment:
+      - PORT=5050
+      - DEFAULT_VOICE=en-US-AvaNeural
+      - DEFAULT_RESPONSE_FORMAT=wav
+      - DEFAULT_SPEED=1.0
+      - DEFAULT_LANGUAGE=en-US
+      - REQUIRE_API_KEY=False
+      - EXPAND_API=True
+    restart: always
 
 volumes:  # Define named volumes for data persistence
   postgres-data:  # Volume for Postgres data

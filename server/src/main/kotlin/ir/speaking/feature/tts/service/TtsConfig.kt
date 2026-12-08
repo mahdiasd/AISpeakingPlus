@@ -12,6 +12,11 @@ import org.koin.core.annotation.Single
  *  - TTS_DEFAULT_SID       Default speaker ID (default 0)
  *  - TTS_DEFAULT_SPEED     Default speaking speed (default 1.0)
  *  - TTS_CACHE_DIR         Directory where generated audio files are stored (default ./audio_cache)
+ *  - EDGE_TTS_ENABLED      Whether OpenAI-compatible Edge-TTS is used as primary engine (default false)
+ *  - EDGE_TTS_URL          Base URL of openai-edge-tts service (default http://edge-tts:5050)
+ *  - EDGE_TTS_API_KEY      Optional Bearer API key for openai-edge-tts
+ *  - EDGE_TTS_DEFAULT_VOICE Fallback Edge-TTS voice name (default en-US-AvaNeural)
+ *  - EDGE_TTS_TIMEOUT_MS   HTTP request timeout in ms before falling back to Kokoro (default 12000)
  */
 data class TtsConfig(
     val enabled: Boolean,
@@ -21,7 +26,12 @@ data class TtsConfig(
     val numThreads: Int,
     val defaultSid: Int,
     val defaultSpeed: Float,
-    val cacheDir: String
+    val cacheDir: String,
+    val edgeTtsEnabled: Boolean = false,
+    val edgeTtsUrl: String = "http://edge-tts:5050",
+    val edgeTtsApiKey: String = "",
+    val edgeTtsDefaultVoice: String = "en-US-AvaNeural",
+    val edgeTtsTimeoutMs: Long = 12_000L
 ) {
     companion object {
         const val DEFAULT_MODEL_URL =
@@ -64,7 +74,12 @@ data class TtsConfig(
                 numThreads = envInt("TTS_NUM_THREADS", 2),
                 defaultSid = envInt("TTS_DEFAULT_SID", 3),
                 defaultSpeed = envFloat("TTS_DEFAULT_SPEED", 1.0f),
-                cacheDir = defaultCacheDir
+                cacheDir = defaultCacheDir,
+                edgeTtsEnabled = envBool("EDGE_TTS_ENABLED", false),
+                edgeTtsUrl = (System.getenv("EDGE_TTS_URL") ?: "http://edge-tts:5050").trimEnd('/'),
+                edgeTtsApiKey = System.getenv("EDGE_TTS_API_KEY") ?: "",
+                edgeTtsDefaultVoice = System.getenv("EDGE_TTS_DEFAULT_VOICE") ?: "en-US-AvaNeural",
+                edgeTtsTimeoutMs = System.getenv("EDGE_TTS_TIMEOUT_MS")?.toLongOrNull() ?: 12_000L
             )
         }
     }

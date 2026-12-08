@@ -7,6 +7,8 @@ import com.k2fsa.sherpa.onnx.OfflineTtsModelConfig
 import ir.speaking.feature.tts.model.KokoroVoices
 import ir.speaking.feature.tts.model.TtsResult
 import ir.speaking.feature.tts.model.TtsVoiceInfo
+import ir.speaking.feature.tts.model.VoiceAccent
+import ir.speaking.feature.tts.model.VoiceGender
 import kotlinx.coroutines.CoroutineScope
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.SupervisorJob
@@ -16,10 +18,19 @@ import kotlinx.coroutines.launch
 import kotlinx.coroutines.sync.Mutex
 import kotlinx.coroutines.sync.withLock
 import kotlinx.coroutines.withContext
+import kotlinx.serialization.json.JsonObject
+import kotlinx.serialization.json.JsonPrimitive
 import org.koin.core.annotation.Single
 import org.slf4j.LoggerFactory
 import java.io.File
+import java.net.URI
+import java.net.http.HttpClient
+import java.net.http.HttpRequest
+import java.net.http.HttpResponse
+import java.nio.ByteBuffer
+import java.nio.ByteOrder
 import java.security.MessageDigest
+import java.time.Duration
 
 @Single
 class TtsService(
@@ -30,9 +41,14 @@ class TtsService(
     private val mutex = Mutex()
     private val cacheDirectory: File = File(config.cacheDir)
     private val cleanupScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
+    private val edgeHttpClient: HttpClient by lazy {
+        HttpClient.newBuilder()
+            .connectTimeout(Duration.ofMillis(config.edgeTtsTimeoutMs.coerceAtLeast(1000L)))
+            .build()
+    }
 
     val isAvailable: Boolean
-        get() = offlineTts != null
+        get() = config.edgeTtsEnabled || offlineTts != null
 
     init {
         if (!config.enabled) {
@@ -267,6 +283,14 @@ class TtsService(
         val targetSpeed = speed.coerceIn(0.5f, 2.0f)
         val voiceInfo = getVoiceInfo(targetSid)
 
+        if (config.edgeTtsEnabled) {
+            val edgeResult = synthesizeWithEdgeTts(cleanText, targetSid, targetSpeed, voiceInfo)
+            if (edgeResult != null) {
+                return@withContext edgeResult
+            }
+            logger.warn("Edge-TTS synthesis failed; falling back to Kokoro-82M.")
+        }
+
         // Cache filename by MD5 hash
         val hashInput = "$cleanText|$targetSid|$targetSpeed"
         val hash = md5(hashInput)
@@ -318,6 +342,110 @@ class TtsService(
             logger.error("Kokoro TTS synthesis error: ${e.message}", e)
             fallbackSynthesize(cleanText, targetSid, targetSpeed, voiceInfo, filename, audioUrl, cachedFile)
         }
+    }
+
+    private fun synthesizeWithEdgeTts(
+        text: String,
+        targetSid: Int,
+        targetSpeed: Float,
+        voiceInfo: TtsVoiceInfo
+    ): TtsResult? {
+        val edgeVoice = mapToEdgeVoice(voiceInfo)
+        val hash = md5("$text|$edgeVoice|$targetSpeed|edge")
+        val filename = "edge_${hash}.wav"
+        val cachedFile = File(cacheDirectory, filename)
+        val audioUrl = "/api/v1/tts/audio/$filename"
+
+        if (cachedFile.exists() && cachedFile.length() > 44) {
+            val (sampleRate, durationMs) = parseWavMetadata(cachedFile.readBytes())
+            return TtsResult(
+                filename = filename,
+                audioUrl = audioUrl,
+                durationMs = durationMs,
+                sampleRate = sampleRate,
+                voiceId = targetSid,
+                voiceName = "${voiceInfo.name} (Edge)"
+            )
+        }
+
+        return try {
+            val payload = JsonObject(
+                mapOf(
+                    "model" to JsonPrimitive("tts-1"),
+                    "input" to JsonPrimitive(text),
+                    "voice" to JsonPrimitive(edgeVoice),
+                    "response_format" to JsonPrimitive("wav"),
+                    "speed" to JsonPrimitive(targetSpeed)
+                )
+            ).toString()
+
+            val requestBuilder = HttpRequest.newBuilder()
+                .uri(URI.create("${config.edgeTtsUrl}/v1/audio/speech"))
+                .timeout(Duration.ofMillis(config.edgeTtsTimeoutMs.coerceAtLeast(2000L)))
+                .header("Content-Type", "application/json")
+                .POST(HttpRequest.BodyPublishers.ofString(payload, Charsets.UTF_8))
+
+            if (config.edgeTtsApiKey.isNotBlank()) {
+                requestBuilder.header("Authorization", "Bearer ${config.edgeTtsApiKey}")
+            }
+
+            val response = edgeHttpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofByteArray())
+            if (response.statusCode() !in 200..299) {
+                logger.warn("Edge-TTS HTTP ${response.statusCode()} for voice=$edgeVoice")
+                return null
+            }
+
+            val wavBytes = response.body()
+            if (wavBytes.size <= 44 || !isWavHeader(wavBytes)) {
+                logger.warn("Edge-TTS returned invalid WAV payload (${wavBytes.size} bytes)")
+                return null
+            }
+
+            cachedFile.writeBytes(wavBytes)
+            val (sampleRate, durationMs) = parseWavMetadata(wavBytes)
+            TtsResult(
+                filename = filename,
+                audioUrl = audioUrl,
+                durationMs = durationMs,
+                sampleRate = sampleRate,
+                voiceId = targetSid,
+                voiceName = "${voiceInfo.name} (Edge)",
+                audioData = wavBytes
+            )
+        } catch (e: Throwable) {
+            logger.warn("Edge-TTS request failed: ${e.message}")
+            null
+        }
+    }
+
+    private fun mapToEdgeVoice(voiceInfo: TtsVoiceInfo): String {
+        val usFemale = listOf("en-US-AvaNeural", "en-US-EmmaNeural", "en-US-JennyNeural", "en-US-AriaNeural")
+        val usMale = listOf("en-US-AndrewNeural", "en-US-BrianNeural", "en-US-GuyNeural", "en-US-ChristopherNeural")
+        val gbFemale = listOf("en-GB-SoniaNeural", "en-GB-LibbyNeural", "en-GB-MaisieNeural")
+        val gbMale = listOf("en-GB-RyanNeural", "en-GB-ThomasNeural")
+
+        val pool = when (voiceInfo.accent) {
+            VoiceAccent.AMERICAN -> if (voiceInfo.gender == VoiceGender.FEMALE) usFemale else usMale
+            VoiceAccent.BRITISH -> if (voiceInfo.gender == VoiceGender.FEMALE) gbFemale else gbMale
+        }
+        return pool.getOrNull(kotlin.math.abs(voiceInfo.id) % pool.size) ?: config.edgeTtsDefaultVoice
+    }
+
+    private fun isWavHeader(bytes: ByteArray): Boolean =
+        bytes.size > 44 &&
+            bytes[0] == 'R'.code.toByte() &&
+            bytes[1] == 'I'.code.toByte() &&
+            bytes[2] == 'F'.code.toByte() &&
+            bytes[3] == 'F'.code.toByte()
+
+    private fun parseWavMetadata(wavBytes: ByteArray): Pair<Int, Long> {
+        if (wavBytes.size <= 44) return 24000 to 0L
+        val buffer = ByteBuffer.wrap(wavBytes, 0, 44).order(ByteOrder.LITTLE_ENDIAN)
+        val sampleRate = buffer.getInt(24).takeIf { it in 8000..96000 } ?: 24000
+        val byteRate = buffer.getInt(28).takeIf { it > 0 } ?: (sampleRate * 2)
+        val dataBytes = (wavBytes.size - 44).coerceAtLeast(0)
+        val durationMs = (dataBytes.toDouble() / byteRate * 1000.0).toLong()
+        return sampleRate to durationMs
     }
 
     private fun fallbackSynthesize(

@@ -30,3 +30,14 @@
 #### سناریو: پخش صوت یک پیام چت هوش مصنوعی
 - **هنگامی که** کاربر دکمه پخش صوت را روی یک پیام AI لمس کند
 - **آن‌گاه** `StageAudioController` فایل صوتی را پخش کرده و `currentlyPlayingUid` به شناسه آن پیام تنظیم می‌شود
+
+### نیازمندی ۴: موتور اصلی Edge-TTS با بازگشت خودکار به Kokoro
+هنگامی که `EDGE_TTS_ENABLED=true` باشد (پیش‌فرض در `server/docker-compose.yml` متصل به `http://edge-tts:5050`)، سرویس `TtsService` **باید** ابتدا از طریق اندپوینت سازگار با OpenAI (`POST /v1/audio/speech` با `response_format: "wav"`) و نگاشت لهجه و جنسیت `TtsVoiceInfo` به صداهای عصبی Edge سنتز را انجام داده و فایل `edge_*.wav` را در `audio_cache` ذخیره کند؛ و در صورت خطا یا تایم‌اوت Edge-TTS، به‌صورت خودکار به Kokoro-82M برگردد.
+
+#### سناریو: موفقیت Edge-TTS به‌عنوان موتور پیش‌فرض
+- **هنگامی که** `EDGE_TTS_ENABLED=true` باشد و سرویس `edge-tts` فایل WAV معتبر برگرداند
+- **آن‌گاه** `TtsService` فایل `edge_<md5>.wav` را در `audio_cache` کش کرده و بدون نیاز به پردازش Kokoro برمی‌گرداند
+
+#### سناریو: خطای Edge-TTS و بازگشت خودکار به Kokoro
+- **هنگامی که** `EDGE_TTS_ENABLED=true` باشد ولی سرویس `edge-tts` در دسترس نباشد یا تایم‌اوت بخورد
+- **آن‌گاه** `TtsService` هشدار ثبت کرده و به‌صورت شفاف صوت را با موتور Kokoro-82M (یا fallback پلتفرم) تولید می‌کند

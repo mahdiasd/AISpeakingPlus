@@ -30,3 +30,14 @@ The client SHALL play synthesized AI message and word audio via `StageAudioContr
 #### Scenario: Playing an AI chat message audio
 - **WHEN** a user taps the play icon on an AI message bubble
 - **THEN** `StageAudioController` plays the audio file and `currentlyPlayingUid` is set to that message's ID
+
+### Requirement: Primary Edge-TTS Engine with Automatic Kokoro Fallback
+When `EDGE_TTS_ENABLED=true` (enabled by default in `server/docker-compose.yml` pointing to `http://edge-tts:5050`), `TtsService` SHALL synthesize speech first via the OpenAI-compatible `openai-edge-tts` endpoint (`POST /v1/audio/speech` with `response_format: "wav"`), mapping `TtsVoiceInfo` accent and gender to Edge Neural voices and caching results as `edge_*.wav` in `audio_cache`; if Edge-TTS fails or times out, `TtsService` SHALL automatically fall back to Kokoro-82M.
+
+#### Scenario: Edge-TTS succeeds as primary engine
+- **WHEN** `EDGE_TTS_ENABLED=true` and `edge-tts` returns a valid WAV payload
+- **THEN** `TtsService` caches `edge_<md5>.wav` in `audio_cache` and returns it without invoking Kokoro-82M
+
+#### Scenario: Edge-TTS failure falls back to Kokoro-82M
+- **WHEN** `EDGE_TTS_ENABLED=true` and the `edge-tts` service is unreachable, times out, or returns an invalid response
+- **THEN** `TtsService` logs a warning and transparently synthesizes the audio using Kokoro-82M (or platform fallback)
