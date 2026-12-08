@@ -144,7 +144,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
               aria-label="راهنما"
               disabled={!isInteractive}
               onClick={() => isInteractive && onHintClick()}
-              className={isInteractive ? 'chat-dock-btn ai-pressable' : 'chat-dock-btn'}
+              className={isInteractive ? 'chat-dock-btn chat-dock-btn--mic ai-pressable' : 'chat-dock-btn chat-dock-btn--mic'}
               style={{
                 width: '48px',
                 height: '48px',
@@ -308,7 +308,7 @@ function VoiceControl({
       aria-label="ضبط صدا"
       disabled={!isInteractive}
       onClick={() => isInteractive && onStart()}
-      className={isInteractive ? 'chat-dock-btn ai-pressable' : 'chat-dock-btn'}
+      className={isInteractive ? 'chat-dock-btn chat-dock-btn--mic ai-pressable' : 'chat-dock-btn chat-dock-btn--mic'}
       style={{
         width: '68px',
         height: '68px',
