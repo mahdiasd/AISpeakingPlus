@@ -391,6 +391,30 @@
   background: var(--chat-chip-active-bg);
 }
 
+.chat-action-chip--loading {
+  border-color: color-mix(in srgb, var(--chat-chip-accent) 42%, var(--chat-chip-border));
+  background: color-mix(in srgb, var(--chat-chip-accent) 10%, var(--chat-chip-bg));
+}
+
+.chat-action-chip--error {
+  border-color: rgba(255, 69, 58, 0.48);
+  background: rgba(255, 69, 58, 0.12);
+}
+
+.chat-audio-spinner {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--chat-chip-accent);
+  animation: chatAudioSpin 0.85s linear infinite;
+}
+
+@keyframes chatAudioSpin {
+  to {
+    transform: rotate(360deg);
+  }
+}
+
 .chat-copy-btn {
   display: inline-flex;
   align-items: center;
@@ -838,7 +862,8 @@
   .chat-stt-shell,
   .chat-stt-capsule--live::after,
   .chat-dock-mode-enter,
-  .chat-dock-icon-enter {
+  .chat-dock-icon-enter,
+  .chat-audio-spinner {
     animation: none;
   }
   .chat-dock-wrap,

@@ -343,4 +343,53 @@ describe('useChatController', () => {
     expect(result.current.uiState.showModelDownloadDialog).toBe(true);
     expect(result.current.uiState.isRecording).toBe(false);
   });
+
+  it('keeps STT session connected after sendMessage and marks AI audio Failed when done has no audioUrl', async () => {
+    const { deps } = makeHarness({
+      streamEvents: [
+        { type: 'chunk', delta: 'Hi there!' },
+        {
+          type: 'text_done',
+          payload: {
+            message: 'Hi there!',
+            translatedMessage: 'سلام!',
+            audioUrl: null,
+            hasGrammarError: false,
+            correctedSentence: null,
+            grammarFeedbackFa: '',
+            objectiveCompleted: false,
+          },
+        },
+        {
+          type: 'done',
+          payload: {
+            message: 'Hi there!',
+            translatedMessage: 'سلام!',
+            audioUrl: null,
+            hasGrammarError: false,
+            correctedSentence: null,
+            grammarFeedbackFa: '',
+            objectiveCompleted: false,
+          },
+        },
+      ],
+    });
+
+    const { result } = renderHook(() => useChatController(deps));
+    await waitFor(() => expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED'));
+    await waitFor(() => expect(result.current.uiState.stage).not.toBeNull());
+
+    act(() => {
+      result.current.actions.onMessageTextChanged('Hello Sarah');
+    });
+    act(() => {
+      result.current.actions.sendMessage();
+    });
+
+    await waitFor(() => {
+      const aiMsg = result.current.uiState.messages.find((m) => m.kind === 'ai' && m.message === 'Hi there!');
+      expect(aiMsg?.kind === 'ai' ? aiMsg.voiceState : null).toBe('Failed');
+    });
+    expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED');
+  });
 });

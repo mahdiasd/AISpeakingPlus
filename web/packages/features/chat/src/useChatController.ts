@@ -6,6 +6,7 @@ import {
   createChatUid,
   createUserMessage,
   lastUserMessage,
+  type AiVoiceState,
   type ChatMessage,
   type ChatUserMessage,
   type EvaluationSubmission,
@@ -105,6 +106,7 @@ export function useChatController(deps: UseChatControllerDeps): {
   const playbackRef = useRef<WebAudioPlaybackEngine | null>(null);
   const sessionRef = useRef<import('@aispeaking/domain/repositories/sttRepository').SttSession | null>(null);
   const finalizedTranscriptRef = useRef('');
+  const acceptFinalTranscriptRef = useRef(false);
   const streamAbortRef = useRef<AbortController | null>(null);
   const autoEvalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
@@ -154,6 +156,11 @@ export function useChatController(deps: UseChatControllerDeps): {
   /* ----------------------------- STT socket ----------------------------- */
 
   const stopRecordingSession = useCallback(() => {
+    recorder().stop();
+    sessionRef.current?.stop();
+  }, [recorder]);
+
+  const closeSttSession = useCallback(() => {
     recorder().stop();
     const session = sessionRef.current;
     sessionRef.current = null;
@@ -231,7 +238,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                 }
                 break;
               case 'final':
-                if (stateRef.current.isRecording && !stateRef.current.isModelSpeaking && event.text) {
+                if (acceptFinalTranscriptRef.current && !stateRef.current.isModelSpeaking && event.text) {
                   finalizedTranscriptRef.current = finalizedTranscriptRef.current
                     ? `${finalizedTranscriptRef.current} ${event.text}`
                     : event.text;
@@ -293,7 +300,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       let starterError: string | null = null;
 
       update(() => ({
-        messages: [createAiMessage(aiUid, '')],
+        messages: [createAiMessage(aiUid, '', { voiceState: 'Loading' })],
         isModelSpeaking: true,
       }));
 
@@ -333,7 +340,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                   message: payload.message.trim().length > 0 ? payload.message : accumulated,
                   translatedMessage: payload.translatedMessage,
                   audioUrl: payload.audioUrl,
-                  voiceState: hasAudio ? 'Playing' : 'Stopped',
+                  voiceState: hasAudio ? 'Playing' : 'Failed',
                   objectiveCompleted: payload.objectiveCompleted,
                 }),
                 isModelSpeaking: false,
@@ -365,6 +372,11 @@ export function useChatController(deps: UseChatControllerDeps): {
             isModelSpeaking: false,
             stageLoadError: starterError ?? 'نتونستیم مکالمه رو شروع کنیم. لطفاً دوباره تلاش کن.',
           });
+        } else if (!isDone && mountedRef.current) {
+          update((prev) => ({
+            messages: setVoiceState(prev.messages, aiUid, 'Failed'),
+            isModelSpeaking: false,
+          }));
         }
       })();
     },
@@ -451,7 +463,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       streamAbortRef.current?.abort();
       clearAutoEvalTimer();
       if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
-      stopRecordingSession();
+      closeSttSession();
       playbackRef.current?.dispose();
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
@@ -482,6 +494,7 @@ export function useChatController(deps: UseChatControllerDeps): {
   const beginRecording = useCallback(() => {
     if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
     finalizedTranscriptRef.current = '';
+    acceptFinalTranscriptRef.current = true;
     patch({
       isRecording: true,
       isRecordingPreparing: true,
@@ -562,6 +575,7 @@ export function useChatController(deps: UseChatControllerDeps): {
           stateRef.current.messages.filter((m) => m.uid !== userUid && m.uid !== aiUid),
         );
         let accumulated = '';
+        let hasTextDone = false;
         let isDone = false;
 
         const controller = new AbortController();
@@ -586,6 +600,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                 isModelSpeaking: true,
               }));
             } else if (event.type === 'text_done') {
+              hasTextDone = true;
               const payload = event.payload;
               update((prev) => ({
                 messages: upsertAiMessage(
@@ -613,7 +628,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                     message: payload.message.trim().length > 0 ? payload.message : accumulated,
                     translatedMessage: payload.translatedMessage,
                     audioUrl: payload.audioUrl,
-                    voiceState: hasAudio ? 'Playing' : 'Stopped',
+                    voiceState: hasAudio ? 'Playing' : 'Failed',
                     objectiveCompleted: payload.objectiveCompleted,
                   },
                 ),
@@ -659,17 +674,24 @@ export function useChatController(deps: UseChatControllerDeps): {
         }
 
         if (!isDone && mountedRef.current) {
-          update((prev) => ({
-            messages: prev.messages.map((message) =>
-              message.uid === userUid && message.kind === 'user'
-                ? { ...message, status: { kind: 'failed' } as const }
-                : message.uid === aiUid
-                  ? message
-                  : message,
-            ).filter((message) => message.uid !== aiUid),
-            isModelSpeaking: false,
-            turnsCount: Math.max(0, prev.turnsCount - 1),
-          }));
+          if (hasTextDone) {
+            update((prev) => ({
+              messages: setVoiceState(prev.messages, aiUid, 'Failed'),
+              isModelSpeaking: false,
+            }));
+          } else {
+            update((prev) => ({
+              messages: prev.messages
+                .map((message) =>
+                  message.uid === userUid && message.kind === 'user'
+                    ? { ...message, status: { kind: 'failed' } as const }
+                    : message,
+                )
+                .filter((message) => message.uid !== aiUid),
+              isModelSpeaking: false,
+              turnsCount: Math.max(0, prev.turnsCount - 1),
+            }));
+          }
         }
       })();
     },
@@ -687,6 +709,7 @@ export function useChatController(deps: UseChatControllerDeps): {
     const content = snapshot.messageText.trim();
     if (content.length === 0) return;
     playback().primeAudioPlayback();
+    acceptFinalTranscriptRef.current = false;
     stopRecordingSession();
 
     const userUid = createChatUid('user');
@@ -695,7 +718,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       messages: [
         ...prev.messages,
         createUserMessage(userUid, content, { kind: 'sending' }),
-        createAiMessage(aiUid, ''),
+        createAiMessage(aiUid, '', { voiceState: 'Loading' }),
       ],
       messageText: '',
       isRecording: false,
@@ -864,7 +887,43 @@ export function useChatController(deps: UseChatControllerDeps): {
   const playAiVoice = useCallback(
     (uid: string) => {
       const message = stateRef.current.messages.find((m) => m.uid === uid);
-      if (!message || message.kind !== 'ai' || !message.audioUrl) return;
+      if (!message || message.kind !== 'ai' || message.voiceState === 'Loading') return;
+      if (!message.audioUrl) {
+        if (message.voiceState !== 'Failed' || message.message.trim().length === 0) return;
+        const parsedVoiceId = Number(stateRef.current.stage?.voiceId);
+        const voiceId = Number.isFinite(parsedVoiceId) ? parsedVoiceId : undefined;
+        update((prev) => ({
+          messages: setVoiceState(prev.messages, uid, 'Loading'),
+        }));
+        void depsRef.current.ttsRepository.synthesize(message.message, voiceId).then((res) => {
+          if (!mountedRef.current) return;
+          if (!res.ok || !res.data.audioUrl) {
+            update((prev) => ({
+              messages: setVoiceState(prev.messages, uid, 'Failed'),
+            }));
+            return;
+          }
+          const resolvedUrl = res.data.audioUrl;
+          update((prev) => ({
+            messages: prev.messages.map((m) =>
+              m.kind === 'ai'
+                ? m.uid === uid
+                  ? { ...m, audioUrl: resolvedUrl, voiceState: 'Playing' as const }
+                  : { ...m, voiceState: m.voiceState === 'Playing' ? ('Stopped' as const) : m.voiceState }
+                : m,
+            ),
+            currentlyPlayingUid: uid,
+          }));
+          playback().stop();
+          void playback().play(resolvedUrl, () => {
+            update((prev) => ({
+              messages: setVoiceState(prev.messages, uid, 'Stopped'),
+              currentlyPlayingUid: prev.currentlyPlayingUid === uid ? null : prev.currentlyPlayingUid,
+            }));
+          });
+        });
+        return;
+      }
       if (message.voiceState === 'Playing') {
         playback().stop();
         update((prev) => ({
@@ -1097,7 +1156,7 @@ export function useChatController(deps: UseChatControllerDeps): {
 function setVoiceState(
   messages: readonly ChatMessage[],
   uid: string,
-  voiceState: 'Stopped' | 'PendingToPlay' | 'Playing',
+  voiceState: AiVoiceState,
 ): ChatMessage[] {
   return messages.map((message) =>
     message.kind === 'ai' && message.uid === uid ? { ...message, voiceState } : message,

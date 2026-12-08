@@ -280,4 +280,35 @@ describe('dialogs and sheets render required copy', () => {
     fireEvent.click(screen.getByLabelText('دانلود بسته زبان انگلیسی'));
     expect(onStartDownload).toHaveBeenCalledTimes(1);
   });
+
+  it('renders loading and failed states on AiChatItem play button', () => {
+    const onPlayVoice = vi.fn();
+    const { rerender } = render(
+      <AiChatItem
+        chat={createAiMessage('ai-1', 'Hello there!', { voiceState: 'Loading' })}
+        characterName="Sarah"
+        characterAvatarUrl={null}
+        onPlayVoice={onPlayVoice}
+      />,
+    );
+
+    const loadingBtn = screen.getByLabelText('در حال آماده‌سازی صدا');
+    expect(loadingBtn).toBeDisabled();
+    expect(screen.getByText('آماده‌سازی صدا')).toBeInTheDocument();
+
+    rerender(
+      <AiChatItem
+        chat={createAiMessage('ai-1', 'Hello there!', { voiceState: 'Failed' })}
+        characterName="Sarah"
+        characterAvatarUrl={null}
+        onPlayVoice={onPlayVoice}
+      />,
+    );
+
+    const failedBtn = screen.getByLabelText('صدا نرسید، تلاش مجدد');
+    expect(failedBtn).not.toBeDisabled();
+    expect(screen.getByText('صدا نرسید')).toBeInTheDocument();
+    fireEvent.click(failedBtn);
+    expect(onPlayVoice).toHaveBeenCalledTimes(1);
+  });
 });

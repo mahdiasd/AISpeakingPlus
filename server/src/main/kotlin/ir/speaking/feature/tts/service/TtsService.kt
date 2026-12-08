@@ -31,6 +31,7 @@ import java.nio.ByteBuffer
 import java.nio.ByteOrder
 import java.security.MessageDigest
 import java.time.Duration
+import java.util.concurrent.TimeUnit
 
 @Single
 class TtsService(
@@ -43,6 +44,7 @@ class TtsService(
     private val cleanupScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
     private val edgeHttpClient: HttpClient by lazy {
         HttpClient.newBuilder()
+            .version(HttpClient.Version.HTTP_1_1)
             .connectTimeout(Duration.ofMillis(config.edgeTtsTimeoutMs.coerceAtLeast(1000L)))
             .build()
     }
@@ -385,9 +387,10 @@ class TtsService(
                 )
             ).toString()
 
+            val timeoutMs = config.edgeTtsTimeoutMs.coerceAtLeast(2000L)
             val requestBuilder = HttpRequest.newBuilder()
                 .uri(URI.create("${config.edgeTtsUrl}/v1/audio/speech"))
-                .timeout(Duration.ofMillis(config.edgeTtsTimeoutMs.coerceAtLeast(2000L)))
+                .timeout(Duration.ofMillis(timeoutMs))
                 .header("Content-Type", "application/json")
                 .POST(HttpRequest.BodyPublishers.ofString(payload, Charsets.UTF_8))
 
@@ -395,7 +398,13 @@ class TtsService(
                 requestBuilder.header("Authorization", "Bearer ${config.edgeTtsApiKey}")
             }
 
-            val response = edgeHttpClient.send(requestBuilder.build(), HttpResponse.BodyHandlers.ofByteArray())
+            val future = edgeHttpClient.sendAsync(requestBuilder.build(), HttpResponse.BodyHandlers.ofByteArray())
+            val response = try {
+                future.get(timeoutMs + 1000L, TimeUnit.MILLISECONDS)
+            } catch (e: Throwable) {
+                future.cancel(true)
+                throw e
+            }
             if (response.statusCode() !in 200..299) {
                 logger.warn("Edge-TTS HTTP ${response.statusCode()} for voice=$edgeVoice")
                 return null

@@ -35,6 +35,9 @@ export function AiChatItem({
 
   const hasTranslation = chat.translatedMessage != null && chat.translatedMessage.trim().length > 0;
   const isPlaying = chat.voiceState === 'Playing';
+  const isAudioLoading = chat.voiceState === 'Loading';
+  const isAudioFailed = chat.voiceState === 'Failed';
+  const canPlayOrRetry = Boolean(chat.audioUrl) || isAudioFailed;
 
   // Typewriter reveal while the AI is streaming.
   useEffect(() => {
@@ -111,14 +114,38 @@ export function AiChatItem({
         {chat.message.trim().length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }} dir="ltr">
             <ActionChip
-              onClick={isPlaying ? onStopVoice : chat.audioUrl ? onPlayVoice : undefined}
-              disabled={!chat.audioUrl}
+              onClick={isPlaying ? onStopVoice : canPlayOrRetry ? onPlayVoice : undefined}
+              disabled={isAudioLoading || !canPlayOrRetry}
               active={isPlaying}
+              variant={isAudioLoading ? 'loading' : isAudioFailed ? 'error' : 'default'}
+              ariaLabel={
+                isPlaying
+                  ? 'توقف پخش'
+                  : isAudioLoading
+                    ? 'در حال آماده‌سازی صدا'
+                    : isAudioFailed
+                      ? 'صدا نرسید، تلاش مجدد'
+                      : 'پخش'
+              }
             >
               {isPlaying ? (
                 <>
                   <PauseIcon style={{ width: '13px', height: '13px', color: accentColor }} />
                   <Equalizer />
+                </>
+              ) : isAudioLoading ? (
+                <>
+                  <AudioLoadingSpinner />
+                  <GameText size={12} color={accentColor}>
+                    آماده‌سازی صدا
+                  </GameText>
+                </>
+              ) : isAudioFailed ? (
+                <>
+                  <AudioFailedGlyph />
+                  <GameText size={12} color="#FF453A">
+                    صدا نرسید
+                  </GameText>
                 </>
               ) : (
                 <>
@@ -182,27 +209,64 @@ function ActionChip({
   onClick,
   disabled = false,
   active = false,
+  variant = 'default',
+  ariaLabel,
 }: {
   readonly children: ReactNode;
   readonly onClick?: () => void;
   readonly disabled?: boolean;
   readonly active?: boolean;
+  readonly variant?: 'default' | 'loading' | 'error';
+  readonly ariaLabel?: string;
 }) {
   return (
     <button
       type="button"
       disabled={disabled}
       onClick={onClick}
-      className={['chat-action-chip', active && 'chat-action-chip--active', !disabled && 'ai-pressable']
+      aria-label={ariaLabel}
+      className={[
+        'chat-action-chip',
+        active && 'chat-action-chip--active',
+        variant === 'loading' && 'chat-action-chip--loading',
+        variant === 'error' && 'chat-action-chip--error',
+        !disabled && 'ai-pressable',
+      ]
         .filter(Boolean)
         .join(' ')}
       style={{
-        opacity: disabled ? 0.42 : 1,
+        opacity: disabled && variant === 'default' ? 0.42 : 1,
         cursor: disabled ? 'default' : 'pointer',
       }}
     >
       {children}
     </button>
+  );
+}
+
+function AudioLoadingSpinner() {
+  return (
+    <span className="chat-audio-spinner" aria-hidden="true">
+      <svg viewBox="0 0 24 24" width={13} height={13} fill="none">
+        <circle cx="12" cy="12" r="9" stroke="currentColor" strokeOpacity="0.22" strokeWidth="2.4" />
+        <path
+          d="M12 3a9 9 0 0 1 9 9"
+          stroke="currentColor"
+          strokeWidth="2.4"
+          strokeLinecap="round"
+        />
+      </svg>
+    </span>
+  );
+}
+
+function AudioFailedGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width={13} height={13} fill="none" aria-hidden="true" style={{ color: '#FF453A' }}>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 8v5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <circle cx="12" cy="16.2" r="1" fill="currentColor" />
+    </svg>
   );
 }
 
