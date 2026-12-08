@@ -31,13 +31,24 @@ The client SHALL play synthesized AI message and word audio via `StageAudioContr
 - **WHEN** a user taps the play icon on an AI message bubble
 - **THEN** `StageAudioController` plays the audio file and `currentlyPlayingUid` is set to that message's ID
 
-### Requirement: Primary Edge-TTS Engine with Automatic Kokoro Fallback
-When `EDGE_TTS_ENABLED=true` (enabled by default in `server/docker-compose.yml` pointing to `http://edge-tts:5050`), `TtsService` SHALL synthesize speech first via the OpenAI-compatible `openai-edge-tts` endpoint (`POST /v1/audio/speech` with `response_format: "wav"`), mapping `TtsVoiceInfo` accent and gender to Edge Neural voices and caching results as `edge_*.wav` in `audio_cache`; if Edge-TTS fails or times out, `TtsService` SHALL automatically fall back to Kokoro-82M.
+### Requirement: Primary 9Router TTS Combos (Gender-Aware) with Automatic Kokoro Fallback
+When `EDGE_TTS_ENABLED=true` (default in `server/docker-compose.yml` pointing to 9Router at `http://host.docker.internal:20128` with `EDGE_TTS_API_KEY`), `TtsService` SHALL synthesize speech first via the OpenAI-compatible `POST /v1/audio/speech` endpoint using `EDGE_TTS_MALE_MODEL` (`tts-male`) when `voiceInfo.gender == MALE` and `EDGE_TTS_FEMALE_MODEL` (`tts-female`) when `voiceInfo.gender == FEMALE`, caching results as `edge_<md5>.wav` (keyed by text, model/combo, voice, and speed) in `audio_cache`; if 9Router fails or times out, `TtsService` SHALL automatically fall back to Kokoro-82M.
 
-#### Scenario: Edge-TTS succeeds as primary engine
-- **WHEN** `EDGE_TTS_ENABLED=true` and `edge-tts` returns a valid WAV payload
-- **THEN** `TtsService` caches `edge_<md5>.wav` in `audio_cache` and returns it without invoking Kokoro-82M
+#### Scenario: Gender-routed 9Router combo succeeds as primary engine
+- **WHEN** `EDGE_TTS_ENABLED=true` and `TtsService.synthesize()` is called with a male or female `voiceId`
+- **THEN** `TtsService` sends `model: "tts-male"` (for male) or `model: "tts-female"` (for female) to 9Router `/v1/audio/speech`, caches `edge_<md5>.wav` in `audio_cache`, and returns it without invoking Kokoro-82M
 
-#### Scenario: Edge-TTS failure falls back to Kokoro-82M
-- **WHEN** `EDGE_TTS_ENABLED=true` and the `edge-tts` service is unreachable, times out, or returns an invalid response
+#### Scenario: 9Router TTS failure falls back to Kokoro-82M
+- **WHEN** `EDGE_TTS_ENABLED=true` and 9Router or all upstream TTS providers in the combo fail, time out (`EDGE_TTS_TIMEOUT_MS`), or return an invalid WAV payload
 - **THEN** `TtsService` logs a warning and transparently synthesizes the audio using Kokoro-82M (or platform fallback)
+
+### Requirement: 9Router TTS Provider & Combo Management (Gradium + Extensibility)
+On the staging server, `9Router` (`https://staging.aispeaking.ir/9router/`, internal `http://127.0.0.1:20128`) SHALL host two gender-separated TTS combos (`tts-male` and `tts-female`, stored with `kind = NULL` so they appear in **Combo & Vision Adapter**), initially backed by `selfhosted-tts` ("Gradium TTS") bridged via `gradium-tts-proxy` (`pm2` process on `127.0.0.1:5055` -> `https://api.gradium.ai/api/speech/tts` through `xray` proxy `127.0.0.1:10809`).
+
+#### How to Add New TTS Providers or Voices Without Backend Changes
+1. **Built-in 9Router TTS provider:** Open `https://staging.aispeaking.ir/9router/dashboard/media-providers/tts`, select the provider, and connect your API key.
+2. **Non-OpenAI REST TTS provider (like Gradium):** Run a lightweight local OpenAI-compatible `/v1/audio/speech` adapter on `127.0.0.1:<port>` (via `pm2`) and add a **Self-hosted TTS** (`selfhosted-tts`) connection in `9Router` pointing to `http://127.0.0.1:<port>` with the provider's API key.
+3. **Assign to gender combos:** Open **Combo & Vision Adapter** (`/9router/dashboard/combos`):
+   - Add the provider's male voice entry (e.g., `selfhosted-tts/<model>/<male_voice_id>`) to **`tts-male`** (e.g., Gradium Owen: `3ZFJotntJMBwFIHQ`).
+   - Add the provider's female voice entry (e.g., `selfhosted-tts/<model>/<female_voice_id>`) to **`tts-female`** (e.g., Gradium Laurel: `4E45q0XDPBKgotfA`).
+   - Keep `tts-male` and `tts-female` ordered by priority; `9Router` automatically falls back down the combo list on rate limits or errors, and the Ktor backend falls back to Kokoro-82M if all combo entries fail.
