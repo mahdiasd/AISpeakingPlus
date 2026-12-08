@@ -351,7 +351,13 @@ class TtsService(
         voiceInfo: TtsVoiceInfo
     ): TtsResult? {
         val edgeVoice = mapToEdgeVoice(voiceInfo)
-        val hash = md5("$text|$edgeVoice|$targetSpeed|edge")
+        val modelName = if (voiceInfo.gender == VoiceGender.MALE) {
+            config.edgeTtsMaleModel
+        } else {
+            config.edgeTtsFemaleModel
+        }
+        val voiceSuffix = if (modelName == "tts-1") "Edge" else modelName
+        val hash = md5("$text|$modelName|$edgeVoice|$targetSpeed|edge")
         val filename = "edge_${hash}.wav"
         val cachedFile = File(cacheDirectory, filename)
         val audioUrl = "/api/v1/tts/audio/$filename"
@@ -364,14 +370,14 @@ class TtsService(
                 durationMs = durationMs,
                 sampleRate = sampleRate,
                 voiceId = targetSid,
-                voiceName = "${voiceInfo.name} (Edge)"
+                voiceName = "${voiceInfo.name} ($voiceSuffix)"
             )
         }
 
         return try {
             val payload = JsonObject(
                 mapOf(
-                    "model" to JsonPrimitive("tts-1"),
+                    "model" to JsonPrimitive(modelName),
                     "input" to JsonPrimitive(text),
                     "voice" to JsonPrimitive(edgeVoice),
                     "response_format" to JsonPrimitive("wav"),
@@ -409,7 +415,7 @@ class TtsService(
                 durationMs = durationMs,
                 sampleRate = sampleRate,
                 voiceId = targetSid,
-                voiceName = "${voiceInfo.name} (Edge)",
+                voiceName = "${voiceInfo.name} ($voiceSuffix)",
                 audioData = wavBytes
             )
         } catch (e: Throwable) {

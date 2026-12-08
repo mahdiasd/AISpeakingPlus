@@ -16,6 +16,8 @@ import org.koin.core.annotation.Single
  *  - EDGE_TTS_URL          Base URL of openai-edge-tts service (default http://edge-tts:5050)
  *  - EDGE_TTS_API_KEY      Optional Bearer API key for openai-edge-tts
  *  - EDGE_TTS_DEFAULT_VOICE Fallback Edge-TTS voice name (default en-US-AvaNeural)
+ *  - EDGE_TTS_MALE_MODEL    Model/combo name sent for male voices (default tts-1)
+ *  - EDGE_TTS_FEMALE_MODEL  Model/combo name sent for female voices (default tts-1)
  *  - EDGE_TTS_TIMEOUT_MS   HTTP request timeout in ms before falling back to Kokoro (default 12000)
  */
 data class TtsConfig(
@@ -31,6 +33,8 @@ data class TtsConfig(
     val edgeTtsUrl: String = "http://edge-tts:5050",
     val edgeTtsApiKey: String = "",
     val edgeTtsDefaultVoice: String = "en-US-AvaNeural",
+    val edgeTtsMaleModel: String = "tts-1",
+    val edgeTtsFemaleModel: String = "tts-1",
     val edgeTtsTimeoutMs: Long = 12_000L
 ) {
     companion object {
@@ -79,6 +83,8 @@ data class TtsConfig(
                 edgeTtsUrl = (System.getenv("EDGE_TTS_URL") ?: "http://edge-tts:5050").trimEnd('/'),
                 edgeTtsApiKey = System.getenv("EDGE_TTS_API_KEY") ?: "",
                 edgeTtsDefaultVoice = System.getenv("EDGE_TTS_DEFAULT_VOICE") ?: "en-US-AvaNeural",
+                edgeTtsMaleModel = System.getenv("EDGE_TTS_MALE_MODEL")?.takeIf { it.isNotBlank() } ?: "tts-1",
+                edgeTtsFemaleModel = System.getenv("EDGE_TTS_FEMALE_MODEL")?.takeIf { it.isNotBlank() } ?: "tts-1",
                 edgeTtsTimeoutMs = System.getenv("EDGE_TTS_TIMEOUT_MS")?.toLongOrNull() ?: 12_000L
             )
         }

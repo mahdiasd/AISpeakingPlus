@@ -98,4 +98,53 @@ class EdgeTtsIntegrationTest {
             tempDir.deleteRecursively()
         }
     }
+
+    @Test
+    fun `routes male and female voices to configured combo models`() = runBlocking {
+        val tempDir = Files.createTempDirectory("edge_tts_combo_").toFile()
+        val mockWav = WavUtils.samplesToWavBytes(FloatArray(2400) { 0.1f }, 24000)
+        val receivedBodies = mutableListOf<String>()
+
+        val server = HttpServer.create(InetSocketAddress("127.0.0.1", 0), 0)
+        server.createContext("/v1/audio/speech") { exchange ->
+            receivedBodies += exchange.requestBody.bufferedReader(Charsets.UTF_8).readText()
+            exchange.responseHeaders.add("Content-Type", "audio/wav")
+            exchange.sendResponseHeaders(200, mockWav.size.toLong())
+            exchange.responseBody.use { it.write(mockWav) }
+        }
+        server.start()
+
+        try {
+            val port = server.address.port
+            val service = TtsService(
+                TtsConfig(
+                    enabled = false,
+                    modelDir = tempDir.absolutePath,
+                    modelUrl = "",
+                    autoDownload = false,
+                    numThreads = 1,
+                    defaultSid = 3,
+                    defaultSpeed = 1.0f,
+                    cacheDir = tempDir.absolutePath,
+                    edgeTtsEnabled = true,
+                    edgeTtsUrl = "http://127.0.0.1:$port",
+                    edgeTtsMaleModel = "tts-male",
+                    edgeTtsFemaleModel = "tts-female",
+                    edgeTtsTimeoutMs = 5_000L
+                )
+            )
+
+            // sid=3 is af_bella (FEMALE), sid=11 is am_adam (MALE)
+            val female = service.synthesize("Hello", sid = 3, speed = 1.0f)
+            val male = service.synthesize("Hello", sid = 11, speed = 1.0f)
+            assertNotNull(female)
+            assertNotNull(male)
+            assertEquals(2, receivedBodies.size)
+            assertTrue(receivedBodies[0].contains("\"model\":\"tts-female\""))
+            assertTrue(receivedBodies[1].contains("\"model\":\"tts-male\""))
+        } finally {
+            server.stop(0)
+            tempDir.deleteRecursively()
+        }
+    }
 }
