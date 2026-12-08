@@ -134,4 +134,25 @@ describe('IntroScreen & useIntroController', () => {
     fireEvent.click(screen.getByRole('button', { name: 'بازگشت' }));
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_BACK' });
   });
+
+  it('navigates to main when clicking skip during video playback', () => {
+    const setSeen = { execute: vi.fn() } as unknown as SetHasSeenIntroVideoUseCase;
+    const onEffect = vi.fn();
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+
+    render(
+      <TestIntroHarness
+        source="splash"
+        setHasSeenIntroVideoUseCase={setSeen}
+        onEffect={onEffect}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('تماشای داستان بازی'));
+    fireEvent.click(screen.getByText('رد کردن ›'));
+
+    expect(setSeen.execute).toHaveBeenCalledWith(true);
+    expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_MAIN' });
+  });
 });
