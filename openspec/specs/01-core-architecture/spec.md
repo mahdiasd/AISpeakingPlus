@@ -54,3 +54,10 @@ The React web client (`web/apps/client-app`) SHALL proxy `/api` and `/uploads` r
 #### Scenario: Local Vite dev server proxies API traffic to staging
 - **WHEN** a developer runs the React web client locally and the app requests `/api/v2/config` or `/api/announcements/active`
 - **THEN** Vite proxies the request to `https://staging.aispeaking.ir` with `changeOrigin: true` without requiring a local backend on port `8080`
+
+### Requirement: Static Resource Caching and Versioned Asset Cache-Busting
+The system SHALL serve bundled static assets from Ktor (`Routing.kt`) with `Cache-Control: public, max-age=86400, must-revalidate` (1 day) on `/resources/stages` (`static/stages`) and default static handling on `/resources` (`static`), while Nginx (`location /resources/`, `/uploads/`, and `/audio_cache/`) SHALL apply `expires 30d` and `Cache-Control: public, no-transform` (30 days / `max-age=2592000`), which ArvanCloud CDN caches at the edge (`x-cache: HIT`). Because `/resources/*` assets are cached for 30 days at the proxy/CDN layer, any update to bundled stage backgrounds (`bg_*.webp`) or character avatars (`stage_*_avatar.webp`) SHALL increment `STAGE_ASSET_VERSION` (`?v=<version>`) in `StageSeedData.kt` (synced to PostgreSQL on startup by `seedOrSyncStages()` in `Databases.kt`) or purge the CDN cache.
+
+#### Scenario: Updating bundled stage artwork without reducing 30-day cache TTL
+- **WHEN** bundled stage background or avatar `.webp` files in `server/src/main/resources/static/` are replaced
+- **THEN** `STAGE_ASSET_VERSION` in `StageSeedData.kt` is incremented (producing `/resources/.../*.webp?v=<version>`), `seedOrSyncStages()` updates `stages.background_url` and `stages.character_avatar_url` on server startup, and clients fetch the new asset immediately without waiting 30 days for Nginx/ArvanCloud cache expiry

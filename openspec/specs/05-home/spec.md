@@ -90,3 +90,10 @@ When previewing a specific past stage (`viewingStage != null`) not present in th
 #### Scenario: Returning from past-stage preview to active stage
 - **WHEN** `isViewingPastStage` is true and the user taps `"داری مرحله‌های قبلی رو مرور می‌کنی · برگشت به مرحله فعلی"`
 - **THEN** `viewingStage` resets to `null` and Home displays the current active stage from the Home window
+
+### Requirement: Versioned Stage Artwork URLs Under 30-Day Edge Caching
+Stage artwork URLs (`backgroundUrl` and `characterAvatarUrl`) served under `/resources/stages/*` and `/resources/avatars/*` are cached for 30 days (`expires 30d`, `Cache-Control: max-age=2592000`, `public, no-transform`) by Nginx and ArvanCloud CDN (1 day `max-age=86400, must-revalidate` at Ktor origin for `/resources/stages`). Stage seed URLs SHALL include the `?v=<version>` query parameter (`STAGE_ASSET_VERSION` in `StageSeedData.kt`) so updated artwork bypasses stale CDN/browser caches immediately on deployment.
+
+#### Scenario: Serving updated stage artwork with versioned query string
+- **WHEN** stage background or avatar assets are updated and `STAGE_ASSET_VERSION` is bumped in `StageSeedData.kt`
+- **THEN** `/api/v2/stages/home` and `/api/v2/stages` return `/resources/.../*.webp?v=<version>`, causing browsers and ArvanCloud CDN to fetch the fresh image instead of the 30-day cached version

@@ -47,3 +47,10 @@
 #### سناریو: باز کردن مقصد عمیق از طریق Deep Link یا پوش نوتیفیکیشن
 - **هنگامی که** رویداد `AppDeepLinkManager.handleUrl` یا `handleDeepLink` برای مسیری مانند `StageChatRoute` یا `LeitnerRoute` دریافت شود
 - **آن‌گاه** سیستم در صورت نبودن `MainRoute` در استک ابتدا آن را اضافه کرده و سپس کاربر را به مقصد نهایی هدایت می‌کند
+
+### نیازمندی ۷: کش فایل‌های استاتیک و نسخه‌گذاری آدرس تصاویر (Cache-Busting)
+سرور Ktor (`Routing.kt`) فایل‌های استاتیک `/resources/stages` (`static/stages`) را با هدر `Cache-Control: public, max-age=86400, must-revalidate` (۱ روز) و مسیر `/resources` (`static`) را به‌صورت استاتیک سرو می‌کند؛ اما در لایه Nginx (`location /resources/`، `/uploads/` و `/audio_cache/`) مقدار `expires 30d` و `Cache-Control: public, no-transform` (۳۰ روز / `max-age=2592000`) اعمال می‌شود که توسط CDN آروان‌کلود نیز در لبه کش (`x-cache: HIT`) می‌گردد. به همین دلیل، هنگام جایگزینی تصاویر مراحل (`bg_*.webp`) یا آواتارهای کاراکتر (`stage_*_avatar.webp`) در `server/src/main/resources/static/`، مقدار `STAGE_ASSET_VERSION` (`?v=<version>`) در `StageSeedData.kt` **باید** افزایش یابد تا `seedOrSyncStages()` در `Databases.kt` هنگام راه‌اندازی سرور آدرس‌های جدید را در دیتابیس ثبت کند (یا کش CDN پاک شود).
+
+#### سناریو: بروزرسانی تصاویر مراحل بدون کاهش زمان کش ۳۰ روزه
+- **هنگامی که** فایل‌های `.webp` پس‌زمینه یا آواتار مراحل در `server/src/main/resources/static/` تغییر می‌کنند
+- **آن‌گاه** `STAGE_ASSET_VERSION` در `StageSeedData.kt` افزایش یافته (`/resources/.../*.webp?v=<version>`) و هنگام اجرای سرور در جدول `stages` همگام‌سازی می‌شود تا کلاینت‌ها و مرورگرها بدون معطلی ۳۰ روزه کش Nginx/ArvanCloud، تصویر جدید را دریافت کنند
