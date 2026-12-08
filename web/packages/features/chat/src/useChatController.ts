@@ -525,6 +525,10 @@ export function useChatController(deps: UseChatControllerDeps): {
         return;
       }
       if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
+      if (stateRef.current.onDeviceDownloadState.status !== 'ready') {
+        patch({ showModelDownloadDialog: true });
+        return;
+      }
       playback().primeAudioPlayback();
       if (!stateRef.current.isMicPermissionGranted) {
         // Mirror the Compose flow: re-check silently first, only prompt from the dialog.
@@ -963,7 +967,10 @@ export function useChatController(deps: UseChatControllerDeps): {
       },
       cancelOnDeviceModelDownload: () => {
         patch({ showModelDownloadDialog: false });
-        depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
+        if (!stageLoadedRef.current) {
+          stageLoadedRef.current = true;
+          loadStage(depsRef.current.stageId);
+        }
       },
       requestMicrophonePermission: () => {
         void recorder()

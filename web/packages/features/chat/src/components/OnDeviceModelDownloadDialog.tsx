@@ -1,5 +1,5 @@
 import type { OnDeviceSttDownloadState } from '@aispeaking/domain/models/stt';
-import { GameModal, GameText } from '@aispeaking/ui';
+import { CloseIcon, GameModal, GameText } from '@aispeaking/ui';
 
 export interface OnDeviceModelDownloadDialogProps {
   readonly visible: boolean;
@@ -50,9 +50,35 @@ export function OnDeviceModelDownloadDialog({
           padding: '20px 20px 16px',
         }}
       >
-        <GameText size={17} bold align="center">
-          آماده‌سازی صدای انگلیسی
-        </GameText>
+        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
+          <button
+            type="button"
+            aria-label="بستن"
+            onClick={onCancel}
+            className="ai-pressable"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '32px',
+              height: '32px',
+              borderRadius: '9999px',
+              border: '1px solid var(--game-stroke)',
+              background: 'var(--game-surface-item-bg)',
+              color: 'var(--game-text-secondary)',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <CloseIcon style={{ width: '14px', height: '14px' }} />
+          </button>
+
+          <GameText size={17} bold align="center">
+            آماده‌سازی صدای انگلیسی
+          </GameText>
+
+          <div style={{ width: '32px', flexShrink: 0 }} aria-hidden="true" />
+        </div>
 
         <GameText size={13} lineHeight={20} align="center" color="var(--game-text-secondary)">
           برای اینکه صدات سریع‌تر و دقیق‌تر تشخیص داده بشه، بسته زبان انگلیسی فقط یک‌بار روی
@@ -160,24 +186,6 @@ export function OnDeviceModelDownloadDialog({
             دانلود انجام نشد. دوباره روی آیکون دانلود بزن.
           </GameText>
         ) : null}
-
-        <button
-          type="button"
-          onClick={onCancel}
-          className="ai-pressable"
-          style={{
-            alignSelf: 'center',
-            background: 'transparent',
-            border: 'none',
-            padding: '4px 8px',
-            cursor: 'pointer',
-            color: 'var(--game-text-secondary)',
-            fontSize: '12px',
-            fontWeight: 500,
-          }}
-        >
-          بازگشت
-        </button>
       </div>
     </GameModal>
   );

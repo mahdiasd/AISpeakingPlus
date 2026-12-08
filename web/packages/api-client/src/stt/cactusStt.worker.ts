@@ -151,17 +151,18 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
       `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.js`,
     );
     const jsCode = new TextDecoder().decode(jsBuffer);
-    const createCactusFactory = new Function(
+    const createCactusFactory = (new Function(
       `${jsCode}\nreturn createCactus;`,
-    ) as typeof createCactus;
+    ) as () => typeof createCactus)();
 
     const wasmBinary = await fetchWithCache(
       `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.wasm`,
     );
     const mod = await createCactusFactory({ wasmBinary });
 
+    const whistleUrl = `${normalizedBase}/${WHISTLE_VERSION_PATH}/whistle.cact`;
     const weightsBuffer = await fetchWithCache(
-      `${normalizedBase}/${WHISTLE_VERSION_PATH}/whistle.cact`,
+      whistleUrl,
       (loadedBytes, totalBytes) => {
         post({ type: 'download-progress', loadedBytes, totalBytes });
       },
@@ -175,6 +176,8 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
     if (loadCode < 0) {
       mod._free(weightsPtr);
       weightsPtr = 0;
+      const cache = await caches.open(CACHE_NAME);
+      await cache.delete(whistleUrl);
       throw new Error(lastCactusError(mod, 'cactus_load failed'));
     }
 

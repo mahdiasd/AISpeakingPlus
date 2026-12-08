@@ -11,6 +11,7 @@ import { HintConfirmDialog } from '../components/HintConfirmDialog.js';
 import { MicPermissionDialog } from '../components/MicPermissionDialog.js';
 import { ObjectiveSheet } from '../components/ObjectiveSheet.js';
 import { FinishConversationDialog } from '../components/FinishConversationDialog.js';
+import { OnDeviceModelDownloadDialog } from '../components/OnDeviceModelDownloadDialog.js';
 
 describe('UserChatItem', () => {
   it('shows the grammar-loading badge while a message is being evaluated', () => {
@@ -258,5 +259,25 @@ describe('dialogs and sheets render required copy', () => {
     fireEvent.click(screen.getByText('مشاهده خطاها'));
     expect(screen.getByText('بررسی خطاهای گرامری (۱)')).toBeInTheDocument();
     expect(screen.getByText('I go')).toBeInTheDocument();
+  });
+
+  it('renders OnDeviceModelDownloadDialog with close button and download trigger only', () => {
+    const onStartDownload = vi.fn();
+    const onCancel = vi.fn();
+    render(
+      <OnDeviceModelDownloadDialog
+        visible
+        downloadState={{ status: 'idle', loadedBytes: 0, totalBytes: 0, errorMessage: null }}
+        onStartDownload={onStartDownload}
+        onCancel={onCancel}
+      />,
+    );
+
+    expect(screen.queryByText('بازگشت')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('بستن'));
+    expect(onCancel).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByLabelText('دانلود بسته زبان انگلیسی'));
+    expect(onStartDownload).toHaveBeenCalledTimes(1);
   });
 });

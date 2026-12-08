@@ -242,6 +242,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
                 isRequestingHint={uiState.isRequestingHint}
                 sttEngine={uiState.sttEngine}
                 sttConnectionStatus={uiState.sttConnectionStatus}
+                isSttModelReady={uiState.onDeviceDownloadState.status === 'ready'}
                 onReconnectStt={actions.reconnectSttSocket}
                 onTextChange={actions.onMessageTextChanged}
                 onInputModeChange={actions.setInputMode}

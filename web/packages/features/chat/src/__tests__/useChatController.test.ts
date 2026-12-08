@@ -320,4 +320,27 @@ describe('useChatController', () => {
     await waitFor(() => expect(addExecute).toHaveBeenCalledTimes(1));
     expect(addExecute).toHaveBeenCalledWith(expect.objectContaining({ lexiconId: 'lex-42' }));
   });
+
+  it('closes the model download dialog on dismiss without navigating back, and re-opens it on record click if not downloaded', async () => {
+    const { deps } = makeHarness({});
+    const onEffectSpy = vi.fn();
+    (deps as unknown as { onEffect: typeof onEffectSpy }).onEffect = onEffectSpy;
+    (deps as unknown as { sttRepository: SttRepository }).sttRepository = {
+      ...fakeSttRepository(),
+      isOnDeviceCached: async () => false,
+    };
+
+    const { result } = renderHook(() => useChatController(deps));
+
+    await waitFor(() => expect(result.current.uiState.showModelDownloadDialog).toBe(true));
+
+    act(() => result.current.actions.cancelOnDeviceModelDownload());
+    expect(result.current.uiState.showModelDownloadDialog).toBe(false);
+    expect(onEffectSpy).not.toHaveBeenCalledWith({ type: 'NAVIGATE_BACK' });
+    await waitFor(() => expect(result.current.uiState.stage).not.toBeNull());
+
+    act(() => result.current.actions.toggleRecording(true));
+    expect(result.current.uiState.showModelDownloadDialog).toBe(true);
+    expect(result.current.uiState.isRecording).toBe(false);
+  });
 });

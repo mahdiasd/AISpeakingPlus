@@ -14,6 +14,7 @@ export interface ChatBottomBarProps {
   readonly isRequestingHint: boolean;
   readonly sttEngine: SttEngine;
   readonly sttConnectionStatus: SttConnectionStatus;
+  readonly isSttModelReady?: boolean;
   readonly onReconnectStt: () => void;
   readonly onTextChange: (text: string) => void;
   readonly onInputModeChange: (mode: ChatInputMode) => void;
@@ -40,6 +41,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
     isRequestingHint,
     sttEngine,
     sttConnectionStatus,
+    isSttModelReady = true,
     onReconnectStt,
     onTextChange,
     onInputModeChange,
@@ -55,6 +57,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
   const showConnectionWarning =
     inputMode === 'VOICE' &&
     !isModelSpeaking &&
+    isSttModelReady &&
     (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR');
   const showTranscript = text.trim().length > 0 && inputMode === 'VOICE' && !isModelSpeaking;
   const isClustered = inputMode === 'VOICE' && (!isRecording || isRecordingPreparing);
@@ -182,6 +185,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                 isRecordingPreparing={isRecordingPreparing}
                 sttEngine={sttEngine}
                 sttConnectionStatus={sttConnectionStatus}
+                isSttModelReady={isSttModelReady}
                 isInteractive={isInteractive}
                 onReconnect={onReconnectStt}
                 onStart={() => onVoiceToggle(true)}
@@ -256,6 +260,7 @@ function VoiceControl({
   isRecordingPreparing,
   sttEngine,
   sttConnectionStatus,
+  isSttModelReady,
   isInteractive,
   onReconnect,
   onStart,
@@ -265,6 +270,7 @@ function VoiceControl({
   readonly isRecordingPreparing: boolean;
   readonly sttEngine: SttEngine;
   readonly sttConnectionStatus: SttConnectionStatus;
+  readonly isSttModelReady: boolean;
   readonly isInteractive: boolean;
   readonly onReconnect: () => void;
   readonly onStart: () => void;
@@ -274,7 +280,7 @@ function VoiceControl({
     if (isRecordingPreparing) return <RecordingPreparingButton onStop={onStop} />;
     return <RecordingWaveformButton onStop={onStop} />;
   }
-  if (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR') {
+  if (isSttModelReady && (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR')) {
     return (
       <button
         type="button"
