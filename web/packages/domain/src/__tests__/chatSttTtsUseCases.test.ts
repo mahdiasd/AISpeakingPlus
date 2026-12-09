@@ -19,7 +19,6 @@ function makeSttRepo(): SttRepository {
       stop: () => {},
       close: () => {},
     }),
-    transcribe: vi.fn(),
   };
 }
 

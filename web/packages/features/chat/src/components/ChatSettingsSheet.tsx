@@ -11,23 +11,17 @@ export interface ChatSettingsSheetProps {
   readonly currentEngine: SttEngine;
   readonly connectionStatus: SttConnectionStatus;
   readonly onDeviceDownloadState?: OnDeviceSttDownloadState;
-  readonly hasBrowserSupport: boolean;
-  readonly onSelectEngine: (engine: SttEngine) => void;
   readonly onReconnect: () => void;
   readonly onDismiss: () => void;
 }
 
 /**
- * Apple Liquid Glass speech-to-text settings sheet, letting the learner pick between
- * on-device Whistle, the app's smart voice service, or the browser's native recognition.
+ * Apple Liquid Glass speech-to-text settings sheet for the on-device Whistle engine.
  */
 export function ChatSettingsSheet({
   visible,
-  currentEngine,
   connectionStatus,
   onDeviceDownloadState,
-  hasBrowserSupport,
-  onSelectEngine,
   onReconnect,
   onDismiss,
 }: ChatSettingsSheetProps) {
@@ -98,7 +92,7 @@ export function ChatSettingsSheet({
           subtitle="پردازش صدا مستقیماً روی دستگاه شما بدون نیاز به اینترنت اضافه"
           badgeText="فعال"
           isSelected
-          onClick={() => onSelectEngine('ON_DEVICE')}
+          onClick={onDismiss}
         >
           <OnDeviceStatusBadge
             connectionStatus={connectionStatus}

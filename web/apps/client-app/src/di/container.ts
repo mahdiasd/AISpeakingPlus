@@ -21,7 +21,6 @@ import {
   StageApi,
   StageProgressRepositoryImpl,
   StageRepositoryImpl,
-  SttApi,
   SttRepositoryImpl,
   StorageKeys,
   SubscriptionApi,
@@ -175,7 +174,6 @@ export function createAppContainer(): AppContainer {
   const userProfileApi = new UserProfileApi(httpClient);
   const getToken = () => storage.getItem(StorageKeys.TOKEN);
   const chatApi = new ChatApi(httpClient, { getToken });
-  const sttApi = new SttApi({ getToken });
   const ttsApi = new TtsApi(httpClient);
 
   const configRepository = new ConfigRepositoryImpl(configApi);
@@ -189,7 +187,7 @@ export function createAppContainer(): AppContainer {
   const placementTestRepository = new PlacementTestRepositoryImpl(placementApi);
   const dictionaryRepository = new DictionaryRepositoryImpl(dictionaryApi);
   const chatRepository = new ChatRepositoryImpl(chatApi);
-  const sttRepository = new SttRepositoryImpl(sttApi, storage);
+  const sttRepository = new SttRepositoryImpl(storage);
   const ttsRepository = new TtsRepositoryImpl(ttsApi);
   const guideRepository = new GuideRepositoryImpl(storage);
   const userProfileRepository = new UserProfileRepositoryImpl(userProfileApi, storage);

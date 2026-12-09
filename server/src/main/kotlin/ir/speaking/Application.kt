@@ -13,7 +13,6 @@ fun Application.module() {
     configureSecurity()
     configureSerialization()
     configureCORS()
-    configureWebSockets()
     configureRoutingException()
     configureRouting()
 }

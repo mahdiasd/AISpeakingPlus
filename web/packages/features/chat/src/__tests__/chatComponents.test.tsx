@@ -146,8 +146,6 @@ describe('ChatSettingsSheet', () => {
         visible
         currentEngine="ON_DEVICE"
         connectionStatus="CONNECTED"
-        hasBrowserSupport={false}
-        onSelectEngine={() => {}}
         onReconnect={() => {}}
         onDismiss={() => {}}
       />,

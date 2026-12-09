@@ -438,7 +438,6 @@ export function useChatController(deps: UseChatControllerDeps): {
   useEffect(() => {
     mountedRef.current = true;
     patch({
-      hasBrowserSupport: false,
       sttEngine: 'ON_DEVICE',
       sttConnectionStatus: 'DISCONNECTED',
     });
@@ -504,14 +503,9 @@ export function useChatController(deps: UseChatControllerDeps): {
     });
     playback().primeAudioPlayback();
 
-    void recorder().start('app', {
+    void recorder().start({
       onReady: () => patch({ isRecordingPreparing: false }),
       onFloatSamples: (samples) => sessionRef.current?.sendFloatSamples?.(samples),
-      onSpeech: (text) => {
-        if (stateRef.current.isRecording && !stateRef.current.isModelSpeaking && text) {
-          patch({ messageText: text });
-        }
-      },
       onSilence: () => {
         stopRecordingSession();
         patch({ isRecording: false, isRecordingPreparing: false });

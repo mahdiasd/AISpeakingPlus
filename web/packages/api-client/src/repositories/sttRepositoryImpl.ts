@@ -1,12 +1,10 @@
-import type { DataResult } from '@aispeaking/domain/models/dataResult';
-import type { SttEngine, SttTranscribeResult } from '@aispeaking/domain/models/stt';
+import type { SttEngine } from '@aispeaking/domain/models/stt';
 import { parseSttEngine, serializeSttEngine, STT_ENGINE_STORAGE_VALUE } from '@aispeaking/domain/models/stt';
 import type {
   SttConnectOptions,
   SttRepository,
   SttSession,
 } from '@aispeaking/domain/repositories/sttRepository';
-import type { SttApi } from '../api/sttApi.js';
 import type { StorageAdapter } from '../storage/storageAdapter.js';
 import { OnDeviceSttClient } from '../stt/onDeviceSttClient.js';
 
@@ -18,7 +16,6 @@ export class SttRepositoryImpl implements SttRepository {
   private readonly onDeviceClient: OnDeviceSttClient;
 
   constructor(
-    private readonly sttApi: SttApi,
     private readonly storage: StorageAdapter,
     onDeviceClient?: OnDeviceSttClient,
   ) {
@@ -42,9 +39,5 @@ export class SttRepositoryImpl implements SttRepository {
 
   isOnDeviceCached(): Promise<boolean> {
     return this.onDeviceClient.isCached();
-  }
-
-  transcribe(audio: Uint8Array): Promise<DataResult<SttTranscribeResult>> {
-    return this.sttApi.transcribe(audio);
   }
 }

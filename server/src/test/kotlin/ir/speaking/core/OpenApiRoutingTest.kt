@@ -82,7 +82,6 @@ class OpenApiRoutingTest {
             "/api/v2/tts/voices",
             "/api/v2/tts/speak",
             "/api/v2/tts/audio/{filename}",
-            "/api/v2/stt/live",
             "/api/v1/config",
             "/api/v2/config",
             "/api/admin/config/app-version",

@@ -7,7 +7,7 @@
 /** Selectable speech engine (web uses on-device Cactus Whistle exclusively). */
 export type SttEngine = 'ON_DEVICE';
 
-/** Real-time WebSocket / worker connection lifecycle for STT engines. */
+/** Real-time worker connection lifecycle for on-device Whistle STT. */
 export type SttConnectionStatus = 'CONNECTED' | 'CONNECTING' | 'DISCONNECTED' | 'ERROR';
 
 /** Download & initialization progress for the on-device Whistle model. */
@@ -25,12 +25,6 @@ export type SttStreamEvent =
   | { readonly type: 'final'; readonly text: string }
   | { readonly type: 'error'; readonly message: string }
   | { readonly type: 'disconnected' };
-
-/** Result of the batch `POST /api/v2/stt/transcribe` fallback. */
-export interface SttTranscribeResult {
-  readonly text: string;
-  readonly durationMs: number;
-}
 
 /** Local persistence key for the selected STT engine. */
 export const STT_ENGINE_STORAGE_VALUE = 'stt_engine';

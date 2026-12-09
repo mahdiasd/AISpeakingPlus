@@ -1,6 +1,5 @@
 import { describe, expect, it, vi } from 'vitest';
 import type { SttStreamEvent } from '@aispeaking/domain/models/stt';
-import type { SttApi } from '../api/sttApi.js';
 import { MemoryStorageAdapter } from '../storage/storageAdapter.js';
 import { OnDeviceSttClient, pcm16ToFloat32 } from '../stt/onDeviceSttClient.js';
 import { SttRepositoryImpl } from '../repositories/sttRepositoryImpl.js';
@@ -120,12 +119,8 @@ describe('SttRepositoryImpl', () => {
       close: vi.fn(),
     }));
     const onDeviceClient = { connect: fakeConnect } as unknown as OnDeviceSttClient;
-    const sttApi = {
-      buildLiveSocketUrl: () => 'wss://staging.aispeaking.ir/api/v2/stt/live',
-      transcribe: vi.fn(),
-    } as unknown as SttApi;
 
-    const repo = new SttRepositoryImpl(sttApi, storage, onDeviceClient);
+    const repo = new SttRepositoryImpl(storage, onDeviceClient);
     expect(repo.getSelectedEngine()).toBe('ON_DEVICE');
 
     repo.connect({ keywords: 'airport' });

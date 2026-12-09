@@ -45,7 +45,7 @@ export {
   createWaitingForAi,
   lastUserMessage,
 } from './models/chat.js';
-export type { SttConnectionStatus, SttEngine, SttStreamEvent, SttTranscribeResult } from './models/stt.js';
+export type { SttConnectionStatus, SttEngine, SttStreamEvent } from './models/stt.js';
 export { parseSttEngine, serializeSttEngine, STT_ENGINE_STORAGE_VALUE } from './models/stt.js';
 export type {
   SynthesizeAudioResult,
@@ -232,3 +232,7 @@ export {
   GetPlacementQuestionsUseCase,
   SubmitPlacementTestUseCase,
 } from './usecases/placementUseCases.js';
+
+export type { RegisterPushTokenRequest, RegisterPushTokenResult } from './models/notification.js';
+export type { NotificationRepository } from './repositories/notificationRepository.js';
+export { RegisterPushTokenUseCase } from './usecases/registerPushTokenUseCase.js';

@@ -71,7 +71,6 @@ export interface ChatUiState {
   readonly sttEngine: SttEngine;
   readonly sttConnectionStatus: SttConnectionStatus;
   readonly onDeviceDownloadState: OnDeviceSttDownloadState;
-  readonly hasBrowserSupport: boolean;
   readonly showSettingsSheet: boolean;
   readonly showModelDownloadDialog: boolean;
   readonly showObjectiveSheet: boolean;
@@ -146,7 +145,6 @@ export function createInitialChatState(overrides: Partial<ChatUiState> = {}): Ch
     sttEngine: 'ON_DEVICE',
     sttConnectionStatus: 'DISCONNECTED',
     onDeviceDownloadState: { status: 'idle', loadedBytes: 0, totalBytes: 0, errorMessage: null },
-    hasBrowserSupport: false,
     showSettingsSheet: false,
     showModelDownloadDialog: false,
     showObjectiveSheet: false,

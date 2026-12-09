@@ -1,5 +1,4 @@
-import type { DataResult } from '../models/dataResult.js';
-import type { SttEngine, SttStreamEvent, SttTranscribeResult } from '../models/stt.js';
+import type { SttEngine, SttStreamEvent } from '../models/stt.js';
 
 /** Optional connection parameters when opening a live STT session. */
 export interface SttConnectOptions {
@@ -11,9 +10,8 @@ export interface SttConnectOptions {
 /**
  * A live, bidirectional speech-to-text session.
  *
- * Implementations forward captured mono-16kHz audio frames to the active engine
- * (on-device Web Worker or server WebSocket) and expose a merged async stream of
- * recognition events.
+ * Implementations forward captured mono-16kHz audio frames to the on-device
+ * Cactus Whistle Web Worker and expose a merged async stream of recognition events.
  */
 export interface SttSession {
   readonly events: AsyncIterable<SttStreamEvent>;
@@ -28,9 +26,8 @@ export interface SttSession {
 }
 
 /**
- * Speech-to-text repository: engine preference persistence, live streaming sessions,
- * and the batch HTTP transcribe fallback. Mirrors `WS /api/v2/stt/live` and
- * `POST /api/v2/stt/transcribe`.
+ * Speech-to-text repository: engine preference persistence and live on-device
+ * Whistle streaming sessions.
  */
 export interface SttRepository {
   /** Reads the persisted engine selection. */
@@ -39,12 +36,9 @@ export interface SttRepository {
   /** Persists the engine selection locally. */
   saveSelectedEngine(engine: SttEngine): void;
 
-  /** Opens a new live streaming session (on-device worker or server WebSocket). */
+  /** Opens a new live on-device Whistle streaming session. */
   connect(options?: SttConnectOptions): SttSession;
 
   /** Returns true if the on-device speech model assets are already cached locally. */
   isOnDeviceCached?(): Promise<boolean>;
-
-  /** Transcribes a complete mono-16kHz PCM16 recording (WAV container accepted). */
-  transcribe(audio: Uint8Array): Promise<DataResult<SttTranscribeResult>>;
 }

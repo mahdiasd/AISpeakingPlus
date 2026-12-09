@@ -39,7 +39,6 @@ function makeStage(overrides: Partial<Stage> = {}): Stage {
 
 function fakeRecorder(): WebSpeechRecorder {
   return {
-    hasNativeSpeechRecognition: () => false,
     checkMicrophonePermission: async () => true,
     requestMicrophonePermission: async () => true,
     start: vi.fn(async () => {}),
@@ -77,7 +76,6 @@ function fakeSttRepository(): SttRepository {
       stop: vi.fn(),
       close: vi.fn(),
     }),
-    transcribe: vi.fn(),
   };
 }
 

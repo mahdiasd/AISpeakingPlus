@@ -1,6 +1,6 @@
 import type { SttStreamEvent } from '@aispeaking/domain/models/stt';
 import type { SttSession } from '@aispeaking/domain/repositories/sttRepository';
-import { AsyncEventQueue } from '../ws/sttWebSocketClient.js';
+import { AsyncEventQueue } from './asyncEventQueue.js';
 
 export interface OnDeviceSttClientOptions {
   /** Base path where `/cactus/v4.2.2/` and `/whistle/v1/` are hosted (default `/models/stt`). */
@@ -36,9 +36,6 @@ export function pcm16ToFloat32(pcmBytes: Uint8Array): Float32Array {
 
 /**
  * On-device STT session backed by a persistent-cached Cactus Whistle Web Worker.
- *
- * Implements {@link SttSession} identically to {@link SttWebSocketClient} so
- * callers can switch engines transparently.
  */
 export class OnDeviceSttClient {
   private sharedWorker: Worker | null = null;

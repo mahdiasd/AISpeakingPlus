@@ -22,10 +22,6 @@ export type { WebSpeechRecorderCallbacks, WebSpeechRecorderOptions } from './aud
 export {
   computeRms,
   downsampleBuffer,
-  encodeWav,
-  extractRecognitionText,
-  floatToPcm16,
-  hasBrowserSpeechSupport,
   isIOSDevice,
   SILENCE_TIMEOUT_MS,
   SilenceTimer,

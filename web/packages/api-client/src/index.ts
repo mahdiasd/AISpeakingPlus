@@ -69,7 +69,6 @@ export type {
   StageChatStreamDonePayloadDto,
   StageChatStreamServerEventDto,
 } from './dto/chatDto.js';
-export type { SttTranscribeResponseDto } from './dto/sttDto.js';
 export type {
   SynthesizeRequestDto,
   SynthesizeResponseDto,
@@ -123,10 +122,7 @@ export { HttpClient } from './http/httpClient.js';
 export { SseParser } from './http/sseParser.js';
 export type { RawFetchOptions } from './api/chatApi.js';
 export { ChatApi } from './api/chatApi.js';
-export { SttApi, type SttApiOptions } from './api/sttApi.js';
 export { TtsApi } from './api/ttsApi.js';
-export type { SttWebSocketClientOptions } from './ws/sttWebSocketClient.js';
-export { STT_PRECONNECT_BUFFER_LIMIT, SttWebSocketClient } from './ws/sttWebSocketClient.js';
 export type { OnDeviceSttClientOptions } from './stt/onDeviceSttClient.js';
 export { OnDeviceSttClient, pcm16ToFloat32 } from './stt/onDeviceSttClient.js';
 

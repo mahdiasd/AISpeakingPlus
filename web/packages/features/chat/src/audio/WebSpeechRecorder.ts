@@ -1,14 +1,12 @@
 /**
- * 2026 browser speech recorder.
+ * On-device Whistle browser speech recorder.
  *
- * Ports the `Web Audio` capture pipeline from `index.html` / `WebAudioBridge`:
  * - `getUserMedia` capture with echo cancellation / noise suppression / AGC.
- * - Native-rate {@link AudioContext} capture downsampled in software to mono 16 kHz PCM16.
+ * - Native-rate {@link AudioContext} capture downsampled in software to mono 16 kHz Float32 samples.
  * - RMS voice-activity detection (`> 0.003`) driving a 5-second silence auto-pause.
- * - `SpeechRecognition` mode (`en-US`) with a `!isIOS` guard and WAV `transcribe` fallback.
  */
 
-/** Target capture sample rate for the STT WebSocket. */
+/** Target capture sample rate for Whistle STT. */
 export const TARGET_SAMPLE_RATE = 16000;
 
 /** RMS threshold above which a frame counts as voice activity. */
@@ -58,47 +56,7 @@ export function downsampleBuffer(
   return result;
 }
 
-/** Converts normalized [-1, 1] float samples into little-endian signed PCM16 bytes. */
-export function floatToPcm16(samples: Float32Array): Uint8Array {
-  const output = new Uint8Array(samples.length * 2);
-  for (let i = 0; i < samples.length; i += 1) {
-    const clamped = Math.max(-1, Math.min(1, samples[i] ?? 0));
-    const value = clamped < 0 ? clamped * 0x8000 : clamped * 0x7fff;
-    const intValue = Math.floor(value);
-    output[i * 2] = intValue & 0xff;
-    output[i * 2 + 1] = (intValue >> 8) & 0xff;
-  }
-  return output;
-}
-
-/** Wraps raw mono PCM16 bytes in a WAV (RIFF) container. */
-export function encodeWav(pcmBytes: Uint8Array, sampleRate: number): Uint8Array {
-  const buffer = new ArrayBuffer(44 + pcmBytes.length);
-  const view = new DataView(buffer);
-  writeAscii(view, 0, 'RIFF');
-  view.setUint32(4, 36 + pcmBytes.length, true);
-  writeAscii(view, 8, 'WAVE');
-  writeAscii(view, 12, 'fmt ');
-  view.setUint32(16, 16, true);
-  view.setUint16(20, 1, true);
-  view.setUint16(22, 1, true);
-  view.setUint32(24, sampleRate, true);
-  view.setUint32(28, sampleRate * 2, true);
-  view.setUint16(32, 2, true);
-  view.setUint16(34, 16, true);
-  writeAscii(view, 36, 'data');
-  view.setUint32(40, pcmBytes.length, true);
-  new Uint8Array(buffer, 44).set(pcmBytes);
-  return new Uint8Array(buffer);
-}
-
-function writeAscii(view: DataView, offset: number, text: string): void {
-  for (let i = 0; i < text.length; i += 1) {
-    view.setUint8(offset + i, text.charCodeAt(i));
-  }
-}
-
-/** Detects iOS / iPadOS WebKit (where `SpeechRecognition` and `permissions.query` misbehave). */
+/** Detects iOS / iPadOS WebKit (where `permissions.query` misbehaves). */
 export function isIOSDevice(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent ?? '';
@@ -106,17 +64,6 @@ export function isIOSDevice(): boolean {
     /iPhone|iPad|iPod/i.test(ua) ||
     (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1)
   );
-}
-
-/** Whether the browser exposes the Web Speech API (never on iOS WebKit). */
-export function hasBrowserSpeechSupport(): boolean {
-  if (typeof window === 'undefined') return false;
-  if (isIOSDevice()) return false;
-  const w = window as unknown as {
-    SpeechRecognition?: unknown;
-    webkitSpeechRecognition?: unknown;
-  };
-  return Boolean(w.SpeechRecognition ?? w.webkitSpeechRecognition);
 }
 
 /**
@@ -159,9 +106,7 @@ export class SilenceTimer {
 }
 
 export interface WebSpeechRecorderCallbacks {
-  readonly onAudioChunk?: (pcm16: Uint8Array) => void;
   readonly onFloatSamples?: (samples: Float32Array) => void;
-  readonly onSpeech?: (text: string) => void;
   readonly onSilence?: () => void;
   readonly onReady?: () => void;
   readonly onError?: (message: string) => void;
@@ -170,14 +115,12 @@ export interface WebSpeechRecorderCallbacks {
 export interface WebSpeechRecorderOptions {
   readonly getUserMedia?: (constraints: MediaStreamConstraints) => Promise<MediaStream>;
   readonly audioContextFactory?: () => AudioContext;
-  readonly recognitionFactory?: () => unknown;
   readonly silenceTimeoutMs?: number;
 }
 
 /**
- * Captures microphone audio, downsamples it to 16 kHz PCM16, and streams frames while
- * monitoring voice activity. Supports both the app (`PCM16` streaming) and browser
- * (`SpeechRecognition`) engines.
+ * Captures microphone audio, downsamples it to 16 kHz Float32 samples, and
+ * streams frames to on-device Whistle STT while monitoring voice activity.
  */
 export class WebSpeechRecorder {
   private readonly options: WebSpeechRecorderOptions;
@@ -186,18 +129,12 @@ export class WebSpeechRecorder {
   private source: MediaStreamAudioSourceNode | null = null;
   private processor: ScriptProcessorNode | null = null;
   private zeroGain: GainNode | null = null;
-  private recognition: { stop: () => void; start: () => void; abort?: () => void } | null = null;
   private silence: SilenceTimer | null = null;
   private callbacks: WebSpeechRecorderCallbacks = {};
   private recording = false;
 
   constructor(options: WebSpeechRecorderOptions = {}) {
     this.options = options;
-  }
-
-  /** Whether the browser can run native (Web Speech API) recognition. */
-  hasNativeSpeechRecognition(): boolean {
-    return hasBrowserSpeechSupport();
   }
 
   /** Reads microphone permission state without prompting (iOS-safe). */
@@ -230,8 +167,8 @@ export class WebSpeechRecorder {
     }
   }
 
-  /** Starts capture for the given engine (`"app"` | `"browser"`). */
-  async start(engine: string, callbacks: WebSpeechRecorderCallbacks): Promise<void> {
+  /** Starts 16 kHz microphone capture for on-device Whistle STT. */
+  async start(callbacks: WebSpeechRecorderCallbacks): Promise<void> {
     this.callbacks = callbacks;
     this.recording = true;
     this.silence = new SilenceTimer(
@@ -239,11 +176,6 @@ export class WebSpeechRecorder {
       () => callbacks.onSilence?.(),
     );
     this.silence.start();
-
-    if (engine === 'browser' && this.hasNativeSpeechRecognition()) {
-      this.startRecognition();
-      return;
-    }
     await this.startPcmCapture();
   }
 
@@ -288,15 +220,6 @@ export class WebSpeechRecorder {
     if (this.stream) {
       for (const track of this.stream.getTracks()) track.stop();
       this.stream = null;
-    }
-    if (this.recognition) {
-      const recognition = this.recognition;
-      this.recognition = null;
-      try {
-        recognition.stop();
-      } catch {
-        // ignore
-      }
     }
   }
 
@@ -349,9 +272,6 @@ export class WebSpeechRecorder {
           this.silence?.reset();
         }
         this.callbacks.onFloatSamples?.(downsampled);
-        if (this.callbacks.onAudioChunk) {
-          this.callbacks.onAudioChunk(floatToPcm16(downsampled));
-        }
       };
 
       source.connect(processor);
@@ -364,71 +284,10 @@ export class WebSpeechRecorder {
     }
   }
 
-  private startRecognition(): void {
-    try {
-      const factory =
-        this.options.recognitionFactory ??
-        (() => {
-          const w = window as unknown as {
-            SpeechRecognition?: new () => unknown;
-            webkitSpeechRecognition?: new () => unknown;
-          };
-          const Ctor = w.SpeechRecognition ?? w.webkitSpeechRecognition;
-          if (!Ctor) throw new Error('SpeechRecognition unavailable');
-          return new Ctor();
-        });
-      const recognition = factory() as {
-        lang: string;
-        continuous: boolean;
-        interimResults: boolean;
-        maxAlternatives: number;
-        onresult: ((event: unknown) => void) | null;
-        onerror: ((event: { error?: string; message?: string }) => void) | null;
-        onend: (() => void) | null;
-        onstart: (() => void) | null;
-        start: () => void;
-        stop: () => void;
-      };
-      this.recognition = recognition;
-      recognition.lang = 'en-US';
-      recognition.continuous = true;
-      recognition.interimResults = true;
-      recognition.maxAlternatives = 1;
-      recognition.onresult = (event: unknown) => {
-        const text = extractRecognitionText(event);
-        if (text.length > 0) {
-          this.silence?.reset();
-          this.callbacks.onSpeech?.(text);
-        }
-      };
-      recognition.onerror = (event: { error?: string; message?: string }) => {
-        this.callbacks.onError?.(event.error ?? event.message ?? 'speech-recognition-error');
-      };
-      recognition.onstart = () => this.callbacks.onReady?.();
-      recognition.start();
-    } catch (error) {
-      this.callbacks.onError?.(error instanceof Error ? error.message : 'start_failed');
-    }
-  }
-
   private getUserMedia(constraints: MediaStreamConstraints): Promise<MediaStream> {
     if (this.options.getUserMedia) return this.options.getUserMedia(constraints);
     return navigator.mediaDevices.getUserMedia(constraints);
   }
-}
-
-/** Extracts the interim + final transcript text from a `SpeechRecognitionEvent`. */
-export function extractRecognitionText(event: unknown): string {
-  const results = (event as { results?: ArrayLike<{ isFinal: boolean; 0?: { transcript?: string } }> })
-    .results;
-  if (!results) return '';
-  let text = '';
-  for (let i = 0; i < results.length; i += 1) {
-    const result = results[i];
-    const chunk = (result?.[0]?.transcript ?? '').trim();
-    if (chunk.length > 0) text = text.length > 0 ? `${text} ${chunk}` : chunk;
-  }
-  return text;
 }
 
 function readStoredMicPermission(): boolean | null {

@@ -268,8 +268,6 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         currentEngine={uiState.sttEngine}
         connectionStatus={uiState.sttConnectionStatus}
         onDeviceDownloadState={uiState.onDeviceDownloadState}
-        hasBrowserSupport={uiState.hasBrowserSupport}
-        onSelectEngine={actions.setSttEngine}
         onReconnect={actions.reconnectSttSocket}
         onDismiss={() => actions.setSettingsSheetVisible(false)}
       />
