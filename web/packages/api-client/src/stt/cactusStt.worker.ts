@@ -8,7 +8,6 @@
 
 interface CactusModule {
   readonly HEAPU8: Uint8Array;
-  readonly HEAPF32: Float32Array;
   _malloc(size: number): number;
   _free(ptr: number): void;
   UTF8ToString(ptr: number): string;
@@ -48,10 +47,14 @@ const WHISTLE_VERSION_PATH = 'whistle/v1';
 const CHUNK_SAMPLES = 16000; // 1 second @ 16 kHz mono
 const OUT_BUFFER_BYTES = 256 * 1024;
 
+const textEncoder = new TextEncoder();
+const textDecoder = new TextDecoder();
+
 let cactus: CactusModule | null = null;
 let outPtr = 0;
 let weightsPtr = 0;
-let pcmAccum = new Float32Array(0);
+const pcmAccum = new Float32Array(CHUNK_SAMPLES);
+let pcmAccumLen = 0;
 let initPromise: Promise<void> | null = null;
 
 function post(message: Record<string, unknown>): void {
@@ -117,7 +120,7 @@ async function fetchWithCache(
 
 function allocCString(mod: CactusModule, value: string | null | undefined): number {
   if (!value) return 0;
-  const encoded = new TextEncoder().encode(`${value}\0`);
+  const encoded = textEncoder.encode(`${value}\0`);
   const ptr = mod._malloc(encoded.length);
   mod.HEAPU8.set(encoded, ptr);
   return ptr;
@@ -150,7 +153,7 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
     const jsBuffer = await fetchWithCache(
       `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.js`,
     );
-    const jsCode = new TextDecoder().decode(jsBuffer);
+    const jsCode = textDecoder.decode(jsBuffer);
     const createCactusFactory = (new Function(
       `${jsCode}\nreturn createCactus;`,
     ) as () => typeof createCactus)();
@@ -170,18 +173,25 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
 
     const weightsBytes = new Uint8Array(weightsBuffer);
     weightsPtr = mod._malloc(weightsBytes.byteLength);
+    if (weightsPtr === 0) {
+      throw new Error(`wasm _malloc(${weightsBytes.byteLength}) returned 0`);
+    }
     mod.HEAPU8.set(weightsBytes, weightsPtr);
 
     const loadCode = mod._cactus_load(weightsPtr, BigInt(weightsBytes.byteLength));
     if (loadCode < 0) {
+      const detail = lastCactusError(mod, 'unknown');
       mod._free(weightsPtr);
       weightsPtr = 0;
       const cache = await caches.open(CACHE_NAME);
       await cache.delete(whistleUrl);
-      throw new Error(lastCactusError(mod, 'cactus_load failed'));
+      throw new Error(`cactus_load failed (code=${loadCode}): ${detail}`);
     }
 
     outPtr = mod._malloc(OUT_BUFFER_BYTES);
+    if (outPtr === 0) {
+      throw new Error(`wasm _malloc(${OUT_BUFFER_BYTES}) returned 0`);
+    }
     cactus = mod;
   })();
 
@@ -201,7 +211,10 @@ function runStreamChunk(
   keywords: string | null,
 ): { committed: string; pending: string } {
   const pcmPtr = mod._malloc(slice.byteLength);
-  mod.HEAPF32.set(slice, pcmPtr >> 2);
+  mod.HEAPU8.set(
+    new Uint8Array(slice.buffer, slice.byteOffset, slice.byteLength),
+    pcmPtr,
+  );
   const langPtr = allocCString(mod, language);
   const kwPtr = allocCString(mod, keywords);
 
@@ -215,7 +228,7 @@ function runStreamChunk(
       OUT_BUFFER_BYTES,
     );
     if (code < 0) {
-      throw new Error(lastCactusError(mod, 'cactus_stream_transcribe_process failed'));
+      throw new Error(`cactus_stream_transcribe_process failed (code=${code}): ${lastCactusError(mod, 'unknown')}`);
     }
     const parsed = readJsonOutput(mod, outPtr);
     return {
@@ -236,20 +249,23 @@ function handleAudio(
 ): void {
   if (!cactus || samples.length === 0) return;
 
-  const merged = new Float32Array(pcmAccum.length + samples.length);
-  merged.set(pcmAccum, 0);
-  merged.set(samples, pcmAccum.length);
-  pcmAccum = merged;
+  let offset = 0;
+  while (offset < samples.length) {
+    const space = CHUNK_SAMPLES - pcmAccumLen;
+    const toCopy = Math.min(space, samples.length - offset);
+    pcmAccum.set(samples.subarray(offset, offset + toCopy), pcmAccumLen);
+    pcmAccumLen += toCopy;
+    offset += toCopy;
 
-  while (pcmAccum.length >= CHUNK_SAMPLES) {
-    const slice = pcmAccum.subarray(0, CHUNK_SAMPLES);
-    pcmAccum = pcmAccum.subarray(CHUNK_SAMPLES);
-    const result = runStreamChunk(cactus, slice, language, keywords);
-    post({
-      type: 'chunk',
-      committed: result.committed,
-      pending: result.pending,
-    });
+    if (pcmAccumLen === CHUNK_SAMPLES) {
+      pcmAccumLen = 0;
+      const result = runStreamChunk(cactus, pcmAccum, language, keywords);
+      post({
+        type: 'chunk',
+        committed: result.committed,
+        pending: result.pending,
+      });
+    }
   }
 }
 
@@ -260,16 +276,16 @@ function handleStop(language: string, keywords: string | null): void {
   }
 
   let preFlushedText = '';
-  if (pcmAccum.length > 0) {
-    const tail = pcmAccum;
-    pcmAccum = new Float32Array(0);
+  if (pcmAccumLen > 0) {
+    const tail = pcmAccum.subarray(0, pcmAccumLen);
+    pcmAccumLen = 0;
     const tailRes = runStreamChunk(cactus, tail, language, keywords);
     preFlushedText = tailRes.committed;
   }
 
   const stopCode = cactus._cactus_stream_transcribe_stop(outPtr, OUT_BUFFER_BYTES);
   if (stopCode < 0) {
-    throw new Error(lastCactusError(cactus, 'cactus_stream_transcribe_stop failed'));
+    throw new Error(`cactus_stream_transcribe_stop failed (code=${stopCode}): ${lastCactusError(cactus, 'unknown')}`);
   }
   const parsed = readJsonOutput(cactus, outPtr);
   const tailText = typeof parsed.text === 'string' ? parsed.text : '';
@@ -297,13 +313,16 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         handleStop(msg.language ?? 'en', msg.keywords ?? null);
         break;
       case 'reset':
-        pcmAccum = new Float32Array(0);
+        pcmAccumLen = 0;
         break;
     }
   } catch (error) {
+    const detail = error instanceof Error
+      ? `${error.name}: ${error.message}`
+      : String(error);
     post({
       type: 'error',
-      message: error instanceof Error ? error.message : String(error),
+      message: `[worker:${msg.type}] ${detail}`,
     });
   }
 };

@@ -14,6 +14,7 @@ export interface ChatBottomBarProps {
   readonly isRequestingHint: boolean;
   readonly sttEngine: SttEngine;
   readonly sttConnectionStatus: SttConnectionStatus;
+  readonly sttError?: string | null;
   readonly isSttModelReady?: boolean;
   readonly onReconnectStt: () => void;
   readonly onTextChange: (text: string) => void;
@@ -41,6 +42,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
     isRequestingHint,
     sttEngine,
     sttConnectionStatus,
+    sttError,
     isSttModelReady = true,
     onReconnectStt,
     onTextChange,
@@ -57,8 +59,8 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
   const showConnectionWarning =
     inputMode === 'VOICE' &&
     !isModelSpeaking &&
-    isSttModelReady &&
-    (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR');
+    (Boolean(sttError) ||
+      (isSttModelReady && (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR')));
   const showTranscript = text.trim().length > 0 && inputMode === 'VOICE' && !isModelSpeaking;
   const isClustered = inputMode === 'VOICE' && (!isRecording || isRecordingPreparing);
 
@@ -89,8 +91,13 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
             }}
           >
             <span style={{ width: '8px', height: '8px', borderRadius: '9999px', background: '#FF453A' }} />
-            <GameText size={12} bold color="#FF453A" style={{ flex: 1 }}>
-              ارتباط با سرور صوتی قطع است.
+            <GameText
+              size={12}
+              bold
+              color="#FF453A"
+              style={{ flex: 1, wordBreak: 'break-word', userSelect: 'text' }}
+            >
+              {sttError || 'موتور تشخیص گفتار در دسترس نیست.'}
             </GameText>
             <button
               type="button"

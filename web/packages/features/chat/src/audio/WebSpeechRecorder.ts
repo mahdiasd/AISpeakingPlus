@@ -310,20 +310,31 @@ function storeMicPermission(granted: boolean): void {
   }
 }
 
+function formatRawError(error: unknown): string {
+  const err = error as { name?: string; message?: string } | null | undefined;
+  const name = err?.name ?? '';
+  const message = err?.message ?? '';
+  if (name && message) return `${name}: ${message}`;
+  if (name || message) return name || message;
+  return String(error ?? '');
+}
+
 function describeGetUserMediaError(error: unknown): string {
   const name = (error as { name?: string })?.name ?? '';
+  const raw = formatRawError(error);
+  const suffix = raw ? ` (${raw})` : '';
   if (/NotAllowed|Permission/i.test(name)) {
-    return 'دسترسی میکروفون رد شد. لطفاً از تنظیمات مرورگر اجازه دسترسی به میکروفون را بدهید.';
+    return `دسترسی میکروفون رد شد. لطفاً از تنظیمات مرورگر اجازه دسترسی به میکروفون را بدهید.${suffix}`;
   }
   if (/NotFound|DevicesNotFound/i.test(name)) {
-    return 'میکروفونی روی دستگاه پیدا نشد. لطفاً میکروفون را بررسی کنید.';
+    return `میکروفونی روی دستگاه پیدا نشد. لطفاً میکروفون را بررسی کنید.${suffix}`;
   }
-  return 'امکان دسترسی به میکروفون وجود ندارد. لطفاً دسترسی مرورگر را بررسی کنید.';
+  return `امکان دسترسی به میکروفون وجود ندارد. لطفاً دسترسی مرورگر را بررسی کنید.${suffix}`;
 }
 
 function describeAudioGraphError(error: unknown): string {
-  const name = (error as { name?: string })?.name ?? '';
-  return name.length > 0
-    ? `خطا در راه‌اندازی ضبط صدا (${name}).`
+  const raw = formatRawError(error);
+  return raw.length > 0
+    ? `خطا در راه‌اندازی ضبط صدا (${raw}).`
     : 'خطا در راه‌اندازی ضبط صدا. لطفاً دوباره تلاش کنید.';
 }

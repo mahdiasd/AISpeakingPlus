@@ -182,9 +182,30 @@ export function OnDeviceModelDownloadDialog({
         </div>
 
         {isError ? (
-          <GameText size={12} color="#FF453A" align="center">
-            دانلود انجام نشد. دوباره روی آیکون دانلود بزن.
-          </GameText>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'center' }}>
+            <GameText size={12} color="#FF453A" align="center">
+              دانلود انجام نشد. دوباره روی آیکون دانلود بزن.
+            </GameText>
+            {downloadState.errorMessage ? (
+              <GameText
+                size={11}
+                color="#FF453A"
+                align="center"
+                dir="ltr"
+                style={{
+                  wordBreak: 'break-word',
+                  userSelect: 'text',
+                  padding: '6px 10px',
+                  borderRadius: '8px',
+                  background: 'color-mix(in srgb, #FF453A 10%, transparent)',
+                  border: '1px solid color-mix(in srgb, #FF453A 30%, transparent)',
+                  width: '100%',
+                }}
+              >
+                {downloadState.errorMessage}
+              </GameText>
+            ) : null}
+          </div>
         ) : null}
       </div>
     </GameModal>

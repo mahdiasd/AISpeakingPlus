@@ -70,7 +70,11 @@ export class OnDeviceSttClient {
     try {
       worker = this.getOrCreateWorker(options.workerFactory);
     } catch (error) {
-      const message = error instanceof Error ? error.message : 'راه‌اندازی موتور آفلاین ممکن نشد.';
+      const message = error instanceof Error
+        ? error.name && error.name !== 'Error'
+          ? `${error.name}: ${error.message}`
+          : error.message
+        : `راه‌اندازی موتور آفلاین ممکن نشد: ${String(error)}`;
       queue.push({ type: 'error', message });
       queue.close();
       return {
@@ -146,9 +150,16 @@ export class OnDeviceSttClient {
 
     const handleError = (event: ErrorEvent) => {
       if (closed) return;
+      const detail = [
+        event.message,
+        event.error instanceof Error ? `${event.error.name}: ${event.error.message}` : '',
+        event.filename ? `@ ${event.filename}:${event.lineno}:${event.colno}` : '',
+      ]
+        .filter(Boolean)
+        .join(' ');
       queue.push({
         type: 'error',
-        message: event.message || 'خطا در پردازشگر صوتی آفلاین.',
+        message: detail || 'خطا در پردازشگر صوتی آفلاین (Worker ErrorEvent).',
       });
     };
 

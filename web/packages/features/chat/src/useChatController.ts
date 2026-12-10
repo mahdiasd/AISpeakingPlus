@@ -110,6 +110,7 @@ export function useChatController(deps: UseChatControllerDeps): {
   const streamAbortRef = useRef<AbortController | null>(null);
   const autoEvalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recordingPrepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const patch = useCallback((partial: Partial<ChatUiState>) => {
     if (!mountedRef.current) return;
@@ -144,6 +145,13 @@ export function useChatController(deps: UseChatControllerDeps): {
     }
   }, []);
 
+  const clearRecordingPrepTimer = useCallback(() => {
+    if (recordingPrepTimerRef.current !== null) {
+      clearTimeout(recordingPrepTimerRef.current);
+      recordingPrepTimerRef.current = null;
+    }
+  }, []);
+
   const showToast = useCallback(
     (message: string) => {
       patch({ toastMessage: message });
@@ -156,9 +164,10 @@ export function useChatController(deps: UseChatControllerDeps): {
   /* ----------------------------- STT socket ----------------------------- */
 
   const stopRecordingSession = useCallback(() => {
+    clearRecordingPrepTimer();
     recorder().stop();
     sessionRef.current?.stop();
-  }, [recorder]);
+  }, [clearRecordingPrepTimer, recorder]);
 
   const closeSttSession = useCallback(() => {
     recorder().stop();
@@ -192,10 +201,11 @@ export function useChatController(deps: UseChatControllerDeps): {
         },
       });
 
-      const session = depsRef.current.sttRepository.connect({
+      let session: import('@aispeaking/domain/repositories/sttRepository').SttSession | null = null;
+      session = depsRef.current.sttRepository.connect({
         engine: 'ON_DEVICE',
         onDownloadProgress: (loadedBytes, totalBytes) => {
-          if (!mountedRef.current) return;
+          if (!mountedRef.current || sessionRef.current !== session) return;
           patch({
             onDeviceDownloadState: {
               status: 'downloading',
@@ -211,7 +221,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       void (async () => {
         try {
           for await (const event of session.events) {
-            if (!mountedRef.current) break;
+            if (!mountedRef.current || sessionRef.current !== session) break;
             switch (event.type) {
               case 'ready':
                 hadConnected = true;
@@ -247,13 +257,15 @@ export function useChatController(deps: UseChatControllerDeps): {
                 break;
               case 'error':
                 if (!hadConnected) {
+                  const errMsg = event.message || 'خطای نامشخص در راه‌اندازی موتور تشخیص گفتار.';
                   patch({
                     sttConnectionStatus: 'ERROR',
+                    sttError: errMsg,
                     onDeviceDownloadState: {
                       status: 'error',
                       loadedBytes: 0,
                       totalBytes: 0,
-                      errorMessage: event.message,
+                      errorMessage: errMsg,
                     },
                   });
                   return;
@@ -263,7 +275,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                 }
                 patch({
                   sttConnectionStatus: 'ERROR' as SttConnectionStatus,
-                  sttError: event.message || 'در سرویس صوتی مشکلی پیش اومد. لطفاً دوباره تلاش کن.',
+                  sttError: event.message || 'موتور تشخیص گفتار آماده نیست. لطفاً دوباره تلاش کن.',
                   isRecording: false,
                   isRecordingPreparing: false,
                 });
@@ -274,15 +286,31 @@ export function useChatController(deps: UseChatControllerDeps): {
                 }
                 patch({
                   sttConnectionStatus: 'DISCONNECTED' as SttConnectionStatus,
-                  sttError: 'ارتباط با سرویس صوتی قطع شد.',
+                  sttError:
+                    stateRef.current.sttError ??
+                    'موتور تشخیص گفتار متوقف شد. لطفاً دوباره تلاش کن.',
                   isRecording: false,
                   isRecordingPreparing: false,
                 });
                 break;
             }
           }
-        } catch {
-          // worker errors surface via the error/disconnected events
+        } catch (err) {
+          const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+          if (!hadConnected || !stateRef.current.sttError) {
+            patch({
+              sttConnectionStatus: 'ERROR' as SttConnectionStatus,
+              sttError: detail,
+              onDeviceDownloadState: !hadConnected
+                ? {
+                    status: 'error',
+                    loadedBytes: 0,
+                    totalBytes: 0,
+                    errorMessage: detail,
+                  }
+                : stateRef.current.onDeviceDownloadState,
+            });
+          }
         }
       })();
     },
@@ -441,18 +469,15 @@ export function useChatController(deps: UseChatControllerDeps): {
       sttEngine: 'ON_DEVICE',
       sttConnectionStatus: 'DISCONNECTED',
     });
+    if (!stageLoadedRef.current) {
+      stageLoadedRef.current = true;
+      loadStage(depsRef.current.stageId);
+    }
     void (async () => {
       const cached = await (depsRef.current.sttRepository.isOnDeviceCached?.() ?? Promise.resolve(false));
       if (!mountedRef.current) return;
       if (cached) {
         connectSttSocket();
-        if (!stageLoadedRef.current) {
-          stageLoadedRef.current = true;
-          loadStage(depsRef.current.stageId);
-        }
-      } else {
-        // Freeze stage loading, character audio, and guide until user downloads the English model.
-        patch({ showModelDownloadDialog: true });
       }
     })();
 
@@ -461,6 +486,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       stageLoadedRef.current = false;
       streamAbortRef.current?.abort();
       clearAutoEvalTimer();
+      clearRecordingPrepTimer();
       if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
       closeSttSession();
       playbackRef.current?.dispose();
@@ -517,12 +543,14 @@ export function useChatController(deps: UseChatControllerDeps): {
     });
 
     // Safety: clear the preparing state after 1.8s even if the hardware is slow.
-    setTimeout(() => {
+    clearRecordingPrepTimer();
+    recordingPrepTimerRef.current = setTimeout(() => {
+      recordingPrepTimerRef.current = null;
       if (stateRef.current.isRecording && stateRef.current.isRecordingPreparing) {
         patch({ isRecordingPreparing: false });
       }
     }, 1800);
-  }, [patch, playback, recorder, stopRecordingSession]);
+  }, [clearRecordingPrepTimer, patch, playback, recorder, stopRecordingSession]);
 
   const toggleRecording = useCallback(
     (start: boolean) => {
