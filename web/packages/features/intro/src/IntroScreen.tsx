@@ -95,12 +95,13 @@ export function IntroScreen({ uiState, onIntent }: IntroScreenProps) {
 
           <div className="intro-body">
             <div className="intro-content">
-              <div className="intro-copy">
-                <h2 className="intro-heading">داستان بازی چطور شروع می‌شود؟</h2>
+              <h2 className="intro-heading">داستان بازی چطور شروع میشه؟</h2>
+
+              <div className="intro-description-wrap">
                 <p className="intro-description">
-                  تمام تمرین‌ها و مراحل این برنامه، مأموریت‌های یک سفر واقعی از تهران تا لندن
-                  هستند. این ویدیوی کوتاه را ببینید تا با هدف بازی و نقش خودتان در این مسیر آشنا
-                  شوید.
+                  همه تمرین‌ها و مرحله‌های اینجا، مأموریت‌های یه سفر واقعی از تهران تا لندن هستن!
+                  این ویدیوی کوتاه رو ببین تا با حال‌وهوای بازی و نقش خودت توی این مسیر آشنا
+                  بشی.
                 </p>
               </div>
 
@@ -109,10 +110,10 @@ export function IntroScreen({ uiState, onIntent }: IntroScreenProps) {
                   size="lg"
                   radius={18}
                   tint="#ffffff"
-                  tintOpacity={0.04}
-                  textColor="#f5f5f5"
+                  tintOpacity={0.08}
+                  textColor="#ffffff"
                   lineColor="#ffffff"
-                  baseColor="#525252"
+                  baseColor="linear-gradient(180deg, var(--game-blue) 0%, var(--game-blue-deep) 100%)"
                   intensity={1}
                   idleIntensity={0.35}
                   shineSize={10}

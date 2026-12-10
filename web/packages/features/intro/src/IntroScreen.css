@@ -90,22 +90,21 @@
   flex-direction: column;
   align-items: center;
   justify-content: space-between;
-  gap: 32px;
+  gap: 24px;
   text-align: center;
 }
 
-.intro-copy {
+.intro-description-wrap {
   flex: 1;
   display: flex;
-  flex-direction: column;
   align-items: center;
   justify-content: center;
-  gap: 14px;
   width: 100%;
 }
 
 .intro-heading {
   margin: 0;
+  padding-top: 8px;
   font-size: 22px;
   font-weight: 700;
   line-height: 32px;
