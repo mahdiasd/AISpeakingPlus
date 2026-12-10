@@ -7,6 +7,7 @@ import { App } from './App.js';
 
 const rootEl = document.getElementById('root');
 if (rootEl) {
+  rootEl.dataset.appBuild = 'bc762b6-2';
   createRoot(rootEl).render(
     <StrictMode>
       <App />
