@@ -356,7 +356,7 @@ Visual style: High-end stylized 3D animated film aesthetic, realistic stainless 
 
 ---
 
-### Stage 15 — `bg_15.webp` | Campus Coffee Shop (کافه پردیس و استراحت)
+### Stage 15 — `bg_15.webp` | Campus Coffee Shop (کافه مانموث و استراحت)
 - **ID:** `stage-15-campus-coffee-shop` | **Character:** Barista Jack (Man)
 ```text
 Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student customer point of view (POV) standing at the counter of a bustling university campus coffee shop between lectures. No text, no UI elements, no watermarks.
@@ -382,23 +382,23 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, rich roasted coffee 
 ### Stage 16 — `bg_16.webp` | Lecture Hall Icebreaker (اولین لکچر و همکلاسی جدید)
 - **ID:** `stage-16-lecture-hall-icebreaker` | **Character:** Classmate Emma (Woman)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student point of view (POV) seated in a grand tiered university lecture hall just before the morning lecture starts. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student point of view (POV) seated in a grand tiered university lecture hall just before the morning lecture starts. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV sitting in a padded wooden lecture seat, angled slightly toward the classmate seated directly to your left while the tiered lecture rows slope downward toward the front podium ahead.
-- All lecture hall seats face FORWARD (away/downward toward the distant blackboard/screen at the front, NOT toward the camera).
-- In the lower-left foreground, include the fold-down wooden desk surface with an open spiral notebook, pen, and smartphone.
-- Dozens of diverse university students fill the tiered rows ahead and to the side (seen from behind/side, softly out of focus), chatting quietly or opening laptops—a lively, realistic full lecture hall.
+- Eye-level first-person POV sitting in a chunky, rounded wooden lecture seat, angled slightly toward the classmate seated directly to your left while the tiered lecture rows slope downward toward the front podium ahead.
+- All lecture hall seats face FORWARD (away/downward toward the distant front board/screen, NOT toward the camera).
+- In the lower-left foreground, include the stylized fold-down wooden desk surface with a colorful spiral notebook, chunky pen, and stylized smartphone.
+- Dozens of stylized 3D animated background students fill the tiered rows ahead and to the side (seen from behind/side, softly out of focus), chatting quietly or opening animated laptops—a lively, charming full lecture hall.
 
 Main Character & Action:
-- Classmate Emma, a polite, motivated 20-year-old British student with neat chestnut hair tucked behind her ear and stylish tortoiseshell glasses, wearing a cozy sage-green knit sweater with a backpack resting on her lap/side, seated directly beside you on the left with her notebook open.
-- EYE CONTACT: Emma turns naturally toward you and looks DIRECTLY into the camera lens with a warm, friendly icebreaker smile.
+- Classmate Emma, a polite, cheerful young adult British animated character with expressive large hazel eyes, smooth stylized skin, neat chestnut hair in chunky sculpted strands tucked behind her ear, and cute oversized tortoiseshell glasses, wearing a cozy sage-green textured knit sweater with a rounded backpack resting beside her and her open notebook in front.
+- EYE CONTACT: Emma turns naturally toward you and looks DIRECTLY into the camera lens with a warm, animated icebreaker smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Classmate Emma cleanly in the left-center (~26–36% from the left edge) with the notebook desk at the bottom-left and tall arched lecture hall windows softly glowing on the far left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the sloping rows of seated students and wooden lecture theater into the right half with deeper depth-of-field blur and slightly darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Classmate Emma cleanly in the left-center (~26–36% from the left edge) with the notebook desk at the bottom-left and tall arched lecture hall windows softly glowing with stylized golden sunbeams on the far left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the sloping rows of stylized animated students and warm wooden lecture theater into the right half with deeper painterly depth-of-field blur and slightly darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, warm oak wood and soft wool textures, cinematic university theater lighting, natural depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), expressive oversized eyes, smooth sculpted character shapes, cozy chunky wood and soft wool shaders, warm theatrical animated lighting, soft painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -406,22 +406,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, warm oak wood and so
 ### Stage 17 — `bg_17.webp` | Seminar Discussion (بحث و اظهار نظر در کلاس سمینار)
 - **ID:** `stage-17-seminar-discussion` | **Character:** Dr. Harrison (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student point of view (POV) seated around an interactive seminar table inside a classic British university classroom. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student point of view (POV) seated around an interactive seminar table inside a classic British university classroom. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV sitting at a polished seminar table looking across toward the seminar instructor at the front-left of the table.
-- On the foreground-left table surface sit a printed academic article, handwritten notes, and a pen.
-- Around the sides and right background of the seminar table, 5–6 diverse university classmates sit attentively (softly out of focus, looking toward the discussion), creating an authentic academic seminar atmosphere.
+- Eye-level first-person POV sitting at a warm polished wooden seminar table looking across toward the seminar instructor at the front-left of the table.
+- On the foreground-left table surface sit a printed academic booklet (no readable text), colorful study notes, and a chunky fountain pen.
+- Around the sides and right background of the seminar table, 5–6 stylized 3D animated university classmates sit attentively (softly out of focus, facing toward the discussion), creating a warm academic seminar atmosphere.
 
 Main Character & Action:
-- Dr. Harrison, an intellectually sharp, encouraging British lecturer in his late 40s with salt-and-pepper hair, wearing a navy corduroy blazer over a button-down shirt, leaning slightly forward with one hand gesturing thoughtfully as he invites the viewer's argument.
-- EYE CONTACT: Dr. Harrison is looking DIRECTLY into the camera lens with an engaged, curious, respectful academic expression.
+- Dr. Harrison, an intellectually sharp, encouraging British animated lecturer with expressive eyes, charming silver-streaked dark hair in sculpted animated waves, and lively expressive eyebrows, wearing a stylized navy corduroy blazer over a crisp collared shirt, leaning slightly forward with one animated hand gesturing thoughtfully as he invites the viewer's ideas.
+- EYE CONTACT: Dr. Harrison is looking DIRECTLY into the camera lens with an engaged, curious, welcoming animated expression.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Dr. Harrison cleanly in the left-center (~28–36% from the left edge) near a classic university blackboard/bookshelf and tall sunlit window on the far left, with comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the seminar room wall, bookshelves, and softly blurred seated classmates into the right half with gentler focus and darker calm shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Dr. Harrison cleanly in the left-center (~28–36% from the left edge) near a classic university chalkboard/bookshelf (no readable text) and tall sunlit arched window on the far left, with comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the warm seminar room wall, stylized bookshelves, and softly blurred animated classmates into the right half with gentler focus and darker calm shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, warm wood and paper textures, natural afternoon classroom daylight from the left, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), smooth sculpted faces and expressive eyes, warm tactile wood and fabric shaders, golden afternoon stylized classroom light, painterly bokeh depth of field. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -429,22 +429,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, warm wood and paper 
 ### Stage 18 — `bg_18.webp` | Campus Library Hunt (پیدا کردن منابع در کتابخانه)
 - **ID:** `stage-18-campus-library-hunt` | **Character:** Librarian David (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student point of view (POV) standing at the information desk inside a vast, atmospheric multi-level university library. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student point of view (POV) standing at the information desk inside a vast, whimsical multi-level university library. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV standing across a solid oak library reference desk.
-- On the foreground-left desk sit a stack of thick academic hardcover reference books, a barcode scanner, and a small desk lamp glowing warmly.
-- Towering wooden bookshelves packed with colorful books rise in the background alongside warm brass study lamps, quiet reading pods, and softly blurred students studying with laptops and carrying books.
+- Eye-level first-person POV standing across a solid rounded oak library reference desk.
+- On the foreground-left desk sit a colorful stack of chunky hardcover reference books (no readable titles), a stylized barcode scanner, and a glowing warm brass library lamp.
+- Towering whimsical wooden bookshelves packed with vibrant stylized books rise in the background alongside warm brass study lamps, cozy reading alcoves, and softly blurred 3D animated students studying with laptops and carrying books.
 
 Main Character & Action:
-- Librarian David, a calm, experienced, kind-eyed British librarian in his early 50s with neat silver-blond hair and round wire-frame glasses, wearing a soft wool cardigan vest over a plaid shirt and a library staff badge, holding an open catalog book or gesturing helpfully toward the stacks.
-- EYE CONTACT: David is looking DIRECTLY into the camera lens with a gentle, quiet, welcoming smile.
+- Librarian David, a calm, kind-eyed senior British animated librarian with smooth sculpted features, expressive friendly eyes, neat sculpted silver-blond hair, and classic round wire-frame glasses, wearing a cozy soft wool cardigan vest over a subtle plaid shirt and a colorful staff badge, holding an open stylized catalog book while gesturing helpfully toward the book stacks.
+- EYE CONTACT: David is looking DIRECTLY into the camera lens with a gentle, quiet, welcoming cartoon smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Librarian David cleanly in the left-center (~28–36% from the left edge) framed by towering warm bookshelves and a glowing desk lamp on the far left, leaving generous headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the deep library aisles, warm upper mezzanine balconies, and softly blurred students into the right half with rich depth-of-field blur and darker calm shadows for a dark frosted glass UI card.
+- Left-half focal zone (0% to 50% width): Position Librarian David cleanly in the left-center (~28–36% from the left edge) framed by towering colorful bookshelves and the glowing brass desk lamp on the far left, leaving generous headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the deep library aisles, warm upper mezzanine balconies, and softly blurred animated students into the right half with rich painterly depth-of-field blur and darker calm shadows for a dark frosted glass UI card.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, rich aged leather book bindings and warm oak textures, cozy golden library lamp lighting, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), whimsical rich book-spine colors, warm stylized oak and knit wool shaders, cozy golden lamp lighting, soft animated bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -452,22 +452,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, rich aged leather bo
 ### Stage 19 — `bg_19.webp` | Study Group Formation (تشکیل تیم پروژه درسی)
 - **ID:** `stage-19-study-group-formation` | **Character:** Student Oliver (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student point of view (POV) sitting at a collaborative round table in a modern sunlit university student study lounge. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student point of view (POV) sitting at a collaborative round table in a bright, modern university student study lounge. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV seated across the study table facing your prospective teammate.
-- On the foreground-left table sit an open laptop, colorful sticky notes, a project schedule planner, pens, and takeaway coffee cups.
-- In the background, modern glass study pods, acoustic wood panels, plants, and softly blurred student groups working together on laptops—lively and collaborative.
+- Eye-level first-person POV seated across the stylized wooden study table facing your prospective teammate.
+- On the foreground-left table sit an open stylized laptop, bright colorful sticky notes, a colorful schedule planner (no readable text), chunky pens, and takeaway coffee cups.
+- In the background, modern rounded glass study pods, warm acoustic wood panels, lush stylized indoor plants, and softly blurred 3D animated student groups collaborating cheerfully with laptops.
 
 Main Character & Action:
-- Student Oliver, an organized, collaborative British student in his early 20s with neatly parted dark brown hair, wearing a clean olive crewneck sweater over a collared shirt, leaning forward attentively with a pen over his project notebook.
-- EYE CONTACT: Oliver is looking DIRECTLY into the camera lens with an open, enthusiastic, team-oriented smile.
+- Student Oliver, an organized, enthusiastic young adult British animated student with expressive warm eyes, smooth sculpted skin, and neatly parted chunky dark-brown hair, wearing a cozy olive crewneck knit sweater over a crisp collared shirt, leaning forward attentively with a pen poised over his colorful project notebook.
+- EYE CONTACT: Oliver is looking DIRECTLY into the camera lens with an open, friendly, team-oriented animated smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Student Oliver cleanly in the left-center (~28–36% from the left edge) beside bright lounge windows showing leafy campus trees on the far left and the laptop/planner at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the modern student lounge interior and softly blurred study groups into the right half with gentle depth-of-field blur and slightly darker, calmer shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Student Oliver cleanly in the left-center (~28–36% from the left edge) beside bright lounge windows showing stylized leafy campus trees on the far left and the laptop/planner at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the modern animated student lounge interior and softly blurred cartoon study groups into the right half with gentle painterly depth-of-field blur and slightly darker, calmer shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, modern wood, glass, and soft cotton knit textures, crisp natural daylight, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), expressive character proportions, tactile chunky wood, glass, and soft cotton knit shaders, cheerful warm daylight, soft painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -475,22 +475,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, modern wood, glass, 
 ### Stage 20 — `bg_20.webp` | Professor Office Hours (ملاقات در دفتر استاد راهنما)
 - **ID:** `stage-20-professor-office-hours` | **Character:** Professor Clark (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student point of view (POV) sitting across the desk inside a warm, scholarly British professor's office during office hours. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student point of view (POV) sitting across the desk inside a warm, scholarly British professor's office during office hours. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV seated in a visitor chair facing Professor Clark's wooden office desk.
-- On the foreground-left desk sit a marked-up essay draft, a fountain pen, stacked academic journals, and a steaming mug of British tea.
-- Behind him, floor-to-ceiling wooden bookshelves brimming with classic books, framed diplomas/prints, and an arched campus window with soft golden afternoon sunbeams filtering in.
+- Eye-level first-person POV seated in a cozy visitor chair facing Professor Clark's rich wooden office desk.
+- On the foreground-left desk sit a colorful paper essay draft with stylized handwritten margin marks (no readable text), a classic fountain pen, stacked hardcover journals, and a steaming ceramic mug of British tea.
+- Behind him, towering whimsical floor-to-ceiling wooden bookshelves brimming with colorful stylized books, framed academic prints, and a tall arched campus window with magical golden afternoon sunbeams streaming inside.
 
 Main Character & Action:
-- Professor Clark, a distinguished, encouraging senior British professor in his late 50s with neat silver-gray hair, neatly trimmed silver beard and mustache, and fine wire-rimmed glasses, wearing a classic brown tweed blazer over a light blue button-down shirt and subtle tie, seated comfortably leaning slightly forward over your paper.
-- EYE CONTACT: Professor Clark is looking DIRECTLY into the camera lens with a thoughtful, encouraging, mentor-like smile.
+- Professor Clark, a distinguished, kindly senior British animated professor with smooth sculpted cartoon features, expressive wise eyes, neat sculpted silver-gray hair, a neatly sculpted short silver beard and mustache, and fine round wire-rimmed glasses, wearing a classic warm brown tweed blazer over a light blue collared shirt and patterned tie, seated comfortably leaning slightly forward over your paper.
+- EYE CONTACT: Professor Clark is looking DIRECTLY into the camera lens with a warm, thoughtful, encouraging mentor smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Professor Clark cleanly in the left-center (~28–36% from the left edge) beside the warm sunlit office window on the far left and the essay draft on the desk below, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the rich dark-wood bookshelves and softly shaded office corner into the right half with strong depth-of-field blur and deeper warm shadows so a dark frosted glass UI card sits cleanly over the right side.
+- Left-half focal zone (0% to 50% width): Position Professor Clark cleanly in the left-center (~28–36% from the left edge) beside the warm sunlit arched office window on the far left and the essay draft on the desk below, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the rich dark-wood bookshelves and softly shaded cozy office corner into the right half with strong painterly depth-of-field blur and deeper warm shadows so a dark frosted glass UI card sits cleanly over the right side.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, tweed fabric, worn book spines, and polished walnut wood textures, golden afternoon sunbeams, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), expressive animated facial modeling, cozy stylized tweed fabric, colorful book spines, and warm walnut wood shaders, golden sunbeams, painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -498,22 +498,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, tweed fabric, worn b
 ### Stage 21 — `bg_21.webp` | Ordering Takeaway (سفارش تلفنی غذا برای درس‌خواندن)
 - **ID:** `stage-21-ordering-takeaway` | **Character:** Order Taker Marco (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person late-night perspective looking directly at an Italian pizzeria order taker inside a warm, glowing London takeaway shop past midnight. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person late-night perspective looking directly at a cheerful Italian pizzeria order taker inside a cozy, glowing London takeaway shop in the evening. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level direct view across the bustling late-night takeaway pizzeria counter as if connected face-to-face during the phone order.
-- On the foreground-left stainless-steel/wooden counter sit stacked blank cardboard pizza boxes, small garlic dip tubs, and a handwritten order pad with pen.
-- Behind Marco, a glowing brick pizza oven with warm orange flames, chefs tossing dough (softly blurred), hanging herbs, and dark rainy midnight London street lights glowing faintly through the front window.
+- Eye-level direct view across the bustling evening takeaway pizzeria counter as if connected face-to-face during the phone order.
+- On the foreground-left wooden-and-steel counter sit stacked blank craft cardboard pizza boxes, cute small dip cups, and a colorful order notepad with a chunky pen.
+- Behind Marco, a charming glowing brick pizza oven radiating warm golden-orange light, stylized 3D animated chefs tossing pizza dough (softly out of focus), hanging dried herbs, and cozy rainy evening London street lights glowing softly outside the front window.
 
 Main Character & Action:
-- Order Taker Marco, a lively, busy Italian-British pizzeria worker in his early 30s with dark curly hair, expressive eyebrows, wearing a red-and-white striped shirt under a flour-dusted black apron and a light phone headset/earpiece at his ear, holding a pen over the order pad ready to take toppings and delivery address.
-- EYE CONTACT: Marco is looking DIRECTLY into the camera lens with an animated, focused yet friendly expression as he confirms the pizza order.
+- Order Taker Marco, a lively, charming Italian-British animated character with expressive large dark eyes, smooth sculpted cartoon features, bouncy dark curly hair, and animated expressive eyebrows, wearing a cheerful red-and-white striped shirt under a slightly flour-dusted dark apron and a light curved phone earpiece at his ear, holding a pen over the order pad ready to jot down toppings.
+- EYE CONTACT: Marco is looking DIRECTLY into the camera lens with an animated, enthusiastic, friendly expression as he confirms the pizza order.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Marco cleanly in the left-center (~28–36% from the left edge) with the warm glowing pizza oven on the far left and stacked pizza boxes at the lower-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the dimly lit pizzeria counter, blurred kitchen prep area, and midnight street reflections into the right half with deeper shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Marco cleanly in the left-center (~28–36% from the left edge) with the warm glowing brick pizza oven on the far left and stacked pizza boxes at the lower-left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the warmly lit pizzeria counter, blurred animated kitchen prep area, and cozy evening street reflections into the right half with deeper shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, warm brick-oven amber glow against dark midnight blue outside, flour-dusted fabric and crisp crust textures, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), warm brick-oven golden glow contrasting with cool indigo evening outside, charming stylized textures and shapes, painterly depth-of-field bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -521,22 +521,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, warm brick-oven ambe
 ### Stage 22 — `bg_22.webp` | NHS Clinic GP Visit (سرماخوردگی پاییزی و کلینیک)
 - **ID:** `stage-22-nhs-clinic-gp-visit` | **Character:** Dr. Watson (Woman)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person patient point of view (POV) seated in a calm, clean British NHS GP clinic consultation room on a rainy autumn day. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person visitor point of view (POV) seated in a calm, welcoming British neighborhood community GP clinic room on a rainy autumn day. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV seated in the patient chair across from the doctor's clean wooden medical desk.
-- On the foreground-left desk sit a prescription pad, a clean medical pen, a box of tissues, and a digital thermometer/otoscope tray.
-- Behind the doctor, a neat medical examination wall with subtle cabinets, a small sink, and a frosted clinic window showing soft rainy autumn London daylight outside.
+- Eye-level first-person POV seated in a cozy visitor armchair across from a warm wooden consultation desk.
+- On the foreground-left desk sit a colorful clipboard with blank form lines, a smooth chunky pen, a pastel tissue box, and a steaming ceramic mug of soothing lemon-honey tea.
+- Behind the doctor, a neat stylized consultation room wall with rounded pastel cabinets, a framed botanical leaf illustration, and a frosted window showing cozy rainy autumn London daylight outside.
 
 Main Character & Action:
-- Dr. Watson, an empathetic, attentive British female GP doctor in her late 30s with warm brown hair neatly pulled back, wearing a smart burgundy blouse/knit top with a stethoscope draped comfortably around her neck and an NHS clinic ID badge, leaning slightly forward on the desk.
-- EYE CONTACT: Dr. Watson is looking DIRECTLY into the camera lens with a gentle, caring, reassuring expression as she listens to the patient's symptoms.
+- Dr. Watson, a kind, empathetic British animated woman with expressive warm eyes, smooth sculpted cartoon skin, and soft chestnut hair neatly tied back in a stylized bun, wearing a cozy burgundy knit cardigan over a neat blouse with a colorful stethoscope draped lightly around her shoulders and a cheerful clinic ID badge, leaning slightly forward warmly across the desk.
+- EYE CONTACT: Dr. Watson is looking DIRECTLY into the camera lens with a gentle, caring, reassuring animated smile as she listens attentively.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Dr. Watson cleanly in the left-center (~28–36% from the left edge) beside the rainy autumn clinic window on the far left and the medical desk at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the clean consultation room wall, blurred medical cabinets, and calm shaded interior into the right half with soft depth-of-field blur and slightly darker calm tones so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Dr. Watson cleanly in the left-center (~28–36% from the left edge) beside the cozy rainy autumn clinic window on the far left and the wooden desk at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the calm consultation room wall, softly blurred stylized cabinets, and shaded warm interior into the right half with gentle depth-of-field blur and slightly darker calm tones so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, clean warm clinic lighting balanced with cool rainy window light, realistic fabric and brushed metal textures, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), expressive warm character features, cozy stylized knit fabric and soft wood shaders, comforting warm lamp light against cool rainy window light, painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -544,45 +544,45 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, clean warm clinic li
 ### Stage 23 — `bg_23.webp` | Local Pharmacy Visit (مشاوره در داروخانه محلی)
 - **ID:** `stage-23-local-pharmacy-visit` | **Character:** Pharmacist Patel (Woman)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person customer point of view (POV) standing at a well-organized British high-street community pharmacy counter. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person customer point of view (POV) standing at a cheerful, well-organized British high-street community wellness & apothecary counter. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV standing across the clean bright pharmacy consultation counter.
-- On the foreground-left counter sit a small paper pharmacy bag, a clean colorful box of non-drowsy cold/allergy tablets (no readable brand text), and a small card tray.
-- Behind the counter, neat illuminated shelves stocked with colorful medicine bottles and boxes (softly blurred), and in the foreground/side background, a couple of softly blurred customers browsing nearby shelves.
+- Eye-level first-person POV standing across a bright, clean rounded-wood and pastel-green consultation counter.
+- On the foreground-left counter sit a small kraft paper carry bag, a bright pastel-blue box of soothing herbal throat lozenges (no readable brand text), a small vitamin C box, and a sleek card tray.
+- Behind the counter, neat softly illuminated wooden shelves stocked with colorful stylized wellness jars, vitamin tins, and soothing herbal tea boxes (all softly blurred without text), plus a couple of softly blurred 3D animated shoppers browsing nearby aisles.
 
 Main Character & Action:
-- Pharmacist Patel, a caring, experienced British South Asian woman in her late 30s with glossy black hair in a neat bun and warm dark eyes, wearing a crisp white pharmacist coat over a smart teal blouse with a name badge, gently holding out a medicine box while explaining dosage clearly.
-- EYE CONTACT: Pharmacist Patel is looking DIRECTLY into the camera lens with a warm, reassuring, attentive smile.
+- Pharmacist Patel, a caring, friendly British South Asian animated woman with expressive large dark eyes, smooth sculpted cartoon skin, and glossy black hair in a neat sculpted bun, wearing a crisp white lab-style apothecary coat over a bright teal top with a colorful name badge, gently holding out a cheerful pastel wellness box while explaining helpful care tips.
+- EYE CONTACT: Pharmacist Patel is looking DIRECTLY into the camera lens with a warm, reassuring, attentive animated smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Pharmacist Patel cleanly in the left-center (~28–36% from the left edge) with the pharmacy counter and paper bag below her and neatly lit shelves behind her left shoulder, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the pharmacy aisles, softly blurred shoppers, and dimmed interior depth into the right half with calmer, slightly darker ambient shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Pharmacist Patel cleanly in the left-center (~28–36% from the left edge) with the counter and kraft paper bag below her and glowing pastel shelves behind her left shoulder, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the colorful pharmacy aisles, softly blurred 3D animated shoppers, and dimmed interior depth into the right half with calmer, slightly darker ambient shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, crisp clean white coat and glossy packaging textures, balanced warm-clean retail lighting, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), expressive cartoon facial modeling, crisp stylized fabric and glossy pastel box shaders, balanced warm-clean retail lighting, painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
 
-### Stage 24 — `bg_24.webp` | Student Job Interview (مصاحبه کار پاره‌وقت در پردیس)
+### Stage 24 — `bg_24.webp` | Student Job Interview (مصاحبه کار پاره‌وقت در کافه دانشگاه)
 - **ID:** `stage-24-student-job-interview` | **Character:** Manager Arthur (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person applicant point of view (POV) sitting at a quiet corner table inside a stylish university campus café for a part-time barista job interview. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person applicant point of view (POV) sitting at a quiet corner table inside a cozy, stylish university campus café for a part-time barista job interview. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV seated across a wooden café table from the hiring manager.
-- On the foreground-left table sit a printed CV/resume sheet in a folder, a neat pen, Manager Arthur's open interview clipboard, and a ceramic coffee cup.
-- Behind him, the warm campus café interior with espresso bar, pendant lights, indoor plants, and softly blurred students and baristas working in the background.
+- Eye-level first-person POV seated across a warm round wooden café table from the hiring manager.
+- On the foreground-left table sit a neat colorful folder with a printed resume page (no readable text), a chunky pen, Manager Arthur's open wooden interview clipboard, and a cozy ceramic coffee mug.
+- Behind him, the charming animated campus café interior with glowing espresso bar, warm pendant lights, lush potted plants, and softly blurred 3D animated students and baristas moving gently in the background.
 
 Main Character & Action:
-- Manager Arthur, a practical, discerning British café manager in his early 40s with neatly trimmed dark hair and short beard, wearing a smart dark olive button-down shirt with rolled sleeves and a café manager lanyard, seated attentively with clasped hands or holding a pen over the CV.
-- EYE CONTACT: Manager Arthur is looking DIRECTLY into the camera lens with an attentive, fair, subtly encouraging interview expression.
+- Manager Arthur, a fair, perceptive British animated café manager with expressive eyes, smooth sculpted features, neatly sculpted dark hair, and a stylized neat short beard, wearing a smart dark olive collared shirt with rolled-up sleeves and a café manager lanyard, seated attentively with hands resting near the folder.
+- EYE CONTACT: Manager Arthur is looking DIRECTLY into the camera lens with an attentive, approachable, subtly encouraging animated smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Manager Arthur cleanly in the left-center (~28–36% from the left edge) beside a sunlit café window on the far left and the CV folder on the table below, leaving comfortable headroom for 9:16 mobile cropping.
+- Left-half focal zone (0% to 50% width): Position Manager Arthur cleanly in the left-center (~28–36% from the left edge) beside a sunlit café window on the far left and the resume folder on the table below, leaving comfortable headroom for 9:16 mobile cropping.
 - Right-half atmospheric zone (50% to 100% width): Extend the warm café seating, blurred espresso counter, and darker shaded wood wall into the right half so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, rich warm wood, paper, and cotton textures, cozy afternoon café lighting, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), rich warm stylized wood, paper, and cotton shaders, cozy golden afternoon café lighting, painterly bokeh depth of field. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -590,22 +590,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, rich warm wood, pape
 ### Stage 25 — `bg_25.webp` | First Shift Rush (اولین شیفت کاری و مشتری عجول)
 - **ID:** `stage-25-first-shift-rush` | **Character:** Customer Alex (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person barista point of view (POV) standing BEHIND a busy campus café counter during a bustling lunchtime rush. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person barista point of view (POV) standing BEHIND a busy campus café counter during a bustling lunchtime rush. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV from behind the espresso counter looking across at the impatient customer standing in front of the till.
-- In the lower-left foreground, include the top edge of the café counter with a chrome espresso tamper, a steaming takeaway cup lid, and the point-of-sale screen edge—grounding that YOU are the barista working the shift.
-- Behind Customer Alex in the café, a long lively lunchtime queue of softly blurred students waiting with backpacks and books, creating authentic rush-hour pressure.
+- Eye-level first-person POV from behind the espresso counter looking across at a hurried customer standing in front of the till.
+- In the lower-left foreground, include the top edge of the warm wooden café counter with a gleaming stylized espresso tamper, a stack of takeaway paper cup lids, and the edge of a colorful point-of-sale screen—grounding that YOU are the barista working the shift.
+- Behind Customer Alex in the café, a lively lunchtime queue of softly blurred 3D animated students waiting with colorful backpacks and books, creating energetic cartoon rush-hour motion.
 
 Main Character & Action:
-- Customer Alex, a hurried, slightly tense university student in his early 20s with tousled dark blond hair, wearing a tweed/wool autumn coat over a hoodie with a backpack strap over one shoulder, holding a phone in one hand and glancing down slightly at his wristwatch with the other while waiting for his coffee before class.
-- EYE CONTACT: Alex looks up directly into the camera lens with an impatient, pressed-for-time yet polite expression, expecting quick service.
+- Customer Alex, a hurried, clock-watching young adult university student animated character with expressive wide eyes, raised animated eyebrows, smooth sculpted cartoon features, and tousled chunky dark-blond hair, wearing a stylish textured autumn coat over a cozy hoodie with a backpack strap over one shoulder, holding a smartphone in one hand and glancing animatedly between his wristwatch and you while waiting before class.
+- EYE CONTACT: Alex looks up directly into the camera lens with a comical, slightly flustered, pressed-for-time yet polite animated expression.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Customer Alex cleanly in the left-center (~28–36% from the left edge) across the counter with the café entrance daylight on the far left and the barista counter props at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the busy café queue and softly blurred interior into the right half with strong depth-of-field blur and slightly darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Customer Alex cleanly in the left-center (~28–36% from the left edge) across the counter with bright café entrance daylight on the far left and the barista counter props at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the busy café queue and softly blurred animated interior into the right half with strong painterly depth-of-field blur and slightly darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, dynamic lunchtime café energy, warm wood, wool coat, and gleaming espresso counter textures, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), dynamic lunchtime café energy, expressive cartoon body language, warm stylized wood and cozy wool shaders, painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -613,22 +613,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, dynamic lunchtime ca
 ### Stage 26 — `bg_26.webp` | Kitchen Chore Conflict (حل اختلاف و نظافت آشپزخانه)
 - **ID:** `stage-26-kitchen-chore-conflict` | **Character:** Flatmate Lucas (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person flatmate point of view (POV) inside a shared student dorm kitchen with an untidy sink area. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person flatmate point of view (POV) inside a cozy, lived-in shared student dorm kitchen near a lively sink area. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV standing in the shared kitchen facing your flatmate near the kitchen counter and sink.
-- On the foreground-left/side counter and sink, include a realistic small stack of unwashed plates, mugs, a frying pan, and a yellow dish sponge—grounding the conflict visually without cluttering the character's face.
-- On the wall or fridge edge nearby, a simple blank magnetic weekly chore grid/notepad with a marker.
+- Eye-level first-person POV standing in the shared kitchen facing your flatmate near the warm kitchen counter and sink.
+- On the foreground-left/side counter and sink, include a playful cartoon stack of colorful unwashed ceramic plates, cute mugs, a chunky frying pan, and a bright yellow dish sponge—grounding the lighthearted cleanup moment without cluttering the character's face.
+- On the wall or fridge edge nearby, a simple colorful magnetic weekly chore grid with cute magnets and a marker (no readable text).
 
 Main Character & Action:
-- Flatmate Lucas, an easygoing, slightly sheepish British/European student in his early 20s with messy brown curls, wearing a cozy relaxed gray hoodie and sweatpants, leaning casually against the kitchen counter with one hand scratching the back of his neck or holding a mug apologetically.
-- EYE CONTACT: Lucas is looking DIRECTLY into the camera lens with a slightly guilty yet friendly, approachable expression ready to talk it out.
+- Flatmate Lucas, an easygoing, playfully apologetic young adult European animated student with expressive big eyes, smooth sculpted cartoon features, and messy chunky brown curls, wearing a cozy relaxed heather-gray hoodie, leaning casually against the kitchen counter with one hand scratching the back of his head sheepishly and holding a coffee mug in the other.
+- EYE CONTACT: Lucas is looking DIRECTLY into the camera lens with a sheepish, comedic, friendly cartoon grin ready to talk things over.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Flatmate Lucas cleanly in the left-center (~28–38% from the left edge) beside the kitchen sink/counter with dishes at the lower-left and soft overcast daylight from the kitchen window on the far left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the kitchen cabinets, dining nook, and softly blurred evening interior into the right half with calmer, darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Flatmate Lucas cleanly in the left-center (~28–38% from the left edge) beside the kitchen sink/counter with colorful dishes at the lower-left and soft overcast daylight from the kitchen window on the far left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the warm kitchen cabinets, dining nook, and softly blurred evening interior into the right half with calmer, darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, authentic lived-in student apartment textures, natural indoor lighting, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), expressive cartoon facial charm, cozy lived-in stylized apartment shaders, warm inviting indoor lighting, painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -636,22 +636,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, authentic lived-in s
 ### Stage 27 — `bg_27.webp` | Exam Cramming Night (شب امتحان و مرور جمعی جزوات)
 - **ID:** `stage-27-exam-cramming-night` | **Character:** Study Partner Liam (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student point of view (POV) sitting at a table inside a cozy late-night university study lounge before final exams. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student point of view (POV) sitting at a table inside a cozy late-evening university study lounge before final exams. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV seated at a wooden study table lit by warm desk lamps, looking across at your study partner.
-- On the foreground-left table sit thick open textbooks, colorful highlighted paper notes, a yellow highlighter, an open laptop, and two half-empty ceramic coffee mugs.
-- Behind Liam, dark rainy night campus windows reflecting warm lamp light, bookshelves, and a few other softly blurred tired students quietly cramming at distant tables.
+- Eye-level first-person POV seated at a warm wooden study table lit by a glowing golden desk lamp, looking across at your study partner.
+- On the foreground-left table sit thick chunky open textbooks (no readable text), colorful sticky-flagged paper notes, a bright yellow highlighter, a stylized open laptop, and two steaming ceramic coffee mugs.
+- Behind Liam, dark rainy night campus windows reflecting warm golden lamp light, wooden bookshelves, and a few softly blurred 3D animated students quietly studying at distant tables.
 
 Main Character & Action:
-- Study Partner Liam, a slightly tired yet dedicated 21-year-old student with tousled dark hair, slightly tired eyes, wearing a comfortable navy fleece/knit sweater with pushed-up sleeves, leaning over his open study notes holding a highlighter pen.
-- EYE CONTACT: Liam looks up from his notes DIRECTLY into the camera lens with an earnest, determined, supportive expression as if reviewing a tough exam question together.
+- Study Partner Liam, a dedicated, slightly sleepy yet determined young adult animated student with expressive big eyes, charming messy dark hair in sculpted chunks, and cozy round-shouldered posture, wearing a comfortable navy fleece knit sweater with pushed-up sleeves, leaning over his open study notes holding a bright highlighter pen.
+- EYE CONTACT: Liam looks up from his notes DIRECTLY into the camera lens with an earnest, determined, supportive cartoon expression as if quizzing each other together.
 
 16:9 Framing for Mobile & Desktop Dual Use:
 - Left-half focal zone (0% to 50% width): Position Study Partner Liam cleanly in the left-center (~28–36% from the left edge) lit by the warm golden desk lamp on the far left with the textbooks and mugs at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the dimly lit night study lounge, dark windows, and softly blurred distant students into the right half with deep cozy night shadows so a dark frosted glass UI card sits cleanly on the right.
+- Right-half atmospheric zone (50% to 100% width): Extend the dimly lit evening study lounge, starry rainy windows, and softly blurred animated students into the right half with deep cozy night shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, dramatic warm desk-lamp glow contrasting with deep midnight blue night windows, paper and knit textures, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), dramatic warm golden lamp glow contrasting with deep midnight-blue night windows, chunky stylized book and knit sweater shaders, painterly bokeh. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -659,22 +659,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, dramatic warm desk-l
 ### Stage 28 — `bg_28.webp` | Final Project Presentation (ارائه نهایی سمینار ترم اول)
 - **ID:** `stage-28-final-project-presentation` | **Character:** Professor Clark (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person student presenter point of view (POV) standing behind a wooden seminar podium looking out toward the academic committee and audience in a prestigious British university hall. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person student presenter point of view (POV) standing behind a polished wooden seminar podium looking out toward the academic panel and audience in a grand British university hall. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV standing at the speaker's lectern looking out into the seminar room.
-- In the lower-left foreground, include the top edge of the wooden podium with a small microphone and printed presentation note cards—grounding that YOU are giving the presentation.
-- In the front row seats facing you, Professor Clark sits at the committee table alongside two softly blurred colleagues and a row of attentive students watching from behind/side in the background.
+- Eye-level first-person POV standing at the speaker's lectern looking out into the warm wood-paneled seminar room.
+- In the lower-left foreground, include the top edge of the chunky wooden podium with a classic small microphone and colorful presentation cue cards (no readable text)—grounding that YOU are giving the presentation.
+- In the front row seats facing you, Professor Clark sits at the evaluation table alongside two softly blurred 3D animated colleagues and rows of attentive stylized animated students watching calmly from the seats.
 
 Main Character & Action:
-- Professor Clark (same distinguished senior British professor as Stage 20: neat silver-gray hair, neatly trimmed silver beard and mustache, wire-rimmed glasses, classic brown tweed blazer over shirt and tie), seated in the front committee row with an open evaluation notepad and pen in front of him.
-- EYE CONTACT: Professor Clark is looking DIRECTLY into the camera lens with an attentive, respectful, intellectually engaged expression—listening closely and asking a sharp follow-up question.
+- Professor Clark (consistent stylized character design from Stage 20: distinguished senior British animated professor with smooth sculpted cartoon features, expressive wise eyes, neat sculpted silver-gray hair, neatly sculpted short silver beard and mustache, fine round wire-rimmed glasses, classic brown tweed blazer over a light blue collared shirt and patterned tie), seated in the front row with an open notepad and fountain pen in front of him.
+- EYE CONTACT: Professor Clark is looking DIRECTLY into the camera lens with an attentive, respectful, intellectually engaged animated expression—listening closely and nodding with interest.
 
 16:9 Framing for Mobile & Desktop Dual Use:
 - Left-half focal zone (0% to 50% width): Position Professor Clark cleanly in the left-center (~28–36% from the left edge) framed by tall wood-paneled seminar room windows on the far left and the foreground podium edge at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the wood-paneled lecture room, committee colleagues, and softly blurred seated audience into the right half with stronger depth-of-field blur and darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
+- Right-half atmospheric zone (50% to 100% width): Extend the warm wood-paneled hall, stylized panel colleagues, and softly blurred animated audience into the right half with stronger painterly depth-of-field blur and darker warm shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, rich oak wood paneling, tweed wool, and warm academic spotlighting, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), rich warm oak wood paneling, cozy tweed wool shaders, warm theatrical spotlighting, painterly bokeh depth of field. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -682,22 +682,22 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, rich oak wood paneli
 ### Stage 29 — `bg_29.webp` | Christmas Market Shopping (خرید در بازارچه کریسمس)
 - **ID:** `stage-29-christmas-market-shopping` | **Character:** Stall Owner Hans (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person shopper point of view (POV) standing before a charming wooden artisan stall at a snowy London Christmas market at night. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person shopper point of view (POV) standing before a whimsical wooden artisan stall at a snowy London winter holiday market at night. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV standing in front of a festively decorated timber market stall dusted with soft snow.
-- On the foreground-left wooden stall counter sit handcrafted wooden ornaments, wool scarves, wrapped small souvenirs, and a steaming ceramic mug of spiced apple cider/hot chocolate topped with cinnamon.
-- Behind and across the market square, glowing warm fairy string lights, festive fir garlands, falling soft snowflakes, and softly blurred bundled-up shoppers strolling happily through the winter evening.
+- Eye-level first-person POV standing in front of a festively decorated timber market stall dusted with soft puffy animated snow.
+- On the foreground-left wooden stall counter sit charming handcrafted wooden ornaments, bright knit wool scarves, colorfully wrapped small gift boxes, and a steaming ceramic mug of spiced apple cider topped with a cinnamon stick.
+- Behind and across the market square, glowing warm golden fairy string lights, lush evergreen pine garlands, softly drifting cartoon snowflakes, and softly blurred 3D animated shoppers bundled in cozy coats strolling happily through the winter evening.
 
 Main Character & Action:
-- Stall Owner Hans, a cheerful, rosy-cheeked European artisan in his late 40s with curly salt-and-pepper hair and a warm friendly mustache/beard, wearing a cozy dark green knit winter sweater, wool scarf, and leather craft apron, holding out a charming handcrafted souvenir ornament and a warm festive drink.
-- EYE CONTACT: Hans is looking DIRECTLY into the camera lens with a hearty, jolly, welcoming holiday smile.
+- Stall Owner Hans, a jolly, rosy-cheeked European animated artisan with expressive twinkling eyes, smooth sculpted cartoon features, curly silver-streaked hair, and a warm fluffy sculpted mustache and beard, wearing a cozy forest-green knit winter sweater, patterned wool scarf, and charming leather craft apron, holding out a cute handcrafted wooden ornament and a steaming mug.
+- EYE CONTACT: Hans is looking DIRECTLY into the camera lens with a hearty, joyful, welcoming holiday cartoon smile.
 
 16:9 Framing for Mobile & Desktop Dual Use:
-- Left-half focal zone (0% to 50% width): Position Stall Owner Hans cleanly in the left-center (~28–36% from the left edge) framed by glowing golden fairy lights, pine garlands, and falling snow on the far left and the wooden craft counter at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the snowy evening Christmas market lane and softly blurred festive lights/shoppers into the right half with dreamy bokeh blur and deep cool-indigo/warm-amber night shadows so a dark frosted glass UI card sits cleanly on the right.
+- Left-half focal zone (0% to 50% width): Position Stall Owner Hans cleanly in the left-center (~28–36% from the left edge) framed by glowing golden fairy lights, evergreen pine garlands, and drifting snowflakes on the far left and the wooden craft counter at the bottom-left, leaving comfortable headroom for 9:16 mobile cropping.
+- Right-half atmospheric zone (50% to 100% width): Extend the snowy evening holiday market lane and softly blurred festive lights and animated shoppers into the right half with dreamy golden bokeh blur and deep cool-indigo/warm-amber night shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, magical golden Christmas bokeh against crisp winter snow, rich knit wool and carved wood textures, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), magical golden holiday bokeh against crisp stylized winter snow, rich chunky knit wool and carved wood shaders, painterly depth of field. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
 
 ---
@@ -705,20 +705,20 @@ Visual style: High-end Pixar/Disney 3D animation aesthetic, magical golden Chris
 ### Stage 30 — `bg_30.webp` | End of Term Celebration (شام جشن پایان ترم و خداحافظی)
 - **ID:** `stage-30-end-of-term-celebration` | **Character:** Flatmate Mateo (Man)
 ```text
-Create a 16:9 widescreen Pixar-style 3D animated illustration from a first-person friend point of view (POV) seated at a warm, celebratory dinner table inside a cozy festive London restaurant at night. No text, no UI elements, no watermarks.
+Create a 16:9 widescreen stylized 3D animated feature-film illustration (charming cartoon-CGI aesthetic with expressive proportions, smooth sculpted surfaces, and vibrant handcrafted lighting) from a first-person friend point of view (POV) seated at a warm, celebratory dinner table inside a cozy festive London restaurant at night. No text, no UI elements, no watermarks.
 
 Camera & Spatial Orientation (CRITICAL):
-- Eye-level first-person POV seated at a candlelit wooden dinner table surrounded by friends celebrating the end of the first semester.
-- On the foreground-left table sit warm plates of celebratory dinner food, flickering table candles, and raised glasses of sparkling juice/lemonade for a toast.
-- Around the right side of the table and restaurant background, 3–4 softly blurred close college friends smiling and raising glasses, warm fairy lights, festive winter decor, and dark London evening windows outside.
+- Eye-level first-person POV seated at a candlelit wooden dinner table surrounded by close friends celebrating the end of the first semester.
+- On the foreground-left table sit appetizing stylized plates of festive dinner food, softly glowing table candles, and raised glasses of sparkling golden ginger-lemonade for a friendly cheer.
+- Around the right side of the table and restaurant background, 3–4 softly blurred 3D animated college friends smiling and raising glasses, warm golden fairy lights, cozy winter decor, and dark London evening windows outside.
 
 Main Character & Action:
-- Flatmate Mateo (same character as Stage 6: energetic, warm 22-year-old Spanish student with olive skin, wavy dark brown hair, neat light stubble, expressive brown eyes), dressed in a smart-casual dark navy knit sweater over a crisp white collared shirt, raising his glass warmly toward you for a celebratory toast.
-- EYE CONTACT: Mateo is looking DIRECTLY into the camera lens with a proud, joyful, heartfelt smile celebrating a great semester together.
+- Flatmate Mateo (consistent stylized character design from Stage 6: energetic, warm young adult Spanish animated student with warm olive skin, expressive brown eyes, wavy chunky dark-brown hair, and subtle stylized short facial hair), dressed in a smart-casual dark navy knit sweater over a crisp white collared shirt, leaning slightly forward while raising his sparkling glass warmly toward you.
+- EYE CONTACT: Mateo is looking DIRECTLY into the camera lens with a proud, joyful, heartfelt animated smile celebrating an unforgettable semester together.
 
 16:9 Framing for Mobile & Desktop Dual Use:
 - Left-half focal zone (0% to 50% width): Position Mateo cleanly in the left-center (~28–36% from the left edge) beside the warm candlelit restaurant window and glowing fairy lights on the far left, with his raised glass and dinner plates clearly framed and comfortable headroom above his head for 9:16 mobile cropping.
-- Right-half atmospheric zone (50% to 100% width): Extend the dinner table, softly blurred celebrating friends, and warm shadowy restaurant interior into the right half with rich golden bokeh and darker cozy ambient shadows so a dark frosted glass UI card sits cleanly on the right.
+- Right-half atmospheric zone (50% to 100% width): Extend the dinner table, softly blurred celebrating animated friends, and warm shadowy restaurant interior into the right half with rich golden bokeh and darker cozy ambient shadows so a dark frosted glass UI card sits cleanly on the right.
 
-Visual style: High-end Pixar/Disney 3D animation aesthetic, warm golden candlelight and festive bokeh, rich fabric and food textures, emotional celebratory atmosphere, cinematic depth of field.
+Visual style: High-end stylized 3D animated feature-film CGI aesthetic (100% stylized cartoon 3D CGI animation look), warm golden candlelight and festive bokeh, appetizing stylized food and soft knit fabric shaders, heartfelt celebratory atmosphere, painterly depth of field. Cohesive stylized 3D cartoon animation look across every character, background figure, and prop.
 ```
