@@ -1,6 +1,6 @@
 import type { ReactNode } from 'react';
 import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
-import { GameText, KeyboardIcon, LampIcon, MicrophoneIcon, RefreshIcon, SendIcon } from '@aispeaking/ui';
+import { EditIcon, GameText, KeyboardIcon, LampIcon, MicrophoneIcon, RefreshIcon, SendIcon, TrashIcon } from '@aispeaking/ui';
 import type { ChatInputMode } from '../ChatContract.js';
 
 export interface ChatBottomBarProps {
@@ -437,53 +437,54 @@ function CompactTranscriptCapsule({
   readonly onClear: () => void;
 }) {
   return (
-    <div className={isLive ? 'chat-stt-capsule chat-stt-capsule--live' : 'chat-stt-capsule'}>
-      <div dir="rtl" style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', gap: '8px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+    <div className="chat-stt-stack">
+      <div dir="rtl" className="chat-stt-actions">
+        <button
+          type="button"
+          aria-label="ویرایش متن"
+          title="ویرایش متن"
+          disabled={!enabled}
+          onClick={() => enabled && onEdit()}
+          className={
+            enabled
+              ? 'chat-stt-action-btn chat-stt-action-btn--edit ai-pressable'
+              : 'chat-stt-action-btn chat-stt-action-btn--edit'
+          }
+        >
+          <EditIcon style={{ width: '15px', height: '15px' }} />
+        </button>
+        <button
+          type="button"
+          aria-label="پاک کردن"
+          title="پاک کردن"
+          disabled={!enabled}
+          onClick={() => enabled && onClear()}
+          className={
+            enabled
+              ? 'chat-stt-action-btn chat-stt-action-btn--clear ai-pressable'
+              : 'chat-stt-action-btn chat-stt-action-btn--clear'
+          }
+        >
+          <TrashIcon style={{ width: '15px', height: '15px' }} />
+        </button>
+      </div>
+      <div className={isLive ? 'chat-stt-capsule chat-stt-capsule--live' : 'chat-stt-capsule'}>
+        <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
+          <GameText size={14.5} lineHeight={22} latin dir="ltr" maxLines={3}>
+            {text}
+          </GameText>
           <span
+            className="ai-cursor-pulse"
             style={{
-              width: '7px',
-              height: '7px',
-              borderRadius: '9999px',
-              background: 'var(--chat-stt-status-fg, #34D399)',
+              display: 'inline-block',
+              width: '2.5px',
+              height: '16px',
+              borderRadius: '1.5px',
+              background: 'var(--chat-stt-edit-fg, #64D2FF)',
+              flexShrink: 0,
             }}
           />
-          <GameText size={12} bold color="var(--chat-stt-status-fg, #34D399)">
-            رونویسی همزمان صدا
-          </GameText>
         </div>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <button
-            type="button"
-            onClick={() => enabled && onEdit()}
-            className="chat-stt-pill chat-stt-pill--edit ai-pressable"
-          >
-            ویرایش متن
-          </button>
-          <button
-            type="button"
-            onClick={() => enabled && onClear()}
-            className="chat-stt-pill chat-stt-pill--clear ai-pressable"
-          >
-            پاک کردن
-          </button>
-        </div>
-      </div>
-      <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-        <GameText size={14.5} lineHeight={22} latin dir="ltr" maxLines={3}>
-          {text}
-        </GameText>
-        <span
-          className="ai-cursor-pulse"
-          style={{
-            display: 'inline-block',
-            width: '2.5px',
-            height: '16px',
-            borderRadius: '1.5px',
-            background: 'var(--chat-stt-edit-fg, #64D2FF)',
-            flexShrink: 0,
-          }}
-        />
       </div>
     </div>
   );

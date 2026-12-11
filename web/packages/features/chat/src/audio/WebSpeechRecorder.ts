@@ -3,14 +3,27 @@
  *
  * - `getUserMedia` capture with echo cancellation / noise suppression / AGC.
  * - Native-rate {@link AudioContext} capture downsampled in software to mono 16 kHz Float32 samples.
- * - RMS voice-activity detection (`> 0.003`) driving a 5-second silence auto-pause.
+ * - RMS voice-activity detection (`>= 0.015`) with warmup, onset, pre-roll, and hangover gating,
+ *   plus a 5-second silence auto-pause.
  */
 
 /** Target capture sample rate for Whistle STT. */
 export const TARGET_SAMPLE_RATE = 16000;
 
 /** RMS threshold above which a frame counts as voice activity. */
-export const VOICE_RMS_THRESHOLD = 0.003;
+export const VOICE_RMS_THRESHOLD = 0.015;
+
+/** Initial mic-open samples discarded to avoid hardware click / DC transient (150ms @ 16 kHz). */
+export const MIC_WARMUP_SAMPLES = 2400;
+
+/** Consecutive above-threshold samples required to open the speech gate (100ms @ 16 kHz). */
+export const SPEECH_ONSET_SAMPLES = 1600;
+
+/** Pre-roll samples retained before speech onset so first consonants are preserved (300ms @ 16 kHz). */
+export const PRE_ROLL_SAMPLES = 4800;
+
+/** Tail samples kept open after speech drops below threshold (800ms @ 16 kHz). */
+export const SILENCE_HANGOVER_SAMPLES = 12800;
 
 /** Continuous silence (ms) after which recording auto-pauses. */
 export const SILENCE_TIMEOUT_MS = 5000;
@@ -119,11 +132,110 @@ export interface WebSpeechRecorderOptions {
 }
 
 /**
+ * Voice-activity gate that drops mic-open transients and prolonged silence while
+ * preserving a short pre-roll before speech onset and a natural hangover tail.
+ */
+export class VoiceActivityGate {
+  private warmupRemaining = MIC_WARMUP_SAMPLES;
+  private preRoll: Float32Array[] = [];
+  private preRollSamples = 0;
+  private onsetSamples = 0;
+  private hangoverRemaining = 0;
+  private gateOpen = false;
+
+  get isOpen(): boolean {
+    return this.gateOpen;
+  }
+
+  get isWarmingUp(): boolean {
+    return this.warmupRemaining > 0;
+  }
+
+  reset(): void {
+    this.warmupRemaining = MIC_WARMUP_SAMPLES;
+    this.preRoll = [];
+    this.preRollSamples = 0;
+    this.onsetSamples = 0;
+    this.hangoverRemaining = 0;
+    this.gateOpen = false;
+  }
+
+  process(samples: Float32Array): Float32Array[] {
+    if (samples.length === 0) return [];
+
+    let frame = samples;
+    if (this.warmupRemaining > 0) {
+      if (frame.length <= this.warmupRemaining) {
+        this.warmupRemaining -= frame.length;
+        return [];
+      }
+      frame = frame.subarray(this.warmupRemaining);
+      this.warmupRemaining = 0;
+    }
+
+    const rms = computeRms(frame);
+
+    if (!this.gateOpen) {
+      this.pushPreRoll(frame);
+      if (rms >= VOICE_RMS_THRESHOLD) {
+        this.onsetSamples += frame.length;
+      } else {
+        this.onsetSamples = 0;
+      }
+
+      if (this.onsetSamples >= SPEECH_ONSET_SAMPLES) {
+        this.gateOpen = true;
+        this.hangoverRemaining = SILENCE_HANGOVER_SAMPLES;
+        const flushed = this.preRoll;
+        this.preRoll = [];
+        this.preRollSamples = 0;
+        return flushed;
+      }
+      return [];
+    }
+
+    if (rms >= VOICE_RMS_THRESHOLD) {
+      this.hangoverRemaining = SILENCE_HANGOVER_SAMPLES;
+      return [frame];
+    }
+
+    if (this.hangoverRemaining > 0) {
+      this.hangoverRemaining = Math.max(0, this.hangoverRemaining - frame.length);
+      return [frame];
+    }
+
+    this.gateOpen = false;
+    this.onsetSamples = 0;
+    this.preRoll = [];
+    this.preRollSamples = 0;
+    return [];
+  }
+
+  private pushPreRoll(frame: Float32Array): void {
+    this.preRoll.push(frame);
+    this.preRollSamples += frame.length;
+
+    while (this.preRollSamples > PRE_ROLL_SAMPLES && this.preRoll.length > 0) {
+      const oldest = this.preRoll[0]!;
+      const excess = this.preRollSamples - PRE_ROLL_SAMPLES;
+      if (oldest.length <= excess) {
+        this.preRoll.shift();
+        this.preRollSamples -= oldest.length;
+      } else {
+        this.preRoll[0] = oldest.subarray(excess);
+        this.preRollSamples -= excess;
+      }
+    }
+  }
+}
+
+/**
  * Captures microphone audio, downsamples it to 16 kHz Float32 samples, and
  * streams frames to on-device Whistle STT while monitoring voice activity.
  */
 export class WebSpeechRecorder {
   private readonly options: WebSpeechRecorderOptions;
+  private readonly vadGate = new VoiceActivityGate();
   private stream: MediaStream | null = null;
   private context: AudioContext | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
@@ -171,6 +283,7 @@ export class WebSpeechRecorder {
   async start(callbacks: WebSpeechRecorderCallbacks): Promise<void> {
     this.callbacks = callbacks;
     this.recording = true;
+    this.vadGate.reset();
     this.silence = new SilenceTimer(
       this.options.silenceTimeoutMs ?? SILENCE_TIMEOUT_MS,
       () => callbacks.onSilence?.(),
@@ -182,6 +295,7 @@ export class WebSpeechRecorder {
   /** Stops capture and flushes any pending state. */
   stop(): void {
     this.recording = false;
+    this.vadGate.reset();
     this.silence?.stop();
     this.silence = null;
     if (this.processor) {
@@ -268,10 +382,14 @@ export class WebSpeechRecorder {
         const ctxRate = this.context?.sampleRate ?? TARGET_SAMPLE_RATE;
         const downsampled = downsampleBuffer(input, ctxRate, TARGET_SAMPLE_RATE);
         if (downsampled.length === 0) return;
-        if (computeRms(downsampled) > VOICE_RMS_THRESHOLD) {
+        const wasWarmingUp = this.vadGate.isWarmingUp;
+        const gatedChunks = this.vadGate.process(downsampled);
+        if (!wasWarmingUp && computeRms(downsampled) >= VOICE_RMS_THRESHOLD) {
           this.silence?.reset();
         }
-        this.callbacks.onFloatSamples?.(downsampled);
+        for (const chunk of gatedChunks) {
+          this.callbacks.onFloatSamples?.(chunk);
+        }
       };
 
       source.connect(processor);

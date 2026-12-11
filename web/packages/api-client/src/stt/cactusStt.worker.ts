@@ -46,6 +46,8 @@ const CACTUS_VERSION_PATH = 'cactus/v4.2.2';
 const WHISTLE_VERSION_PATH = 'whistle/v1';
 const CHUNK_SAMPLES = 16000; // 1 second @ 16 kHz mono
 const OUT_BUFFER_BYTES = 256 * 1024;
+const WORKER_SILENCE_RMS_THRESHOLD = 0.01;
+const MIN_STOP_TAIL_SAMPLES = 3200; // 200ms @ 16 kHz
 
 const textEncoder = new TextEncoder();
 const textDecoder = new TextDecoder();
@@ -55,7 +57,27 @@ let outPtr = 0;
 let weightsPtr = 0;
 const pcmAccum = new Float32Array(CHUNK_SAMPLES);
 let pcmAccumLen = 0;
+let streamActive = false;
 let initPromise: Promise<void> | null = null;
+
+function computeChunkRms(samples: Float32Array): number {
+  if (samples.length === 0) return 0;
+  let sumSquares = 0;
+  for (let i = 0; i < samples.length; i += 1) {
+    const value = samples[i] ?? 0;
+    sumSquares += value * value;
+  }
+  return Math.sqrt(sumSquares / samples.length);
+}
+
+function stripNonSpeechArtifacts(text: string): string {
+  return text
+    .replace(/\[(?:BLANK_AUDIO|SILENCE|inaudible|MUSIC|NOISE|APPLAUSE|LAUGHTER)\]/gi, ' ')
+    .replace(/\((?:music|silence|inaudible|noise|applause|laughter)\)/gi, ' ')
+    .replace(/[♪♫]+/g, ' ')
+    .replace(/\s+/g, ' ')
+    .trim();
+}
 
 function post(message: Record<string, unknown>): void {
   (self as unknown as { postMessage: (msg: unknown) => void }).postMessage(message);
@@ -259,20 +281,42 @@ function handleAudio(
 
     if (pcmAccumLen === CHUNK_SAMPLES) {
       pcmAccumLen = 0;
+      if (!streamActive && computeChunkRms(pcmAccum) < WORKER_SILENCE_RMS_THRESHOLD) {
+        continue;
+      }
+      streamActive = true;
       const result = runStreamChunk(cactus, pcmAccum, language, keywords);
-      post({
-        type: 'chunk',
-        committed: result.committed,
-        pending: result.pending,
-      });
+      const committed = stripNonSpeechArtifacts(result.committed);
+      const pending = stripNonSpeechArtifacts(result.pending);
+      if (committed || pending) {
+        post({
+          type: 'chunk',
+          committed,
+          pending,
+        });
+      }
     }
   }
 }
 
 function handleStop(language: string, keywords: string | null): void {
   if (!cactus) {
+    pcmAccumLen = 0;
+    streamActive = false;
     post({ type: 'final', committed: '' });
     return;
+  }
+
+  if (!streamActive) {
+    const tail = pcmAccum.subarray(0, pcmAccumLen);
+    const hasSpeechTail =
+      pcmAccumLen >= MIN_STOP_TAIL_SAMPLES &&
+      computeChunkRms(tail) >= WORKER_SILENCE_RMS_THRESHOLD;
+    if (!hasSpeechTail) {
+      pcmAccumLen = 0;
+      post({ type: 'final', committed: '' });
+      return;
+    }
   }
 
   let preFlushedText = '';
@@ -280,16 +324,17 @@ function handleStop(language: string, keywords: string | null): void {
     const tail = pcmAccum.subarray(0, pcmAccumLen);
     pcmAccumLen = 0;
     const tailRes = runStreamChunk(cactus, tail, language, keywords);
-    preFlushedText = tailRes.committed;
+    preFlushedText = stripNonSpeechArtifacts(tailRes.committed);
   }
 
   const stopCode = cactus._cactus_stream_transcribe_stop(outPtr, OUT_BUFFER_BYTES);
+  streamActive = false;
   if (stopCode < 0) {
     throw new Error(`cactus_stream_transcribe_stop failed (code=${stopCode}): ${lastCactusError(cactus, 'unknown')}`);
   }
   const parsed = readJsonOutput(cactus, outPtr);
-  const tailText = typeof parsed.text === 'string' ? parsed.text : '';
-  const combined = [preFlushedText.trim(), tailText.trim()]
+  const tailText = stripNonSpeechArtifacts(typeof parsed.text === 'string' ? parsed.text : '');
+  const combined = [preFlushedText, tailText]
     .filter(Boolean)
     .join(' ');
   post({ type: 'final', committed: combined });
@@ -314,6 +359,14 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         break;
       case 'reset':
         pcmAccumLen = 0;
+        if (cactus && streamActive) {
+          try {
+            cactus._cactus_stream_transcribe_stop(outPtr, OUT_BUFFER_BYTES);
+          } catch {
+            // ignore residual stop errors on reset
+          }
+          streamActive = false;
+        }
         break;
     }
   } catch (error) {

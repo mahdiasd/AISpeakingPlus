@@ -2,10 +2,15 @@ import { afterEach, describe, expect, it, vi } from 'vitest';
 import {
   computeRms,
   downsampleBuffer,
+  MIC_WARMUP_SAMPLES,
+  PRE_ROLL_SAMPLES,
+  SILENCE_HANGOVER_SAMPLES,
   SILENCE_TIMEOUT_MS,
   SilenceTimer,
+  SPEECH_ONSET_SAMPLES,
   TARGET_SAMPLE_RATE,
   VOICE_RMS_THRESHOLD,
+  VoiceActivityGate,
   WebSpeechRecorder,
 } from '../audio/WebSpeechRecorder.js';
 
@@ -69,5 +74,58 @@ describe('iOS WebKit STT guards', () => {
     const recorder = new WebSpeechRecorder();
     await expect(recorder.checkMicrophonePermission()).resolves.toBe(true);
     globalThis.localStorage.removeItem('mic_perm_granted');
+  });
+});
+
+describe('VoiceActivityGate', () => {
+  it('discards initial mic warmup frames even if loud', () => {
+    const gate = new VoiceActivityGate();
+    const loudWarmup = new Float32Array(MIC_WARMUP_SAMPLES).fill(0.25);
+    expect(gate.process(loudWarmup)).toEqual([]);
+    expect(gate.isOpen).toBe(false);
+  });
+
+  it('drops continuous silence and low-level noise without opening the gate', () => {
+    const gate = new VoiceActivityGate();
+    gate.process(new Float32Array(MIC_WARMUP_SAMPLES).fill(0));
+    const lowNoise = new Float32Array(8000).fill(VOICE_RMS_THRESHOLD * 0.4);
+    expect(gate.process(lowNoise)).toEqual([]);
+    expect(gate.process(lowNoise)).toEqual([]);
+    expect(gate.isOpen).toBe(false);
+  });
+
+  it('opens on sustained speech, flushes pre-roll, and closes after hangover silence', () => {
+    const gate = new VoiceActivityGate();
+    gate.process(new Float32Array(MIC_WARMUP_SAMPLES).fill(0));
+
+    // Pre-roll quiet frame before speech
+    const quietBefore = new Float32Array(1600).fill(0.002);
+    expect(gate.process(quietBefore)).toEqual([]);
+
+    // Brief transient below onset duration should not open gate
+    const briefClick = new Float32Array(800).fill(0.1);
+    expect(gate.process(briefClick)).toEqual([]);
+    expect(gate.process(new Float32Array(800).fill(0.001))).toEqual([]);
+    expect(gate.isOpen).toBe(false);
+
+    // Sustained speech >= SPEECH_ONSET_SAMPLES opens gate and flushes pre-roll
+    const speech = new Float32Array(SPEECH_ONSET_SAMPLES).fill(0.08);
+    const flushed = gate.process(speech);
+    expect(gate.isOpen).toBe(true);
+    const totalFlushedSamples = flushed.reduce((sum, chunk) => sum + chunk.length, 0);
+    expect(totalFlushedSamples).toBeLessThanOrEqual(PRE_ROLL_SAMPLES);
+    expect(totalFlushedSamples).toBeGreaterThanOrEqual(SPEECH_ONSET_SAMPLES);
+
+    // Silence within hangover still passes through
+    const shortPause = new Float32Array(SILENCE_HANGOVER_SAMPLES / 2).fill(0);
+    expect(gate.process(shortPause)).toHaveLength(1);
+    expect(gate.isOpen).toBe(true);
+
+    // Exhaust hangover and confirm gate closes on subsequent silence
+    const restHangover = new Float32Array(SILENCE_HANGOVER_SAMPLES / 2).fill(0);
+    expect(gate.process(restHangover)).toHaveLength(1);
+    const postHangoverSilence = new Float32Array(1600).fill(0);
+    expect(gate.process(postHangoverSilence)).toEqual([]);
+    expect(gate.isOpen).toBe(false);
   });
 });

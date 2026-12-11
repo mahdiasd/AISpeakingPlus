@@ -305,7 +305,7 @@
 .chat-action-chip:focus-visible,
 .chat-copy-btn:focus-visible,
 .chat-dock-btn:focus-visible,
-.chat-stt-pill:focus-visible {
+.chat-stt-action-btn:focus-visible {
   outline: 2px solid var(--game-blue);
   outline-offset: 2px;
 }
@@ -402,8 +402,8 @@
   border-radius: 9999px;
   border: 1px solid var(--chat-chip-border);
   background: var(--chat-chip-bg);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(31px) saturate(190%);
+  -webkit-backdrop-filter: blur(31px) saturate(190%);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition:
     transform 140ms var(--ease-out),
@@ -450,8 +450,8 @@
   border-radius: 9999px;
   border: 1px solid var(--chat-chip-border);
   background: var(--chat-chip-bg);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
+  backdrop-filter: blur(31px) saturate(190%);
+  -webkit-backdrop-filter: blur(31px) saturate(190%);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   color: var(--game-text-secondary);
   cursor: pointer;
@@ -470,7 +470,8 @@
 
 @media (hover: hover) and (pointer: fine) {
   .chat-action-chip:not(:disabled):hover,
-  .chat-copy-btn:hover {
+  .chat-copy-btn:hover,
+  .chat-stt-action-btn:not(:disabled):hover {
     background: var(--chat-chip-bg-hover);
     transform: translateY(-1px);
   }
@@ -631,29 +632,50 @@
   z-index: 1;
 }
 
-.chat-stt-pill {
-  display: inline-flex;
-  align-items: center;
-  gap: 4px;
-  min-height: 28px;
-  padding: 4px 10px;
-  border-radius: 12px;
-  font-size: 11px;
-  font-weight: 700;
-  cursor: pointer;
-  transition: transform 140ms var(--ease-out), opacity 140ms var(--ease-out);
+.chat-stt-stack {
+  display: flex;
+  flex-direction: column;
 }
 
-.chat-stt-pill--edit {
-  border: 1px solid var(--chat-stt-edit-border);
-  background: var(--chat-stt-edit-bg);
+.chat-stt-actions {
+  display: flex;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+  margin-bottom: 8px;
+}
+
+.chat-stt-action-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 34px;
+  height: 34px;
+  border-radius: 9999px;
+  border: 1px solid var(--chat-chip-border);
+  background: var(--chat-chip-bg);
+  backdrop-filter: blur(31px) saturate(190%);
+  -webkit-backdrop-filter: blur(31px) saturate(190%);
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
+  cursor: pointer;
+  transition:
+    transform 140ms var(--ease-out),
+    background 160ms var(--ease-out),
+    border-color 160ms var(--ease-out),
+    opacity 140ms var(--ease-out);
+}
+
+.chat-stt-action-btn--edit {
   color: var(--chat-stt-edit-fg);
 }
 
-.chat-stt-pill--clear {
-  border: 1px solid var(--chat-stt-clear-border);
-  background: var(--chat-stt-clear-bg);
+.chat-stt-action-btn--clear {
   color: var(--chat-stt-clear-fg);
+}
+
+.chat-stt-action-btn:disabled {
+  opacity: 0.42;
+  cursor: default;
 }
 
 /* Dockless Floating Bottom Bar + 60fps TEXT <-> VOICE Transition */

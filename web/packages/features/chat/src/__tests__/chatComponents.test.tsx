@@ -53,10 +53,11 @@ describe('UserChatItem', () => {
 });
 
 describe('AiChatItem', () => {
-  it('renders iridescent typing dots while the message is empty', () => {
+  it('renders shimmer thinking status while the message is empty', () => {
     const chat = createAiMessage('a1', '');
     render(<AiChatItem chat={chat} characterName="Emily" characterAvatarUrl={null} />);
     expect(screen.getByTestId('ai-typing-dots')).toBeInTheDocument();
+    expect(screen.getByText('Emily is thinking...')).toBeInTheDocument();
   });
 
   it('renders the 4-action row and wires dictionary + copy callbacks', () => {
@@ -128,14 +129,34 @@ describe('ChatBottomBar', () => {
     expect(screen.getByPlaceholderText('Type in English…')).toBeInTheDocument();
   });
 
-  it('shows the transcript capsule with edit/clear actions and live highlight while recording', () => {
+  it('shows the transcript capsule with circular edit/clear icon actions above it and no live label', () => {
+    const onInputModeChange = vi.fn();
+    const onTextChange = vi.fn();
+    const onVoiceToggle = vi.fn();
     const { container } = render(
-      <ChatBottomBar {...baseProps} inputMode="VOICE" isRecording text="hello world" />,
+      <ChatBottomBar
+        {...baseProps}
+        inputMode="VOICE"
+        isRecording
+        text="hello world"
+        onInputModeChange={onInputModeChange}
+        onTextChange={onTextChange}
+        onVoiceToggle={onVoiceToggle}
+      />,
     );
-    expect(screen.getByText('رونویسی همزمان صدا')).toBeInTheDocument();
-    expect(screen.getByText('ویرایش متن')).toBeInTheDocument();
-    expect(screen.getByText('پاک کردن')).toBeInTheDocument();
-    expect(container.querySelector('.chat-stt-capsule--live')).not.toBeNull();
+    expect(screen.queryByText('رونویسی همزمان صدا')).toBeNull();
+    const actionsRow = container.querySelector('.chat-stt-actions');
+    const capsule = container.querySelector('.chat-stt-capsule--live');
+    expect(actionsRow).not.toBeNull();
+    expect(capsule).not.toBeNull();
+    expect(actionsRow?.nextElementSibling).toBe(capsule);
+
+    fireEvent.click(screen.getByLabelText('ویرایش متن'));
+    expect(onInputModeChange).toHaveBeenCalledWith('TEXT');
+
+    fireEvent.click(screen.getByLabelText('پاک کردن'));
+    expect(onVoiceToggle).toHaveBeenCalledWith(false);
+    expect(onTextChange).toHaveBeenCalledWith('');
   });
 });
 
@@ -308,5 +329,33 @@ describe('dialogs and sheets render required copy', () => {
     expect(screen.getByText('صدا نرسید')).toBeInTheDocument();
     fireEvent.click(failedBtn);
     expect(onPlayVoice).toHaveBeenCalledTimes(1);
+  });
+
+  it('displays sttError in ChatBottomBar when sttConnectionStatus is ERROR', () => {
+    render(
+      <ChatBottomBar
+        inputMode="VOICE"
+        text=""
+        isRecording={false}
+        isRecordingPreparing={false}
+        isModelSpeaking={false}
+        enabled
+        hintsUsedCount={0}
+        isRequestingHint={false}
+        sttEngine="ON_DEVICE"
+        sttConnectionStatus="ERROR"
+        sttError="موتور تشخیص گفتار آماده نیست."
+        isSttModelReady
+        onReconnectStt={vi.fn()}
+        onTextChange={vi.fn()}
+        onInputModeChange={vi.fn()}
+        onVoiceToggle={vi.fn()}
+        onSendClick={vi.fn()}
+        onHintClick={vi.fn()}
+        isGuideActive={false}
+      />,
+    );
+
+    expect(screen.getByText('موتور تشخیص گفتار آماده نیست.')).toBeInTheDocument();
   });
 });
