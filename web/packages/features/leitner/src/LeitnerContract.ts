@@ -1,4 +1,3 @@
-import { toFaDigits } from '@aispeaking/ui';
 import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import type {
   LeitnerBox,
@@ -15,8 +14,8 @@ export const LEITNER_TITLE = 'جعبه لایتنر';
 export const LEITNER_OPENED_EVENT = 'leitner_opened';
 export const LEITNER_REVIEW_STARTED_EVENT = 'leitner_review_started';
 
-/** Box filter selection: all cards, due-only, or a specific box (1–5). */
-export type LeitnerFilter = 'all' | 'due' | LeitnerBox;
+/** Box filter selection: due-only, or a specific box (1–5). */
+export type LeitnerFilter = 'due' | LeitnerBox;
 
 export interface LeitnerFilterTab {
   readonly key: LeitnerFilter;
@@ -99,12 +98,12 @@ export type LeitnerAnalyticsHandler = (
   params?: Readonly<Record<string, string | number>>,
 ) => void;
 
-/** Persian label for a box number, e.g. `جعبه ۳`. */
+/** Persian label for a box number with English digits, e.g. `جعبه 3`. */
 export function leitnerBoxLabel(boxNumber: number): string {
-  return `جعبه ${toFaDigits(resolveLeitnerBox(boxNumber))}`;
+  return `جعبه ${resolveLeitnerBox(boxNumber)}`;
 }
 
-/** Human-readable next-review label (relative, Persian digits, BiDi friendly). */
+/** Human-readable next-review label (relative, English digits, BiDi friendly). */
 export function formatLeitnerDueLabel(nextReviewAt: string, nowMs: number = Date.now()): string {
   const dueAt = Date.parse(nextReviewAt);
   if (!Number.isFinite(dueAt)) return '';
@@ -114,7 +113,7 @@ export function formatLeitnerDueLabel(nextReviewAt: string, nowMs: number = Date
   if (diffMs < dayMs) return 'مرور بعدی: امروز';
   const days = Math.ceil(diffMs / dayMs);
   if (days <= 1) return 'مرور بعدی: فردا';
-  return `مرور بعدی: ${toFaDigits(days)} روز دیگر`;
+  return `مرور بعدی: ${days} روز دیگر`;
 }
 
 /** Filters the deck for the active tab. */
@@ -124,8 +123,6 @@ export function selectVisibleLeitnerCards(
   nowMs: number = Date.now(),
 ): readonly LeitnerCard[] {
   switch (filter) {
-    case 'all':
-      return cards;
     case 'due':
       return cards.filter((card) => isLeitnerCardDue(card, nowMs));
     default:
@@ -133,7 +130,7 @@ export function selectVisibleLeitnerCards(
   }
 }
 
-/** Builds the tab list (`همه`, `آماده مرور`, `جعبه ۱`..`جعبه ۵`) with live counts. */
+/** Builds the tab list (`آماده مرور`, `جعبه 1`..`جعبه 5`) with live counts. */
 export function buildLeitnerFilterTabs(
   cards: readonly LeitnerCard[],
   nowMs: number = Date.now(),
@@ -144,7 +141,6 @@ export function buildLeitnerFilterTabs(
   );
 
   const tabs: LeitnerFilterTab[] = [
-    { key: 'all', label: 'همه', count: cards.length },
     { key: 'due', label: 'آماده مرور', count: dueCount },
   ];
 

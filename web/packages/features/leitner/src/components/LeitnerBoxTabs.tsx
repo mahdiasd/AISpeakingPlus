@@ -1,4 +1,3 @@
-import { toFaDigits } from '@aispeaking/ui';
 import type { LeitnerFilter, LeitnerFilterTab } from '../LeitnerContract.js';
 
 export interface LeitnerBoxTabsProps {
@@ -8,7 +7,7 @@ export interface LeitnerBoxTabsProps {
 }
 
 /**
- * Horizontally scrollable box filter tabs (`همه`, `آماده مرور`, `جعبه ۱`..`جعبه ۵`)
+ * Horizontally scrollable box filter tabs (`آماده مرور`, `جعبه 1`..`جعبه 5`)
  * with live per-box counts.
  */
 export function LeitnerBoxTabs({ tabs, active, onSelect }: LeitnerBoxTabsProps) {
@@ -32,7 +31,7 @@ export function LeitnerBoxTabs({ tabs, active, onSelect }: LeitnerBoxTabsProps) 
               className="leitner-tab-count"
               style={{ unicodeBidi: 'isolate' }}
             >
-              {toFaDigits(tab.count)}
+              {tab.count}
             </span>
           </button>
         );

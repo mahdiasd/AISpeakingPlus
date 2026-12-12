@@ -50,10 +50,10 @@ function makeStats(overrides: Partial<LeitnerStats> = {}): LeitnerStats {
 }
 
 describe('leitnerBoxLabel / leitnerBoxTone', () => {
-  it('renders Persian box labels and distinct tone per box', () => {
-    expect(leitnerBoxLabel(1)).toBe('جعبه ۱');
-    expect(leitnerBoxLabel(5)).toBe('جعبه ۵');
-    expect(leitnerBoxLabel(9)).toBe('جعبه ۵');
+  it('renders Persian box labels with English digits and distinct tone per box', () => {
+    expect(leitnerBoxLabel(1)).toBe('جعبه 1');
+    expect(leitnerBoxLabel(5)).toBe('جعبه 5');
+    expect(leitnerBoxLabel(9)).toBe('جعبه 5');
     expect(leitnerBoxTone(1)).toBe('sky');
     expect(leitnerBoxTone(3)).toBe('violet');
     expect(leitnerBoxTone(5)).toBe('ruby');
@@ -66,7 +66,7 @@ describe('formatLeitnerDueLabel', () => {
     expect(formatLeitnerDueLabel('2026-12-09T12:00:00Z', NOW)).toBe('آماده مرور');
     expect(formatLeitnerDueLabel(new Date(NOW + DAY).toISOString(), NOW)).toBe('مرور بعدی: فردا');
     expect(formatLeitnerDueLabel(new Date(NOW + 3 * DAY).toISOString(), NOW)).toBe(
-      'مرور بعدی: ۳ روز دیگر',
+      'مرور بعدی: 3 روز دیگر',
     );
     expect(formatLeitnerDueLabel('not-a-date', NOW)).toBe('');
   });
@@ -78,10 +78,6 @@ describe('selectVisibleLeitnerCards', () => {
     makeCard({ id: 'b', boxNumber: 2, nextReviewAt: new Date(NOW + 5 * DAY).toISOString() }),
     makeCard({ id: 'c', boxNumber: 2, nextReviewAt: '2026-12-01T12:00:00Z' }),
   ];
-
-  it('returns all cards for the "all" tab', () => {
-    expect(selectVisibleLeitnerCards(cards, 'all', NOW)).toHaveLength(3);
-  });
 
   it('returns only due cards for the "due" tab', () => {
     const due = selectVisibleLeitnerCards(cards, 'due', NOW);
@@ -96,7 +92,7 @@ describe('selectVisibleLeitnerCards', () => {
 });
 
 describe('buildLeitnerFilterTabs', () => {
-  it('builds tabs with live per-box counts plus the total and due counts', () => {
+  it('builds tabs with live per-box counts and due count without an all tab', () => {
     const cards = [
       makeCard({ id: 'a', boxNumber: 1, nextReviewAt: '2026-12-09T12:00:00Z' }),
       makeCard({ id: 'b', boxNumber: 2, nextReviewAt: new Date(NOW + 5 * DAY).toISOString() }),
@@ -104,12 +100,11 @@ describe('buildLeitnerFilterTabs', () => {
     ];
     const tabs = buildLeitnerFilterTabs(cards, NOW);
 
-    expect(tabs.map((tab) => tab.key)).toEqual(['all', 'due', 1, 2, 3, 4, 5]);
-    expect(tabs.find((tab) => tab.key === 'all')?.count).toBe(3);
+    expect(tabs.map((tab) => tab.key)).toEqual(['due', 1, 2, 3, 4, 5]);
     expect(tabs.find((tab) => tab.key === 'due')?.count).toBe(2);
     expect(tabs.find((tab) => tab.key === 1)?.count).toBe(1);
     expect(tabs.find((tab) => tab.key === 2)?.count).toBe(2);
-    expect(tabs.find((tab) => tab.key === 1)?.label).toBe('جعبه ۱');
+    expect(tabs.find((tab) => tab.key === 1)?.label).toBe('جعبه 1');
   });
 });
 

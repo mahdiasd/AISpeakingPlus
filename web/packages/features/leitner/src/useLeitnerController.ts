@@ -50,7 +50,7 @@ const INITIAL_STATE: LeitnerUiState = {
   isMutating: false,
   stats: null,
   cards: [],
-  activeFilter: 'all',
+  activeFilter: 'due',
   errorMessage: null,
   mutationError: null,
   selectedCardId: null,

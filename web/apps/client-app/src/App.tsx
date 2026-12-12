@@ -1,9 +1,14 @@
-import { lazy, Suspense, useEffect } from 'react';
+import { lazy, Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AppLoadingView } from '@aispeaking/ui';
+import SplashRoute from './routes/SplashRoute.js';
+import {
+  initLeitnerReminderSchedulerFromStorage,
+  LEITNER_REMINDER_EVENT,
+  type LeitnerReminderEventDetail,
+} from './notifications/leitnerReminderScheduler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
 
-const SplashRoute = lazy(() => import('./routes/SplashRoute.js'));
 const IntroRoute = lazy(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazy(() => import('./routes/LoginRoute.js'));
 const HomeRoute = lazy(() => import('./routes/HomeRoute.js'));
@@ -35,6 +40,95 @@ function LegacyPaymentHashNormalizer() {
   return null;
 }
 
+function LeitnerReminderBanner() {
+  const navigate = useNavigate();
+  const [banner, setBanner] = useState<LeitnerReminderEventDetail | null>(null);
+
+  useEffect(() => {
+    const onReminder = (event: Event) => {
+      const customEvent = event as CustomEvent<LeitnerReminderEventDetail>;
+      if (customEvent.detail) {
+        setBanner(customEvent.detail);
+      }
+    };
+    window.addEventListener(LEITNER_REMINDER_EVENT, onReminder);
+    return () => window.removeEventListener(LEITNER_REMINDER_EVENT, onReminder);
+  }, []);
+
+  useEffect(() => {
+    if (!banner) return;
+    const timer = window.setTimeout(() => setBanner(null), 10_000);
+    return () => window.clearTimeout(timer);
+  }, [banner]);
+
+  if (!banner) return null;
+
+  return (
+    <div
+      dir="rtl"
+      role="status"
+      data-testid="leitner-reminder-banner"
+      style={{
+        position: 'fixed',
+        top: 'calc(16px + env(safe-area-inset-top, 0px))',
+        left: '50%',
+        transform: 'translateX(-50%)',
+        zIndex: 9999,
+        width: 'min(92vw, 400px)',
+        padding: '12px 16px',
+        borderRadius: '18px',
+        background: 'var(--ai-hud-glass-bg, rgba(20, 24, 34, 0.92))',
+        backdropFilter: 'blur(16px) saturate(1.6)',
+        WebkitBackdropFilter: 'blur(16px) saturate(1.6)',
+        border: '1px solid var(--ai-hud-glass-border, rgba(255, 255, 255, 0.14))',
+        boxShadow: '0 12px 32px rgba(0, 0, 0, 0.35)',
+        color: 'var(--game-text-primary, #fff)',
+        display: 'flex',
+        alignItems: 'center',
+        justifyContent: 'space-between',
+        gap: '12px',
+      }}
+    >
+      <button
+        type="button"
+        onClick={() => {
+          setBanner(null);
+          navigate('/leitner');
+        }}
+        style={{
+          background: 'transparent',
+          border: 'none',
+          padding: 0,
+          margin: 0,
+          color: 'inherit',
+          textAlign: 'right',
+          cursor: 'pointer',
+          flex: 1,
+        }}
+      >
+        <div style={{ fontSize: '13px', fontWeight: 700, marginBottom: '2px' }}>{banner.title}</div>
+        <div style={{ fontSize: '12px', opacity: 0.85 }}>{banner.body}</div>
+      </button>
+      <button
+        type="button"
+        aria-label="بستن یادآور"
+        onClick={() => setBanner(null)}
+        style={{
+          background: 'transparent',
+          border: 'none',
+          color: 'inherit',
+          fontSize: '18px',
+          lineHeight: 1,
+          cursor: 'pointer',
+          padding: '4px',
+        }}
+      >
+        ×
+      </button>
+    </div>
+  );
+}
+
 function RouteFallback() {
   return (
     <div style={{ width: '100%', minHeight: '100dvh', background: 'var(--splash-bg)' }}>
@@ -46,9 +140,14 @@ function RouteFallback() {
 export function App() {
   useThemeSync();
 
+  useEffect(() => {
+    initLeitnerReminderSchedulerFromStorage();
+  }, []);
+
   return (
     <BrowserRouter basename="/app">
       <LegacyPaymentHashNormalizer />
+      <LeitnerReminderBanner />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<SplashRoute />} />

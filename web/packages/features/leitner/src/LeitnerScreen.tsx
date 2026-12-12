@@ -6,9 +6,7 @@ import {
   GameButton,
   GameText,
   NoiseBg,
-  PlayIcon,
   PlusIcon,
-  toFaDigits,
 } from '@aispeaking/ui';
 import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
 import { isLeitnerCardDue } from '@aispeaking/domain/models/leitner';
@@ -138,7 +136,7 @@ export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
           />
         </div>
       ) : (
-        <div className="leitner-body">
+        <div className={`leitner-body${dueCount > 0 ? ' has-floating-review' : ''}`}>
           <LeitnerStatsSummary
             totalCards={stats?.totalCards ?? cards.length}
             dueCards={stats?.dueCards ?? dueCount}
@@ -150,20 +148,6 @@ export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
             active={activeFilter}
             onSelect={(filter) => onIntent({ type: 'FILTER_CHANGED', filter })}
           />
-
-          <div className="leitner-review-launch">
-            <GameButton
-              text={
-                dueCount > 0
-                  ? `شروع مرور امروز (${toFaDigits(dueCount)})`
-                  : 'کارتی برای مرور آماده نیست'
-              }
-              icon={<PlayIcon className="leitner-btn-icon" />}
-              disabled={dueCount === 0}
-              fullWidth
-              onClick={() => onIntent({ type: 'REVIEW_STARTED' })}
-            />
-          </div>
 
           {visibleCards.length === 0 ? (
             <div className="leitner-empty">
@@ -194,6 +178,18 @@ export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
           )}
         </div>
       )}
+
+      {!uiState.isGuest && !showLoading && !showError && dueCount > 0 ? (
+        <div className="leitner-review-dock">
+          <GameButton
+            text={`شروع مرور امروز (${dueCount})`}
+            height={44}
+            textSize={14}
+            className="leitner-review-fab"
+            onClick={() => onIntent({ type: 'REVIEW_STARTED' })}
+          />
+        </div>
+      ) : null}
 
       {uiState.mutationError !== null ? (
         <div className="leitner-toast" role="status">

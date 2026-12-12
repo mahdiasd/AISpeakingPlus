@@ -1,4 +1,4 @@
-import { GameText, GlassCard, toFaDigits } from '@aispeaking/ui';
+import { GameText, GlassCard } from '@aispeaking/ui';
 
 export interface LeitnerStatsSummaryProps {
   readonly totalCards: number;
@@ -36,7 +36,7 @@ export function LeitnerStatsSummary({
       {items.map((item) => (
         <div key={item.label} className="leitner-stat">
           <span className="leitner-stat-value" style={{ color: item.accent }}>
-            {toFaDigits(item.value)}
+            {item.value}
           </span>
           <GameText size={11} lineHeight={16} color="var(--game-text-secondary)" align="center">
             {item.label}

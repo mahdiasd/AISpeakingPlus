@@ -41,7 +41,7 @@ function makeState(overrides: Partial<LeitnerUiState> = {}): LeitnerUiState {
     isMutating: false,
     stats: makeStats(),
     cards: [],
-    activeFilter: 'all',
+    activeFilter: 'due',
     errorMessage: null,
     mutationError: null,
     selectedCardId: null,
@@ -101,15 +101,30 @@ describe('LeitnerScreen', () => {
     });
 
     expect(screen.getByText('کل کارت‌ها')).toBeInTheDocument();
-    expect(screen.getByTestId('leitner-tab-all')).toHaveTextContent('همه');
+    expect(screen.queryByTestId('leitner-tab-all')).toBeNull();
     expect(screen.getByTestId('leitner-tab-due')).toHaveTextContent('آماده مرور');
-    expect(screen.getByTestId('leitner-tab-2')).toHaveTextContent('جعبه ۲');
+    expect(screen.getByTestId('leitner-tab-2')).toHaveTextContent('جعبه 2');
 
-    // Grid tiles render the words with LTR isolation
+    // Due tab is active by default, so due cards render and non-due cards stay hidden until box 2 is selected.
     const tile = screen.getByRole('button', { name: /perseverance/ });
     expect(tile).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /resilient/ })).toBeInTheDocument();
-    expect(screen.getByRole('button', { name: /شروع مرور امروز/ })).toBeEnabled();
+    expect(screen.queryByRole('button', { name: /resilient/ })).toBeNull();
+    const reviewBtn = screen.getByRole('button', { name: /شروع مرور امروز/ });
+    expect(reviewBtn).toHaveTextContent('شروع مرور امروز (1)');
+    expect(reviewBtn).toBeEnabled();
+    expect(reviewBtn.querySelector('svg')).toBeNull();
+  });
+
+  it('hides the floating review button when no cards are due', () => {
+    const cards = [
+      makeCard({ id: 'b', headword: 'resilient', boxNumber: 2, nextReviewAt: '2026-12-30T00:00:00Z' }),
+    ];
+    renderScreen({
+      stats: makeStats({ totalCards: 1, dueCards: 0, boxCounts: { 2: 1 } }),
+      cards,
+    });
+
+    expect(screen.queryByRole('button', { name: /شروع مرور امروز/ })).toBeNull();
   });
 
   it('filters the deck when a box tab is selected', () => {
@@ -148,6 +163,11 @@ describe('LeitnerScreen', () => {
     const { onIntent } = renderScreen({ showAddSheet: true });
 
     expect(screen.getByTestId('leitner-add-sheet')).toBeInTheDocument();
+    expect(screen.queryByRole('button', { name: 'انصراف' })).toBeNull();
+
+    fireEvent.click(screen.getByRole('button', { name: 'بستن' }));
+    expect(onIntent).toHaveBeenCalledWith({ type: 'ADD_CARD_DISMISSED' });
+
     const lookupBtn = screen.getByRole('button', { name: 'مشاهده معنی و مثال' });
     expect(lookupBtn).toBeDisabled();
 
@@ -200,11 +220,11 @@ describe('LeitnerScreen', () => {
     const { onIntent } = renderScreen({ showReminderSheet: true });
 
     expect(screen.getByTestId('leitner-reminder-sheet')).toBeInTheDocument();
-    // Preview starts at the stored 20:00.
-    expect(screen.getByText('۲۰:۰۰')).toBeInTheDocument();
+    // Preview starts at the stored 20:00 with English digits.
+    expect(screen.getByText('20:00')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'افزایش ساعت' }));
-    expect(screen.getByText('۲۱:۰۰')).toBeInTheDocument();
+    expect(screen.getByText('21:00')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'ذخیره ساعت یادآور' }));
     expect(onIntent).toHaveBeenCalledWith({ type: 'REMINDER_SAVED', hour: 21, minute: 0, enabled: true });
@@ -228,7 +248,7 @@ describe('LeitnerScreen', () => {
     });
 
     expect(screen.getByTestId('leitner-review-session')).toBeInTheDocument();
-    expect(screen.getByText('کارت ۱ از ۱')).toBeInTheDocument();
+    expect(screen.getByText('کارت 1 از 1')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'بلدم' }));
     expect(onIntent).toHaveBeenCalledWith({ type: 'REVIEW_CARD_ANSWERED', remembered: true });
@@ -249,7 +269,7 @@ describe('LeitnerScreen', () => {
     });
 
     expect(screen.getByText('تبریک! مرور امروز تمام شد')).toBeInTheDocument();
-    expect(screen.getByText(/۳ کارت به جعبه بالاتر رفت/)).toBeInTheDocument();
+    expect(screen.getByText(/3 کارت به جعبه بالاتر رفت/)).toBeInTheDocument();
   });
 
   it('renders the loading, error and empty states', () => {

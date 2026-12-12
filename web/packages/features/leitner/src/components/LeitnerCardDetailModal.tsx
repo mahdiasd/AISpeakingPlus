@@ -5,7 +5,6 @@ import {
   GameButton,
   GameText,
   TrashIcon,
-  toFaDigits,
 } from '@aispeaking/ui';
 import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
 import { formatLeitnerDueLabel } from '../LeitnerContract.js';
@@ -92,7 +91,7 @@ export function LeitnerCardDetailModal({
         />
 
         <GameText size={11} lineHeight={16} color="var(--game-text-muted)" align="center">
-          {`تعداد مرور: ${toFaDigits(card.reviewCount)}`}
+          {`تعداد مرور: ${card.reviewCount}`}
         </GameText>
       </div>
     </div>

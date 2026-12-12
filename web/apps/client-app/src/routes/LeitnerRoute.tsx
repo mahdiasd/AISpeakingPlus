@@ -1,11 +1,14 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect, useMemo } from 'react';
 import { useNavigate } from 'react-router-dom';
+import { isLeitnerCardDue } from '@aispeaking/domain/models/leitner';
 import {
   LeitnerScreen,
   useLeitnerController,
   type LeitnerEffect,
 } from '@aispeaking/feature-leitner';
 import { appContainer } from '../di/container.js';
+import { syncLeitnerReminderSchedule } from '../notifications/leitnerReminderScheduler.js';
+import { syncWebPushRegistration } from '../notifications/webPushManager.js';
 
 export function LeitnerRoute() {
   const navigate = useNavigate();
@@ -36,6 +39,19 @@ export function LeitnerRoute() {
     authRepository: appContainer.authRepository,
     onEffect: handleEffect,
   });
+
+  const dueCount = useMemo(
+    () => uiState.cards.filter((card) => isLeitnerCardDue(card)).length,
+    [uiState.cards],
+  );
+
+  useEffect(() => {
+    if (uiState.isGuest || !uiState.reminder) return;
+    syncLeitnerReminderSchedule(uiState.reminder, dueCount);
+    if (uiState.reminder.enabled) {
+      void syncWebPushRegistration(appContainer.registerPushTokenUseCase);
+    }
+  }, [uiState.isGuest, uiState.reminder, dueCount]);
 
   return <LeitnerScreen uiState={uiState} onIntent={processIntent} />;
 }

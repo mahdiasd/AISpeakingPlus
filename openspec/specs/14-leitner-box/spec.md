@@ -36,3 +36,14 @@ The server SHALL return total, due, and per-box card counts on `GET /api/v2/leit
 #### Scenario: Updating daily study reminder time
 - **WHEN** an authenticated user posts `hour = 20`, `minute = 30`, `enabled = true` to `POST /api/v2/leitner/reminder-time`
 - **THEN** the server stores `"20:30"` and returns `ReminderTimeResponse`
+
+### Requirement: Web Leitner Display, Tabs, and Browser Reminder Notifications
+The web client SHALL render all numeric values on the Leitner screen (statistics, tab counts, box labels, due-day counts, review progress, and reminder time steppers) using English (Latin) digits (`0-9`), SHALL display filter tabs for `آماده مرور` (`due`, selected by default) and Boxes `1`–`5` without an `همه` (`all`) tab, and SHALL request browser notification permission and schedule a local browser/Service Worker notification at the configured daily reminder time when `enabled = true`.
+
+#### Scenario: Viewing Leitner deck with English digits and without All tab
+- **WHEN** an authenticated learner opens `/leitner`
+- **THEN** the filter tabs start with `آماده مرور` (active by default) followed by `جعبه 1` through `جعبه 5` with no `همه` tab, and all numbers across stats, cards, and modals use English digits (`0-9`)
+
+#### Scenario: Scheduling and firing a browser study reminder notification
+- **WHEN** an authenticated learner enables the daily reminder in the Reminder sheet, grants browser notification permission, and saves a target `HH:mm` time
+- **THEN** the web client persists the setting to the server, schedules a local timer/check for `HH:mm`, and displays a browser notification via the active Service Worker (or `Notification` fallback) when that time arrives

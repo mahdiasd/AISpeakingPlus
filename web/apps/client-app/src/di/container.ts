@@ -16,6 +16,8 @@ import {
   LeaderboardRepositoryImpl,
   LeitnerApi,
   LeitnerRepositoryImpl,
+  NotificationApi,
+  NotificationRepositoryImpl,
   PlacementApi,
   PlacementTestRepositoryImpl,
   StageApi,
@@ -58,6 +60,7 @@ import {
   HasSeenIntroVideoUseCase,
   LogoutUseCase,
   LookupDictionaryUseCase,
+  RegisterPushTokenUseCase,
   RequestStageHintUseCase,
   ReviewLeitnerCardUseCase,
   SaveSttEngineUseCase,
@@ -148,6 +151,7 @@ export interface AppContainer {
   readonly updateUserProfileUseCase: UpdateUserProfileUseCase;
   readonly getThemeModeUseCase: GetThemeModeUseCase;
   readonly setThemeModeUseCase: SetThemeModeUseCase;
+  readonly registerPushTokenUseCase: RegisterPushTokenUseCase;
 }
 
 export function createAppContainer(): AppContainer {
@@ -169,6 +173,7 @@ export function createAppContainer(): AppContainer {
   const subscriptionApi = new SubscriptionApi(httpClient);
   const leaderboardApi = new LeaderboardApi(httpClient);
   const leitnerApi = new LeitnerApi(httpClient);
+  const notificationApi = new NotificationApi(httpClient);
   const placementApi = new PlacementApi(httpClient);
   const dictionaryApi = new DictionaryApi(httpClient);
   const userProfileApi = new UserProfileApi(httpClient);
@@ -184,6 +189,7 @@ export function createAppContainer(): AppContainer {
   const subscriptionRepository = new SubscriptionRepositoryImpl(subscriptionApi);
   const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi);
   const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi);
+  const notificationRepository = new NotificationRepositoryImpl(notificationApi);
   const placementTestRepository = new PlacementTestRepositoryImpl(placementApi);
   const dictionaryRepository = new DictionaryRepositoryImpl(dictionaryApi);
   const chatRepository = new ChatRepositoryImpl(chatApi);
@@ -255,6 +261,7 @@ export function createAppContainer(): AppContainer {
     setThemeModeUseCase: new SetThemeModeUseCase(themeRepository, (mode) =>
       notifyThemeChange(mode),
     ),
+    registerPushTokenUseCase: new RegisterPushTokenUseCase(notificationRepository),
   };
 }
 

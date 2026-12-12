@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellIcon, GameButton, GameSheet, GameText, toFaDigits } from '@aispeaking/ui';
+import { BellIcon, GameButton, GameSheet, GameText } from '@aispeaking/ui';
 import type { LeitnerReminder } from '@aispeaking/domain/models/leitner';
 import { formatLeitnerTime, parseLeitnerTime } from '@aispeaking/domain/models/leitner';
 import { NumberStepper } from './NumberStepper.js';
@@ -28,6 +28,9 @@ export function ReminderSheet({
   const [hour, setHour] = useState(20);
   const [minute, setMinute] = useState(0);
   const [enabled, setEnabled] = useState(true);
+  const [permission, setPermission] = useState<NotificationPermission | 'unsupported'>(() =>
+    typeof Notification === 'undefined' ? 'unsupported' : Notification.permission,
+  );
 
   useEffect(() => {
     if (!visible) return;
@@ -35,13 +38,15 @@ export function ReminderSheet({
     setHour(parsed.hour);
     setMinute(parsed.minute);
     setEnabled(reminder?.enabled ?? true);
+    setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
   }, [visible, reminder]);
 
-  const handleSave = () => {
+  const handleSave = async () => {
     // Best-effort notification permission request; the sheet never blocks on it.
-    if (typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    if (enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
       try {
-        void Notification.requestPermission().catch(() => undefined);
+        const result = await Notification.requestPermission();
+        setPermission(result);
       } catch {
         // Ignore environments that reject the permission prompt.
       }
@@ -65,7 +70,7 @@ export function ReminderSheet({
         </GameText>
 
         <div className="leitner-reminder-time" dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-          {toFaDigits(preview)}
+          {preview}
         </div>
 
         <div className="leitner-reminder-steppers">
@@ -100,6 +105,14 @@ export function ReminderSheet({
         >
           <span className="leitner-switch-knob" aria-hidden="true" />
         </button>
+
+        {enabled && permission === 'denied' ? (
+          <div role="note">
+            <GameText size={11} lineHeight={18} color="var(--game-coral)" align="center">
+              دسترسی نوتیفیکیشن در مرورگر مسدود است. برای دریافت یادآور، اعلان‌ها را در تنظیمات مرورگر فعال کنید.
+            </GameText>
+          </div>
+        ) : null}
 
         {errorMessage ? (
           <div role="alert">
