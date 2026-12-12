@@ -238,7 +238,16 @@ export class WebAudioPlaybackEngine {
         if (promise && typeof promise.then === 'function') {
           void promise.then(
             () => {
-              if (playbackId === this.playbackId) this.playing = true;
+              if (playbackId === this.playbackId) {
+                this.playing = true;
+              } else {
+                try {
+                  audio.pause();
+                  audio.currentTime = 0;
+                } catch {
+                  // ignore
+                }
+              }
             },
             () => {
               if (playbackId === this.playbackId) {

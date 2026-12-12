@@ -52,3 +52,21 @@ On the staging server, `9Router` (`https://staging.aispeaking.ir/9router/`, inte
    - Add the provider's male voice entry (e.g., `selfhosted-tts/<model>/<male_voice_id>`) to **`tts-male`** (e.g., Gradium Owen: `3ZFJotntJMBwFIHQ`).
    - Add the provider's female voice entry (e.g., `selfhosted-tts/<model>/<female_voice_id>`) to **`tts-female`** (e.g., Gradium Laurel: `4E45q0XDPBKgotfA`).
    - Keep `tts-male` and `tts-female` ordered by priority; `9Router` automatically falls back down the combo list on rate limits or errors, and the Ktor backend falls back to Kokoro-82M if all combo entries fail.
+
+### Requirement: Session-Long Audio Retention and Unlimited Replay
+The server SHALL NOT delete synthesized chat audio (`audio_cache`) before the chat session ends, and the client SHALL retain each AI message's `audioUrl` for the whole session so the replay control is always available (re-synthesizing only when the previous attempt `Failed`).
+
+#### Scenario: Replaying a finished message
+- **WHEN** a message's audio has finished playing and the user taps play again
+- **THEN** the same `audioUrl` plays again from the start
+
+### Requirement: Exclusive Playback and Recording Interrupt
+The client SHALL keep a single active audio playback: starting playback of one message pauses any other playing message or dictionary audio, and starting a recording pauses all playing audio.
+
+#### Scenario: Starting another message while one is playing
+- **WHEN** audio of message A is playing and the user taps play on message B
+- **THEN** A stops (state `Stopped`) and B plays
+
+#### Scenario: Recording while audio plays
+- **WHEN** audio is playing and the user starts recording
+- **THEN** all audio is paused and `currentlyPlayingUid` becomes null

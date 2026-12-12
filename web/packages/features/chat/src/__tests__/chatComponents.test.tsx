@@ -280,6 +280,45 @@ describe('dialogs and sheets render required copy', () => {
     expect(screen.getByText('I go')).toBeInTheDocument();
   });
 
+  it('renders FinishConversationDialog incomplete-goal actions without continue-for-goal button', () => {
+    const onDismissRequest = vi.fn();
+    const onReplayStage = vi.fn();
+    const onExitWithoutSave = vi.fn();
+    const incompleteEvaluation: EvaluationSession = {
+      stageId: 'stage-1',
+      objectiveCompleted: false,
+      grammarErrorsCount: 0,
+      grammarErrors: [],
+      hintsUsedCount: 0,
+      calculatedStars: 0,
+      score: 0,
+      isHighScore: false,
+      unlockedNextStage: false,
+      feedbackFa: '',
+    };
+    render(
+      <FinishConversationDialog
+        visible
+        evaluation={incompleteEvaluation}
+        onContinueChatting={() => {}}
+        onReplayStage={onReplayStage}
+        onConfirmAndNext={() => {}}
+        onDismissRequest={onDismissRequest}
+        onExitWithoutSave={onExitWithoutSave}
+      />,
+    );
+
+    expect(screen.queryByText('ادامه گفتگو برای تکمیل هدف')).not.toBeInTheDocument();
+    fireEvent.click(screen.getByLabelText('بستن'));
+    expect(onDismissRequest).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('تلاش از ابتدا'));
+    expect(onReplayStage).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('خروج بدون ثبت امتیاز'));
+    expect(onExitWithoutSave).toHaveBeenCalledTimes(1);
+  });
+
   it('renders OnDeviceModelDownloadDialog with close button and download trigger only', () => {
     const onStartDownload = vi.fn();
     const onCancel = vi.fn();

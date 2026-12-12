@@ -29,4 +29,11 @@ The system SHALL allow viewing stage objectives (`ObjectiveSheet`) and adjusting
 
 #### Scenario: Ending conversation before completing the objective
 - **WHEN** a user submits evaluation with `objectiveCompleted = false`
-- **THEN** the server awards 0 stars and score 0 with Persian guidance to complete the stage mission
+- **THEN** the server awards 0 stars and score 0 with Persian guidance to complete the stage mission, and `FinishConversationDialog` shows `"تلاش از ابتدا"`, `"خروج بدون ثبت امتیاز"`, and the top close button (`بستن`) to resume chatting (without an `"ادامه گفتگو برای تکمیل هدف"` button)
+
+### Requirement: English-Only Chat Input
+The chat input SHALL accept only English text; Persian/Arabic script characters (U+0600–U+06FF, U+0750–U+077F, U+FB50–U+FDFF, U+FE70–U+FEFF) SHALL be stripped from typed or pasted text and a short hint shown.
+
+#### Scenario: Typing Persian text
+- **WHEN** the user types or pastes Persian characters into the chat input
+- **THEN** those characters are not added to the message text

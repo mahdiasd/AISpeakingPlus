@@ -97,3 +97,10 @@ Stage artwork URLs (`backgroundUrl` and `characterAvatarUrl`) served under `/res
 #### Scenario: Serving updated stage artwork with versioned query string
 - **WHEN** stage background or avatar assets are updated and `STAGE_ASSET_VERSION` is bumped in `StageSeedData.kt`
 - **THEN** `/api/v2/stages/home` and `/api/v2/stages` return `/resources/.../*.webp?v=<version>`, causing browsers and ArvanCloud CDN to fetch the fresh image instead of the 30-day cached version
+
+### Requirement: Guest Next-Stage Registration Gate
+After a guest finishes the active stage locally, Home SHALL show the next stage with its background image and a CTA labeled "ثبت‌نام / ورود" (instead of the start button) that opens the registration sheet. If the server window contains no unfinished stage, the client SHALL load the next stages from the stage catalog.
+
+#### Scenario: Guest returns after stage 1
+- **WHEN** a guest completes stage 1 and returns to Home
+- **THEN** stage 2 is shown with its background and the "ثبت‌نام / ورود" CTA

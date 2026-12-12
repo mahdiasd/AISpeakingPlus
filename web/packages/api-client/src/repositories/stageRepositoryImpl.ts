@@ -53,7 +53,10 @@ export class StageRepositoryImpl implements StageRepository {
       return okResult(mapped, networkResult.message);
     }
 
-    const mergedStages = this.mergeGuestProgress(mapped.stages, localList);
+    let mergedStages = this.normalizeGuestLocks(this.mergeGuestProgress(mapped.stages, localList));
+    if (!mergedStages.some((stage) => (stage.userProgress?.stars ?? 0) === 0)) {
+      mergedStages = await this.extendGuestWindow(mergedStages);
+    }
     const completedStagesCount = mergedStages.filter(
       (stage) => (stage.userProgress?.stars ?? 0) > 0,
     ).length;
@@ -260,6 +263,33 @@ export class StageRepositoryImpl implements StageRepository {
     }
     const token = this.storage.getItem(StorageKeys.TOKEN);
     return !token || token.trim().length === 0;
+  }
+
+  /** Guests who finished a stage see the next stage as a registration gate, never as an empty/previous-stage lock. */
+  private normalizeGuestLocks(stages: readonly Stage[]): Stage[] {
+    return stages.map((stage, index) => {
+      const prev = stages[index - 1];
+      const prevDone = prev !== undefined && (prev.userProgress?.stars ?? 0) > 0;
+      if (
+        stage.lockStatus === 'LOCKED_PREVIOUS_STAGE' &&
+        (stage.userProgress?.stars ?? 0) === 0 &&
+        prevDone
+      ) {
+        return { ...stage, lockStatus: 'LOCKED_REGISTRATION' as const };
+      }
+      return stage;
+    });
+  }
+
+  /** When every stage in the server window is finished locally, pull the following stages from the catalog. */
+  private async extendGuestWindow(window: Stage[]): Promise<Stage[]> {
+    const page = await this.getStagesPage('GUEST', 1, 40);
+    if (!page.ok) return window;
+    const all = this.normalizeGuestLocks(page.data.stages);
+    const firstOpen = all.findIndex((stage) => (stage.userProgress?.stars ?? 0) === 0);
+    if (firstOpen < 0) return window;
+    const merged = all.slice(Math.max(0, firstOpen - 1), firstOpen + 3);
+    return merged.length > 0 ? merged : window;
   }
 
   private mergeGuestProgress(

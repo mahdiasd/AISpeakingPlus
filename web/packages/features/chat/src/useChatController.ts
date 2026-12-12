@@ -75,6 +75,9 @@ export interface ChatActions {
 }
 
 /** Maximum number of conversation turns before auto-finishing. */
+/** Persian/Arabic script ranges, rejected in chat input. */
+const NON_ENGLISH_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+
 const FALLBACK_MAX_TURNS = 12;
 
 /** Delay after an AI voice finishes before auto-submitting the evaluation. */
@@ -378,7 +381,6 @@ export function useChatController(deps: UseChatControllerDeps): {
               }));
               if (hasAudio) {
                 const engine = playback();
-                void engine.preload(payload.audioUrl as string);
                 void engine.play(payload.audioUrl as string, () => {
                   update((prev) => ({
                     messages: setVoiceState(prev.messages, aiUid, 'Stopped'),
@@ -516,6 +518,17 @@ export function useChatController(deps: UseChatControllerDeps): {
 
   /* --------------------------- Recording ------------------------------- */
 
+  const pauseAllAudio = useCallback(() => {
+    playback().stop();
+    update((prev) => ({
+      messages: prev.messages.map((m) =>
+        m.kind === 'ai' && m.voiceState === 'Playing' ? { ...m, voiceState: 'Stopped' as const } : m,
+      ),
+      currentlyPlayingUid: null,
+      isDictionaryAudioPlaying: false,
+    }));
+  }, [playback, update]);
+
   const beginRecording = useCallback(() => {
     if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
     finalizedTranscriptRef.current = '';
@@ -527,6 +540,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       sttError: null,
       hintError: null,
     });
+    pauseAllAudio();
     playback().primeAudioPlayback();
 
     void recorder().start({
@@ -550,7 +564,7 @@ export function useChatController(deps: UseChatControllerDeps): {
         patch({ isRecordingPreparing: false });
       }
     }, 1800);
-  }, [clearRecordingPrepTimer, patch, playback, recorder, stopRecordingSession]);
+  }, [clearRecordingPrepTimer, patch, pauseAllAudio, playback, recorder, stopRecordingSession]);
 
   const toggleRecording = useCallback(
     (start: boolean) => {
@@ -560,6 +574,7 @@ export function useChatController(deps: UseChatControllerDeps): {
         return;
       }
       if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
+      pauseAllAudio();
       if (stateRef.current.onDeviceDownloadState.status !== 'ready') {
         patch({ showModelDownloadDialog: true });
         return;
@@ -585,7 +600,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       }
       beginRecording();
     },
-    [beginRecording, patch, playback, recorder, stopRecordingSession],
+    [beginRecording, patch, pauseAllAudio, playback, recorder, stopRecordingSession],
   );
 
   /* ---------------------------- Sending -------------------------------- */
@@ -1012,7 +1027,12 @@ export function useChatController(deps: UseChatControllerDeps): {
     () => ({
       onMessageTextChanged: (text) => {
         if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
-        patch({ messageText: text });
+        // English-only input: drop Persian/Arabic script characters.
+        const sanitized = text.replace(NON_ENGLISH_SCRIPT, '');
+        patch({
+          messageText: sanitized,
+          ...(sanitized !== text ? { sttError: 'فقط انگلیسی بنویس.' } : {}),
+        });
       },
       setInputMode: (mode) => {
         if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;

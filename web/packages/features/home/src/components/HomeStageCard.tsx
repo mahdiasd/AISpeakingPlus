@@ -24,7 +24,7 @@ function getStageCtaConfig(stage: Stage, isReplay: boolean) {
       };
     case 'LOCKED_REGISTRATION':
       return {
-        text: 'ورود و باز کردن مرحله',
+        text: 'ثبت‌نام / ورود',
         variant: 'violet' as const,
         icon: undefined,
       };

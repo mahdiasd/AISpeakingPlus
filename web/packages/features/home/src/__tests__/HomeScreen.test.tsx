@@ -180,7 +180,7 @@ describe('HomeScreen & useHomeController', () => {
       expect(screen.getByText('مرحله دوم تست')).toBeInTheDocument();
     });
     expect(getHomeExecute).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('ورود و باز کردن مرحله')).toBeInTheDocument();
+    expect(screen.getByText('ثبت‌نام / ورود')).toBeInTheDocument();
   });
 
   it('shows completion banner and does not refetch when hasMoreUpcoming is false and all stages completed', async () => {
@@ -300,10 +300,10 @@ describe('HomeScreen & useHomeController', () => {
     render(<Harness deps={deps} />);
 
     await waitFor(() => {
-      expect(screen.getByText('ورود و باز کردن مرحله')).toBeInTheDocument();
+      expect(screen.getByText('ثبت‌نام / ورود')).toBeInTheDocument();
     });
 
-    fireEvent.click(screen.getByText('ورود و باز کردن مرحله'));
+    fireEvent.click(screen.getByText('ثبت‌نام / ورود'));
     expect(screen.getByText('برای ادامه ماجراجویی وارد شو')).toBeInTheDocument();
 
     const phoneInput = screen.getByPlaceholderText('09123456789');

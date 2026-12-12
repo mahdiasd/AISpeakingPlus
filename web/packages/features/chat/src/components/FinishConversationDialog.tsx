@@ -1,7 +1,6 @@
 import { useEffect, useState, type ReactNode } from 'react';
 import type { EvaluationSession } from '@aispeaking/domain';
 import {
-  AlertCircleIcon,
   AppBackButton,
   CheckedIcon,
   CloseIcon,
@@ -96,20 +95,27 @@ function EvaluationSummaryView({
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '10px 14px' }}>
+      <div
+        style={{
+          display: 'flex',
+          alignItems: 'center',
+          justifyContent: 'space-between',
+          padding: '12px 16px 4px',
+        }}
+      >
         <button
           type="button"
           aria-label="بستن"
           onClick={onDismiss}
-          className="ai-pressable"
+          className="ai-pressable ai-pressable-hover"
           style={{
             display: 'inline-flex',
             alignItems: 'center',
             justifyContent: 'center',
-            width: '32px',
-            height: '32px',
+            width: '34px',
+            height: '34px',
             borderRadius: '9999px',
-            border: 'none',
+            border: '1px solid var(--game-stroke)',
             background: 'var(--game-surface-item-bg)',
             color: 'var(--game-text-secondary)',
             cursor: 'pointer',
@@ -123,7 +129,7 @@ function EvaluationSummaryView({
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '4px',
+              gap: '5px',
               padding: '4px 10px',
               borderRadius: '9999px',
               border: '1px solid color-mix(in srgb, #FFD60A 45%, transparent)',
@@ -151,47 +157,39 @@ function EvaluationSummaryView({
             ) : null}
           </div>
         ) : (
-          <div style={{ width: '32px' }} />
+          <div style={{ width: '34px' }} />
         )}
       </div>
 
-      <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '8px', padding: '4px 16px' }}>
+      <div
+        style={{
+          display: 'flex',
+          flexDirection: 'column',
+          alignItems: 'center',
+          gap: '4px',
+          padding: '4px 16px 10px',
+        }}
+      >
         {isGoalDone ? (
           <>
             <GameStars stars={stars} total={3} size={44} spacing={8} earnedTint="#FFD60A" />
-            <GameText size={17} bold align="center">
+            <GameText size={17} bold align="center" lineHeight={24}>
               {starsMessage}
             </GameText>
           </>
         ) : (
           <>
-            <span
-              aria-hidden="true"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '52px',
-                height: '52px',
-                borderRadius: '9999px',
-                color: '#FF453A',
-                background: 'color-mix(in srgb, #FF453A 14%, transparent)',
-                border: '1.5px solid color-mix(in srgb, #FF453A 50%, transparent)',
-              }}
-            >
-              <AlertCircleIcon style={{ width: '28px', height: '28px' }} />
-            </span>
-            <GameText size={17} bold align="center" color="#FF453A">
-              هدف مرحله هنوز کامل نشده!
+            <GameText size={17} bold align="center" color="#FF453A" lineHeight={24}>
+              هدف مرحله کامل نشد
             </GameText>
-            <GameText size={12} lineHeight={18} align="center" color="var(--game-text-secondary)">
-              برای دریافت ستاره، گفتگو را تا برآورده شدن هدف ادامه بده.
+            <GameText size={12.5} lineHeight={19} align="center" color="var(--game-text-secondary)">
+              برای گرفتن ستاره، گفتگو رو ادامه بده.
             </GameText>
           </>
         )}
       </div>
 
-      <div style={{ display: 'flex', gap: '10px', padding: '10px 16px' }}>
+      <div style={{ display: 'flex', gap: '10px', padding: '4px 16px 10px' }}>
         <MetricCard
           label="خطای گرامری"
           value={toFaDigits(evaluation.grammarErrorsCount)}
@@ -200,60 +198,58 @@ function EvaluationSummaryView({
           icon={<SpellCheckIcon style={{ width: '16px', height: '16px' }} />}
         />
         <MetricCard
-          label="راهنما استفاده‌شده"
+          label="راهنمایی"
           value={toFaDigits(evaluation.hintsUsedCount)}
           hasErrors={evaluation.hintsUsedCount > 0}
           icon={<LampIcon style={{ width: '16px', height: '16px' }} />}
-          hintText={evaluation.hintsUsedCount === 0 ? 'بدون راهنما 💡' : `${toFaDigits(evaluation.hintsUsedCount)} بار`}
+          hintText={evaluation.hintsUsedCount === 0 ? 'بدون راهنما' : `${toFaDigits(evaluation.hintsUsedCount)} بار`}
         />
       </div>
 
       {isGoalDone && evaluation.feedbackFa.trim().length > 0 ? (
-        <div dir="rtl" style={{ margin: '6px 16px', padding: '10px 12px', borderRadius: '16px', background: 'var(--game-panel-raised)', border: '1px solid var(--game-stroke)', display: 'flex', gap: '8px' }}>
+        <div
+          dir="rtl"
+          style={{
+            margin: '0 16px 10px',
+            padding: '10px 12px',
+            borderRadius: '16px',
+            background: 'var(--game-panel-raised)',
+            border: '1px solid var(--game-stroke)',
+            display: 'flex',
+            gap: '8px',
+          }}
+        >
           <LampIcon style={{ width: '16px', height: '16px', color: '#64D2FF', flexShrink: 0, marginTop: '2px' }} />
           <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-            <GameText size={11} bold color="#64D2FF">
+            <GameText size={11.5} bold color="#64D2FF">
               نظر مربی هوشمند
             </GameText>
-            <GameText size={12} lineHeight={18}>
+            <GameText size={12.5} lineHeight={19}>
               {evaluation.feedbackFa.trim()}
             </GameText>
           </div>
         </div>
       ) : null}
 
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '10px 16px 16px' }}>
+      <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 16px 16px' }}>
         {isGoalDone ? (
           <>
             <GameButton text="ثبت نتیجه و ادامه مسیر" variant="primary" onClick={onConfirmAndNext} fullWidth height={46} />
             <div style={{ display: 'flex', gap: '8px' }}>
               {!isPerfect ? (
                 <div style={{ flex: 1 }}>
-                  <GameButton text="تلاش مجدد" variant="gold" onClick={onReplayStage} fullWidth height={40} textSize={12.5} />
+                  <GameButton text="تلاش مجدد" variant="gold" onClick={onReplayStage} fullWidth height={42} textSize={13} />
                 </div>
               ) : null}
               <div style={{ flex: 1 }}>
-                <GameButton text="ادامه گفتگو" variant="glass" onClick={onContinueChatting} fullWidth height={40} textSize={12.5} />
+                <GameButton text="ادامه گفتگو" variant="glass" onClick={onContinueChatting} fullWidth height={42} textSize={13} />
               </div>
             </div>
           </>
         ) : (
           <>
-            <GameButton
-              text="ادامه گفتگو برای تکمیل هدف"
-              variant="primary"
-              onClick={onContinueChatting}
-              fullWidth
-              height={46}
-            />
-            <div style={{ display: 'flex', gap: '8px' }}>
-              <div style={{ flex: 1 }}>
-                <GameButton text="تلاش از ابتدا" variant="gold" onClick={onReplayStage} fullWidth height={40} textSize={12.5} />
-              </div>
-              <div style={{ flex: 1 }}>
-                <GameButton text="خروج بدون ثبت" variant="glass" onClick={onExitWithoutSave} fullWidth height={40} textSize={12.5} />
-              </div>
-            </div>
+            <GameButton text="تلاش از ابتدا" variant="gold" onClick={onReplayStage} fullWidth height={44} textSize={13.5} />
+            <GameButton text="خروج بدون ثبت امتیاز" variant="glass" onClick={onExitWithoutSave} fullWidth height={42} textSize={13.5} />
           </>
         )}
       </div>
@@ -277,32 +273,46 @@ function MetricCard({
   readonly icon: ReactNode;
 }) {
   const accent = hasErrors && onViewErrors ? '#FF453A' : '#64D2FF';
+  const interactive = hasErrors && onViewErrors;
   return (
     <div
-      onClick={hasErrors && onViewErrors ? onViewErrors : undefined}
+      role={interactive ? 'button' : undefined}
+      tabIndex={interactive ? 0 : undefined}
+      onClick={interactive ? onViewErrors : undefined}
+      onKeyDown={
+        interactive
+          ? (event) => {
+              if (event.key === 'Enter' || event.key === ' ') {
+                event.preventDefault();
+                onViewErrors();
+              }
+            }
+          : undefined
+      }
+      className={interactive ? 'ai-pressable ai-pressable-hover' : undefined}
       style={{
         flex: 1,
         display: 'flex',
         flexDirection: 'column',
         alignItems: 'center',
         gap: '4px',
-        padding: '12px 10px',
-        borderRadius: '18px',
+        padding: '10px',
+        borderRadius: '16px',
         background: `color-mix(in srgb, ${accent} 12%, transparent)`,
-        border: `1px solid color-mix(in srgb, ${accent} 45%, transparent)`,
-        cursor: hasErrors && onViewErrors ? 'pointer' : 'default',
+        border: `1px solid color-mix(in srgb, ${accent} 40%, transparent)`,
+        cursor: interactive ? 'pointer' : 'default',
       }}
     >
-      <div style={{ display: 'flex', alignItems: 'center', gap: '4px', color: accent }}>
+      <div style={{ display: 'flex', alignItems: 'center', gap: '5px', color: accent }}>
         {icon}
         <GameText size={12} color="var(--game-text-secondary)">
           {label}
         </GameText>
       </div>
-      <GameText size={22} bold color={accent}>
+      <GameText size={24} bold color={accent}>
         {value}
       </GameText>
-      {hasErrors && onViewErrors ? (
+      {interactive ? (
         <span
           style={{
             fontSize: '10.5px',
@@ -310,7 +320,7 @@ function MetricCard({
             color: accent,
             background: `color-mix(in srgb, ${accent} 18%, transparent)`,
             borderRadius: '9999px',
-            padding: '3px 8px',
+            padding: '3px 10px',
           }}
         >
           مشاهده خطاها
@@ -332,8 +342,8 @@ function GrammarErrorsDetailView({
   readonly onBack: () => void;
 }) {
   return (
-    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', paddingBottom: '6px' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '8px 14px' }}>
+    <div style={{ display: 'flex', flexDirection: 'column', width: '100%', paddingBottom: '8px' }}>
+      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', padding: '14px 18px 10px' }}>
         <AppBackButton onClick={onBack} />
         <GameText size={15} bold align="center">
           بررسی خطاهای گرامری ({toFaDigits(errors.length)})
@@ -342,14 +352,14 @@ function GrammarErrorsDetailView({
       </div>
 
       {errors.length === 0 ? (
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '10px', padding: '32px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '12px', padding: '36px 24px' }}>
           <span
             style={{
               display: 'inline-flex',
               alignItems: 'center',
               justifyContent: 'center',
-              width: '52px',
-              height: '52px',
+              width: '56px',
+              height: '56px',
               borderRadius: '9999px',
               color: '#64D2FF',
               background: 'color-mix(in srgb, #64D2FF 16%, transparent)',
@@ -362,14 +372,14 @@ function GrammarErrorsDetailView({
           </GameText>
         </div>
       ) : (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '10px', maxHeight: '380px', overflowY: 'auto', padding: '6px 16px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '12px', maxHeight: '380px', overflowY: 'auto', padding: '6px 20px' }}>
           {errors.map((error, index) => (
             <GrammarErrorCard key={index} index={index + 1} error={error} />
           ))}
         </div>
       )}
 
-      <div style={{ padding: '6px 16px' }}>
+      <div style={{ padding: '12px 20px 14px' }}>
         <GameButton text="متوجه شدم، بازگشت به کارنامه" variant="primary" onClick={onBack} fullWidth height={44} />
       </div>
     </div>
