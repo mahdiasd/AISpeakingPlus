@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import { DICTIONARY_QUERY_MAX_LENGTH } from '@aispeaking/domain/models/dictionary';
-import { GameButton, GameSheet, GameText, GameTextField, PlusIcon } from '@aispeaking/ui';
+import { CloseIcon, GameButton, GameSheet, GameText, GameTextField, PlusIcon } from '@aispeaking/ui';
 import { LeitnerAudioButton } from './LeitnerAudioButton.js';
 
 export interface AddCardSheetProps {
@@ -66,14 +66,24 @@ export function AddCardSheet({
     <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="افزودن واژه یا جمله به لایتنر">
       <form className="leitner-sheet leitner-sheet--add" data-testid="leitner-add-sheet" onSubmit={handleSubmitForm}>
         <div className="leitner-sheet-scroll">
-          <GameText size={17} bold align="center" color="var(--game-text-primary)">
-            افزودن واژه یا جمله به لایتنر
+          <div className="leitner-sheet-header">
+            <GameText size={16} bold color="var(--game-text-primary)">
+              افزودن واژه یا جمله به لایتنر
+            </GameText>
+            <button
+              type="button"
+              className="leitner-sheet-close ai-pressable"
+              aria-label="بستن"
+              onClick={onDismiss}
+            >
+              <CloseIcon className="leitner-sheet-close-icon" />
+            </button>
+          </div>
+          <GameText size={12} lineHeight={19} color="var(--game-text-secondary)">
+            {lookupEntry
+              ? 'معنی و مثال دریافت شد. در صورت تمایل آن را به جعبه لایتنر خود اضافه کنید.'
+              : 'واژه، اصطلاح یا جمله انگلیسی را بنویسید و دکمه «مشاهده معنی و مثال» را بزنید.'}
           </GameText>
-          <GameText size={12} lineHeight={20} color="var(--game-text-secondary)" align="center">
-          {lookupEntry
-            ? 'معنی و مثال دریافت شد. در صورت تمایل آن را به جعبه لایتنر خود اضافه کنید.'
-            : 'واژه، اصطلاح یا جمله انگلیسی را بنویسید و دکمه «مشاهده معنی و مثال» را بزنید.'}
-        </GameText>
 
         <div className="leitner-sheet-fields">
           <GameTextField
@@ -174,25 +184,15 @@ export function AddCardSheet({
                   onResetLookup();
                 }}
               />
-              <GameButton
-                text="انصراف"
-                variant="glass"
-                fullWidth
-                disabled={isSubmitting}
-                onClick={onDismiss}
-              />
             </>
           ) : (
-            <>
-              <GameButton
-                text={isLookingUp ? 'در حال دریافت معنی…' : 'مشاهده معنی و مثال'}
-                loading={isLookingUp}
-                disabled={!canLookup}
-                fullWidth
-                onClick={() => onLookup(trimmedQuery)}
-              />
-              <GameButton text="انصراف" variant="glass" fullWidth onClick={onDismiss} />
-            </>
+            <GameButton
+              text={isLookingUp ? 'در حال دریافت معنی…' : 'مشاهده معنی و مثال'}
+              loading={isLookingUp}
+              disabled={!canLookup}
+              fullWidth
+              onClick={() => onLookup(trimmedQuery)}
+            />
           )}
         </div>
       </form>

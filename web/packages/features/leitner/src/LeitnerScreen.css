@@ -85,8 +85,8 @@
   display: inline-flex;
   align-items: center;
   justify-content: center;
-  width: 38px;
-  height: 38px;
+  width: 44px;
+  height: 44px;
   padding: 0;
   border-radius: 50%;
   background: var(--ai-hud-glass-bg);
@@ -97,6 +97,24 @@
   outline: none;
   flex-shrink: 0;
   -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms ease-out, background 160ms var(--ease-out);
+}
+
+.leitner-icon-btn:active,
+.leitner-sheet-close:active,
+.leitner-audio-btn:active {
+  transform: scale(0.96);
+}
+
+.leitner-icon-btn:focus-visible,
+.leitner-tab:focus-visible,
+.leitner-sheet-close:focus-visible,
+.leitner-audio-btn:focus-visible,
+.leitner-switch:focus-visible,
+.leitner-stepper-btn:focus-visible,
+.leitner-toast-close:focus-visible {
+  outline: 2px solid var(--game-blue);
+  outline-offset: 2px;
 }
 
 .leitner-icon {
@@ -145,6 +163,10 @@
   gap: 14px;
 }
 
+.leitner-body.has-floating-review {
+  padding-bottom: calc(84px + env(safe-area-inset-bottom, 0px));
+}
+
 /* ---------------------------------------------------------------------------
    Stats + box filter tabs
    --------------------------------------------------------------------------- */
@@ -171,6 +193,7 @@
   font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
+  font-variant-numeric: tabular-nums;
   unicode-bidi: isolate;
 }
 
@@ -191,7 +214,8 @@
   display: inline-flex;
   align-items: center;
   gap: 6px;
-  padding: 7px 12px;
+  min-height: 40px;
+  padding: 7px 13px;
   border-radius: 9999px;
   border: 1px solid var(--game-stroke);
   background: var(--game-panel);
@@ -203,8 +227,12 @@
   flex-shrink: 0;
   outline: none;
   -webkit-tap-highlight-color: transparent;
-  transition: background 180ms var(--ease-out), border-color 180ms var(--ease-out),
-    color 180ms var(--ease-out);
+  transition: transform 100ms ease-out, background 180ms var(--ease-out),
+    border-color 180ms var(--ease-out), color 180ms var(--ease-out);
+}
+
+.leitner-tab:active {
+  transform: scale(0.97);
 }
 
 .leitner-tab.is-active {
@@ -222,8 +250,24 @@
   background: color-mix(in srgb, currentColor 18%, transparent);
 }
 
-.leitner-review-launch {
-  display: flex;
+/* ---------------------------------------------------------------------------
+   Floating bottom-right review action
+   --------------------------------------------------------------------------- */
+.leitner-review-dock {
+  position: fixed;
+  right: max(16px, calc(50% - 394px));
+  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  z-index: 30;
+  pointer-events: none;
+}
+
+.leitner-review-fab {
+  pointer-events: auto;
+  padding: 0 18px !important;
+  border-radius: 16px !important;
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--game-blue) 36%, rgba(0, 0, 0, 0.34));
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
 }
 
 /* ---------------------------------------------------------------------------
@@ -581,12 +625,43 @@
 .leitner-sheet-scroll {
   display: flex;
   flex-direction: column;
-  gap: 14px;
+  gap: 12px;
   flex: 1 1 auto;
   min-height: 0;
   overflow-y: auto;
   overscroll-behavior: contain;
-  padding: 20px 18px 14px;
+  padding: 14px 18px 14px;
+}
+
+.leitner-sheet-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.leitner-sheet-close {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 36px;
+  height: 36px;
+  border-radius: 9999px;
+  border: 1px solid var(--game-stroke);
+  background: var(--game-surface-item-bg);
+  color: var(--game-text-secondary);
+  cursor: pointer;
+  flex-shrink: 0;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 100ms ease-out, background 160ms var(--ease-out),
+    color 160ms var(--ease-out);
+}
+
+.leitner-sheet-close-icon {
+  width: 15px;
+  height: 15px;
 }
 
 .leitner-sheet-title {
@@ -994,6 +1069,15 @@
     gap: 18px;
   }
 
+  .leitner-body.has-floating-review {
+    padding-bottom: calc(92px + env(safe-area-inset-bottom, 0px));
+  }
+
+  .leitner-review-dock {
+    right: max(24px, calc(50% - 386px));
+    bottom: calc(24px + env(safe-area-inset-bottom, 0px));
+  }
+
   .leitner-grid {
     grid-template-columns: repeat(auto-fill, minmax(190px, 1fr));
     gap: 16px;
@@ -1014,6 +1098,11 @@
     background: color-mix(in srgb, var(--ai-hud-glass-bg) 70%, #ffffff 30%);
   }
 
+  .leitner-sheet-close:hover {
+    color: var(--game-text-primary);
+    background: var(--game-panel-raised);
+  }
+
   .leitner-tab:hover {
     color: var(--game-text-primary);
   }
@@ -1026,7 +1115,11 @@
 @media (prefers-reduced-motion: reduce) {
   .leitner-flip-inner,
   .leitner-cf-card,
-  .leitner-toast {
+  .leitner-toast,
+  .leitner-icon-btn,
+  .leitner-tab,
+  .leitner-sheet-close,
+  .leitner-audio-btn {
     transition: none;
     animation: none;
   }
