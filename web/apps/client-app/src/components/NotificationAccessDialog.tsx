@@ -102,14 +102,16 @@ export function NotificationAccessDialog() {
   const isExplain = request.mode === 'explain';
 
   return (
+    // Sheets and modals share z-index 1000; lift above any open sheet (e.g. the reminder sheet).
+    <div style={{ position: 'relative', zIndex: 1100 }}>
     <GameModal visible onDismiss={handleClose} ariaLabel={copy.title}>
       <div
         data-testid="notification-access-dialog"
         data-mode={request.mode}
-        style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'stretch' }}
+        style={{ display: 'flex', flexDirection: 'column', gap: 14, alignItems: 'stretch', paddingTop: 6 }}
       >
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'center', gap: 8 }}>
-          <BellIcon />
+          <BellIcon width={22} height={22} style={{ color: 'var(--game-sky)', flexShrink: 0 }} />
           <GameText size={17} bold align="center">
             {copy.title}
           </GameText>
@@ -145,5 +147,6 @@ export function NotificationAccessDialog() {
         )}
       </div>
     </GameModal>
+    </div>
   );
 }

@@ -1,4 +1,4 @@
-import { initializeApp, getApps, type FirebaseApp } from 'firebase/app';
+import type { FirebaseApp } from 'firebase/app';
 
 /** Public Firebase web config of project `aispeaking-132a3` (not a secret). */
 const FIREBASE_CONFIG = {
@@ -13,7 +13,8 @@ const FIREBASE_CONFIG = {
 export const SERVICE_WORKER_URL = '/app/sw.js';
 export const SERVICE_WORKER_SCOPE = '/app/';
 
-function getFirebaseApp(): FirebaseApp {
+async function getFirebaseApp(): Promise<FirebaseApp> {
+  const { initializeApp, getApps } = await import('firebase/app');
   return getApps()[0] ?? initializeApp(FIREBASE_CONFIG);
 }
 
@@ -43,7 +44,7 @@ export async function getFcmToken(): Promise<string | null> {
     const registration = await ensureServiceWorker();
     if (!registration) return null;
     const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
-    const token = await getToken(getMessaging(getFirebaseApp()), {
+    const token = await getToken(getMessaging(await getFirebaseApp()), {
       ...(typeof vapidKey === 'string' && vapidKey.trim() ? { vapidKey: vapidKey.trim() } : {}),
       serviceWorkerRegistration: registration,
     });

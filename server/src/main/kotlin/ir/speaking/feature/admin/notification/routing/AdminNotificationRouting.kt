@@ -13,7 +13,7 @@ import ir.speaking.core.response.SuccessResponse
 import ir.speaking.core.response.failureRespond
 import ir.speaking.core.response.successRespond
 import ir.speaking.core.utils.MyConstant
-import ir.speaking.core.utils.getUserUid
+import ir.speaking.core.utils.getUserUidOrNull
 import ir.speaking.feature.admin.audit.service.AuditLogService
 import ir.speaking.feature.admin.auth.AdminPrincipal
 import ir.speaking.feature.admin.notification.model.AdminNotificationSendRequest
@@ -110,6 +110,9 @@ fun Route.adminNotificationRouting(
 
     // Public / client token registration route to subscribe tokens to topics
     route("/api/v1/notifications") {
+        // Optional auth: guests may register, but a signed-in user's id must be recorded
+        // so per-user pushes (e.g. Leitner reminders) can find their devices.
+        authenticate(MyConstant.USER_JWT_NAME, optional = true) {
         post("/register-token") {
             val req = try {
                 call.receive<RegisterTokenRequest>()
@@ -123,13 +126,7 @@ fun Route.adminNotificationRouting(
                 return@post
             }
 
-            var userId: UUID? = null
-            try {
-                val authHeader = call.request.headers[HttpHeaders.Authorization]
-                if (!authHeader.isNullOrBlank() && authHeader.startsWith("Bearer ")) {
-                    userId = call.getUserUid()
-                }
-            } catch (_: Exception) {}
+            val userId: UUID? = call.getUserUidOrNull()
 
             try {
                 val topic = req.topic?.trim()?.ifBlank { null } ?: "AISpeakingPublic"
@@ -155,6 +152,7 @@ fun Route.adminNotificationRouting(
             tag("Client Notifications")
             summary = "Register FCM token"
             description = "Subscribes client device or web token to a notification topic"
+        }
         }
     }
 }

@@ -160,8 +160,12 @@ class LeitnerReminderScheduler(
             try {
                 FirebaseMessaging.getInstance().send(buildMessage(token))
             } catch (e: FirebaseMessagingException) {
-                if (e.messagingErrorCode == MessagingErrorCode.UNREGISTERED ||
-                    e.messagingErrorCode == MessagingErrorCode.INVALID_ARGUMENT
+                // INVALID_ARGUMENT can also mean a malformed message, so only prune it for
+                // legacy raw Web Push endpoints (https URLs), which are never valid FCM tokens.
+                val code = e.messagingErrorCode
+                if (code == MessagingErrorCode.UNREGISTERED ||
+                    code == MessagingErrorCode.SENDER_ID_MISMATCH ||
+                    (code == MessagingErrorCode.INVALID_ARGUMENT && token.startsWith("https://"))
                 ) {
                     suspendTransaction { DeviceTokensTable.deleteWhere { DeviceTokensTable.token eq token } }
                     logger.info("Removed invalid FCM token for user=$userId")

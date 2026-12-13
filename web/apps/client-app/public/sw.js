@@ -92,35 +92,27 @@ self.addEventListener('push', (event) => {
   const route = resolveRoute(data, fcmLink || payload.url);
   const tag = notification.tag || data.tag || undefined;
 
-  event.waitUntil(
-    (async () => {
-      const windows = await self.clients.matchAll({ type: 'window', includeUncontrolled: true });
-      const focused = windows.find((client) => client.visibilityState === 'visible');
-      if (focused) {
-        // The app is on screen: show the in-app banner instead of a system notification.
-        focused.postMessage({ type: 'AISPEAKING_PUSH_RECEIVED', title, body, path: route });
-        return undefined;
-      }
-      const options = {
-        body,
-        icon: notification.icon || data.icon || DEFAULT_ICON,
-        badge: DEFAULT_BADGE,
-        dir: 'rtl',
-        lang: 'fa',
-        data: { route },
-      };
-      if (tag) options.tag = tag;
-      const image = notification.image || data.image;
-      if (image) options.image = image;
-      return self.registration.showNotification(title, options);
-    })(),
-  );
+  // Always show a notification: WebKit (iOS/macOS Safari) revokes the push subscription when
+  // a push does not result in a visible notification.
+  const options = {
+    body,
+    icon: notification.icon || data.icon || DEFAULT_ICON,
+    badge: DEFAULT_BADGE,
+    dir: 'rtl',
+    lang: 'fa',
+    data: { route },
+  };
+  if (tag) options.tag = tag;
+  const image = notification.image || data.image;
+  if (image) options.image = image;
+  event.waitUntil(self.registration.showNotification(title, options));
 });
 
 self.addEventListener('notificationclick', (event) => {
   event.notification.close();
-  const route = event.notification.data && event.notification.data.route;
-  const targetPath = route || '/';
+  const nd = event.notification.data || {};
+  // `route` comes from push payloads; `url` from reminders shown by the page itself.
+  const targetPath = nd.route || routeFromUrl(nd.url) || '/';
   const targetUrl = new URL(BASE + (targetPath === '/' ? '/' : targetPath), self.location.origin).href;
 
   event.waitUntil(
