@@ -1,14 +1,7 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { ReactNode } from 'react';
 import type { DetailedUserProfile } from '@aispeaking/domain/models/userProfile';
-import {
-  GameText,
-  GemIcon,
-  GlassCard,
-  ProfileIcon,
-  RoadmapIcon,
-  StarIcon,
-  toFaDigits,
-} from '@aispeaking/ui';
+import { GameText, GemIcon, ProfileIcon, RoadmapIcon, StarIcon, toFaDigits } from '@aispeaking/ui';
+import { ProfileCard } from './ProfileCard.js';
 import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface AchievementStatsCardProps {
@@ -16,18 +9,7 @@ export interface AchievementStatsCardProps {
   readonly onLevelClick: () => void;
 }
 
-/** Shared base styling for the 2×2 stat tiles (static + interactive level tile). */
-const tileBaseStyle: CSSProperties = {
-  display: 'flex',
-  flexDirection: 'column',
-  justifyContent: 'space-between',
-  gap: '12px',
-  minHeight: '98px',
-  padding: '14px',
-  borderRadius: '18px',
-  background: 'var(--profile-tile-bg)',
-  boxSizing: 'border-box',
-};
+const ICON_STYLE = { width: '18px', height: '18px' } as const;
 
 interface StatTileProps {
   readonly title: string;
@@ -38,12 +20,12 @@ interface StatTileProps {
 
 function StatTile({ title, value, icon, accent }: StatTileProps) {
   return (
-    <div style={{ ...tileBaseStyle, border: '1px solid var(--profile-tile-border)' }}>
-      <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-        <ProfileIconBadge accent={accent} size={36} radius={11} backgroundMix={12} borderMix={24}>
+    <div className="pf-tile">
+      <div className="pf-row-between">
+        <ProfileIconBadge accent={accent} size={36} radius={14} backgroundMix={15} borderMix={30}>
           {icon}
         </ProfileIconBadge>
-        <GameText size={22} bold>
+        <GameText size={24} bold>
           {value}
         </GameText>
       </div>
@@ -58,83 +40,59 @@ export function AchievementStatsCard({ profile, onLevelClick }: AchievementStats
   const level = profile.languageLevel.trim().length > 0 ? profile.languageLevel : 'A1';
 
   return (
-    <GlassCard as="section" tone="slate" borderRadius={24} style={{ padding: '18px' }}>
-      <div style={{ display: 'flex', flexDirection: 'column', gap: '14px' }}>
-        <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-          <RoadmapIcon style={{ width: '18px', height: '18px', color: 'var(--game-blue)' }} aria-hidden="true" />
-          <GameText size={15} bold>
-            آمار و پیشرفت یادگیری
-          </GameText>
-        </div>
-
-        <div
-          style={{
-            display: 'grid',
-            gridTemplateColumns: 'repeat(2, minmax(0, 1fr))',
-            gap: '10px',
-          }}
-        >
-          <StatTile
-            title="ستاره‌های دریافتی"
-            value={toFaDigits(profile.totalStars)}
-            accent="var(--game-gold)"
-            icon={<StarIcon style={{ width: '18px', height: '18px' }} />}
-          />
-          <StatTile
-            title="امتیاز کل"
-            value={toFaDigits(profile.score)}
-            accent="var(--game-blue)"
-            icon={<GemIcon style={{ width: '18px', height: '18px' }} />}
-          />
-
-          <button
-            type="button"
-            aria-label="تغییر سطح زبان انگلیسی"
-            onClick={onLevelClick}
-            className="profile-focusable ai-pressable ai-pressable-hover"
-            style={{
-              ...tileBaseStyle,
-              border: '1px solid color-mix(in srgb, var(--game-blue) 34%, transparent)',
-              cursor: 'pointer',
-              textAlign: 'start',
-              font: 'inherit',
-            }}
-          >
-            <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-              <ProfileIconBadge accent="var(--game-blue)" size={36} radius={11} backgroundMix={14} borderMix={28}>
-                <ProfileIcon style={{ width: '18px', height: '18px' }} />
-              </ProfileIconBadge>
-              <span
-                style={{
-                  padding: '4px 10px',
-                  borderRadius: '10px',
-                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
-                  border: '1px solid color-mix(in srgb, var(--game-blue) 28%, transparent)',
-                }}
-              >
-                <GameText size={11} bold color="var(--game-blue)">
-                  تغییر
-                </GameText>
-              </span>
-            </div>
-            <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between' }}>
-              <GameText size={12} color="var(--profile-text-secondary)">
-                سطح زبان انگلیسی
-              </GameText>
-              <GameText size={19} bold latin>
-                {level}
-              </GameText>
-            </div>
-          </button>
-
-          <StatTile
-            title="مراحل تمام‌شده"
-            value={toFaDigits(profile.completedStagesCount)}
-            accent="var(--game-blue)"
-            icon={<RoadmapIcon style={{ width: '18px', height: '18px' }} />}
-          />
-        </div>
+    <ProfileCard aria-label="آمار و پیشرفت یادگیری">
+      <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
+        <RoadmapIcon style={{ width: '18px', height: '18px', color: 'var(--pf-azure-text)' }} aria-hidden="true" />
+        <GameText size={16} bold>
+          آمار و پیشرفت یادگیری
+        </GameText>
       </div>
-    </GlassCard>
+
+      <div style={{ display: 'grid', gridTemplateColumns: 'repeat(2, minmax(0, 1fr))', gap: '8px' }}>
+        <StatTile
+          title="ستاره‌های دریافتی"
+          value={toFaDigits(profile.totalStars)}
+          accent="var(--pf-amber)"
+          icon={<StarIcon style={ICON_STYLE} />}
+        />
+        <StatTile
+          title="امتیاز کل"
+          value={toFaDigits(profile.score)}
+          accent="var(--pf-azure-text)"
+          icon={<GemIcon style={ICON_STYLE} />}
+        />
+
+        <button
+          type="button"
+          aria-label="تغییر سطح زبان انگلیسی"
+          onClick={onLevelClick}
+          className="pf-tile pf-tile--accent pf-pressable profile-focusable"
+        >
+          <div className="pf-row-between">
+            <ProfileIconBadge accent="var(--pf-azure-text)" size={36} radius={14} backgroundMix={15} borderMix={30}>
+              <ProfileIcon style={ICON_STYLE} />
+            </ProfileIconBadge>
+            <span className="pf-chip pf-chip--azure" style={{ padding: '2px 8px', fontSize: '12px' }}>
+              تغییر
+            </span>
+          </div>
+          <div style={{ display: 'flex', alignItems: 'baseline', justifyContent: 'space-between', gap: '4px' }}>
+            <GameText size={12} color="var(--profile-text-secondary)">
+              سطح زبان
+            </GameText>
+            <GameText size={18} bold latin>
+              {level}
+            </GameText>
+          </div>
+        </button>
+
+        <StatTile
+          title="مراحل تمام‌شده"
+          value={toFaDigits(profile.completedStagesCount)}
+          accent="var(--pf-cyan)"
+          icon={<RoadmapIcon style={ICON_STYLE} />}
+        />
+      </div>
+    </ProfileCard>
   );
 }

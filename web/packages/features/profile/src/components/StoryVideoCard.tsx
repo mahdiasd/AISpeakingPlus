@@ -1,4 +1,5 @@
-import { GameText, GlassCard, VideoIcon } from '@aispeaking/ui';
+import { GameText, VideoIcon } from '@aispeaking/ui';
+import { ProfileCard } from './ProfileCard.js';
 import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface StoryVideoCardProps {
@@ -7,41 +8,18 @@ export interface StoryVideoCardProps {
 
 export function StoryVideoCard({ onPlay }: StoryVideoCardProps) {
   return (
-    <GlassCard
-      tone="slate"
-      borderRadius={20}
-      interactive
-      onClick={onPlay}
-      aria-label="تماشای ویدیوی افتتاحیه"
-      style={{ height: '100%' }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-          padding: '16px',
-        }}
-      >
-        <ProfileIconBadge
-          accent="var(--game-blue)"
-          size={42}
-          radius={13}
-          backgroundMix={14}
-          borderMix={28}
-        >
-          <VideoIcon style={{ width: '21px', height: '21px' }} />
-        </ProfileIconBadge>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
-          <GameText size={15} bold>
-            داستان بازی (ویدیوی افتتاحیه)
-          </GameText>
-          <GameText size={12} lineHeight={18} color="var(--profile-text-secondary)">
-            تماشای مجدد سفر آغازین قهرمان از تهران تا لندن
-          </GameText>
-        </div>
+    <ProfileCard row onClick={onPlay} aria-label="تماشای ویدیوی افتتاحیه">
+      <ProfileIconBadge accent="var(--pf-azure-text)" size={40} radius={16} backgroundMix={15} borderMix={30}>
+        <VideoIcon style={{ width: '20px', height: '20px' }} />
+      </ProfileIconBadge>
+      <div className="pf-stack" style={{ flex: 1, gap: '4px' }}>
+        <GameText size={16} bold>
+          داستان بازی (ویدیوی افتتاحیه)
+        </GameText>
+        <GameText size={13} lineHeight={20} color="var(--profile-text-secondary)">
+          تماشای مجدد سفر آغازین قهرمان از تهران تا لندن
+        </GameText>
       </div>
-    </GlassCard>
+    </ProfileCard>
   );
 }
