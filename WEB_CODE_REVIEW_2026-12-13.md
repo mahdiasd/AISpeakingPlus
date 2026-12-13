@@ -1,69 +1,83 @@
-# موارد باقی‌مانده‌ی بررسی کد React — اپ وب (`web/`) و پنل ادمین (`admin-web/`)
+# موارد باقی‌مانده از بررسی کد React — اپ وب (`web/`) و پنل ادمین (`admin-web/`)
 
-تاریخ به‌روزرسانی: ۱۳ دسامبر ۲۰۲۶. موارد حل‌شده‌ی chat (C1 تا C27 به‌جز موارد زیر، به‌علاوه‌ی C15، C17، C23، C24، پرفورمنس و امنیت worker و ۴۰۱) از این سند حذف شده‌اند؛ تاریخچه‌ی آن‌ها در git (شاخه‌ی `fix/chat-review-fixes`) است.
+تاریخ به‌روزرسانی: ۱۳ دسامبر ۲۰۲۶
 
-## باقی‌مانده‌ی chat
+موارد برطرف‌شده‌ی بخش `chat` (از C1 تا C27 به‌جز موارد زیر، به‌همراه C15، C17، C23، C24، بهینه‌سازی‌های پرفورمنس، امنیت worker و خطای ۴۰۱) از این سند حذف شده‌اند؛ تاریخچه‌ی کامل آن‌ها در شاخه‌ی `fix/chat-review-fixes` در Git موجود است.
 
-- **AudioWorklet** به‌جای `ScriptProcessorNode` در `WebSpeechRecorder.ts` — عمداً رد شد (ریسک متوسط: ماژول worklet جدا، CSP/بیلد، بازنویسی VAD/downsample، رفتار iOS). به‌علاوه ریست فاز `downsampleBuffer` در مرز بلاک‌ها (کلیک/کاهش دقت در ۴۴٫۱kHz) همان‌جا حل شود.
-- **`executeWithGuestFallback`** ([stageRepositoryImpl.ts](web/packages/api-client/src/repositories/stageRepositoryImpl.ts)) — نیمه‌رفع: کاربر دیگر بی‌صدا مهمان نمی‌شود، ولی داده‌ی مرحله‌ها هنوز با درخواست مهمان بازیابی می‌شود.
-- **راستی‌آزمایی‌نشده:** iOS Safari (import از Blob در module worker، فوکوس کیبورد)؛ ارزیابی با هدف کامل‌شده روی سرور واقعی؛ `subscriptions/status` دو بار هنگام لود چت (در dev با StrictMode دیده شد، روی build بررسی نشده).
+## موارد باقی‌مانده در بخش چت (`chat`)
 
-## نیازمند تغییر سمت سرور/استقرار (تغییری داده نشده)
+- **جایگزینی `ScriptProcessorNode` با `AudioWorklet` در `WebSpeechRecorder.ts`:** این تغییر عمداً کنار گذاشته شد؛ زیرا ریسک متوسطی دارد (نیاز به ماژول worklet جداگانه، مسائل مربوط به CSP و بیلد، بازنویسی VAD و downsample، و تفاوت‌های رفتاری در iOS). با این حال، مشکل ریست شدن فاز `downsampleBuffer` در مرز بلاک‌ها (که در نرخ ۴۴٫۱ کیلوهرتز باعث صدای کلیک یا افت دقت می‌شود) باید در همان فایل برطرف شود.
+- **متد `executeWithGuestFallback` در [stageRepositoryImpl.ts](web/packages/api-client/src/repositories/stageRepositoryImpl.ts):** این مورد به‌صورت نیمه‌کامل اصلاح شده است؛ یعنی کاربر دیگر به‌طور نامحسوس به حالت مهمان تغییر وضعیت نمی‌دهد، اما داده‌های مرحله‌ها همچنان با درخواست مهمان واکشی می‌شوند.
+- **موارد راستی‌آزمایی‌نشده:**
+  - عملکرد در iOS Safari (به‌ویژه `import` از Blob داخل module worker و فوکوس کیبورد)
+  - ارزیابی با هدف تکمیل‌شده روی سرور واقعی
+  - فراخوانی دو باره‌ی `subscriptions/status` هنگام بارگذاری چت (این مورد در محیط توسعه با `StrictMode` مشاهده شده، اما روی بیلد نهایی بررسی نشده است)
 
-- اگر CSP اضافه شود: `script-src blob:`، `worker-src blob:` و `'wasm-unsafe-eval'` لازم است (الان CSP وجود ندارد).
-- پروداکشن باید فایل‌های `cactus/v4.2.2` را با همان بایت‌های استیجینگ سرو کند (digestها در [cactusLoader.ts](web/packages/api-client/src/stt/cactusLoader.ts) پین شده‌اند؛ با ارتقای نسخه باید عوض شوند).
+## موارد نیازمند تغییر در سمت سرور یا استقرار (تغییری اعمال نشده)
+
+- در حال حاضر هدر CSP تنظیم نشده است، اما در صورت اضافه‌شدن آن باید مقادیر `script-src blob:`، `worker-src blob:` و `'wasm-unsafe-eval'` مجاز شوند.
+- محیط پروداکشن باید فایل‌های `cactus/v4.2.2` را دقیقاً با همان بایت‌های محیط استیجینگ سرو کند؛ زیرا مقدار digest آن‌ها در [cactusLoader.ts](web/packages/api-client/src/stt/cactusLoader.ts) پین شده است و هنگام ارتقای نسخه باید به‌روزرسانی شوند.
 
 ---
-# بخش ۲ — اپ کلاینت و سایر پکیج‌های `web/`
 
-## 🟠 مهم
+# بخش ۲ — اپلیکیشن کلاینت و سایر پکیج‌های `web/`
 
-- **بدون ErrorBoundary / `errorElement`** (grep در کل web و admin: صفر). و دیپلوی با `rsync --delete` chunkهای lazy قدیمی را پاک می‌کند ← جلسه‌ی باز کاربر روی ناوبری بعدی با `ChunkLoadError` صفحه‌ی سفید می‌گیرد. نیاز: ErrorBoundary + retry/`window.location.reload()` برای خطای dynamic import، و ایده‌ی نگه‌داشتن assets نسخه‌ی قبل. ([App.tsx:148-170](web/apps/client-app/src/App.tsx:148))
-- **Splash ۱۲۰۰ms تأخیر مصنوعی قبل از شروع درخواست‌ها** ([useSplashController.ts:63-64](web/packages/features/splash/src/useSplashController.ts:63)) — باید `Promise.all([init, minDelay])`؛ هر cold start ۱٫۲ثانیه هدر می‌رود.
-- **Home: آبشار + درخواست تکراری** ([useHomeController.ts:209-240](web/packages/features/home/src/useHomeController.ts:209)): tier ← stages ← (subscription ∥ due ∥ user)؛ `subscription status` دوبار (یکی در tier، یکی در HUD). خطای پرتاب‌شده در `loadHome` (try/finally بدون catch) `isLoading` را ابدی می‌کند.
-- **Web Push عملاً غیرفعال است** ([webPushManager.ts:24-38](web/apps/client-app/src/notifications/webPushManager.ts:24)): `pushManager.subscribe` هرگز صدا زده نمی‌شود، پس `getSubscription()` همیشه `null` و همیشه توکن تصادفی `web:<uuid>` به سرور ثبت می‌شود (توکنِ قابل ارسال نیست). حتی در صورت subscription، `endpoint` به‌تنهایی کلید/`p256dh` ندارد. ([spec 16](openspec/specs/16-push-notifications/spec.md) را با سرور مقایسه کنید.)
-- **یادآور لایتنر** ([leitnerReminderScheduler.ts:138-159,185-187](web/apps/client-app/src/notifications/leitnerReminderScheduler.ts:138)): تطبیق فقط «دقیقه‌ی دقیق»؛ تب در پس‌زمینه/خواب دستگاه = یادآور از دست می‌رود (باید `now >= target && نشده امروز`). interval ۱۵ثانیه‌ای دائمی (تا آخر عمر برنامه، حتی وقتی ساعتی دور است)؛ `dueCount` در لحظه‌ی ذخیره قدیمی است؛ بنر درون‌برنامه + Notification هم‌زمان (دوتایی)؛ listenerهای global هرگز حذف نمی‌شوند.
-- **Subscription** ([useSubscriptionController.ts](web/packages/features/subscription/src/useSubscriptionController.ts)): `purchaseSelectedPlan` ضد re-entrancy ندارد (دبل‌تپ = دو checkout)؛ هنگام خطای دریافت پلن‌ها با `DEFAULT_SUBSCRIPTION_PLANS` (id ثابت) قابل خرید است؛ تخفیف برای پلنِ زمان اعتبارسنجی معتبر شده و با تغییر پلن بنر قیمت کهنه می‌ماند؛ `dynamicDiscountToken` ذخیره می‌شود ولی هرگز به checkout نمی‌رود؛ پاسخ‌های promo ممکن است نامرتب برسند.
-- **Guest**: هیچ جایی در web `saveLocalGuestProgress`/`COMPLETE_STAGE_LOCALLY` را dispatch نمی‌کند (فقط تعریف و handler). **محتمل — نیاز به تأیید با سرور**: پیشرفت مهمانِ بعد از ارزیابی چطور ثبت می‌شود؟ و `addCardToLeitner`/`requestHint` در chat tier را چک نمی‌کنند (ممکن است برای مهمان ۴۰۱ بزنند؛ قاعده‌ی «گاردِ بدون ۴۰۱ برای مهمان»). در `loadStage` فقط پروفایل gated است.
+## 🟠 اولویت بالا (مهم)
 
-## 🟡 متوسط
+- **نبودِ `ErrorBoundary` و `errorElement`:** در کل کدهای `web` و `admin-web` هیچ `ErrorBoundary` یا `errorElement` تعریف نشده است. از طرفی، استقرار با دستور `rsync --delete` فایل‌های chunk قدیمیِ لود تنبل (lazy) را پاک می‌کند؛ بنابراین اگر کاربری یک نشست باز داشته باشد، در ناوبری بعدی با خطای `ChunkLoadError` و صفحه‌ی سفید روبه‌رو می‌شود. راه‌حل: افزودن `ErrorBoundary` با قابلیت تلاش مجدد یا `window.location.reload()` برای خطاهای dynamic import، و همچنین نگه‌داشتن فایل‌های asset نسخه‌ی قبلی هنگام استقرار. ([App.tsx:148-170](web/apps/client-app/src/App.tsx:148))
+- **تأخیر مصنوعی ۱۲۰۰ میلی‌ثانیه‌ای در Splash پیش از شروع درخواست‌ها:** در [useSplashController.ts:63-64](web/packages/features/splash/src/useSplashController.ts:63) در هر بار اجرای سرد (cold start)، ۱٫۲ ثانیه زمان پیش از شروع درخواست‌ها تلف می‌شود. این بخش باید با `Promise.all([init, minDelay])` موازی‌سازی شود.
+- **آبشار درخواست‌ها و فراخوانی تکراری در صفحه‌ی خانه (Home):** در [useHomeController.ts:209-240](web/packages/features/home/src/useHomeController.ts:209) ترتیب اجرا به‌صورت `tier ← stages ← (subscription ∥ due ∥ user)` است و وضعیت اشتراک (`subscription status`) دو بار درخواست می‌شود (یک بار در `tier` و بار دیگر در `HUD`). افزون بر این، اگر در `loadHome` خطایی رخ دهد، به‌دلیل نبودِ بلوک `catch` در ساختار `try/finally`، وضعیت `isLoading` برای همیشه `true` باقی می‌ماند.
+- **از کار افتادن عملی Web Push:** در [webPushManager.ts:24-38](web/apps/client-app/src/notifications/webPushManager.ts:24) متد `pushManager.subscribe` هرگز فراخوانی نمی‌شود؛ در نتیجه `getSubscription()` همیشه `null` برمی‌گرداند و یک توکن تصادفی با قالب `web:<uuid>` برای سرور ثبت می‌شود که امکان ارسال اعلان به آن وجود ندارد. حتی در صورت وجود subscription، ارسال `endpoint` به‌تنهایی کافی نیست و کلید/`p256dh` نیز لازم است. (مقایسه‌ی [spec 16](openspec/specs/16-push-notifications/spec.md) با پیاده‌سازی سرور ضروری است.)
+- **مشکلات زمان‌بندی یادآور لایتنر:** در [leitnerReminderScheduler.ts:138-159,185-187](web/packages/client-app/src/notifications/leitnerReminderScheduler.ts:138) چند ایراد وجود دارد:
+  - تطبیق زمان فقط بر پایه‌ی «دقیقه‌ی دقیق» انجام می‌شود؛ بنابراین اگر تب در پس‌زمینه باشد یا دستگاه به خواب برود، یادآور از دست می‌رود (شرط درست باید `now >= target` و ارسال‌نشدن در روز جاری باشد).
+  - یک `interval` دائمی ۱۵ ثانیه‌ای در کل طول عمر برنامه فعال می‌ماند، حتی زمانی که تا زمان یادآور ساعت‌ها فاصله است.
+  - مقدار `dueCount` مربوط به لحظه‌ی ذخیره است و به‌روز نیست.
+  - بنر درون‌برنامه‌ای و `Notification` سیستم هم‌زمان و به‌صورت دوتایی نمایش داده می‌شوند.
+  - شنونده‌های سراسری (global listeners) هرگز پاک‌سازی نمی‌شوند.
+- **مشکلات منطق اشتراک (Subscription):** در [useSubscriptionController.ts](web/packages/features/subscription/src/useSubscriptionController.ts):
+  - متد `purchaseSelectedPlan` محافظ جلوگیری از اجرای هم‌زمان (re-entrancy) ندارد و با دو بار لمس سریع، دو فرآیند checkout اجرا می‌شود.
+  - هنگام خطا در دریافت پلن‌ها، امکان خرید با لیست پیش‌فرض `DEFAULT_SUBSCRIPTION_PLANS` (با شناسه‌ی ثابت) همچنان باز است.
+  - کد تخفیف فقط برای پلنِ زمانِ اعتبارسنجی بررسی می‌شود و در صورت تغییر پلن، بنر قیمت با اطلاعات قدیمی باقی می‌ماند.
+  - مقدار `dynamicDiscountToken` ذخیره می‌شود اما هرگز به مرحله‌ی checkout ارسال نمی‌شود.
+  - پاسخ‌های درخواست‌های کد تخفیف (promo) ممکن است خارج از ترتیب ارسال برگردند.
+- **وضعیت کاربر مهمان (Guest):** در هیچ‌کجای پروژه‌ی `web` اکشن‌های `saveLocalGuestProgress` یا `COMPLETE_STAGE_LOCALLY` فراخوانی (dispatch) نمی‌شوند و فقط تعریف و handler آن‌ها وجود دارد. **مورد احتمالی (نیازمند تأیید با سرور):** پیشرفت کاربر مهمان پس از ارزیابی چگونه ثبت می‌شود؟ همچنین متدهای `addCardToLeitner` و `requestHint` در چت، سطح دسترسی (tier) را بررسی نمی‌کنند و ممکن است برای کاربر مهمان با خطای ۴۰۱ مواجه شوند (برخلاف قاعده‌ی گارد بدون ۴۰۱ برای مهمان). در `loadStage` نیز تنها بخش پروفایل محدود شده است.
 
-- [useLoginController.ts:93-97](web/packages/features/auth/src/useLoginController.ts:93): `clearTimer()` (side-effect) داخل updater `setState`؛ شمارش با tick (در پس‌زمینه عقب می‌افتد)؛ cooldown سرور `clamp(30..60)` می‌شود؛ `otp.length < 4` در حالی که ورودی تا ۵ رقم.
-- [useSplashController.ts:152-157](web/packages/features/splash/src/useSplashController.ts:152): مسیر announcement با `toLowerCase()` (اگر شناسه حساس به حروف باشد خراب می‌شود).
-- [main.tsx:9](web/apps/client-app/src/main.tsx:9): `data-app-build="bc762b6-2"` ثابت (قدیمی)؛ build id باید از vite define بیاید.
-- `sw.js` فقط push دارد: **هیچ cache/offline/ورژن‌بندی** (PWA بدون shell cache)؛ `notificationclick` اجازه‌ی `openWindow` به URL دلخواه payload می‌دهد (origin را allowlist کنید).
-- `vite.config.ts`: بدون `manualChunks`/visualizer/sourcemap؛ proxy پیش‌فرض به staging.
-- `HttpClient` بدون retry/backoff، dedupe، یا cache؛ تایم‌اوت یکسان ۱۵s.
-- `useIsDesktop` در ChatScreen باعث دو لایه‌ی تصویر پس‌زمینه‌ی تمام‌اندازه در دسکتاپ (backdrop + stage-bg)؛ `url(${backgroundUrl})` بدون quote/escape (آدرس با فاصله/پرانتز می‌شکند).
+## 🟡 اولویت متوسط
+
+- **اشکالات کنترلر ورود:** در [useLoginController.ts:93-97](web/packages/features/auth/src/useLoginController.ts:93)، متد `clearTimer()` (به‌عنوان اثر جانبی) داخل تابع به‌روزرسانی `setState` فراخوانی شده است؛ شمارش معکوس بر پایه‌ی tick انجام می‌شود و در پس‌زمینه عقب می‌افتد؛ زمان انتظار (cooldown) سرور بین ۳۰ تا ۶۰ ثانیه محدود (`clamp`) می‌شود؛ و شرط `otp.length < 4` برقرار است در حالی که ورودی تا ۵ رقم می‌پذیرد.
+- **تبدیل حروف در مسیر announcement:** در [useSplashController.ts:152-157](web/packages/features/splash/src/useSplashController.ts:152)، مسیر announcement با `toLowerCase()` تبدیل می‌شود که در صورت حساس بودن شناسه به حروف بزرگ و کوچک، دچار خطا خواهد شد.
+- **ثابت بودن شناسه‌ی بیلد:** در [main.tsx:9](web/apps/client-app/src/main.tsx:9)، مقدار `data-app-build="bc762b6-2"` به‌صورت ثابت و قدیمی درج شده است؛ شناسه‌ی بیلد باید از طریق `define` در تنظیمات Vite تزریق شود.
+- **نبودِ کش و کنترل امنیتی در `sw.js`:** سرویس‌ورکر فقط بخش push را پوشش می‌دهد و هیچ‌گونه کش، پشتیبانی آفلاین یا نسخه‌بندی (PWA بدون shell cache) ندارد. افزون بر این، رویداد `notificationclick` اجازه‌ی `openWindow` به هر نشانی دلخواهی را از داخل payload می‌دهد که باید originهای مجاز در آن محدود (allowlist) شوند.
+- **کمبودهای `vite.config.ts`:** تنظیمات فاقد `manualChunks`، ابزار `visualizer` و `sourcemap` است و پراکسی پیش‌فرض آن به محیط staging متصل است.
+- **کمبودهای `HttpClient`:** قابلیت‌های تلاش مجدد با backoff، جلوگیری از درخواست تکراری (dedupe) یا کش پیاده‌سازی نشده‌اند و تایم‌اوت برای همه‌ی درخواست‌ها به‌صورت یکسان ۱۵ ثانیه است.
+- **مشکل پس‌زمینه در `ChatScreen`:** استفاده از `useIsDesktop` باعث می‌شود در نمای دسکتاپ دو لایه‌ی تصویر پس‌زمینه‌ی تمام‌صفحه (`backdrop` و `stage-bg`) هم‌زمان رندر شوند. همچنین نوشتن `url(${backgroundUrl})` بدون کوتیشن یا escape کردن، در نشانی‌های دارای فاصله یا پرانتز باعث شکستن استایل می‌شود.
 
 ---
 
 # بخش ۳ — پنل ادمین (`admin-web/`)
 
-## 🟠 مهم
+## 🟠 اولویت بالا (مهم)
 
-- **توکن ادمین در query string وب‌سوکت** ([client.ts:349-354](admin-web/src/api/client.ts:349)): `/api/admin/stt/live?token=…` در لاگ nginx/proxy ثبت می‌شود. بهتر: ticket کوتاه‌عمر یا پروتکل `Sec-WebSocket-Protocol`. به‌علاوه JWT ادمین در `localStorage` (در معرض XSS).
-- **جستجوی کاربران بدون debounce/لغو و بدون محافظ race** ([UsersPage.tsx:44-63](admin-web/src/pages/UsersPage.tsx:44)): هر کلید = درخواست؛ پاسخ قدیمی‌تر ممکن است نتیجه‌ی جدیدتر را بازنویسی کند. هیچ `AbortController` در کل پنل صفحات نیست (فقط `LandingPricing`). الگو در بقیه‌ی صفحات (`AuditLogs`, `PromoCodes`, `StagesList`) هم تکرار شده — **محتمل** (فقط Users را کامل خواندم).
-- **ارسال Push به همه بدون تأیید** ([NotificationsPage.tsx:203-246](admin-web/src/pages/NotificationsPage.tsx:203)): پیش‌فرض target = `topic: AISpeakingPublic` (همه‌ی کاربران)، بدون مودال تأیید. تنها `window.confirm` کل پنل برای حذف اطلاعیه است؛ حذف مرحله/پرومو مودال دارند، ولی ارسال همگانی و تعلیق/اعطای اشتراک (`UserDetailModal`, `GrantSubscriptionModal`) باید بررسی شود.
-- **آپلود تصویر فقط با `file.type.startsWith('image/')`** ([ImageDropzone.tsx:29-37](admin-web/src/components/stages/ImageDropzone.tsx:29)): `image/svg+xml` عبور می‌کند. **نیاز به تأیید سمت سرور**: اگر `/uploads` هم‌origin با ادمین سرو شود، SVG مخرب = XSS ذخیره‌شده؛ سرور باید نوع/محتوا را اعتبارسنجی و `Content-Disposition`/CSP بگذارد.
-- **VoiceLab**: `ws.onclose` از `isRecording` کهنه (closure) می‌خواند؛ همیشه false ([VoiceLabPage.tsx:422-426](admin-web/src/pages/VoiceLabPage.tsx:422))؛ بدون reconnect؛ `ScriptProcessor`؛ `handleCopyLink` بدون catch؛ فایل ۱٬۴۶۴ خطی با ده‌ها state (باید شکسته شود، `filteredVoices` بدون `useMemo`).
-- **`ApiClient.request`** ([client.ts:105-153](admin-web/src/api/client.ts:105)): بدون timeout؛ اگر بدنه‌ی `null` برگردد `json.errorMessage` پرتاب TypeError می‌شود؛ ریدایرکت ۴۰۱ با `window.location.href` (reload کامل)؛ پاسخ ۲۰۰ با `errorCode` در بدنه (که اپ کلاینت مدیریت می‌کند) نادیده گرفته می‌شود — **نیاز به تأیید رفتار سرور**.
-- **`AuthContext`** ([AuthContext.tsx:17-34](admin-web/src/context/AuthContext.tsx:17)): هر خطای `getMe` (حتی قطع شبکه‌ی گذرا) `admin=null` می‌کند → ادمین به صفحه‌ی لاگین می‌رود در حالی که توکن معتبر است؛ وضعیت اولیه از `localStorage` بدون تأیید (`isAuthenticated` قبل از `verifyAuth`).
+- **ارسال توکن ادمین در query string وب‌سوکت:** در [client.ts:349-354](admin-web/src/api/client.ts:349)، نشانی `/api/admin/stt/live?token=…` در لاگ‌های nginx و پراکسی ثبت می‌شود. روش امن‌تر استفاده از ticket کوتاه‌عمر یا هدر `Sec-WebSocket-Protocol` است. افزون بر این، نگهداری JWT ادمین در `localStorage` آن را در معرض حملات XSS قرار می‌دهد.
+- **جست‌وجوی کاربران بدون debounce، لغو درخواست و محافظ race condition:** در [UsersPage.tsx:44-63](admin-web/src/pages/UsersPage.tsx:44)، با فشردن هر کلید یک درخواست ارسال می‌شود و ممکن است پاسخ قدیمی‌تر نتیجه‌ی جدیدتر را بازنویسی کند. در کل صفحات پنل به‌جز `LandingPricing` از `AbortController` استفاده نشده است. **مورد احتمالی:** این الگو در صفحه‌های دیگر مانند `AuditLogs`، `PromoCodes` و `StagesList` نیز تکرار شده است (در این بررسی فقط فایل `UsersPage` به‌طور کامل خوانده شده است).
+- **ارسال همگانی اعلان (Push) بدون پنجره‌ی تأیید:** در [NotificationsPage.tsx:203-246](admin-web/src/pages/NotificationsPage.tsx:203)، هدف پیش‌فرض روی `topic: AISpeakingPublic` (تمامی کاربران) تنظیم شده و هیچ مودال تأییدی پیش از ارسال نمایش داده نمی‌شود. در کل پنل تنها یک `window.confirm` برای حذف اطلاعیه وجود دارد؛ حذف مرحله و کد تخفیف مودال تأیید دارند، اما ارسال همگانی اعلان و همچنین تعلیق کاربر یا اعطای اشتراک (`UserDetailModal` و `GrantSubscriptionModal`) باید بازبینی شوند.
+- **اعتبارسنجی ناکافی در آپلود تصویر:** در [ImageDropzone.tsx:29-37](admin-web/src/components/stages/ImageDropzone.tsx:29)، بررسی فقط با `file.type.startsWith('image/')` انجام می‌شود که فایل‌های `image/svg+xml` را نیز عبور می‌دهد. **نیازمند بررسی سمت سرور:** اگر مسیر `/uploads` روی همان دامنه‌ی (same-origin) پنل ادمین سرو شود، آپلود SVG مخرب می‌تواند منجر به XSS ذخیره‌شده شود؛ سرور باید نوع و محتوای فایل را اعتبارسنجی کرده و هدرهای `Content-Disposition` و CSP مناسب را تنظیم کند.
+- **مشکلات صفحه‌ی VoiceLab:** در [VoiceLabPage.tsx:422-426](admin-web/src/pages/VoiceLabPage.tsx:422)، رویداد `ws.onclose` مقدار قدیمی `isRecording` را از closure می‌خواند که همیشه `false` است؛ مکانیزم اتصال مجدد (reconnect) وجود ندارد؛ از `ScriptProcessor` منسوخ استفاده شده؛ متد `handleCopyLink` فاقد `catch` است؛ و کل صفحه در یک فایل ۱۴۶۴ خطی با ده‌ها state نوشته شده که باید به کامپوننت‌های کوچک‌تر شکسته شود (ضمن اینکه `filteredVoices` بدون `useMemo` محاسبه می‌شود).
+- **خطاها و کاستی‌های `ApiClient.request`:** در [client.ts:105-153](admin-web/src/api/client.ts:105)، هیچ تایم‌اوتی تنظیم نشده است؛ اگر بدنه‌ی پاسخ `null` باشد، خواندن `json.errorMessage` خطای `TypeError` ایجاد می‌کند؛ در خطای ۴۰۱ ریدایرکت با `window.location.href` انجام می‌شود که بارگذاری کامل صفحه را در پی دارد؛ و پاسخ‌های ۲۰۰ دارای `errorCode` در بدنه (که در اپ کلاینت مدیریت می‌شوند) نادیده گرفته می‌شوند (**رفتار سرور در این مورد نیازمند بررسی است**).
+- **رفتار نادرست `AuthContext`:** در [AuthContext.tsx:17-34](admin-web/src/context/AuthContext.tsx:17)، هرگونه خطا در فراخوانی `getMe` (حتی یک قطعی گذرای شبکه) مقدار `admin` را `null` می‌کند و ادمین را با وجود معتبر بودن توکن به صفحه‌ی ورود هدایت می‌کند. همچنین وضعیت اولیه پیش از اجرای `verifyAuth`، بدون اعتبارسنجی از `localStorage` خوانده می‌شود.
 
-## 🟡 کیفیت
+## 🟡 کیفیت کد
 
-- `catch (err: any)` در ~۳۰ جا؛ `any` در `firebasePush.ts`، `client.ts`؛ بدون `unknown` + type guard.
-- `admin-web` اسکریپت `typecheck`/`test`/`lint` ندارد (build فقط `tsc && vite build`)؛ هیچ تستی؛ Tailwind v3 در ادمین ولی v4 در وب (دو سیستم طراحی).
-- `key={idx}` در لیست‌های داینامیک ([NotificationsPage.tsx:824](admin-web/src/pages/NotificationsPage.tsx:824)، [VoiceLabPage.tsx:914,1335](admin-web/src/pages/VoiceLabPage.tsx:914)).
-- `h-[calc(100vh-7.5rem)]` ([StageEditorPage.tsx:521](admin-web/src/pages/StageEditorPage.tsx:521)) → `dvh` در موبایل.
-- ایموجی در رشته‌ها (`'تست مستقیم … 🔔'`)؛ `console.*` باقی‌مانده در ۸ جا؛ رشته‌ی راهنما با `localStorage.getItem('fcm_web_token')` در UI.
-- صفحات بزرگ: `VoiceLabPage` (1464)، `NotificationsPage` (846)، `AnnouncementsPage` (838)، `PromoCodesPage` (586)، `StageEditorPage` (585).
-
----
+- **استفاده‌ی گسترده از `any`:** حدود ۳۰ مورد `catch (err: any)` و استفاده از `any` در `firebasePush.ts` و `client.ts` وجود دارد که باید به `unknown` همراه با type guard تبدیل شوند.
+- **نبود ابزارهای کنترل کیفیت و اختلاف نسخه‌ی Tailwind:** پروژه‌ی `admin-web` اسکریپت‌های `typecheck`، `test` و `lint` ندارد (اسکریپت `build` فقط `tsc && vite build` را اجرا می‌کند) و هیچ تستی برای آن نوشته نشده است. همچنین در پنل ادمین از Tailwind v3 استفاده شده، در حالی که اپ کلاینت روی Tailwind v4 است (دو سیستم طراحی متفاوت).
+- **کلیدهای نامناسب در لیست‌های پویا:** استفاده از `key={idx}` در فایل‌های [NotificationsPage.tsx:824](admin-web/src/pages/NotificationsPage.tsx:824) و [VoiceLabPage.tsx:914,1335](admin-web/src/pages/VoiceLabPage.tsx:914).
+- **ارتفاع ناپایدار در موبایل:** استفاده از `h-[calc(100vh-7.5rem)]` در [StageEditorPage.tsx:521](admin-web/src/pages/StageEditorPage.tsx:521) که در موبایل باید به `dvh` تغییر یابد.
+- **موارد متفرقه‌ی کیفیت کد:** وجود ایموجی در رشته‌های کد (مانند `'تست مستقیم … 🔔'`)، باقی‌ماندن دستورهای `console.*` در ۸ نقطه، و نمایش رشته‌ی راهنمای شامل `localStorage.getItem('fcm_web_token')` در رابط کاربری.
+- **فایل‌های بسیار بزرگ:** `VoiceLabPage` (۱۴۶۴ خط)، `NotificationsPage` (۸۴۶ خط)، `AnnouncementsPage` (۸۳۸ خط)، `PromoCodesPage` (۵۸۶ خط) و `StageEditorPage` (۵۸۵ خط).
 
 ---
 
 # اولویت پیشنهادی
 
-1. فاز C: ErrorBoundary و بازیابی خطای chunk، splash، home، subscription، یادآور لایتنر، Web Push، موارد کوچک، بررسی مهمان.
-2. فاز D (پنل): توکن WS، debounce/abort، تأیید ارسال همگانی، آپلود تصویر، VoiceLab، ApiClient/AuthContext، کیفیت کد.
+۱. **فاز C (اپ کلاینت):** افزودن `ErrorBoundary` و بازیابی خطای chunk، بهینه‌سازی Splash و Home، رفع باگ‌های Subscription، اصلاح یادآور لایتنر و Web Push، برطرف‌کردن موارد متوسط، و بررسی رفتار کاربر مهمان.
+۲. **فاز D (پنل ادمین):** ایمن‌سازی توکن وب‌سوکت، افزودن debounce و `AbortController`، قرار دادن تأیید برای ارسال همگانی، اعتبارسنجی آپلود تصویر، بازسازی `VoiceLab`، اصلاح `ApiClient` و `AuthContext`، و بهبود کیفیت کد.
