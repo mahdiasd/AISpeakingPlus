@@ -5,6 +5,8 @@ export interface LeitnerAudioButtonProps {
   readonly audioUrl: string;
   /** Accessible label while idle (defaults to "پخش تلفظ"). */
   readonly label?: string;
+  /** Optional visible pill label (e.g. "تلفظ"). */
+  readonly text?: string;
   readonly iconSize?: number;
 }
 
@@ -15,6 +17,7 @@ export interface LeitnerAudioButtonProps {
 export function LeitnerAudioButton({
   audioUrl,
   label = 'پخش تلفظ',
+  text,
   iconSize = 20,
 }: LeitnerAudioButtonProps) {
   const [playing, setPlaying] = useState(false);
@@ -55,7 +58,7 @@ export function LeitnerAudioButton({
   return (
     <button
       type="button"
-      className="leitner-audio-btn ai-glass-surface ai-pressable ai-pressable-hover"
+      className={`${text ? 'leitner-audio-pill' : 'leitner-audio-btn'} ai-glass-surface ai-pressable ai-pressable-hover`}
       aria-label={playing ? 'توقف پخش' : label}
       aria-pressed={playing}
       onClick={(event) => {
@@ -67,6 +70,7 @@ export function LeitnerAudioButton({
         className="leitner-audio-icon"
         style={{ width: `${iconSize}px`, height: `${iconSize}px` }}
       />
+      {text ? <span>{text}</span> : null}
     </button>
   );
 }

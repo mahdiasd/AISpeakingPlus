@@ -7,6 +7,7 @@ import {
   GameText,
   NoiseBg,
   PlusIcon,
+  toFaDigits,
 } from '@aispeaking/ui';
 import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
 import { isLeitnerCardDue } from '@aispeaking/domain/models/leitner';
@@ -181,13 +182,38 @@ export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
 
       {!uiState.isGuest && !showLoading && !showError && dueCount > 0 ? (
         <div className="leitner-review-dock">
-          <GameButton
-            text={`شروع مرور امروز (${dueCount})`}
-            height={44}
-            textSize={14}
-            className="leitner-review-fab"
+          <button
+            type="button"
+            className="leitner-review-fab ai-pressable ai-pressable-hover"
             onClick={() => onIntent({ type: 'REVIEW_STARTED' })}
-          />
+          >
+            <svg
+              className="leitner-review-fab-icon"
+              viewBox="0 0 24 24"
+              fill="none"
+              aria-hidden="true"
+            >
+              <rect
+                x="5"
+                y="4"
+                width="12"
+                height="15"
+                rx="2.5"
+                transform="rotate(-8 11 11.5)"
+                fill="currentColor"
+                fillOpacity="0.35"
+              />
+              <rect
+                x="7"
+                y="5"
+                width="12"
+                height="15"
+                rx="2.5"
+                fill="currentColor"
+              />
+            </svg>
+            <span>{`شروع مرور امروز (${toFaDigits(dueCount)})`}</span>
+          </button>
         </div>
       ) : null}
 

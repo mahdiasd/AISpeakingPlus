@@ -50,10 +50,10 @@ function makeStats(overrides: Partial<LeitnerStats> = {}): LeitnerStats {
 }
 
 describe('leitnerBoxLabel / leitnerBoxTone', () => {
-  it('renders Persian box labels with English digits and distinct tone per box', () => {
-    expect(leitnerBoxLabel(1)).toBe('جعبه 1');
-    expect(leitnerBoxLabel(5)).toBe('جعبه 5');
-    expect(leitnerBoxLabel(9)).toBe('جعبه 5');
+  it('renders Persian box labels with Persian digits and distinct tone per box', () => {
+    expect(leitnerBoxLabel(1)).toBe('جعبه ۱');
+    expect(leitnerBoxLabel(5)).toBe('جعبه ۵');
+    expect(leitnerBoxLabel(9)).toBe('جعبه ۵');
     expect(leitnerBoxTone(1)).toBe('sky');
     expect(leitnerBoxTone(3)).toBe('violet');
     expect(leitnerBoxTone(5)).toBe('ruby');
@@ -66,7 +66,7 @@ describe('formatLeitnerDueLabel', () => {
     expect(formatLeitnerDueLabel('2026-12-09T12:00:00Z', NOW)).toBe('آماده مرور');
     expect(formatLeitnerDueLabel(new Date(NOW + DAY).toISOString(), NOW)).toBe('مرور بعدی: فردا');
     expect(formatLeitnerDueLabel(new Date(NOW + 3 * DAY).toISOString(), NOW)).toBe(
-      'مرور بعدی: 3 روز دیگر',
+      'مرور بعدی: ۳ روز دیگر',
     );
     expect(formatLeitnerDueLabel('not-a-date', NOW)).toBe('');
   });
@@ -104,7 +104,7 @@ describe('buildLeitnerFilterTabs', () => {
     expect(tabs.find((tab) => tab.key === 'due')?.count).toBe(2);
     expect(tabs.find((tab) => tab.key === 1)?.count).toBe(1);
     expect(tabs.find((tab) => tab.key === 2)?.count).toBe(2);
-    expect(tabs.find((tab) => tab.key === 1)?.label).toBe('جعبه 1');
+    expect(tabs.find((tab) => tab.key === 1)?.label).toBe('جعبه ۱');
   });
 });
 

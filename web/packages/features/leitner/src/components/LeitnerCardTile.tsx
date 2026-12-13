@@ -1,6 +1,6 @@
-import { CalendarIcon, GameText, GlassCard } from '@aispeaking/ui';
+import { ClockIcon, GameText, GlassCard } from '@aispeaking/ui';
 import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
-import { formatLeitnerDueLabel, leitnerBoxLabel, leitnerBoxTone } from '../LeitnerContract.js';
+import { formatLeitnerDueLabel, leitnerBoxLabel } from '../LeitnerContract.js';
 
 export interface LeitnerCardTileProps {
   readonly card: LeitnerCard;
@@ -15,7 +15,7 @@ export interface LeitnerCardTileProps {
 export function LeitnerCardTile({ card, isDue, onOpen }: LeitnerCardTileProps) {
   return (
     <GlassCard
-      tone={leitnerBoxTone(card.boxNumber)}
+      tone="slate"
       borderRadius={20}
       interactive
       className="leitner-tile"
@@ -38,12 +38,18 @@ export function LeitnerCardTile({ card, isDue, onOpen }: LeitnerCardTileProps) {
         </div>
       ) : null}
 
-      <GameText size={12} lineHeight={18} color="var(--game-text-secondary)" maxLines={2}>
+      <GameText
+        size={12}
+        lineHeight={19}
+        color="var(--game-text-secondary)"
+        maxLines={2}
+        className="leitner-tile-meaning"
+      >
         {card.meaningFa}
       </GameText>
 
-      <div className="leitner-tile-foot">
-        <CalendarIcon className="leitner-tile-cal-icon" />
+      <div className={`leitner-tile-foot${isDue ? ' is-due' : ''}`}>
+        <ClockIcon className="leitner-tile-cal-icon" />
         <span className="leitner-tile-due-label">{formatLeitnerDueLabel(card.nextReviewAt)}</span>
       </div>
     </GlassCard>

@@ -177,24 +177,29 @@
 .leitner-stats-content {
   display: grid;
   grid-template-columns: repeat(3, 1fr);
-  gap: 8px;
-  padding: 14px 10px;
+  gap: 0;
+  padding: 16px 8px;
 }
 
 .leitner-stat {
   display: flex;
   flex-direction: column;
   align-items: center;
-  gap: 2px;
+  justify-content: center;
+  gap: 4px;
+  padding: 2px 8px;
+}
+
+.leitner-stat + .leitner-stat {
+  border-inline-start: 1px solid var(--game-stroke);
 }
 
 .leitner-stat-value {
-  font-family: var(--font-latin);
+  font-family: var(--font-persian);
   font-size: 22px;
   font-weight: 700;
   line-height: 1.2;
   font-variant-numeric: tabular-nums;
-  unicode-bidi: isolate;
 }
 
 .leitner-tabs {
@@ -236,38 +241,81 @@
 }
 
 .leitner-tab.is-active {
-  color: var(--game-sky);
-  background: color-mix(in srgb, var(--game-sky) 16%, transparent);
-  border-color: color-mix(in srgb, var(--game-sky) 55%, transparent);
+  color: var(--game-text-primary);
+  background: color-mix(in srgb, var(--game-blue) 18%, var(--game-panel));
+  border-color: color-mix(in srgb, var(--game-blue) 68%, transparent);
 }
 
 .leitner-tab-count {
-  font-family: var(--font-latin);
+  font-family: var(--font-persian);
   font-size: 11px;
   font-weight: 700;
-  padding: 1px 7px;
+  min-width: 22px;
+  height: 22px;
+  padding: 0 6px;
   border-radius: 9999px;
-  background: color-mix(in srgb, currentColor 18%, transparent);
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: rgba(255, 255, 255, 0.1);
+  box-sizing: border-box;
+}
+
+[data-theme='light'] .leitner-tab-count {
+  background: rgba(15, 23, 42, 0.08);
 }
 
 /* ---------------------------------------------------------------------------
-   Floating bottom-right review action
+   Floating bottom review action
    --------------------------------------------------------------------------- */
 .leitner-review-dock {
   position: fixed;
-  right: max(16px, calc(50% - 394px));
-  bottom: calc(20px + env(safe-area-inset-bottom, 0px));
+  left: 16px;
+  right: 16px;
+  bottom: calc(18px + env(safe-area-inset-bottom, 0px));
   z-index: 30;
+  display: flex;
+  justify-content: center;
   pointer-events: none;
 }
 
 .leitner-review-fab {
   pointer-events: auto;
-  padding: 0 18px !important;
-  border-radius: 16px !important;
-  box-shadow: 0 10px 26px color-mix(in srgb, var(--game-blue) 36%, rgba(0, 0, 0, 0.34));
-  backdrop-filter: blur(12px);
-  -webkit-backdrop-filter: blur(12px);
+  width: 100%;
+  max-width: 788px;
+  height: 50px;
+  padding: 0 22px;
+  border-radius: 9999px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  background: linear-gradient(180deg, #1b91ff 0%, #0a78eb 100%);
+  color: #ffffff;
+  font-family: var(--font-persian);
+  font-size: 15px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  box-shadow: 0 12px 28px rgba(10, 120, 235, 0.36);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out, filter 160ms var(--ease-out);
+}
+
+.leitner-review-fab:active {
+  transform: scale(0.985);
+}
+
+.leitner-review-fab:focus-visible {
+  outline: 2px solid var(--game-sky);
+  outline-offset: 2px;
+}
+
+.leitner-review-fab-icon {
+  width: 20px;
+  height: 20px;
+  flex-shrink: 0;
 }
 
 /* ---------------------------------------------------------------------------
@@ -275,7 +323,7 @@
    --------------------------------------------------------------------------- */
 .leitner-grid {
   display: grid;
-  grid-template-columns: repeat(auto-fill, minmax(150px, 1fr));
+  grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 12px;
 }
 
@@ -288,7 +336,7 @@
   flex-direction: column;
   gap: 6px;
   padding: 14px;
-  min-height: 138px;
+  min-height: 156px;
 }
 
 .leitner-tile-head {
@@ -299,48 +347,63 @@
 }
 
 .leitner-tile-box {
-  font-size: 10px;
+  font-family: var(--font-persian);
+  font-size: 11px;
   font-weight: 700;
   color: var(--game-text-secondary);
   background: var(--game-surface-item-bg);
   border: 1px solid var(--game-surface-item-border);
   border-radius: 9999px;
-  padding: 2px 8px;
+  padding: 3px 10px;
 }
 
 .leitner-tile-due-dot {
-  width: 9px;
-  height: 9px;
+  width: 8px;
+  height: 8px;
   border-radius: 9999px;
   background: var(--game-sky);
-  box-shadow: 0 0 10px color-mix(in srgb, var(--game-sky) 70%, transparent);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--game-sky) 75%, transparent);
 }
 
 .leitner-tile-word {
   font-family: var(--font-latin);
-  font-size: 18px;
+  font-size: 17px;
   font-weight: 700;
   color: var(--game-text-primary);
+  text-align: left;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+  margin-top: 4px;
+}
+
+.leitner-tile-phonetic {
+  font-family: var(--font-ipa, var(--font-latin));
+  font-size: 11px;
+  color: var(--game-text-muted);
+  text-align: left;
   overflow: hidden;
   text-overflow: ellipsis;
   white-space: nowrap;
 }
 
-.leitner-tile-phonetic {
-  font-family: var(--font-latin);
-  font-size: 11px;
-  color: var(--game-text-muted);
-  overflow: hidden;
-  text-overflow: ellipsis;
-  white-space: nowrap;
+.leitner-tile-meaning {
+  text-align: right;
+  margin-top: 2px;
 }
 
 .leitner-tile-foot {
   margin-top: auto;
+  padding-top: 6px;
   display: flex;
   align-items: center;
+  justify-content: flex-end;
   gap: 5px;
   color: var(--game-text-secondary);
+}
+
+.leitner-tile-foot.is-due {
+  color: var(--game-sky);
 }
 
 .leitner-tile-cal-icon {
@@ -431,14 +494,14 @@
 .leitner-modal-panel {
   position: relative;
   width: 100%;
-  max-width: 380px;
-  max-height: min(680px, calc(100dvh - 40px));
+  max-width: 390px;
+  max-height: min(720px, calc(100dvh - 40px));
   overflow-y: auto;
   display: flex;
   flex-direction: column;
   gap: 14px;
-  padding: 16px;
-  border-radius: 26px;
+  padding: 18px;
+  border-radius: 28px;
   background: var(--game-panel-solid);
   backdrop-filter: blur(24px) saturate(180%);
   -webkit-backdrop-filter: blur(24px) saturate(180%);
@@ -448,23 +511,113 @@
 }
 
 .leitner-modal-topbar {
-  display: flex;
-  justify-content: flex-end;
+  display: grid;
+  grid-template-columns: 1fr auto 1fr;
+  align-items: center;
+  gap: 8px;
+  width: 100%;
 }
 
-.leitner-modal-meta {
+.leitner-modal-icon-btn {
+  justify-self: start;
+  width: 40px;
+  height: 40px;
+}
+
+.leitner-modal-box-pill {
+  justify-self: center;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  font-family: var(--font-persian);
+  font-size: 12px;
+  font-weight: 700;
+  color: var(--game-text-secondary);
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-surface-item-border);
+}
+
+.leitner-modal-delete-btn {
+  justify-self: end;
+  width: 40px;
+  height: 40px;
+  color: #f87171;
+  background: rgba(239, 68, 68, 0.14);
+  border: 1px solid rgba(239, 68, 68, 0.28);
+  box-shadow: none;
+}
+
+.leitner-modal-delete-btn:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+
+.leitner-modal-status-bar {
   display: flex;
   align-items: center;
-  justify-content: center;
-  gap: 8px;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 10px 14px;
+  border-radius: 9999px;
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-surface-item-border);
 }
 
 .leitner-modal-due {
   display: inline-flex;
   align-items: center;
   gap: 5px;
+  font-family: var(--font-persian);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--game-text-secondary);
+}
+
+.leitner-modal-due.is-due {
+  color: var(--game-sky);
+}
+
+.leitner-modal-reviews {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-persian);
   font-size: 12px;
   color: var(--game-text-secondary);
+}
+
+.leitner-modal-flip-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 9999px;
+  border: 1px solid rgba(96, 165, 250, 0.34);
+  background: rgba(37, 63, 108, 0.72);
+  color: #e2e8f0;
+  font-family: var(--font-persian);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out, background 160ms var(--ease-out);
+}
+
+[data-theme='light'] .leitner-modal-flip-btn {
+  background: rgba(37, 99, 235, 0.12);
+  border-color: rgba(37, 99, 235, 0.3);
+  color: #1d4ed8;
+}
+
+.leitner-modal-flip-btn:active {
+  transform: scale(0.985);
+}
+
+.leitner-modal-flip-btn:focus-visible {
+  outline: 2px solid var(--game-blue);
+  outline-offset: 2px;
 }
 
 .leitner-flip {
@@ -490,7 +643,7 @@
 }
 
 .leitner-flip--detail .leitner-flip-inner {
-  min-height: 236px;
+  min-height: 286px;
 }
 
 .leitner-flip--review .leitner-flip-inner {
@@ -535,11 +688,20 @@
   align-items: center;
   padding: 3px 10px;
   border-radius: 9999px;
+  font-family: var(--font-persian);
   font-size: 10px;
   font-weight: 700;
   color: var(--game-text-secondary);
   background: var(--game-surface-item-bg);
   border: 1px solid var(--game-surface-item-border);
+}
+
+.leitner-flip-box.is-detail-side {
+  font-size: 11px;
+  padding: 4px 12px;
+  color: var(--game-sky);
+  background: color-mix(in srgb, var(--game-sky) 14%, transparent);
+  border-color: color-mix(in srgb, var(--game-sky) 28%, transparent);
 }
 
 .leitner-flip-word {
@@ -558,7 +720,7 @@
 }
 
 .leitner-flip-phonetic {
-  font-family: var(--font-latin);
+  font-family: var(--font-ipa, var(--font-latin));
   font-size: 13px;
   color: var(--game-text-muted);
   text-align: center;
@@ -566,9 +728,19 @@
 
 .leitner-flip-hint {
   position: absolute;
-  bottom: 14px;
+  bottom: 16px;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-family: var(--font-persian);
   font-size: 11px;
   color: var(--game-text-muted);
+}
+
+.leitner-flip-hint-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
 }
 
 .leitner-flip-example {
@@ -597,6 +769,25 @@
   border: 1px solid var(--ai-hud-glass-border);
   box-shadow: var(--ai-hud-glass-shadow);
   color: var(--game-sky);
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.leitner-audio-pill {
+  margin-top: 6px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  padding: 6px 16px;
+  border-radius: 9999px;
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-stroke-strong);
+  color: var(--game-text-primary);
+  font-family: var(--font-persian);
+  font-size: 12px;
+  font-weight: 600;
   cursor: pointer;
   outline: none;
   -webkit-tap-highlight-color: transparent;
@@ -781,7 +972,7 @@
   display: flex;
   align-items: center;
   justify-content: center;
-  font-family: var(--font-latin);
+  font-family: var(--font-persian);
   font-size: 34px;
   font-weight: 700;
   color: var(--game-text-primary);
@@ -842,7 +1033,7 @@
 }
 
 .leitner-stepper-value {
-  font-family: var(--font-latin);
+  font-family: var(--font-persian);
   font-size: 22px;
   font-weight: 700;
   min-width: 42px;
@@ -935,7 +1126,7 @@
   min-width: 30px;
   padding: 4px 8px;
   border-radius: 9999px;
-  font-family: var(--font-latin);
+  font-family: var(--font-persian);
   font-size: 12px;
   font-weight: 700;
   text-align: center;
@@ -1074,7 +1265,8 @@
   }
 
   .leitner-review-dock {
-    right: max(24px, calc(50% - 386px));
+    left: 24px;
+    right: 24px;
     bottom: calc(24px + env(safe-area-inset-bottom, 0px));
   }
 

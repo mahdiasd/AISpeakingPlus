@@ -1,5 +1,5 @@
 import type { CSSProperties } from 'react';
-import { CloseIcon, GameButton, GameText } from '@aispeaking/ui';
+import { CloseIcon, GameButton, GameText, toFaDigits } from '@aispeaking/ui';
 import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
 import { LeitnerFlipCard } from './LeitnerFlipCard.js';
 
@@ -63,14 +63,14 @@ export function ReviewSession({
             </GameText>
           ) : (
             <GameText size={13} bold>
-              {`کارت ${index + 1} از ${total}`}
+              {`کارت ${toFaDigits(index + 1)} از ${toFaDigits(total)}`}
             </GameText>
           )}
         </div>
 
         <div className="leitner-review-score" aria-label="خلاصه مرور">
-          <span className="leitner-review-score-item is-ok">{promoted}</span>
-          <span className="leitner-review-score-item is-bad">{demoted}</span>
+          <span className="leitner-review-score-item is-ok">{toFaDigits(promoted)}</span>
+          <span className="leitner-review-score-item is-bad">{toFaDigits(demoted)}</span>
         </div>
       </header>
 
@@ -83,7 +83,7 @@ export function ReviewSession({
             تبریک! مرور امروز تمام شد
           </GameText>
           <GameText size={13} lineHeight={22} color="var(--game-text-secondary)" align="center">
-            {`${promoted} کارت به جعبه بالاتر رفت و ${demoted} کارت یک پله به عقب برگشت.`}
+            {`${toFaDigits(promoted)} کارت به جعبه بالاتر رفت و ${toFaDigits(demoted)} کارت یک پله به عقب برگشت.`}
           </GameText>
           <GameButton text="بازگشت به جعبه" onClick={onClose} style={{ minWidth: '240px' }} />
         </div>

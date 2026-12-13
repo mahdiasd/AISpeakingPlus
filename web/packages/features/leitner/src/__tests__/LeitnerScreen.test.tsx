@@ -103,16 +103,16 @@ describe('LeitnerScreen', () => {
     expect(screen.getByText('کل کارت‌ها')).toBeInTheDocument();
     expect(screen.queryByTestId('leitner-tab-all')).toBeNull();
     expect(screen.getByTestId('leitner-tab-due')).toHaveTextContent('آماده مرور');
-    expect(screen.getByTestId('leitner-tab-2')).toHaveTextContent('جعبه 2');
+    expect(screen.getByTestId('leitner-tab-2')).toHaveTextContent('جعبه ۲');
 
     // Due tab is active by default, so due cards render and non-due cards stay hidden until box 2 is selected.
     const tile = screen.getByRole('button', { name: /perseverance/ });
     expect(tile).toBeInTheDocument();
     expect(screen.queryByRole('button', { name: /resilient/ })).toBeNull();
     const reviewBtn = screen.getByRole('button', { name: /شروع مرور امروز/ });
-    expect(reviewBtn).toHaveTextContent('شروع مرور امروز (1)');
+    expect(reviewBtn).toHaveTextContent('شروع مرور امروز (۱)');
     expect(reviewBtn).toBeEnabled();
-    expect(reviewBtn.querySelector('svg')).toBeNull();
+    expect(reviewBtn.querySelector('svg')).not.toBeNull();
   });
 
   it('hides the floating review button when no cards are due', () => {
@@ -144,9 +144,10 @@ describe('LeitnerScreen', () => {
 
     expect(screen.getByTestId('leitner-detail-modal')).toBeInTheDocument();
 
-    // Flip to the Persian side
-    fireEvent.click(screen.getByRole('button', { name: 'نمایش معنی فارسی' }));
+    // Flip to the Persian side via the bottom button or card
+    fireEvent.click(screen.getByRole('button', { name: 'نمایش معنی و مثال' }));
     expect(screen.getByRole('button', { name: 'نمایش واژه انگلیسی' })).toBeInTheDocument();
+    expect(screen.getByRole('button', { name: 'نمایش روی کارت' })).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: /حذف کارت/ }));
     expect(onIntent).toHaveBeenCalledWith({ type: 'DELETE_CARD', cardId: 'card-1' });
@@ -220,11 +221,11 @@ describe('LeitnerScreen', () => {
     const { onIntent } = renderScreen({ showReminderSheet: true });
 
     expect(screen.getByTestId('leitner-reminder-sheet')).toBeInTheDocument();
-    // Preview starts at the stored 20:00 with English digits.
-    expect(screen.getByText('20:00')).toBeInTheDocument();
+    // Preview starts at the stored ۲۰:۰۰ with Persian digits.
+    expect(screen.getByText('۲۰:۰۰')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'افزایش ساعت' }));
-    expect(screen.getByText('21:00')).toBeInTheDocument();
+    expect(screen.getByText('۲۱:۰۰')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'ذخیره ساعت یادآور' }));
     expect(onIntent).toHaveBeenCalledWith({ type: 'REMINDER_SAVED', hour: 21, minute: 0, enabled: true });
@@ -248,7 +249,7 @@ describe('LeitnerScreen', () => {
     });
 
     expect(screen.getByTestId('leitner-review-session')).toBeInTheDocument();
-    expect(screen.getByText('کارت 1 از 1')).toBeInTheDocument();
+    expect(screen.getByText('کارت ۱ از ۱')).toBeInTheDocument();
 
     fireEvent.click(screen.getByRole('button', { name: 'بلدم' }));
     expect(onIntent).toHaveBeenCalledWith({ type: 'REVIEW_CARD_ANSWERED', remembered: true });
@@ -269,7 +270,7 @@ describe('LeitnerScreen', () => {
     });
 
     expect(screen.getByText('تبریک! مرور امروز تمام شد')).toBeInTheDocument();
-    expect(screen.getByText(/3 کارت به جعبه بالاتر رفت/)).toBeInTheDocument();
+    expect(screen.getByText(/۳ کارت به جعبه بالاتر رفت/)).toBeInTheDocument();
   });
 
   it('renders the loading, error and empty states', () => {

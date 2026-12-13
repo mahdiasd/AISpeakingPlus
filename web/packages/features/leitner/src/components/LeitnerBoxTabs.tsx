@@ -1,3 +1,4 @@
+import { toFaDigits } from '@aispeaking/ui';
 import type { LeitnerFilter, LeitnerFilterTab } from '../LeitnerContract.js';
 
 export interface LeitnerBoxTabsProps {
@@ -26,13 +27,7 @@ export function LeitnerBoxTabs({ tabs, active, onSelect }: LeitnerBoxTabsProps) 
             onClick={() => onSelect(tab.key)}
           >
             <span className="leitner-tab-label">{tab.label}</span>
-            <span
-              dir="ltr"
-              className="leitner-tab-count"
-              style={{ unicodeBidi: 'isolate' }}
-            >
-              {tab.count}
-            </span>
+            <span className="leitner-tab-count">{toFaDigits(tab.count)}</span>
           </button>
         );
       })}

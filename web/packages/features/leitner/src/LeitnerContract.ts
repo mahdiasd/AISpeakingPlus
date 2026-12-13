@@ -6,6 +6,7 @@ import type {
   LeitnerStats,
 } from '@aispeaking/domain/models/leitner';
 import { isLeitnerCardDue, resolveLeitnerBox } from '@aispeaking/domain/models/leitner';
+import { toFaDigits } from '@aispeaking/ui';
 
 /** Centered RTL screen title. */
 export const LEITNER_TITLE = 'جعبه لایتنر';
@@ -98,12 +99,12 @@ export type LeitnerAnalyticsHandler = (
   params?: Readonly<Record<string, string | number>>,
 ) => void;
 
-/** Persian label for a box number with English digits, e.g. `جعبه 3`. */
+/** Persian label for a box number with Persian digits, e.g. `جعبه ۳`. */
 export function leitnerBoxLabel(boxNumber: number): string {
-  return `جعبه ${resolveLeitnerBox(boxNumber)}`;
+  return `جعبه ${toFaDigits(resolveLeitnerBox(boxNumber))}`;
 }
 
-/** Human-readable next-review label (relative, English digits, BiDi friendly). */
+/** Human-readable next-review label (relative, Persian digits, BiDi friendly). */
 export function formatLeitnerDueLabel(nextReviewAt: string, nowMs: number = Date.now()): string {
   const dueAt = Date.parse(nextReviewAt);
   if (!Number.isFinite(dueAt)) return '';
@@ -113,7 +114,7 @@ export function formatLeitnerDueLabel(nextReviewAt: string, nowMs: number = Date
   if (diffMs < dayMs) return 'مرور بعدی: امروز';
   const days = Math.ceil(diffMs / dayMs);
   if (days <= 1) return 'مرور بعدی: فردا';
-  return `مرور بعدی: ${days} روز دیگر`;
+  return `مرور بعدی: ${toFaDigits(days)} روز دیگر`;
 }
 
 /** Filters the deck for the active tab. */

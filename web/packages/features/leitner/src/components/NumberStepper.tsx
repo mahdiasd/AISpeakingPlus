@@ -1,4 +1,4 @@
-import { MinusIcon, PlusIcon } from '@aispeaking/ui';
+import { MinusIcon, PlusIcon, toFaDigits } from '@aispeaking/ui';
 
 export interface NumberStepperProps {
   readonly label: string;
@@ -26,7 +26,7 @@ export function NumberStepper({
   onDecrement,
   onIncrement,
 }: NumberStepperProps) {
-  const display = String(value).padStart(pad, '0');
+  const display = toFaDigits(String(value).padStart(pad, '0'));
 
   return (
     <div className="leitner-stepper">
@@ -41,9 +41,7 @@ export function NumberStepper({
         >
           <PlusIcon className="leitner-stepper-icon" />
         </button>
-        <span dir="ltr" className="leitner-stepper-value" style={{ unicodeBidi: 'isolate' }}>
-          {display}
-        </span>
+        <span className="leitner-stepper-value">{display}</span>
         <button
           type="button"
           className="leitner-stepper-btn ai-pressable ai-pressable-hover"

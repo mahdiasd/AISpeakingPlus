@@ -1,13 +1,13 @@
 import { useEffect, useState } from 'react';
 import {
-  CalendarIcon,
+  ClockIcon,
   CloseIcon,
-  GameButton,
-  GameText,
+  RefreshIcon,
   TrashIcon,
+  toFaDigits,
 } from '@aispeaking/ui';
-import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
-import { formatLeitnerDueLabel } from '../LeitnerContract.js';
+import { isLeitnerCardDue, type LeitnerCard } from '@aispeaking/domain/models/leitner';
+import { formatLeitnerDueLabel, leitnerBoxLabel } from '../LeitnerContract.js';
 import { LeitnerFlipCard } from './LeitnerFlipCard.js';
 
 export interface LeitnerCardDetailModalProps {
@@ -42,6 +42,8 @@ export function LeitnerCardDetailModal({
     return () => window.removeEventListener('keydown', handleKeyDown);
   }, [onClose]);
 
+  const isDue = isLeitnerCardDue(card);
+
   return (
     <div
       className="leitner-modal-overlay"
@@ -60,11 +62,23 @@ export function LeitnerCardDetailModal({
         <div className="leitner-modal-topbar">
           <button
             type="button"
-            className="leitner-icon-btn ai-glass-surface ai-pressable ai-pressable-hover"
+            className="leitner-icon-btn leitner-modal-icon-btn ai-glass-surface ai-pressable ai-pressable-hover"
             aria-label="بستن جزئیات کارت"
             onClick={onClose}
           >
             <CloseIcon className="leitner-icon" />
+          </button>
+
+          <span className="leitner-modal-box-pill">{leitnerBoxLabel(card.boxNumber)}</span>
+
+          <button
+            type="button"
+            className="leitner-icon-btn leitner-modal-delete-btn ai-pressable ai-pressable-hover"
+            aria-label="حذف کارت"
+            disabled={isDeleting}
+            onClick={() => onDelete(card.id)}
+          >
+            <TrashIcon className="leitner-icon" />
           </button>
         </div>
 
@@ -74,25 +88,28 @@ export function LeitnerCardDetailModal({
           onToggleReveal={() => setRevealed((value) => !value)}
         />
 
-        <div className="leitner-modal-meta">
-          <span className="leitner-modal-due">
-            <CalendarIcon className="leitner-tile-cal-icon" />
-            {formatLeitnerDueLabel(card.nextReviewAt)}
+        <div className="leitner-modal-status-bar">
+          <span className={`leitner-modal-due${isDue ? ' is-due' : ''}`}>
+            <ClockIcon className="leitner-tile-cal-icon" />
+            <span>{formatLeitnerDueLabel(card.nextReviewAt)}</span>
+          </span>
+          <span className="leitner-modal-reviews">
+            <RefreshIcon className="leitner-tile-cal-icon" />
+            <span>{`تعداد مرور: ${toFaDigits(card.reviewCount)}`}</span>
           </span>
         </div>
 
-        <GameButton
-          text="حذف کارت"
-          variant="danger"
-          fullWidth
-          loading={isDeleting}
-          icon={<TrashIcon className="leitner-btn-icon" />}
-          onClick={() => onDelete(card.id)}
-        />
-
-        <GameText size={11} lineHeight={16} color="var(--game-text-muted)" align="center">
-          {`تعداد مرور: ${card.reviewCount}`}
-        </GameText>
+        <button
+          type="button"
+          className="leitner-modal-flip-btn ai-pressable ai-pressable-hover"
+          onClick={() => setRevealed((value) => !value)}
+        >
+          <svg className="leitner-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <rect x="4" y="5" width="7" height="14" rx="1.8" stroke="currentColor" strokeWidth="1.8" />
+            <rect x="13" y="5" width="7" height="14" rx="1.8" stroke="currentColor" strokeWidth="1.8" />
+          </svg>
+          <span>{revealed ? 'نمایش روی کارت' : 'نمایش معنی و مثال'}</span>
+        </button>
       </div>
     </div>
   );

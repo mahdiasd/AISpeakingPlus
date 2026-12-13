@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react';
-import { BellIcon, GameButton, GameSheet, GameText } from '@aispeaking/ui';
+import { BellIcon, GameButton, GameSheet, GameText, toFaDigits } from '@aispeaking/ui';
 import type { LeitnerReminder } from '@aispeaking/domain/models/leitner';
 import { formatLeitnerTime, parseLeitnerTime } from '@aispeaking/domain/models/leitner';
 import { NumberStepper } from './NumberStepper.js';
@@ -70,7 +70,7 @@ export function ReminderSheet({
         </GameText>
 
         <div className="leitner-reminder-time" dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-          {preview}
+          {toFaDigits(preview)}
         </div>
 
         <div className="leitner-reminder-steppers">

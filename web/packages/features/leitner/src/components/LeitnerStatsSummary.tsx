@@ -1,4 +1,4 @@
-import { GameText, GlassCard } from '@aispeaking/ui';
+import { GameText, GlassCard, toFaDigits } from '@aispeaking/ui';
 
 export interface LeitnerStatsSummaryProps {
   readonly totalCards: number;
@@ -19,7 +19,7 @@ export function LeitnerStatsSummary({
   masteredCards,
 }: LeitnerStatsSummaryProps) {
   const items: readonly StatItem[] = [
-    { label: 'کل کارت‌ها', value: totalCards, accent: 'var(--game-blue)' },
+    { label: 'کل کارت‌ها', value: totalCards, accent: 'var(--game-text-primary)' },
     { label: 'آماده مرور', value: dueCards, accent: 'var(--game-sky)' },
     { label: 'تسلط‌یافته', value: masteredCards, accent: 'var(--game-gold)' },
   ];
@@ -36,7 +36,7 @@ export function LeitnerStatsSummary({
       {items.map((item) => (
         <div key={item.label} className="leitner-stat">
           <span className="leitner-stat-value" style={{ color: item.accent }}>
-            {item.value}
+            {toFaDigits(item.value)}
           </span>
           <GameText size={11} lineHeight={16} color="var(--game-text-secondary)" align="center">
             {item.label}
