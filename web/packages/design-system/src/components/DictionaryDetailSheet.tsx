@@ -1,11 +1,11 @@
-import type { CSSProperties, ReactNode } from 'react';
+import type { CSSProperties } from 'react';
 import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import { GameButton } from '../components/GameButton.js';
 import { GameSheet } from '../components/GameSheet.js';
 import { GameText } from '../components/GameText.js';
 import { AppLoadingIndicator } from '../components/AppLoadingIndicator.js';
-import { AlertCircleIcon, CloseIcon, RefreshIcon, VolumeIcon } from '../icons/Icons.js';
-import { ArchiveIcon, PauseIcon, SpellCheckIcon } from '../icons/ChatIcons.js';
+import { AlertCircleIcon, CloseIcon, PlusIcon, RefreshIcon, VolumeIcon } from '../icons/Icons.js';
+import { PauseIcon } from '../icons/ChatIcons.js';
 import { ChatColor } from '../tokens/chatTokens.js';
 
 export interface DictionaryDetailSheetProps {
@@ -27,9 +27,10 @@ export interface DictionaryDetailSheetProps {
 }
 
 const CARD: CSSProperties = {
-  borderRadius: '18px',
-  border: '1px solid var(--game-stroke)',
-  background: 'var(--game-panel-raised)',
+  borderRadius: '20px',
+  border: '1px solid var(--glass-card-border)',
+  background: 'var(--glass-card-bg)',
+  boxShadow: 'inset 0 1px 0 var(--glass-card-inset)',
   padding: '16px',
   boxSizing: 'border-box',
 };
@@ -72,44 +73,27 @@ export function DictionaryDetailSheet({
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
-          padding: '14px 20px 18px',
+          padding: '18px 18px 20px',
         }}
       >
         {/* Header */}
-        <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between' }}>
-          <div style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-            <span
-              aria-hidden="true"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                width: '32px',
-                height: '32px',
-                borderRadius: '9999px',
-                background: 'color-mix(in srgb, #0A84FF 15%, transparent)',
-                color: ChatColor.primaryAzure,
-              }}
-            >
-              <SpellCheckIcon style={{ width: '16px', height: '16px' }} />
-            </span>
-            <div style={{ display: 'flex', flexDirection: 'column', gap: '2px' }}>
-              <GameText size={16} bold>
-                دیکشنری هوشمند
-              </GameText>
-              <GameText size={12} color="var(--game-text-secondary)">
-                تحلیل واژه بر اساس بافت جمله
-              </GameText>
-            </div>
+        <div style={{ display: 'flex', alignItems: 'flex-start', justifyContent: 'space-between', gap: '12px' }}>
+          <div style={{ display: 'flex', flexDirection: 'column', gap: '4px', flex: 1, minWidth: 0 }}>
+            <GameText size={16} bold color="var(--game-text-primary)">
+              دیکشنری هوشمند
+            </GameText>
+            <GameText size={12} lineHeight={19} color="var(--game-text-secondary)">
+              تحلیل واژه بر اساس بافت جمله
+            </GameText>
           </div>
           <button
             type="button"
             aria-label="بستن"
             onClick={onDismiss}
-            className="ai-pressable"
+            className="ai-glass-surface ai-pressable ai-pressable-hover"
             style={closeButtonStyle}
           >
-            <CloseIcon style={{ width: '14px', height: '14px' }} />
+            <CloseIcon style={{ width: '16px', height: '16px' }} />
           </button>
         </div>
 
@@ -223,159 +207,178 @@ function DictionaryContent({
     onAddToLeitner(effectiveEntry);
   };
 
+  const hasDefinition = Boolean(entry.definitionEn && entry.definitionEn.trim().length > 0);
+  const hasExample = Boolean(entry.sampleSentenceEn && entry.sampleSentenceEn.trim().length > 0);
+
   return (
     <>
-      {/* Hero: headword + phonetic + pronunciation */}
-      <div style={{ ...CARD, display: 'flex', flexDirection: 'column', gap: '8px' }}>
-        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'flex-start', gap: '10px' }}>
-          <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', minWidth: 0, flex: 1 }}>
-            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '8px' }} dir="ltr">
-              <span
-                style={{
-                  fontFamily: 'var(--font-latin)',
-                  fontWeight: 700,
-                  fontSize: `${headwordSize}px`,
-                  lineHeight: 1.25,
-                  color: 'var(--game-text-primary)',
-                  unicodeBidi: 'isolate',
-                  wordBreak: 'break-word',
-                }}
-              >
-                {displayHeadword}
-              </span>
+      <div style={{ ...CARD, display: 'flex', flexDirection: 'column', gap: '12px' }}>
+        {/* Header row: circular audio button + POS / phonetic / headword */}
+        <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', gap: '12px' }}>
+          {audioUrl ? (
+            <button
+              type="button"
+              aria-label="پخش تلفظ"
+              className="ai-glass-surface ai-pressable ai-pressable-hover"
+              onClick={() => (isAudioPlaying ? onStopAudio() : onPlayAudio(audioUrl))}
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                width: '40px',
+                height: '40px',
+                borderRadius: '9999px',
+                border: `1px solid ${isAudioPlaying ? ChatColor.primaryAzure : 'var(--ai-hud-glass-border)'}`,
+                background: isAudioPlaying
+                  ? 'color-mix(in srgb, #0A84FF 20%, transparent)'
+                  : 'var(--ai-hud-glass-bg)',
+                color: 'var(--game-sky)',
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              {isAudioPlaying ? (
+                <PauseIcon style={{ width: '16px', height: '16px' }} />
+              ) : (
+                <VolumeIcon style={{ width: '18px', height: '18px' }} />
+              )}
+            </button>
+          ) : (
+            <span />
+          )}
+
+          <div
+            style={{
+              display: 'flex',
+              flexDirection: 'column',
+              alignItems: 'flex-end',
+              gap: '4px',
+              minWidth: 0,
+              flex: 1,
+            }}
+            dir="ltr"
+          >
+            <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', justifyContent: 'flex-end', gap: '8px' }}>
               {entry.partOfSpeech && entry.partOfSpeech.trim().length > 0 ? (
                 <span
                   dir="ltr"
                   style={{
+                    fontFamily: 'var(--font-latin)',
                     fontSize: '11px',
-                    fontWeight: 700,
-                    color: ChatColor.primaryAzure,
-                    background: 'color-mix(in srgb, #0A84FF 15%, transparent)',
-                    border: '0.8px solid color-mix(in srgb, #0A84FF 40%, transparent)',
-                    borderRadius: '8px',
-                    padding: '2px 7px',
+                    fontWeight: 600,
+                    color: 'var(--game-sky)',
+                    background: 'rgba(59, 130, 246, 0.16)',
+                    border: '1px solid rgba(59, 130, 246, 0.3)',
+                    borderRadius: '9999px',
+                    padding: '3px 10px',
                     unicodeBidi: 'isolate',
                   }}
                 >
                   {entry.partOfSpeech}
                 </span>
               ) : null}
+              {entry.phonetic && entry.phonetic.trim().length > 0 ? (
+                <span
+                  dir="ltr"
+                  style={{
+                    fontFamily: 'var(--font-ipa, var(--font-latin))',
+                    fontSize: '12px',
+                    color: 'var(--game-text-secondary)',
+                    unicodeBidi: 'isolate',
+                  }}
+                >
+                  /{entry.phonetic.replace(/^\/+|\/+$/g, '')}/
+                </span>
+              ) : null}
             </div>
-            {entry.phonetic && entry.phonetic.trim().length > 0 ? (
-              <span
+            <span
+              style={{
+                fontFamily: 'var(--font-latin)',
+                fontWeight: 700,
+                fontSize: `${headwordSize}px`,
+                lineHeight: 1.25,
+                color: 'var(--game-text-primary)',
+                unicodeBidi: 'isolate',
+                wordBreak: 'break-word',
+              }}
+            >
+              {displayHeadword}
+            </span>
+          </div>
+        </div>
+
+        {/* Persian meaning & other meanings */}
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '4px' }}>
+          <GameText size={15} lineHeight={24} bold color="var(--game-text-primary)">
+            {entry.contextMeaningFa}
+          </GameText>
+          {entry.otherMeaningsFa.length > 0 ? (
+            <GameText size={12} lineHeight={20} color="var(--game-text-secondary)">
+              {`سایر معانی: ${entry.otherMeaningsFa.join('، ')}`}
+            </GameText>
+          ) : null}
+        </div>
+
+        {/* Nested detail box: English definition & example */}
+        {(hasDefinition || hasExample) ? (
+          <div style={detailBoxStyle}>
+            {hasDefinition ? (
+              <p
                 dir="ltr"
                 style={{
+                  margin: 0,
                   fontFamily: 'var(--font-latin)',
-                  fontSize: '13px',
+                  fontSize: '12px',
+                  lineHeight: 1.6,
                   color: 'var(--game-text-secondary)',
+                  textAlign: 'left',
                   unicodeBidi: 'isolate',
                 }}
               >
-                /{entry.phonetic.replace(/^\/+|\/+$/g, '')}/
-              </span>
+                {entry.definitionEn}
+              </p>
+            ) : null}
+            {hasExample ? (
+              <div
+                style={{
+                  display: 'flex',
+                  flexDirection: 'column',
+                  gap: '4px',
+                  ...(hasDefinition
+                    ? {
+                        paddingTop: '8px',
+                        borderTop: '1px solid var(--game-stroke)',
+                      }
+                    : null),
+                }}
+              >
+                <p
+                  dir="ltr"
+                  style={{
+                    margin: 0,
+                    fontFamily: 'var(--font-latin)',
+                    fontSize: '12px',
+                    lineHeight: 1.5,
+                    color: 'var(--game-text-primary)',
+                    textAlign: 'left',
+                    unicodeBidi: 'isolate',
+                  }}
+                >
+                  {entry.sampleSentenceEn}
+                </p>
+                {entry.sampleSentenceFa && entry.sampleSentenceFa.trim().length > 0 ? (
+                  <GameText size={12} lineHeight={20} color="var(--game-text-secondary)">
+                    {entry.sampleSentenceFa}
+                  </GameText>
+                ) : null}
+              </div>
             ) : null}
           </div>
-
-          {audioUrl ? (
-            <button
-              type="button"
-              aria-label="پخش تلفظ"
-              className="ai-pressable"
-              onClick={() => (isAudioPlaying ? onStopAudio() : onPlayAudio(audioUrl))}
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '6px',
-                padding: '6px 10px',
-                borderRadius: '9999px',
-                border: `1px solid ${isAudioPlaying ? ChatColor.primaryAzure : 'var(--game-stroke)'}`,
-                background: isAudioPlaying
-                  ? 'color-mix(in srgb, #0A84FF 20%, transparent)'
-                  : 'var(--game-panel)',
-                color: ChatColor.primaryAzure,
-                cursor: 'pointer',
-                flexShrink: 0,
-              }}
-            >
-              {isAudioPlaying ? (
-                <>
-                  <PauseIcon style={{ width: '15px', height: '15px' }} />
-                  <EqualizerBars />
-                </>
-              ) : (
-                <>
-                  <VolumeIcon style={{ width: '15px', height: '15px' }} />
-                  <GameText size={12} bold color={ChatColor.primaryAzure}>
-                    تلفظ
-                  </GameText>
-                </>
-              )}
-            </button>
-          ) : null}
-        </div>
+        ) : null}
       </div>
-
-      {/* Contextual meaning */}
-      <div
-        style={{
-          borderRadius: '16px',
-          border: `1px solid color-mix(in srgb, ${ChatColor.successCyan} 40%, transparent)`,
-          background: 'color-mix(in srgb, #0A84FF 10%, transparent)',
-          padding: '14px',
-          display: 'flex',
-          flexDirection: 'column',
-          gap: '6px',
-        }}
-      >
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          <span
-            aria-hidden="true"
-            style={{ width: '6px', height: '6px', borderRadius: '9999px', background: ChatColor.successCyan }}
-          />
-          <GameText size={12} bold color={ChatColor.successCyan}>
-            معنی در این جمله:
-          </GameText>
-        </div>
-        <GameText size={17} bold>
-          {entry.contextMeaningFa}
-        </GameText>
-      </div>
-
-      {entry.definitionEn && entry.definitionEn.trim().length > 0 ? (
-        <InfoCard label="تعریف انگلیسی:">
-          <GameText size={13} lineHeight={19} latin dir="ltr">
-            {entry.definitionEn}
-          </GameText>
-        </InfoCard>
-      ) : null}
-
-      {entry.otherMeaningsFa.length > 0 ? (
-        <InfoCard label="سایر معانی:">
-          <div style={{ display: 'flex', flexWrap: 'wrap', gap: '6px' }}>
-            {entry.otherMeaningsFa.map((meaning, index) => (
-              <span key={`${meaning}-${index}`} style={meaningChipStyle}>
-                <GameText size={12}>{meaning}</GameText>
-              </span>
-            ))}
-          </div>
-        </InfoCard>
-      ) : null}
-
-      {entry.sampleSentenceEn && entry.sampleSentenceEn.trim().length > 0 ? (
-        <InfoCard label="مثال کاربردی:">
-          <GameText size={13} lineHeight={19} latin bold dir="ltr">
-            {entry.sampleSentenceEn}
-          </GameText>
-          {entry.sampleSentenceFa && entry.sampleSentenceFa.trim().length > 0 ? (
-            <GameText size={12} lineHeight={18} color="var(--game-text-secondary)">
-              {entry.sampleSentenceFa}
-            </GameText>
-          ) : null}
-        </InfoCard>
-      ) : null}
 
       {/* Add to Leitner */}
-      <div style={{ paddingTop: '4px' }}>
+      <div style={{ paddingTop: '2px' }}>
         {isAddedToLeitner ? (
           <div
             style={{
@@ -383,8 +386,9 @@ function DictionaryContent({
               alignItems: 'center',
               justifyContent: 'center',
               gap: '8px',
-              padding: '12px',
-              borderRadius: '14px',
+              height: '48px',
+              padding: '0 16px',
+              borderRadius: '9999px',
               border: `1px solid color-mix(in srgb, ${ChatColor.successCyan} 50%, transparent)`,
               background: 'color-mix(in srgb, #64D2FF 15%, transparent)',
             }}
@@ -395,48 +399,36 @@ function DictionaryContent({
             </GameText>
           </div>
         ) : (
-          <GameButton
-            text={isAddingToLeitner ? 'در حال افزودن...' : '+ افزودن به لایتنر'}
-            icon={isAddingToLeitner ? undefined : <ArchiveIcon style={{ width: '18px', height: '18px' }} />}
-            loading={isAddingToLeitner}
-            fullWidth
+          <button
+            type="button"
+            className="ai-pressable ai-pressable-hover"
+            disabled={isAddingToLeitner}
             onClick={handleAdd}
-          />
+            style={{
+              width: '100%',
+              height: '48px',
+              borderRadius: '9999px',
+              border: '1px solid rgba(255, 255, 255, 0.16)',
+              background: 'linear-gradient(180deg, #1b91ff 0%, #0a78eb 100%)',
+              color: '#ffffff',
+              fontFamily: 'var(--font-persian)',
+              fontSize: '14px',
+              fontWeight: 700,
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              gap: '8px',
+              boxShadow: '0 10px 24px rgba(10, 120, 235, 0.32)',
+              cursor: isAddingToLeitner ? 'default' : 'pointer',
+              opacity: isAddingToLeitner ? 0.7 : 1,
+            }}
+          >
+            {isAddingToLeitner ? null : <PlusIcon style={{ width: '17px', height: '17px' }} />}
+            <span>{isAddingToLeitner ? 'در حال افزودن...' : 'افزودن به لایتنر'}</span>
+          </button>
         )}
       </div>
     </>
-  );
-}
-
-function InfoCard({ label, children }: { readonly label: string; readonly children: ReactNode }) {
-  return (
-    <div style={{ ...CARD, background: 'var(--game-panel)', border: '1px solid var(--game-stroke)', padding: '14px', display: 'flex', flexDirection: 'column', gap: '5px' }}>
-      <GameText size={12} color="var(--game-text-secondary)">
-        {label}
-      </GameText>
-      {children}
-    </div>
-  );
-}
-
-function EqualizerBars() {
-  return (
-    <span style={{ display: 'inline-flex', alignItems: 'center', gap: '2px', height: '13px' }} aria-hidden="true">
-      {[0, 1, 2, 0].map((phase, index) => (
-        <span
-          key={index}
-          className="ai-eq-bar"
-          style={{
-            display: 'block',
-            width: '2px',
-            height: '13px',
-            borderRadius: '1px',
-            background: ChatColor.primaryAzure,
-            animationDelay: `${phase * 120}ms`,
-          }}
-        />
-      ))}
-    </span>
   );
 }
 
@@ -453,18 +445,22 @@ const closeButtonStyle: CSSProperties = {
   display: 'inline-flex',
   alignItems: 'center',
   justifyContent: 'center',
-  width: '32px',
-  height: '32px',
+  width: '38px',
+  height: '38px',
   borderRadius: '9999px',
-  border: '1px solid var(--game-stroke)',
-  background: 'var(--game-panel-raised)',
-  color: 'var(--game-text-secondary)',
+  border: '1px solid var(--ai-hud-glass-border)',
+  background: 'var(--ai-hud-glass-bg)',
+  color: 'var(--game-text-primary)',
   cursor: 'pointer',
+  flexShrink: 0,
 };
 
-const meaningChipStyle: CSSProperties = {
-  borderRadius: '8px',
-  border: '0.8px solid var(--game-stroke)',
+const detailBoxStyle: CSSProperties = {
+  display: 'flex',
+  flexDirection: 'column',
+  gap: '8px',
+  padding: '12px 14px',
+  borderRadius: '14px',
   background: 'var(--game-surface-item-bg)',
-  padding: '4px 9px',
+  border: '1px solid var(--game-surface-item-border)',
 };

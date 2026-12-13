@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react';
 import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import { DICTIONARY_QUERY_MAX_LENGTH } from '@aispeaking/domain/models/dictionary';
-import { CloseIcon, GameButton, GameSheet, GameText, GameTextField, PlusIcon } from '@aispeaking/ui';
+import { AlertCircleIcon, CloseIcon, GameText, PlusIcon } from '@aispeaking/ui';
 import { LeitnerAudioButton } from './LeitnerAudioButton.js';
 
 export interface AddCardSheetProps {
@@ -43,6 +43,17 @@ export function AddCardSheet({
     setQuery('');
   }, [visible]);
 
+  useEffect(() => {
+    if (!visible) return;
+    const handleKeyDown = (event: KeyboardEvent) => {
+      if (event.key === 'Escape') onDismiss();
+    };
+    window.addEventListener('keydown', handleKeyDown);
+    return () => window.removeEventListener('keydown', handleKeyDown);
+  }, [visible, onDismiss]);
+
+  if (!visible) return null;
+
   const activeError = errorMessage ?? lookupError;
   const trimmedQuery = query.trim();
   const canLookup = trimmedQuery.length > 0 && !isLookingUp && !isSubmitting;
@@ -63,139 +74,177 @@ export function AddCardSheet({
   };
 
   return (
-    <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="افزودن واژه یا جمله به لایتنر">
-      <form className="leitner-sheet leitner-sheet--add" data-testid="leitner-add-sheet" onSubmit={handleSubmitForm}>
-        <div className="leitner-sheet-scroll">
-          <div className="leitner-sheet-header">
+    <div
+      className="leitner-modal-overlay"
+      role="dialog"
+      aria-modal="true"
+      aria-label="افزودن واژه یا جمله به لایتنر"
+    >
+      <div
+        className="leitner-modal-scrim ai-modal-backdrop"
+        aria-hidden="true"
+        onClick={onDismiss}
+      />
+
+      <form
+        className="leitner-modal-panel leitner-add-modal ai-modal-card ai-glass-surface"
+        data-testid="leitner-add-sheet"
+        onSubmit={handleSubmitForm}
+      >
+        <div className="leitner-add-header">
+          <div className="leitner-add-header-text">
             <GameText size={16} bold color="var(--game-text-primary)">
               افزودن واژه یا جمله به لایتنر
             </GameText>
-            <button
-              type="button"
-              className="leitner-sheet-close ai-pressable"
-              aria-label="بستن"
-              onClick={onDismiss}
-            >
-              <CloseIcon className="leitner-sheet-close-icon" />
-            </button>
-          </div>
-          <GameText size={12} lineHeight={19} color="var(--game-text-secondary)">
-            {lookupEntry
-              ? 'معنی و مثال دریافت شد. در صورت تمایل آن را به جعبه لایتنر خود اضافه کنید.'
-              : 'واژه، اصطلاح یا جمله انگلیسی را بنویسید و دکمه «مشاهده معنی و مثال» را بزنید.'}
-          </GameText>
-
-        <div className="leitner-sheet-fields">
-          <GameTextField
-            value={query}
-            onChange={handleQueryChange}
-            label="واژه، اصطلاح یا جمله انگلیسی"
-            placeholder="e.g. perseverance or break a leg"
-            inputMode="text"
-            autoComplete="off"
-            ltr
-            maxLength={DICTIONARY_QUERY_MAX_LENGTH}
-            isError={Boolean(activeError)}
-          />
-        </div>
-
-        {activeError ? (
-          <div role="alert">
-            <GameText size={12} lineHeight={18} color="var(--game-coral)" align="center">
-              {activeError}
+            <GameText size={12} lineHeight={19} color="var(--game-text-secondary)">
+              {lookupEntry
+                ? 'معنی و مثال دریافت شد. در صورت تمایل آن را به جعبه لایتنر خود اضافه کنید.'
+                : 'واژه، اصطلاح یا جمله انگلیسی را بنویسید و دکمه «مشاهده معنی و مثال» را بزنید.'}
             </GameText>
           </div>
-        ) : null}
+          <button
+            type="button"
+            className="leitner-icon-btn leitner-add-close ai-glass-surface ai-pressable ai-pressable-hover"
+            aria-label="بستن"
+            onClick={onDismiss}
+          >
+            <CloseIcon className="leitner-icon" />
+          </button>
+        </div>
 
-        {lookupEntry ? (
-          <div className="leitner-lookup-preview ai-glass-surface" data-testid="leitner-lookup-preview">
-            <div className="leitner-lookup-header">
-              <div className="leitner-lookup-word-group" dir="ltr">
-                <span className="leitner-lookup-headword">{lookupEntry.headword}</span>
-                {lookupEntry.phonetic ? (
-                  <span className="leitner-lookup-phonetic" dir="ltr">
-                    {lookupEntry.phonetic}
-                  </span>
-                ) : null}
-                {lookupEntry.partOfSpeech ? (
-                  <span className="leitner-lookup-pos">{lookupEntry.partOfSpeech}</span>
-                ) : null}
-              </div>
-              {lookupEntry.audioUrl ? (
-                <LeitnerAudioButton audioUrl={lookupEntry.audioUrl} label="پخش تلفظ واژه" iconSize={18} />
-              ) : null}
-            </div>
+        <div className="leitner-add-scroll">
+          <div className="leitner-add-field">
+            <label htmlFor="leitner-add-query-input" className="leitner-add-label">
+              واژه، اصطلاح یا جمله انگلیسی
+            </label>
+            <input
+              id="leitner-add-query-input"
+              type="text"
+              dir="ltr"
+              className={`leitner-add-input${activeError ? ' is-error' : ''}`}
+              value={query}
+              onChange={(event) => handleQueryChange(event.target.value)}
+              placeholder="e.g. perseverance or break a leg"
+              inputMode="text"
+              autoComplete="off"
+              maxLength={DICTIONARY_QUERY_MAX_LENGTH}
+            />
+          </div>
 
-            <div className="leitner-lookup-meaning">
-              <GameText size={15} lineHeight={24} bold color="var(--game-sky)">
-                {lookupEntry.contextMeaningFa}
+          {activeError ? (
+            <div role="alert" className="leitner-add-error">
+              <GameText size={12} lineHeight={18} color="var(--game-coral)" align="center">
+                {activeError}
               </GameText>
-              {lookupEntry.otherMeaningsFa.length > 0 ? (
-                <GameText size={12} lineHeight={20} color="var(--game-text-secondary)">
-                  {`سایر معانی: ${lookupEntry.otherMeaningsFa.join('، ')}`}
-                </GameText>
-              ) : null}
             </div>
+          ) : null}
 
-            {lookupEntry.definitionEn ? (
-              <p className="leitner-lookup-definition" dir="ltr">
-                {lookupEntry.definitionEn}
-              </p>
-            ) : null}
+          {lookupEntry ? (
+            <div className="leitner-lookup-preview" data-testid="leitner-lookup-preview">
+              <div className="leitner-lookup-header">
+                {lookupEntry.audioUrl ? (
+                  <LeitnerAudioButton audioUrl={lookupEntry.audioUrl} label="پخش تلفظ واژه" iconSize={18} />
+                ) : (
+                  <span />
+                )}
+                <div className="leitner-lookup-word-group" dir="ltr">
+                  <div className="leitner-lookup-meta-row">
+                    {lookupEntry.partOfSpeech ? (
+                      <span className="leitner-lookup-pos">{lookupEntry.partOfSpeech}</span>
+                    ) : null}
+                    {lookupEntry.phonetic ? (
+                      <span className="leitner-lookup-phonetic" dir="ltr">
+                        {lookupEntry.phonetic}
+                      </span>
+                    ) : null}
+                  </div>
+                  <span className="leitner-lookup-headword">{lookupEntry.headword}</span>
+                </div>
+              </div>
 
-            {lookupEntry.sampleSentenceEn ? (
-              <div className="leitner-lookup-example">
-                <p className="leitner-lookup-example-en" dir="ltr">
-                  {lookupEntry.sampleSentenceEn}
-                </p>
-                {lookupEntry.sampleSentenceFa ? (
+              <div className="leitner-lookup-meaning">
+                <GameText size={15} lineHeight={24} bold color="var(--game-text-primary)">
+                  {lookupEntry.contextMeaningFa}
+                </GameText>
+                {lookupEntry.otherMeaningsFa.length > 0 ? (
                   <GameText size={12} lineHeight={20} color="var(--game-text-secondary)">
-                    {lookupEntry.sampleSentenceFa}
+                    {`سایر معانی: ${lookupEntry.otherMeaningsFa.join('، ')}`}
                   </GameText>
                 ) : null}
               </div>
-            ) : null}
-          </div>
-        ) : (
-          <GameText size={11} lineHeight={18} color="var(--game-text-secondary)" align="center">
-            پس از زدن دکمه، معنی فارسی، تلفظ و مثال از سرور دریافت می‌شود تا پیش از ذخیره بررسی کنید.
-          </GameText>
-        )}
+
+              {(lookupEntry.definitionEn || lookupEntry.sampleSentenceEn) ? (
+                <div className="leitner-lookup-detail-box">
+                  {lookupEntry.definitionEn ? (
+                    <p className="leitner-lookup-definition" dir="ltr">
+                      {lookupEntry.definitionEn}
+                    </p>
+                  ) : null}
+                  {lookupEntry.sampleSentenceEn ? (
+                    <div className={`leitner-lookup-example${lookupEntry.definitionEn ? ' has-divider' : ''}`}>
+                      <p className="leitner-lookup-example-en" dir="ltr">
+                        {lookupEntry.sampleSentenceEn}
+                      </p>
+                      {lookupEntry.sampleSentenceFa ? (
+                        <GameText size={12} lineHeight={20} color="var(--game-text-secondary)">
+                          {lookupEntry.sampleSentenceFa}
+                        </GameText>
+                      ) : null}
+                    </div>
+                  ) : null}
+                </div>
+              ) : null}
+            </div>
+          ) : (
+            <div className="leitner-add-info-box">
+              <AlertCircleIcon className="leitner-add-info-icon" />
+              <GameText size={11} lineHeight={18} color="var(--game-text-secondary)">
+                پس از زدن دکمه، معنی فارسی، تلفظ و مثال از سرور دریافت می‌شود تا پیش از ذخیره بررسی کنید.
+              </GameText>
+            </div>
+          )}
         </div>
 
-        <div className="leitner-sheet-actions leitner-sheet-actions--pinned">
+        <div className="leitner-add-actions">
           {lookupEntry ? (
             <>
-              <GameButton
-                text="افزودن به لایتنر"
-                icon={<PlusIcon className="leitner-btn-icon" />}
-                loading={isSubmitting}
+              <button
+                type="button"
+                className="leitner-add-primary-btn ai-pressable ai-pressable-hover"
                 disabled={isSubmitting}
-                fullWidth
                 onClick={() => onAddLexiconCard(lookupEntry.id)}
-              />
-              <GameButton
-                text="جستجوی عبارت دیگر"
-                variant="glass"
-                fullWidth
+              >
+                <PlusIcon className="leitner-btn-icon" />
+                <span>{isSubmitting ? 'در حال افزودن…' : 'افزودن به لایتنر'}</span>
+              </button>
+              <button
+                type="button"
+                className="leitner-add-secondary-btn ai-pressable ai-pressable-hover"
                 disabled={isSubmitting}
                 onClick={() => {
                   setQuery('');
                   onResetLookup();
                 }}
-              />
+              >
+                <span>جستجوی عبارت دیگر</span>
+              </button>
             </>
           ) : (
-            <GameButton
-              text={isLookingUp ? 'در حال دریافت معنی…' : 'مشاهده معنی و مثال'}
-              loading={isLookingUp}
+            <button
+              type="button"
+              className={`leitner-add-lookup-btn ai-pressable ai-pressable-hover${canLookup ? ' is-ready' : ''}`}
               disabled={!canLookup}
-              fullWidth
               onClick={() => onLookup(trimmedQuery)}
-            />
+            >
+              <svg className="leitner-btn-icon" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+                <circle cx="11" cy="11" r="6.5" stroke="currentColor" strokeWidth="2" />
+                <path d="M16 16l4.2 4.2" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
+              </svg>
+              <span>{isLookingUp ? 'در حال دریافت معنی…' : 'مشاهده معنی و مثال'}</span>
+            </button>
           )}
         </div>
       </form>
-    </GameSheet>
+    </div>
   );
 }

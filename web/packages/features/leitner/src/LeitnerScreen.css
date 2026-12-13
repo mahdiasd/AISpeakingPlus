@@ -890,30 +890,41 @@
 .leitner-lookup-preview {
   display: flex;
   flex-direction: column;
-  gap: 10px;
-  padding: 14px;
-  border-radius: 16px;
+  gap: 12px;
+  padding: 16px;
+  border-radius: 20px;
+  background: var(--glass-card-bg);
+  border: 1px solid var(--glass-card-border);
+  box-shadow: inset 0 1px 0 var(--glass-card-inset);
 }
 
 .leitner-lookup-header {
   display: flex;
   align-items: center;
   justify-content: space-between;
-  gap: 10px;
+  gap: 12px;
 }
 
 .leitner-lookup-word-group {
   display: flex;
-  flex-wrap: wrap;
-  align-items: center;
-  gap: 8px;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 4px;
   min-width: 0;
   unicode-bidi: isolate;
 }
 
+.leitner-lookup-meta-row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: flex-end;
+  gap: 8px;
+}
+
 .leitner-lookup-headword {
   font-family: var(--font-latin);
-  font-size: 16px;
+  font-size: 18px;
   font-weight: 700;
   color: var(--game-text-primary);
   word-break: break-word;
@@ -930,9 +941,10 @@
   font-family: var(--font-latin);
   font-size: 11px;
   font-weight: 600;
-  padding: 2px 8px;
-  border-radius: 999px;
-  background: rgba(6, 182, 212, 0.14);
+  padding: 3px 10px;
+  border-radius: 9999px;
+  background: rgba(59, 130, 246, 0.16);
+  border: 1px solid rgba(59, 130, 246, 0.3);
   color: var(--game-sky);
 }
 
@@ -942,12 +954,28 @@
   gap: 4px;
 }
 
+.leitner-lookup-detail-box {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(0, 0, 0, 0.24);
+  border: 1px solid rgba(255, 255, 255, 0.06);
+}
+
+[data-theme='light'] .leitner-lookup-detail-box {
+  background: rgba(15, 23, 42, 0.04);
+  border-color: rgba(15, 23, 42, 0.08);
+}
+
 .leitner-lookup-definition {
   margin: 0;
   font-family: var(--font-latin);
   font-size: 12px;
-  line-height: 1.5;
+  line-height: 1.6;
   color: var(--game-text-secondary);
+  text-align: left;
   unicode-bidi: isolate;
 }
 
@@ -955,8 +983,15 @@
   display: flex;
   flex-direction: column;
   gap: 4px;
+}
+
+.leitner-lookup-example.has-divider {
   padding-top: 8px;
   border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+
+[data-theme='light'] .leitner-lookup-example.has-divider {
+  border-top-color: rgba(15, 23, 42, 0.08);
 }
 
 .leitner-lookup-example-en {
@@ -965,7 +1000,176 @@
   font-size: 12px;
   line-height: 1.5;
   color: var(--game-text-primary);
+  text-align: left;
   unicode-bidi: isolate;
+}
+
+/* ---------------------------------------------------------------------------
+   Add Word Modal (glassmorphic two-step dialog)
+   --------------------------------------------------------------------------- */
+.leitner-add-modal {
+  max-width: 400px;
+  max-height: min(760px, calc(100dvh - 36px));
+  padding: 20px 18px 18px;
+  gap: 14px;
+  overflow: hidden;
+}
+
+.leitner-add-header {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+  width: 100%;
+}
+
+.leitner-add-header-text {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  flex: 1;
+  min-width: 0;
+}
+
+.leitner-add-close {
+  width: 38px;
+  height: 38px;
+}
+
+.leitner-add-scroll {
+  display: flex;
+  flex-direction: column;
+  gap: 12px;
+  flex: 1 1 auto;
+  min-height: 0;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+}
+
+.leitner-add-field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+
+.leitner-add-label {
+  font-family: var(--font-persian);
+  font-size: 12px;
+  font-weight: 600;
+  color: var(--game-text-secondary);
+}
+
+.leitner-add-input {
+  width: 100%;
+  min-height: 46px;
+  padding: 10px 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--game-stroke);
+  background: rgba(0, 0, 0, 0.26);
+  color: var(--game-text-primary);
+  font-family: var(--font-latin);
+  font-size: 16px;
+  text-align: left;
+  outline: none;
+  box-sizing: border-box;
+  transition: border-color 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+
+[data-theme='light'] .leitner-add-input {
+  background: rgba(15, 23, 42, 0.04);
+}
+
+.leitner-add-input::placeholder {
+  color: var(--game-text-muted);
+  font-size: 14px;
+}
+
+.leitner-add-input:focus {
+  border-color: color-mix(in srgb, var(--game-blue) 70%, transparent);
+}
+
+.leitner-add-input.is-error {
+  border-color: color-mix(in srgb, var(--game-coral) 75%, transparent);
+}
+
+.leitner-add-info-box {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 16px;
+  background: var(--game-surface-item-bg);
+  border: 1px solid var(--game-surface-item-border);
+}
+
+.leitner-add-info-icon {
+  width: 16px;
+  height: 16px;
+  color: var(--game-text-muted);
+  flex-shrink: 0;
+  margin-top: 2px;
+}
+
+.leitner-add-error {
+  padding: 6px 10px;
+}
+
+.leitner-add-actions {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  flex-shrink: 0;
+}
+
+.leitner-add-lookup-btn,
+.leitner-add-primary-btn,
+.leitner-add-secondary-btn {
+  width: 100%;
+  height: 48px;
+  border-radius: 9999px;
+  font-family: var(--font-persian);
+  font-size: 14px;
+  font-weight: 700;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  cursor: pointer;
+  outline: none;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 120ms ease-out, opacity 160ms var(--ease-out), background 160ms var(--ease-out);
+}
+
+.leitner-add-lookup-btn {
+  border: 1px solid var(--game-stroke);
+  background: var(--game-surface-item-bg);
+  color: var(--game-text-secondary);
+}
+
+.leitner-add-lookup-btn.is-ready {
+  border-color: rgba(59, 130, 246, 0.45);
+  background: linear-gradient(180deg, #1b91ff 0%, #0a78eb 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(10, 120, 235, 0.3);
+}
+
+.leitner-add-lookup-btn:disabled {
+  opacity: 0.65;
+  cursor: default;
+}
+
+.leitner-add-primary-btn {
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  background: linear-gradient(180deg, #1b91ff 0%, #0a78eb 100%);
+  color: #ffffff;
+  box-shadow: 0 10px 24px rgba(10, 120, 235, 0.32);
+}
+
+.leitner-add-secondary-btn {
+  height: 44px;
+  border: 1px solid var(--game-stroke);
+  background: var(--game-surface-item-bg);
+  color: var(--game-text-primary);
 }
 
 .leitner-reminder-time {
