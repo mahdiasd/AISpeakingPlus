@@ -7,6 +7,7 @@ import {
   LEITNER_REMINDER_EVENT,
   type LeitnerReminderEventDetail,
 } from './notifications/leitnerReminderScheduler.js';
+import { SessionExpiredHandler } from './auth/SessionExpiredHandler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
 
 const IntroRoute = lazy(() => import('./routes/IntroRoute.js'));
@@ -148,6 +149,7 @@ export function App() {
     <BrowserRouter basename="/app">
       <LegacyPaymentHashNormalizer />
       <LeitnerReminderBanner />
+      <SessionExpiredHandler />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<SplashRoute />} />

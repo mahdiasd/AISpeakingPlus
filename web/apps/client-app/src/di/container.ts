@@ -93,6 +93,7 @@ import {
   type TtsRepository,
   type UserProfileRepository,
 } from '@aispeaking/domain';
+import { SESSION_EXPIRED_EVENT, createUnauthorizedHandler } from '../auth/sessionExpiry.js';
 
 export interface AppContainer {
   readonly authRepository: AuthRepository;
@@ -157,10 +158,11 @@ export interface AppContainer {
 export function createAppContainer(): AppContainer {
   const storage = new BrowserStorageAdapter();
 
-  const handleUnauthorized = () => {
-    storage.removeItem(StorageKeys.TOKEN);
-    storage.removeItem(StorageKeys.USER);
-  };
+  // Clears the rejected session and tells the UI (once), so a registered user is sent to login
+  // with a message instead of silently turning into a guest.
+  const handleUnauthorized = createUnauthorizedHandler(storage, () => {
+    window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
+  });
   const httpClient = new HttpClient({
     baseUrl: '',
     getToken: () => storage.getItem(StorageKeys.TOKEN),

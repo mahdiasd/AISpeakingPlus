@@ -6,6 +6,12 @@
  * same-origin `/models/stt/` and persisted in the browser Cache API.
  */
 
+import {
+  CACTUS_VERSION_PATH,
+  assertCactusAssetIntegrity,
+  loadCactusFactory,
+} from './cactusLoader.js';
+
 interface CactusModule {
   readonly HEAPU8: Uint8Array;
   _malloc(size: number): number;
@@ -43,7 +49,6 @@ type WorkerInMessage =
   | { readonly type: 'abort-init' };
 
 const CACHE_NAME = 'aispeaking-stt-cactus-v4.2.2';
-const CACTUS_VERSION_PATH = 'cactus/v4.2.2';
 const WHISTLE_VERSION_PATH = 'whistle/v1';
 const CHUNK_SAMPLES = 16000; // 1 second @ 16 kHz mono
 const OUT_BUFFER_BYTES = 256 * 1024;
@@ -51,7 +56,6 @@ const WORKER_SILENCE_RMS_THRESHOLD = 0.01;
 const MIN_STOP_TAIL_SAMPLES = 3200; // 200ms @ 16 kHz
 
 const textEncoder = new TextEncoder();
-const textDecoder = new TextDecoder();
 
 let cactus: CactusModule | null = null;
 let outPtr = 0;
@@ -166,6 +170,21 @@ function lastCactusError(mod: CactusModule, fallback: string): string {
   return (ptr ? mod.UTF8ToString(ptr) : '') || fallback;
 }
 
+/** Runtime code must match the pinned build; a mismatch also evicts the poisoned cache entry. */
+async function verifyOrEvict(
+  asset: 'cactus.js' | 'cactus.wasm',
+  url: string,
+  buffer: ArrayBuffer,
+): Promise<void> {
+  try {
+    await assertCactusAssetIntegrity(asset, buffer);
+  } catch (error) {
+    const cache = await caches.open(CACHE_NAME);
+    await cache.delete(url);
+    throw error;
+  }
+}
+
 async function ensureInitialized(baseUrl: string): Promise<void> {
   if (cactus) {
     post({ type: 'ready' });
@@ -187,21 +206,14 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
   const signal = abort.signal;
   const thisInit: Promise<void> = (async () => {
     const normalizedBase = baseUrl.replace(/\/+$/, '');
-    const jsBuffer = await fetchWithCache(
-      `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.js`,
-      undefined,
-      signal,
-    );
-    const jsCode = textDecoder.decode(jsBuffer);
-    const createCactusFactory = (new Function(
-      `${jsCode}\nreturn createCactus;`,
-    ) as () => typeof createCactus)();
+    const jsUrl = `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.js`;
+    const wasmUrl = `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.wasm`;
+    const jsBuffer = await fetchWithCache(jsUrl, undefined, signal);
+    await verifyOrEvict('cactus.js', jsUrl, jsBuffer);
+    const createCactusFactory = await loadCactusFactory<typeof createCactus>(jsBuffer);
 
-    const wasmBinary = await fetchWithCache(
-      `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.wasm`,
-      undefined,
-      signal,
-    );
+    const wasmBinary = await fetchWithCache(wasmUrl, undefined, signal);
+    await verifyOrEvict('cactus.wasm', wasmUrl, wasmBinary);
     const mod = await createCactusFactory({ wasmBinary });
 
     const whistleUrl = `${normalizedBase}/${WHISTLE_VERSION_PATH}/whistle.cact`;
@@ -371,11 +383,16 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         await ensureInitialized(msg.baseUrl);
         break;
       case 'audio':
-        handleAudio(
-          msg.samples,
-          msg.language ?? 'en',
-          msg.keywords ?? null,
-        );
+        try {
+          handleAudio(
+            msg.samples,
+            msg.language ?? 'en',
+            msg.keywords ?? null,
+          );
+        } finally {
+          // Lets the main thread bound how much audio is queued behind slow inference.
+          post({ type: 'audio-ack', samples: msg.samples.length });
+        }
         break;
       case 'stop':
         handleStop(msg.language ?? 'en', msg.keywords ?? null);
