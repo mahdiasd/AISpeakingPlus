@@ -20,9 +20,12 @@ import type {
 export const EVALUATION_INCOMPLETE_FEEDBACK_FA =
   'مکالمه قبل از اینکه به هدف برسی تموم شد. برای دریافت ستاره و تکمیل مرحله، مکالمه رو ادامه بده.';
 
-/** Persian feedback shown when the server evaluation fails but the goal was met locally. */
+/**
+ * Persian feedback shown when the server evaluation fails but the goal was met locally.
+ * The result never reached the server, so it must not claim the progress was saved.
+ */
 export const EVALUATION_LOCAL_FALLBACK_FEEDBACK_FA =
-  'مکالمه تموم شد و پیشرفتت با موفقیت ثبت شد!';
+  'ارتباط با سرور برقرار نشد و نتیجه‌ی این مرحله ذخیره نشد. اینترنتت رو چک کن و دوباره ثبتش کن.';
 
 /** Rubric result derived from hint + grammar-error penalties. */
 export interface EvaluationRubric {
@@ -52,6 +55,8 @@ export function buildChatHistory(messages: readonly ChatMessage[]): ChatHistoryM
   const history: ChatHistoryMessage[] = [];
   for (const message of messages) {
     if (message.kind === 'user') {
+      // The model never answered failed / in-flight turns; sending them yields back-to-back user turns.
+      if (message.status.kind === 'failed' || message.status.kind === 'sending') continue;
       history.push({ role: 'User', content: message.message });
     } else if (message.kind === 'ai' && message.message.trim().length > 0) {
       history.push({ role: 'Model', content: message.message });
@@ -130,6 +135,7 @@ export class SubmitStageEvaluationUseCase {
           stars: 0,
           score: 0,
           feedbackFa: EVALUATION_INCOMPLETE_FEEDBACK_FA,
+          persisted: true,
         }),
       );
     }
@@ -151,6 +157,7 @@ export class SubmitStageEvaluationUseCase {
           stars: rubric.stars,
           score: rubric.score,
           feedbackFa: EVALUATION_LOCAL_FALLBACK_FEEDBACK_FA,
+          persisted: false,
         }),
       );
     }
@@ -197,6 +204,8 @@ export class SubmitStageEvaluationUseCase {
       readonly stars: number;
       readonly score: number;
       readonly feedbackFa: string;
+      /** `false` when the result was computed locally because the server call failed. */
+      readonly persisted: boolean;
     },
   ): EvaluationSession {
     return {
@@ -208,8 +217,10 @@ export class SubmitStageEvaluationUseCase {
       calculatedStars: override.stars,
       score: override.score,
       isHighScore: false,
-      unlockedNextStage: override.objectiveCompleted && override.stars >= 1,
+      // Only the server unlocks the next stage (spec 07); a local result never does.
+      unlockedNextStage: false,
       feedbackFa: override.feedbackFa,
+      isPersisted: override.persisted,
     };
   }
 }

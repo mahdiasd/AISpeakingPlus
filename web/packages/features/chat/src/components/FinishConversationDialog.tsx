@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import { useState, type ReactNode } from 'react';
 import type { EvaluationSession } from '@aispeaking/domain';
 import {
   AppBackButton,
@@ -22,6 +22,9 @@ export interface FinishConversationDialogProps {
   readonly onConfirmAndNext: () => void;
   readonly onDismissRequest: () => void;
   readonly onExitWithoutSave?: () => void;
+  /** Re-submits an evaluation that could not be saved (offline / server error). */
+  readonly onRetrySave?: () => void;
+  readonly isRetryingSave?: boolean;
 }
 
 /**
@@ -36,31 +39,73 @@ export function FinishConversationDialog({
   onConfirmAndNext,
   onDismissRequest,
   onExitWithoutSave,
+  onRetrySave,
+  isRetryingSave = false,
 }: FinishConversationDialogProps) {
-  const [viewingErrors, setViewingErrors] = useState(false);
-
-  useEffect(() => {
-    if (visible) setViewingErrors(false);
-  }, [visible, evaluation]);
-
   if (!visible) return null;
+
+  // A new evaluation result remounts the body (via `key`), which resets the errors sub-view
+  // without a state-syncing effect.
+  const evaluationKey = [
+    evaluation.stageId,
+    evaluation.calculatedStars,
+    evaluation.score,
+    evaluation.grammarErrorsCount,
+    evaluation.hintsUsedCount,
+    evaluation.isPersisted === false ? 'local' : 'saved',
+  ].join(':');
 
   return (
     <GameModal visible={visible} onDismiss={onDismissRequest} ariaLabel="کارنامه مرحله">
-      {viewingErrors ? (
-        <GrammarErrorsDetailView errors={evaluation.grammarErrors} onBack={() => setViewingErrors(false)} />
-      ) : (
-        <EvaluationSummaryView
-          evaluation={evaluation}
-          onViewGrammarErrors={() => setViewingErrors(true)}
-          onContinueChatting={onContinueChatting}
-          onReplayStage={onReplayStage}
-          onConfirmAndNext={onConfirmAndNext}
-          onDismiss={onDismissRequest}
-          onExitWithoutSave={onExitWithoutSave ?? onDismissRequest}
-        />
-      )}
+      <FinishDialogBody
+        key={evaluationKey}
+        evaluation={evaluation}
+        onContinueChatting={onContinueChatting}
+        onReplayStage={onReplayStage}
+        onConfirmAndNext={onConfirmAndNext}
+        onDismiss={onDismissRequest}
+        onExitWithoutSave={onExitWithoutSave ?? onDismissRequest}
+        onRetrySave={onRetrySave}
+        isRetryingSave={isRetryingSave}
+      />
     </GameModal>
+  );
+}
+
+function FinishDialogBody({
+  evaluation,
+  onContinueChatting,
+  onReplayStage,
+  onConfirmAndNext,
+  onDismiss,
+  onExitWithoutSave,
+  onRetrySave,
+  isRetryingSave,
+}: {
+  readonly evaluation: EvaluationSession;
+  readonly onContinueChatting: () => void;
+  readonly onReplayStage: () => void;
+  readonly onConfirmAndNext: () => void;
+  readonly onDismiss: () => void;
+  readonly onExitWithoutSave: () => void;
+  readonly onRetrySave?: () => void;
+  readonly isRetryingSave: boolean;
+}) {
+  const [viewingErrors, setViewingErrors] = useState(false);
+  return viewingErrors ? (
+    <GrammarErrorsDetailView errors={evaluation.grammarErrors} onBack={() => setViewingErrors(false)} />
+  ) : (
+    <EvaluationSummaryView
+      evaluation={evaluation}
+      onViewGrammarErrors={() => setViewingErrors(true)}
+      onContinueChatting={onContinueChatting}
+      onReplayStage={onReplayStage}
+      onConfirmAndNext={onConfirmAndNext}
+      onDismiss={onDismiss}
+      onExitWithoutSave={onExitWithoutSave}
+      onRetrySave={onRetrySave}
+      isRetryingSave={isRetryingSave}
+    />
   );
 }
 
@@ -72,8 +117,12 @@ function EvaluationSummaryView({
   onConfirmAndNext,
   onDismiss,
   onExitWithoutSave,
+  onRetrySave,
+  isRetryingSave,
 }: {
   readonly evaluation: EvaluationSession;
+  readonly onRetrySave?: () => void;
+  readonly isRetryingSave: boolean;
   readonly onViewGrammarErrors: () => void;
   readonly onContinueChatting: () => void;
   readonly onReplayStage: () => void;
@@ -84,14 +133,15 @@ function EvaluationSummaryView({
   const isGoalDone = evaluation.objectiveCompleted;
   const stars = isGoalDone ? evaluation.calculatedStars : 0;
   const isPerfect = stars >= 3 && isGoalDone;
+  const isUnsaved = evaluation.isPersisted === false;
   const starsMessage =
     stars === 3
-      ? 'شاهکار! همه ستاره‌ها رو گرفتی 🌟'
+      ? 'شاهکار! همه ستاره‌ها رو گرفتی'
       : stars === 2
-        ? 'آفرین! خیلی خوب صحبت کردی 👏'
+        ? 'آفرین! خیلی خوب صحبت کردی'
         : stars === 1
-          ? 'مرحله با موفقیت کامل شد ✅'
-          : 'مرحله با موفقیت کامل شد! 🎯';
+          ? 'مرحله با موفقیت کامل شد'
+          : 'مرحله با موفقیت کامل شد!';
 
   return (
     <div style={{ display: 'flex', flexDirection: 'column', width: '100%' }}>
@@ -206,7 +256,29 @@ function EvaluationSummaryView({
         />
       </div>
 
-      {isGoalDone && evaluation.feedbackFa.trim().length > 0 ? (
+      {isGoalDone && isUnsaved ? (
+        <div
+          role="alert"
+          dir="rtl"
+          style={{
+            margin: '0 16px 10px',
+            padding: '10px 12px',
+            borderRadius: '16px',
+            background: 'color-mix(in srgb, #FF9F0A 14%, transparent)',
+            border: '1px solid color-mix(in srgb, #FF9F0A 50%, transparent)',
+            display: 'flex',
+            flexDirection: 'column',
+            gap: '2px',
+          }}
+        >
+          <GameText size={11.5} bold color="#FF9F0A">
+            نتیجه ذخیره نشد
+          </GameText>
+          <GameText size={12.5} lineHeight={19}>
+            {evaluation.feedbackFa.trim()}
+          </GameText>
+        </div>
+      ) : isGoalDone && evaluation.feedbackFa.trim().length > 0 ? (
         <div
           dir="rtl"
           style={{
@@ -234,7 +306,18 @@ function EvaluationSummaryView({
       <div style={{ display: 'flex', flexDirection: 'column', gap: '8px', padding: '6px 16px 16px' }}>
         {isGoalDone ? (
           <>
-            <GameButton text="ثبت نتیجه و ادامه مسیر" variant="primary" onClick={onConfirmAndNext} fullWidth height={46} />
+            {isUnsaved ? (
+              <GameButton
+                text={isRetryingSave ? 'در حال ذخیره…' : 'ذخیره دوباره‌ی نتیجه'}
+                variant="primary"
+                onClick={onRetrySave ?? onConfirmAndNext}
+                disabled={isRetryingSave}
+                fullWidth
+                height={46}
+              />
+            ) : (
+              <GameButton text="ثبت نتیجه و ادامه مسیر" variant="primary" onClick={onConfirmAndNext} fullWidth height={46} />
+            )}
             <div style={{ display: 'flex', gap: '8px' }}>
               {!isPerfect ? (
                 <div style={{ flex: 1 }}>
@@ -327,7 +410,7 @@ function MetricCard({
         </span>
       ) : (
         <GameText size={11} bold color={accent}>
-          {hintText ?? (hasErrors ? '' : 'عالی و بدون خطا ✨')}
+          {hintText ?? (hasErrors ? '' : 'عالی و بدون خطا')}
         </GameText>
       )}
     </div>

@@ -54,12 +54,16 @@ export interface ChatUiState {
   readonly isRecording: boolean;
   readonly isRecordingPreparing: boolean;
   readonly isModelSpeaking: boolean;
+  /** True from send until the stream's terminal event (covers the gap after `text_done` while audio is pending). */
+  readonly isTurnInFlight: boolean;
   readonly isRequestingHint: boolean;
   readonly hintsUsedCount: number;
   readonly turnsCount: number;
   readonly hintSuggestion: HintSuggestion | null;
   readonly hintError: string | null;
   readonly sttError: string | null;
+  /** Non-STT input feedback (English-only hint, offline) — kept apart from `sttError`. */
+  readonly inputNotice: string | null;
   readonly isObjectiveCompleted: boolean;
   readonly isSubmittingEvaluation: boolean;
   readonly evaluationSession: EvaluationSession | null;
@@ -91,6 +95,7 @@ export interface ChatUiState {
   readonly isCardAddedToLeitner: boolean;
   readonly isAddingCardToLeitner: boolean;
   readonly toastMessage: string | null;
+  readonly toastIsError: boolean;
   readonly guideStepIndex: number;
   readonly isGuideActive: boolean;
 }
@@ -128,12 +133,14 @@ export function createInitialChatState(overrides: Partial<ChatUiState> = {}): Ch
     isRecording: false,
     isRecordingPreparing: false,
     isModelSpeaking: false,
+    isTurnInFlight: false,
     isRequestingHint: false,
     hintsUsedCount: 0,
     turnsCount: 0,
     hintSuggestion: null,
     hintError: null,
     sttError: null,
+    inputNotice: null,
     isObjectiveCompleted: false,
     isSubmittingEvaluation: false,
     evaluationSession: null,
@@ -165,6 +172,7 @@ export function createInitialChatState(overrides: Partial<ChatUiState> = {}): Ch
     isCardAddedToLeitner: false,
     isAddingCardToLeitner: false,
     toastMessage: null,
+    toastIsError: false,
     guideStepIndex: 0,
     isGuideActive: false,
     ...overrides,

@@ -62,9 +62,11 @@ describe('calculateEvaluationRubric', () => {
 });
 
 describe('buildChatHistory', () => {
+  const answered = { kind: 'answered', grammar: '', correctedSentence: null, hasGrammarError: false } as const;
+
   it('maps user and ai messages to role/content history and skips placeholders', () => {
     const messages: ChatMessage[] = [
-      createUserMessage('u1', 'Hello there', { kind: 'sending' }),
+      createUserMessage('u1', 'Hello there', answered),
       createAiMessage('a1', 'Hi! How are you?'),
       { kind: 'waiting', uid: 'w1' },
       createAiMessage('a2', ''),
@@ -72,6 +74,19 @@ describe('buildChatHistory', () => {
     expect(buildChatHistory(messages)).toEqual([
       { role: 'User', content: 'Hello there' },
       { role: 'Model', content: 'Hi! How are you?' },
+    ]);
+  });
+
+  it('excludes failed and still-sending user messages (the model never answered them)', () => {
+    const messages: ChatMessage[] = [
+      createUserMessage('u1', 'Hello there', answered),
+      createAiMessage('a1', 'Hi!'),
+      createUserMessage('u2', 'this one failed', { kind: 'failed' }),
+      createUserMessage('u3', 'in flight', { kind: 'sending' }),
+    ];
+    expect(buildChatHistory(messages)).toEqual([
+      { role: 'User', content: 'Hello there' },
+      { role: 'Model', content: 'Hi!' },
     ]);
   });
 });
@@ -139,7 +154,11 @@ describe('RequestStageHintUseCase', () => {
     const requestHint = vi.fn(async () => okResult({ suggestionEn: 'Sure', explanationFa: 'حتماً' }));
     const repo = makeRepo({ requestHint });
     const useCase = new RequestStageHintUseCase(repo);
-    await useCase.execute('stage-1', [createUserMessage('u1', 'hi', { kind: 'sending' })], 'B1');
+    await useCase.execute(
+      'stage-1',
+      [createUserMessage('u1', 'hi', { kind: 'answered', grammar: '', correctedSentence: null, hasGrammarError: false })],
+      'B1',
+    );
     expect(requestHint).toHaveBeenCalledWith('stage-1', [{ role: 'User', content: 'hi' }], 'B1');
   });
 });
@@ -203,6 +222,10 @@ describe('SubmitStageEvaluationUseCase', () => {
       expect(result.data.calculatedStars).toBe(3);
       expect(result.data.score).toBe(100);
       expect(result.data.feedbackFa).toBe(EVALUATION_LOCAL_FALLBACK_FEEDBACK_FA);
+      // The server never saw this result: it must not claim success or unlock progress.
+      expect(result.data.isPersisted).toBe(false);
+      expect(result.data.unlockedNextStage).toBe(false);
+      expect(EVALUATION_LOCAL_FALLBACK_FEEDBACK_FA).not.toContain('با موفقیت ثبت شد');
     }
   });
 });

@@ -1,15 +1,17 @@
-import { useEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChatAiMessage } from '@aispeaking/domain';
-import { GameAvatar, GameText, CopyIcon, PauseIcon, PlayIcon, SpellCheckIcon, TranslateIcon } from '@aispeaking/ui';
+import { GameAvatar, GameText, TextShimmer, CopyIcon, PauseIcon, PlayIcon, SpellCheckIcon, TranslateIcon } from '@aispeaking/ui';
 
 export interface AiChatItemProps {
   readonly chat: ChatAiMessage;
   readonly characterName: string;
   readonly characterAvatarUrl: string | null;
   readonly isStreaming?: boolean;
-  readonly onPlayVoice?: () => void;
-  readonly onStopVoice?: () => void;
+  /** Receives the message uid so the parent can pass one stable callback to every row. */
+  readonly onPlayVoice?: (uid: string) => void;
+  readonly onStopVoice?: (uid: string) => void;
   readonly onCopied?: () => void;
+  readonly onCopyFailed?: () => void;
   readonly onOpenDictionary?: (sentence: string) => void;
 }
 
@@ -17,15 +19,16 @@ export interface AiChatItemProps {
  * 2026 Apple Liquid Glass AI message bubble: progressive typewriter reveal during
  * streaming, an expandable RTL translation, and a 4-action glass pill row.
  */
-export function AiChatItem({
+export const AiChatItem = memo(function AiChatItem({
   chat,
   characterName,
   characterAvatarUrl,
   isStreaming = false,
-  onPlayVoice = () => {},
-  onStopVoice = () => {},
-  onCopied = () => {},
-  onOpenDictionary = () => {},
+  onPlayVoice = noopWithUid,
+  onStopVoice = noopWithUid,
+  onCopied = noop,
+  onCopyFailed = noop,
+  onOpenDictionary = noopWithSentence,
 }: AiChatItemProps) {
   const [showTranslation, setShowTranslation] = useState(false);
   const [copied, setCopied] = useState(false);
@@ -39,23 +42,23 @@ export function AiChatItem({
   const isAudioFailed = chat.voiceState === 'Failed';
   const canPlayOrRetry = Boolean(chat.audioUrl) || isAudioFailed;
 
-  // Typewriter reveal while the AI is streaming.
+  // Typewriter reveal. Whether it must tick is derived while rendering (a primitive), so the
+  // interval is created once per run instead of being rebuilt on every streamed chunk, and it
+  // keeps running after streaming ends until the visible text has caught up (no jump on `text_done`).
+  const needsTypewriter = isStreaming || displayedLength < chat.message.length;
   useEffect(() => {
-    if (!isStreaming) {
-      setDisplayedLength(chat.message.length);
-      return undefined;
-    }
+    if (!needsTypewriter) return undefined;
     const interval = setInterval(() => {
       setDisplayedLength((prev) => {
         const target = messageRef.current.length;
-        if (prev >= target) return target;
+        if (prev >= target) return prev;
         const remaining = target - prev;
         const step = remaining > 50 ? 4 : remaining > 20 ? 2 : 1;
         return Math.min(prev + step, target);
       });
     }, 18);
     return () => clearInterval(interval);
-  }, [chat.uid, isStreaming, chat.message.length]);
+  }, [needsTypewriter]);
 
   useEffect(() => {
     if (!copied) return undefined;
@@ -66,11 +69,14 @@ export function AiChatItem({
   const visibleText = displayedLength >= chat.message.length ? chat.message : chat.message.slice(0, displayedLength);
   const accentColor = 'var(--chat-chip-accent, #0A84FF)';
 
-  const handleCopy = () => {
+  const handleCopy = async () => {
     try {
-      void navigator.clipboard?.writeText(chat.message);
+      if (!navigator.clipboard?.writeText) throw new Error('Clipboard API unavailable');
+      await navigator.clipboard.writeText(chat.message);
     } catch {
-      // clipboard may be unavailable; still show feedback
+      // Permission denied / insecure context: report the failure instead of claiming success.
+      onCopyFailed();
+      return;
     }
     setCopied(true);
     onCopied();
@@ -94,7 +100,7 @@ export function AiChatItem({
 
         <div className={isPlaying ? 'chat-ai-bubble chat-ai-bubble--speaking' : 'chat-ai-bubble'}>
           {visibleText.length === 0 ? (
-            <TypingDots />
+            <AiThinkingStatus characterName={characterName} />
           ) : (
             <>
               <GameText size={14.5} lineHeight={23} latin dir="ltr">
@@ -114,7 +120,13 @@ export function AiChatItem({
         {chat.message.trim().length > 0 ? (
           <div style={{ display: 'flex', flexWrap: 'wrap', alignItems: 'center', gap: '6px' }} dir="ltr">
             <ActionChip
-              onClick={isPlaying ? onStopVoice : canPlayOrRetry ? onPlayVoice : undefined}
+              onClick={
+                isPlaying
+                  ? () => onStopVoice(chat.uid)
+                  : canPlayOrRetry
+                    ? () => onPlayVoice(chat.uid)
+                    : undefined
+              }
               disabled={isAudioLoading || !canPlayOrRetry}
               active={isPlaying}
               variant={isAudioLoading ? 'loading' : isAudioFailed ? 'error' : 'default'}
@@ -192,7 +204,7 @@ export function AiChatItem({
             <button
               type="button"
               aria-label={copied ? 'کپی شد' : 'کپی'}
-              onClick={handleCopy}
+              onClick={() => void handleCopy()}
               className={copied ? 'chat-copy-btn ai-pressable chat-copy-btn--copied' : 'chat-copy-btn ai-pressable'}
             >
               {copied ? <CheckGlyph /> : <CopyIcon style={{ width: '13px', height: '13px' }} />}
@@ -202,7 +214,11 @@ export function AiChatItem({
       </div>
     </div>
   );
-}
+});
+
+function noop(): void {}
+function noopWithUid(_uid: string): void {}
+function noopWithSentence(_sentence: string): void {}
 
 function ActionChip({
   children,
@@ -291,23 +307,15 @@ function Equalizer() {
   );
 }
 
-function TypingDots() {
+export function AiThinkingStatus({ characterName }: { readonly characterName: string }) {
+  const trimmedName = characterName.trim();
+  const label = trimmedName.length > 0 ? `${trimmedName} is thinking...` : 'Thinking...';
+
   return (
-    <div style={{ display: 'flex', alignItems: 'center', gap: '8px', padding: '4px' }} data-testid="ai-typing-dots">
-      {[0, 1, 2, 3].map((index) => (
-        <span
-          key={index}
-          className="ai-typing-dot"
-          style={{
-            display: 'block',
-            width: '9px',
-            height: '9px',
-            borderRadius: '9999px',
-            background: '#38BDF8',
-            animationDelay: `${index * 130}ms`,
-          }}
-        />
-      ))}
+    <div style={{ display: 'flex', alignItems: 'center', padding: '2px 0' }} data-testid="ai-typing-dots">
+      <TextShimmer dir="ltr" className="font-latin text-[14px] font-light tracking-tight">
+        {label}
+      </TextShimmer>
     </div>
   );
 }

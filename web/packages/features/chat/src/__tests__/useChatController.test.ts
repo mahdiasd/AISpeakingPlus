@@ -319,7 +319,7 @@ describe('useChatController', () => {
     expect(addExecute).toHaveBeenCalledWith(expect.objectContaining({ lexiconId: 'lex-42' }));
   });
 
-  it('closes the model download dialog on dismiss without navigating back, and re-opens it on record click if not downloaded', async () => {
+  it('loads stage without showing model download dialog on enter when uncached, and opens it on record click', async () => {
     const { deps } = makeHarness({});
     const onEffectSpy = vi.fn();
     (deps as unknown as { onEffect: typeof onEffectSpy }).onEffect = onEffectSpy;
@@ -330,16 +330,16 @@ describe('useChatController', () => {
 
     const { result } = renderHook(() => useChatController(deps));
 
-    await waitFor(() => expect(result.current.uiState.showModelDownloadDialog).toBe(true));
-
-    act(() => result.current.actions.cancelOnDeviceModelDownload());
-    expect(result.current.uiState.showModelDownloadDialog).toBe(false);
-    expect(onEffectSpy).not.toHaveBeenCalledWith({ type: 'NAVIGATE_BACK' });
     await waitFor(() => expect(result.current.uiState.stage).not.toBeNull());
+    expect(result.current.uiState.showModelDownloadDialog).toBe(false);
 
     act(() => result.current.actions.toggleRecording(true));
     expect(result.current.uiState.showModelDownloadDialog).toBe(true);
     expect(result.current.uiState.isRecording).toBe(false);
+
+    act(() => result.current.actions.cancelOnDeviceModelDownload());
+    expect(result.current.uiState.showModelDownloadDialog).toBe(false);
+    expect(onEffectSpy).not.toHaveBeenCalledWith({ type: 'NAVIGATE_BACK' });
   });
 
   it('keeps STT session connected after sendMessage and marks AI audio Failed when done has no audioUrl', async () => {
@@ -388,6 +388,42 @@ describe('useChatController', () => {
       const aiMsg = result.current.uiState.messages.find((m) => m.kind === 'ai' && m.message === 'Hi there!');
       expect(aiMsg?.kind === 'ai' ? aiMsg.voiceState : null).toBe('Failed');
     });
+    expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED');
+  });
+
+  it('ignores stale disconnected events from a closed previous STT session on reconnect', async () => {
+    const { deps } = makeHarness({});
+    let sessionIndex = 0;
+    (deps as unknown as { sttRepository: SttRepository }).sttRepository = {
+      getSelectedEngine: () => 'ON_DEVICE',
+      saveSelectedEngine: vi.fn(),
+      isOnDeviceCached: async () => true,
+      connect: (): SttSession => {
+        const idx = sessionIndex++;
+        let resolveClose: (() => void) | null = null;
+        return {
+          events: {
+            [Symbol.asyncIterator]: async function* () {
+              yield { type: 'ready' as const, message: `ready-${idx}` };
+              await new Promise<void>((resolve) => {
+                resolveClose = resolve;
+              });
+              yield { type: 'disconnected' as const };
+            },
+          },
+          sendAudioFrame: vi.fn(),
+          stop: vi.fn(),
+          close: () => resolveClose?.(),
+        };
+      },
+    };
+
+    const { result } = renderHook(() => useChatController(deps));
+    await waitFor(() => expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED'));
+
+    act(() => result.current.actions.reconnectSttSocket());
+    await waitFor(() => expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED'));
+    await new Promise((resolve) => setTimeout(resolve, 20));
     expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED');
   });
 });

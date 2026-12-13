@@ -827,6 +827,75 @@ button.ai-glass-card:focus-visible {
   }
 }
 
+/* Text shimmer: a bright copy of the text is revealed through a window that sweeps across.
+   Only `transform` is animated (container translate + counter-translate keeps the glint text still). */
+.ai-text-shimmer {
+  position: relative;
+  display: inline-block;
+  white-space: nowrap;
+  color: var(--game-text-muted);
+}
+
+.ai-text-shimmer__base {
+  display: inline-block;
+}
+
+.ai-text-shimmer__sweep {
+  position: absolute;
+  top: 0;
+  bottom: 0;
+  left: 0;
+  width: 40%;
+  overflow: hidden;
+  pointer-events: none;
+  -webkit-mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  mask-image: linear-gradient(90deg, transparent, #000 50%, transparent);
+  will-change: transform;
+  animation: aiTextShimmerSweep var(--shimmer-duration, 2s) linear infinite;
+}
+
+.ai-text-shimmer__glint::before {
+  content: attr(data-text);
+}
+
+.ai-text-shimmer__glint {
+  display: block;
+  /* The window is 40% wide; the glint copy spans the full text width (100% / 0.4). */
+  width: 250%;
+  color: var(--game-text-primary);
+  will-change: transform;
+  animation: aiTextShimmerGlint var(--shimmer-duration, 2s) linear infinite;
+}
+
+@keyframes aiTextShimmerSweep {
+  from {
+    transform: translateX(-100%);
+  }
+  to {
+    transform: translateX(250%);
+  }
+}
+
+/* Counter-translation (in the glint's own % units: window delta * 0.4) pins the text in place. */
+@keyframes aiTextShimmerGlint {
+  from {
+    transform: translateX(40%);
+  }
+  to {
+    transform: translateX(-100%);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .ai-text-shimmer__sweep {
+    animation: none;
+    opacity: 0;
+  }
+  .ai-text-shimmer__glint {
+    animation: none;
+  }
+}
+
 /* Active recording 13-bar waveform */
 @keyframes aiWaveBar {
   from {

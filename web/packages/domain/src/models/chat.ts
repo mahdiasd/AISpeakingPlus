@@ -19,7 +19,11 @@ export type ChatStatus =
       readonly correctedSentence: string | null;
       readonly hasGrammarError: boolean;
     }
-  | { readonly kind: 'failed' };
+  | {
+      readonly kind: 'failed';
+      /** Persian reason the turn failed (e.g. subscription limit, offline) — shown under the bubble. */
+      readonly reason?: string;
+    };
 
 export interface ChatUserMessage {
   readonly kind: 'user';
@@ -64,7 +68,7 @@ export type StageChatStreamEvent =
   | { readonly type: 'chunk'; readonly delta: string }
   | { readonly type: 'text_done'; readonly payload: StageChatTurnResult }
   | { readonly type: 'done'; readonly payload: StageChatTurnResult }
-  | { readonly type: 'error'; readonly message: string };
+  | { readonly type: 'error'; readonly message: string; readonly code?: number };
 
 /** A single grammar correction surfaced in the finish dialog's error review. */
 export interface GrammarErrorDetail {
@@ -85,6 +89,11 @@ export interface EvaluationSession {
   readonly isHighScore: boolean;
   readonly unlockedNextStage: boolean;
   readonly feedbackFa: string;
+  /**
+   * `false` when the result was computed on-device because the server could not be reached
+   * (nothing was saved). Absent / `true` for server-confirmed results.
+   */
+  readonly isPersisted?: boolean;
 }
 
 /** Conversational suggestion returned by `POST /api/v2/stages/{stageId}/hint`. */

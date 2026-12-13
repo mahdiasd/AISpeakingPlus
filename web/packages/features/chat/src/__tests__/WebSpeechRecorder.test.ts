@@ -129,3 +129,81 @@ describe('VoiceActivityGate', () => {
     expect(gate.isOpen).toBe(false);
   });
 });
+
+describe('WebSpeechRecorder start/stop races', () => {
+  interface FakeStream {
+    readonly stream: MediaStream;
+    readonly stopped: () => boolean;
+  }
+
+  function makeStream(): FakeStream {
+    let stopped = false;
+    const track = { stop: () => { stopped = true; } } as unknown as MediaStreamTrack;
+    const stream = { getTracks: () => [track] } as unknown as MediaStream;
+    return { stream, stopped: () => stopped };
+  }
+
+  function fakeContext(): AudioContext {
+    const node = { connect: () => {}, disconnect: () => {}, gain: { value: 1 }, onaudioprocess: null };
+    return {
+      state: 'running',
+      sampleRate: 16000,
+      destination: {},
+      resume: async () => {},
+      close: async () => {},
+      createMediaStreamSource: () => node,
+      createScriptProcessor: () => node,
+      createGain: () => node,
+    } as unknown as AudioContext;
+  }
+
+  it('stops the first microphone stream when stop() + start() race getUserMedia', async () => {
+    const first = makeStream();
+    const second = makeStream();
+    const resolvers: Array<(stream: MediaStream) => void> = [];
+    const recorder = new WebSpeechRecorder({
+      getUserMedia: () => new Promise<MediaStream>((resolve) => resolvers.push(resolve)),
+      audioContextFactory: fakeContext,
+    });
+
+    const firstStart = recorder.start({});
+    recorder.stop();
+    const secondStart = recorder.start({});
+
+    resolvers[0]?.(first.stream);
+    resolvers[1]?.(second.stream);
+    await Promise.all([firstStart, secondStart]);
+
+    expect(first.stopped()).toBe(true);
+    expect(second.stopped()).toBe(false);
+    recorder.stop();
+    expect(second.stopped()).toBe(true);
+  });
+
+  it('does not arm the 5s silence timer until the microphone is ready', async () => {
+    vi.useFakeTimers();
+    try {
+      const fake = makeStream();
+      let resolveMedia: (stream: MediaStream) => void = () => {};
+      const onSilence = vi.fn();
+      const onReady = vi.fn();
+      const recorder = new WebSpeechRecorder({
+        getUserMedia: () => new Promise<MediaStream>((resolve) => { resolveMedia = resolve; }),
+        audioContextFactory: fakeContext,
+      });
+
+      const started = recorder.start({ onSilence, onReady });
+      await vi.advanceTimersByTimeAsync(SILENCE_TIMEOUT_MS + 2000);
+      expect(onSilence).not.toHaveBeenCalled();
+
+      resolveMedia(fake.stream);
+      await started;
+      expect(onReady).toHaveBeenCalledTimes(1);
+      await vi.advanceTimersByTimeAsync(SILENCE_TIMEOUT_MS + 100);
+      expect(onSilence).toHaveBeenCalledTimes(1);
+      recorder.stop();
+    } finally {
+      vi.useRealTimers();
+    }
+  });
+});

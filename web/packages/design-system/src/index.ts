@@ -48,6 +48,9 @@ export {
 export type { GameTextProps } from './components/GameText.js';
 export { GameText } from './components/GameText.js';
 
+export type { TextShimmerProps } from './components/TextShimmer.js';
+export { TextShimmer } from './components/TextShimmer.js';
+
 export type {
   AppLoadingIndicatorProps,
   AppLoadingViewProps,

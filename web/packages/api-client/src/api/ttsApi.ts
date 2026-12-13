@@ -5,6 +5,9 @@ import type { HttpClient } from '../http/httpClient.js';
 
 const BASE_PATH = '/api/v2/tts';
 
+/** Speech synthesis is slower than the generic 15 s HTTP timeout. */
+const SYNTHESIZE_TIMEOUT_MS = 30_000;
+
 /**
  * Typed client for the Ktor TTS endpoints (`/api/v2/tts/*`), matching `TtsRouting.kt`.
  */
@@ -21,6 +24,7 @@ export class TtsApi {
     return this.http.post<SynthesizeResponseDto, SynthesizeRequestDto>(
       `${BASE_PATH}/synthesize`,
       body,
+      { timeoutMs: SYNTHESIZE_TIMEOUT_MS },
     );
   }
 }

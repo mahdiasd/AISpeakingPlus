@@ -1,11 +1,15 @@
 import type { Stage } from '@aispeaking/domain';
-import { GameText, toFaDigits } from '@aispeaking/ui';
+import { AppBackButton, GameText, toFaDigits } from '@aispeaking/ui';
 
 export interface ChatToolbarProps {
   readonly stage: Stage | null;
   readonly userLevel: string | null;
   readonly turnsCount: number;
   readonly isFinishing: boolean;
+  /** True while an AI turn is still being produced; finishing then would grade a truncated transcript. */
+  readonly isTurnInFlight?: boolean;
+  /** Top-right (RTL start) back button; opens the exit confirmation. */
+  readonly onBackClick?: () => void;
   readonly onObjectiveClick: () => void;
   readonly onHeaderClick: () => void;
   readonly onFinishConversationClick: () => void;
@@ -21,6 +25,8 @@ export function ChatToolbar({
   stage,
   userLevel,
   isFinishing,
+  isTurnInFlight = false,
+  onBackClick,
   onObjectiveClick,
   onHeaderClick,
   onFinishConversationClick,
@@ -68,7 +74,7 @@ export function ChatToolbar({
       <button
         type="button"
         onClick={onFinishConversationClick}
-        disabled={isFinishing || stage === null}
+        disabled={isFinishing || stage === null || isTurnInFlight}
         className="chat-toolbar__finish ai-pressable"
         style={{ minWidth: isFinishing ? '108px' : '74px' }}
       >
@@ -90,6 +96,10 @@ export function ChatToolbar({
           {isFinishing ? 'در حال بررسی' : 'پایان'}
         </GameText>
       </button>
+
+      {onBackClick ? (
+        <AppBackButton onClick={onBackClick} ariaLabel="بازگشت" size={40} iconSize={17} />
+      ) : null}
     </div>
   );
 }

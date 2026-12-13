@@ -39,7 +39,8 @@ type WorkerInMessage =
       readonly language?: string;
       readonly keywords?: string | null;
     }
-  | { readonly type: 'reset' };
+  | { readonly type: 'reset' }
+  | { readonly type: 'abort-init' };
 
 const CACHE_NAME = 'aispeaking-stt-cactus-v4.2.2';
 const CACTUS_VERSION_PATH = 'cactus/v4.2.2';
@@ -59,6 +60,11 @@ const pcmAccum = new Float32Array(CHUNK_SAMPLES);
 let pcmAccumLen = 0;
 let streamActive = false;
 let initPromise: Promise<void> | null = null;
+let initAbort: AbortController | null = null;
+
+function isAbortError(error: unknown): boolean {
+  return error instanceof Error && error.name === 'AbortError';
+}
 
 function computeChunkRms(samples: Float32Array): number {
   if (samples.length === 0) return 0;
@@ -86,6 +92,7 @@ function post(message: Record<string, unknown>): void {
 async function fetchWithCache(
   url: string,
   onProgress?: (loadedBytes: number, totalBytes: number) => void,
+  signal?: AbortSignal,
 ): Promise<ArrayBuffer> {
   if (typeof caches === 'undefined') {
     throw new Error('Cache API is unavailable in this browser context');
@@ -96,7 +103,7 @@ async function fetchWithCache(
     return cached.arrayBuffer();
   }
 
-  const response = await fetch(url, { credentials: 'same-origin' });
+  const response = await fetch(url, { credentials: 'same-origin', signal });
   if (!response.ok) {
     throw new Error(`Model fetch failed (${response.status}): ${url}`);
   }
@@ -165,15 +172,25 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
     return;
   }
   if (initPromise) {
-    await initPromise;
+    try {
+      await initPromise;
+    } catch (error) {
+      if (isAbortError(error)) return;
+      throw error;
+    }
     post({ type: 'ready' });
     return;
   }
 
-  initPromise = (async () => {
+  const abort = new AbortController();
+  initAbort = abort;
+  const signal = abort.signal;
+  const thisInit: Promise<void> = (async () => {
     const normalizedBase = baseUrl.replace(/\/+$/, '');
     const jsBuffer = await fetchWithCache(
       `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.js`,
+      undefined,
+      signal,
     );
     const jsCode = textDecoder.decode(jsBuffer);
     const createCactusFactory = (new Function(
@@ -182,6 +199,8 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
 
     const wasmBinary = await fetchWithCache(
       `${normalizedBase}/${CACTUS_VERSION_PATH}/cactus.wasm`,
+      undefined,
+      signal,
     );
     const mod = await createCactusFactory({ wasmBinary });
 
@@ -191,6 +210,7 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
       (loadedBytes, totalBytes) => {
         post({ type: 'download-progress', loadedBytes, totalBytes });
       },
+      signal,
     );
 
     const weightsBytes = new Uint8Array(weightsBuffer);
@@ -216,12 +236,15 @@ async function ensureInitialized(baseUrl: string): Promise<void> {
     }
     cactus = mod;
   })();
+  initPromise = thisInit;
 
   try {
-    await initPromise;
+    await thisInit;
     post({ type: 'ready' });
   } catch (error) {
-    initPromise = null;
+    // A newer init may already have replaced this one after an abort; never clobber it.
+    if (initPromise === thisInit) initPromise = null;
+    if (isAbortError(error) || signal.aborted) return;
     throw error;
   }
 }
@@ -356,6 +379,12 @@ self.onmessage = async (event: MessageEvent<WorkerInMessage>) => {
         break;
       case 'stop':
         handleStop(msg.language ?? 'en', msg.keywords ?? null);
+        break;
+      case 'abort-init':
+        // Synchronously detach so a following `init` starts clean instead of joining the aborted one.
+        initAbort?.abort();
+        initAbort = null;
+        initPromise = null;
         break;
       case 'reset':
         pcmAccumLen = 0;

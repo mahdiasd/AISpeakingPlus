@@ -44,6 +44,7 @@ export interface StageChatStreamServerEventDto {
   readonly delta?: string | null;
   readonly payload?: StageChatStreamDonePayloadDto | null;
   readonly message?: string | null;
+  readonly code?: number | null;
 }
 
 /** Request body for `POST /api/v2/stages/{stageId}/hint` (`HintRequest`). */

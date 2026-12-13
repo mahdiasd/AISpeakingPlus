@@ -183,6 +183,8 @@ export class OnDeviceSttClient {
       close() {
         if (closed) return;
         closed = true;
+        // Closing before the model is ready abandons the (potentially large) download.
+        if (!ready) worker.postMessage({ type: 'abort-init' });
         worker.removeEventListener('message', handleMessage);
         worker.removeEventListener('error', handleError);
         worker.postMessage({ type: 'reset' });

@@ -28,7 +28,6 @@ export interface WebAudioPlaybackEngineOptions {
   readonly maxCacheEntries?: number;
 }
 
-const GESTURE_EVENTS = ['touchstart', 'touchend', 'click', 'mousedown', 'keydown'] as const;
 const DEFAULT_MAX_CACHE = 24;
 
 function defaultAudioContextFactory(): PlaybackAudioContext {
@@ -49,7 +48,7 @@ export class WebAudioPlaybackEngine {
   private playbackId = 0;
   private playing = false;
   private isUnlocked = false;
-  private gestureHandler: (() => void) | null = null;
+  private readonly inflight = new Map<string, Promise<AudioBuffer>>();
 
   constructor(options: WebAudioPlaybackEngineOptions = {}) {
     this.options = options;
@@ -75,24 +74,6 @@ export class WebAudioPlaybackEngine {
     }
   }
 
-  /** Attaches passive global gesture listeners that keep the context unlocked. */
-  attachGestureUnlock(target: EventTarget = document): void {
-    if (this.gestureHandler) return;
-    this.gestureHandler = () => this.primeAudioPlayback();
-    for (const event of GESTURE_EVENTS) {
-      target.addEventListener(event, this.gestureHandler, { passive: true, capture: true });
-    }
-  }
-
-  /** Removes the gesture listeners registered by {@link attachGestureUnlock}. */
-  detachGestureUnlock(target: EventTarget = document): void {
-    if (!this.gestureHandler) return;
-    for (const event of GESTURE_EVENTS) {
-      target.removeEventListener(event, this.gestureHandler, { capture: true });
-    }
-    this.gestureHandler = null;
-  }
-
   /** Fetches and decodes an audio URL into the in-memory buffer cache. */
   async preload(url: string): Promise<void> {
     if (!url) return;
@@ -101,8 +82,7 @@ export class WebAudioPlaybackEngine {
     const ctx = this.getOrCreateContext();
     if (!ctx) return;
     try {
-      const buffer = await this.fetchAndDecode(ctx, fullUrl);
-      this.putCache(fullUrl, buffer);
+      await this.loadBuffer(ctx, fullUrl);
     } catch {
       // preload is best-effort
     }
@@ -132,10 +112,9 @@ export class WebAudioPlaybackEngine {
         await ctx.resume().catch(() => {});
       }
       if (playbackId !== this.playbackId) return;
-      const buffer = this.cache.get(fullUrl) ?? (await this.fetchAndDecode(ctx, fullUrl));
+      const buffer = await this.loadBuffer(ctx, fullUrl);
       if (playbackId !== this.playbackId) return;
-      this.putCache(fullUrl, buffer);
-      this.playDecoded(ctx, buffer, playbackId, onEnded);
+      this.playDecoded(ctx, buffer, fullUrl, playbackId, onEnded);
     } catch {
       if (playbackId !== this.playbackId) return;
       this.playFallback(fullUrl, playbackId, onEnded);
@@ -177,9 +156,8 @@ export class WebAudioPlaybackEngine {
     return this.isUnlocked;
   }
 
-  /** Releases the shared context and listeners. */
+  /** Releases the shared context. */
   dispose(): void {
-    this.detachGestureUnlock();
     this.stop();
     const ctx = this.ctx;
     this.ctx = null;
@@ -189,6 +167,7 @@ export class WebAudioPlaybackEngine {
   private playDecoded(
     ctx: PlaybackAudioContext,
     buffer: AudioBuffer,
+    fullUrl: string,
     playbackId: number,
     onEnded?: () => void,
   ): void {
@@ -198,22 +177,28 @@ export class WebAudioPlaybackEngine {
       source.buffer = buffer;
       (source as unknown as { connect: (d: unknown) => void }).connect(ctx.destination);
       source.onended = () => {
-        if (playbackId === this.playbackId) {
-          this.playing = false;
-          this.source = null;
-        }
+        // `stop()` also fires `ended` in browsers; only the still-active playback may report.
+        if (playbackId !== this.playbackId) return;
+        this.playing = false;
+        this.source = null;
         onEnded?.();
       };
       this.source = source;
       source.start(0);
       this.playing = true;
     } catch {
-      this.playFallback(this.resolveUrl(''), playbackId, onEnded);
+      this.playFallback(fullUrl, playbackId, onEnded);
     }
   }
 
   private playFallback(fullUrl: string, playbackId: number, onEnded?: () => void): void {
     if (playbackId !== this.playbackId) return;
+    const finish = () => {
+      if (playbackId !== this.playbackId) return;
+      this.playing = false;
+      this.fallbackAudio = null;
+      onEnded?.();
+    };
     if (fullUrl) {
       try {
         const audio = new Audio();
@@ -221,19 +206,8 @@ export class WebAudioPlaybackEngine {
         audio.setAttribute('webkit-playsinline', '');
         audio.src = fullUrl;
         this.fallbackAudio = audio;
-        audio.onended = () => {
-          if (playbackId === this.playbackId) {
-            this.playing = false;
-            this.fallbackAudio = null;
-          }
-          onEnded?.();
-        };
-        audio.onerror = () => {
-          if (playbackId === this.playbackId) {
-            this.playing = false;
-            this.fallbackAudio = null;
-          }
-        };
+        audio.onended = finish;
+        audio.onerror = finish;
         const promise = audio.play();
         if (promise && typeof promise.then === 'function') {
           void promise.then(
@@ -249,12 +223,7 @@ export class WebAudioPlaybackEngine {
                 }
               }
             },
-            () => {
-              if (playbackId === this.playbackId) {
-                this.playing = false;
-                this.fallbackAudio = null;
-              }
-            },
+            finish,
           );
         }
         return;
@@ -264,6 +233,24 @@ export class WebAudioPlaybackEngine {
     }
     this.playing = false;
     onEnded?.();
+  }
+
+  /** Returns the cached buffer, joining any in-flight download of the same URL. */
+  private loadBuffer(ctx: PlaybackAudioContext, fullUrl: string): Promise<AudioBuffer> {
+    const cached = this.cache.get(fullUrl);
+    if (cached) return Promise.resolve(cached);
+    const pending = this.inflight.get(fullUrl);
+    if (pending) return pending;
+    const request = this.fetchAndDecode(ctx, fullUrl)
+      .then((buffer) => {
+        this.putCache(fullUrl, buffer);
+        return buffer;
+      })
+      .finally(() => {
+        this.inflight.delete(fullUrl);
+      });
+    this.inflight.set(fullUrl, request);
+    return request;
   }
 
   private async fetchAndDecode(ctx: PlaybackAudioContext, fullUrl: string): Promise<AudioBuffer> {

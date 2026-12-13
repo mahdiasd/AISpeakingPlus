@@ -922,7 +922,28 @@
   }
 }
 
+/* Indeterminate download ring (unknown total size): transform-only rotation. */
+.chat-download-ring--indeterminate {
+  animation: chatDownloadRing 0.9s linear infinite;
+}
+
+@keyframes chatDownloadRing {
+  from {
+    transform: rotate(-90deg);
+  }
+  to {
+    transform: rotate(270deg);
+  }
+}
+
+.chat-screen__toast--error {
+  border-color: color-mix(in srgb, #ff453a 55%, transparent);
+}
+
 @media (prefers-reduced-motion: reduce) {
+  .chat-download-ring--indeterminate {
+    animation: none;
+  }
   .chat-screen__toast,
   .chat-bubble-row,
   .chat-ai-translation,

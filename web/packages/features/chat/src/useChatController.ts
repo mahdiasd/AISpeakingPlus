@@ -32,7 +32,8 @@ export interface ChatActions {
   readonly setInputMode: (mode: ChatInputMode) => void;
   readonly clearMessageText: () => void;
   readonly sendMessage: () => void;
-  readonly retrySendMessage: () => void;
+  /** Re-sends a failed bubble's own text (the latest failed one when `uid` is omitted). */
+  readonly retrySendMessage: (uid?: string) => void;
   readonly toggleRecording: (start: boolean) => void;
   readonly requestHint: () => void;
   readonly dismissHint: () => void;
@@ -71,13 +72,13 @@ export interface ChatActions {
   readonly nextGuideStep: () => void;
   readonly dismissGuide: () => void;
   readonly retryLoadStage: () => void;
-  readonly showToast: (message: string) => void;
+  readonly showToast: (message: string, isError?: boolean) => void;
 }
 
-/** Maximum number of conversation turns before auto-finishing. */
 /** Persian/Arabic script ranges, rejected in chat input. */
-const NON_ENGLISH_SCRIPT = /[\u0600-\u06FF\u0750-\u077F\uFB50-\uFDFF\uFE70-\uFEFF]/g;
+const NON_ENGLISH_SCRIPT = /[؀-ۿݐ-ݿﭐ-﷿ﹰ-﻿]/g;
 
+/** Maximum number of conversation turns before auto-finishing. */
 const FALLBACK_MAX_TURNS = 12;
 
 /** Delay after an AI voice finishes before auto-submitting the evaluation. */
@@ -86,6 +87,12 @@ const AUTO_EVAL_DELAY_MS = 500;
 const AUTO_EVAL_AUDIO_TIMEOUT_MS = 25_000;
 /** Delay before auto-evaluating when the AI turn has no audio. */
 const AUTO_EVAL_NO_AUDIO_DELAY_MS = 900;
+/** How long the inline input notice stays visible. */
+const INPUT_NOTICE_MS = 4000;
+
+const GENERIC_STREAM_FAILURE_FA = 'نتونستیم مکالمه رو شروع کنیم. لطفاً دوباره تلاش کن.';
+const OFFLINE_FAILURE_FA = 'اتصال اینترنت قطع شد.';
+const EVALUATION_NOT_SENT_FA = 'ثبت نتیجه انجام نشد. دوباره تلاش کن.';
 
 /**
  * MVI controller for the AI stage chat screen. Owns the immutable {@link ChatUiState},
@@ -104,15 +111,21 @@ export function useChatController(deps: UseChatControllerDeps): {
   depsRef.current = deps;
 
   const mountedRef = useRef(true);
-  const stageLoadedRef = useRef(false);
   const recorderRef = useRef<WebSpeechRecorder | null>(null);
   const playbackRef = useRef<WebAudioPlaybackEngine | null>(null);
   const sessionRef = useRef<import('@aispeaking/domain/repositories/sttRepository').SttSession | null>(null);
   const finalizedTranscriptRef = useRef('');
   const acceptFinalTranscriptRef = useRef(false);
   const streamAbortRef = useRef<AbortController | null>(null);
+  /** True from send until the stream's terminal event; unlike `isModelSpeaking` it spans the text_done→done gap. */
+  const turnInFlightRef = useRef(false);
+  /** Bumped by every stage (re)load / unmount so superseded async work can detect it is stale. */
+  const loadGenerationRef = useRef(0);
+  const lookupRequestRef = useRef(0);
+  const hintInFlightRef = useRef(false);
   const autoEvalTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordingPrepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
 
   const patch = useCallback((partial: Partial<ChatUiState>) => {
@@ -156,12 +169,119 @@ export function useChatController(deps: UseChatControllerDeps): {
   }, []);
 
   const showToast = useCallback(
-    (message: string) => {
-      patch({ toastMessage: message });
+    (message: string, isError = false) => {
+      patch({ toastMessage: message, toastIsError: isError });
       if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
-      toastTimerRef.current = setTimeout(() => patch({ toastMessage: null }), 2000);
+      toastTimerRef.current = setTimeout(() => patch({ toastMessage: null, toastIsError: false }), 2000);
     },
     [patch],
+  );
+
+  const showInputNotice = useCallback(
+    (message: string) => {
+      patch({ inputNotice: message });
+      if (noticeTimerRef.current !== null) clearTimeout(noticeTimerRef.current);
+      noticeTimerRef.current = setTimeout(() => patch({ inputNotice: null }), INPUT_NOTICE_MS);
+    },
+    [patch],
+  );
+
+  const setTurnInFlight = useCallback(
+    (value: boolean) => {
+      turnInFlightRef.current = value;
+      patch({ isTurnInFlight: value });
+    },
+    [patch],
+  );
+
+  /* ----------------------------- Audio helpers --------------------------- */
+
+  /** Stops everything that is playing and resets every playing indicator. */
+  const pauseAllAudio = useCallback(() => {
+    playback().stop();
+    update((prev) => ({
+      messages: prev.messages.map((m) =>
+        m.kind === 'ai' && m.voiceState === 'Playing' ? { ...m, voiceState: 'Stopped' as const } : m,
+      ),
+      currentlyPlayingUid: null,
+      isDictionaryAudioPlaying: false,
+    }));
+  }, [playback, update]);
+
+  /**
+   * Starts playing an AI message. Because a stopped playback no longer reports `ended`,
+   * every other playing indicator is reset here before the new playback begins.
+   */
+  const startAiPlayback = useCallback(
+    (uid: string, url: string, onFinished?: () => void) => {
+      const engine = playback();
+      engine.stop();
+      update((prev) => ({
+        messages: prev.messages.map((m) =>
+          m.kind === 'ai'
+            ? {
+                ...m,
+                voiceState:
+                  m.uid === uid
+                    ? ('Playing' as const)
+                    : m.voiceState === 'Playing'
+                      ? ('Stopped' as const)
+                      : m.voiceState,
+              }
+            : m,
+        ),
+        currentlyPlayingUid: uid,
+        isDictionaryAudioPlaying: false,
+      }));
+      void engine.play(url, () => {
+        update((prev) => ({
+          messages: setVoiceState(prev.messages, uid, 'Stopped'),
+          currentlyPlayingUid: prev.currentlyPlayingUid === uid ? null : prev.currentlyPlayingUid,
+        }));
+        onFinished?.();
+      });
+    },
+    [playback, update],
+  );
+
+  /** Whether the user is mid-input (recording, dictated or typed text) — never talk over them. */
+  const isUserBusy = useCallback((): boolean => {
+    const current = stateRef.current;
+    return (
+      current.isRecording ||
+      current.isRecordingPreparing ||
+      current.messageText.trim().length > 0
+    );
+  }, []);
+
+  const submitRef = useRef<() => void>(() => {});
+
+  /**
+   * Schedules the automatic evaluation. The conditions are re-checked when the timer fires,
+   * so a user who started recording / typing in the meantime is never interrupted.
+   */
+  const scheduleAutoEval = useCallback(
+    (delayMs: number) => {
+      clearAutoEvalTimer();
+      autoEvalTimerRef.current = setTimeout(() => {
+        autoEvalTimerRef.current = null;
+        const current = stateRef.current;
+        if (
+          current.isRecording ||
+          current.isRecordingPreparing ||
+          current.messageText.trim().length > 0 ||
+          current.isSubmittingEvaluation ||
+          current.hasDismissedAutoFinishDialog ||
+          current.evaluationSession !== null ||
+          current.isModelSpeaking ||
+          turnInFlightRef.current
+        ) {
+          return;
+        }
+        submitRef.current();
+      }, delayMs);
+    },
+    [clearAutoEvalTimer],
   );
 
   /* ----------------------------- STT socket ----------------------------- */
@@ -239,10 +359,6 @@ export function useChatController(deps: UseChatControllerDeps): {
                     errorMessage: null,
                   },
                 });
-                if (!stageLoadedRef.current) {
-                  stageLoadedRef.current = true;
-                  loadStage(depsRef.current.stageId);
-                }
                 break;
               case 'partial':
                 if (stateRef.current.isRecording && !stateRef.current.isModelSpeaking && event.text) {
@@ -320,115 +436,139 @@ export function useChatController(deps: UseChatControllerDeps): {
     [patch, stopRecordingSession],
   );
 
-  /* --------------------------- Stage init ------------------------------ */
+  /* --------------------------- Stage init ------------------------------- */
 
   const requestInitialAiGreeting = useCallback(
-    (stageId: string) => {
-      const level = stateRef.current.userLevel;
+    (stageId: string, level: string, generation: number) => {
       const aiUid = createChatUid('ai_init');
       let accumulated = '';
       let isDone = false;
       let starterError: string | null = null;
 
+      streamAbortRef.current?.abort();
+      const controller = new AbortController();
+      streamAbortRef.current = controller;
+      /** False once a newer load, a replay, or unmount took over this greeting. */
+      const isCurrent = () =>
+        mountedRef.current &&
+        loadGenerationRef.current === generation &&
+        streamAbortRef.current === controller;
+
+      turnInFlightRef.current = true;
       update(() => ({
         messages: [createAiMessage(aiUid, '', { voiceState: 'Loading' })],
         isModelSpeaking: true,
+        isTurnInFlight: true,
       }));
-
-      const controller = new AbortController();
-      streamAbortRef.current = controller;
 
       void (async () => {
         try {
-          const stream = depsRef.current.sendStageChatMessageStreamUseCase.execute(
-            { stageId, userMessage: null, history: [], userLevel: level },
-            controller.signal,
-          );
-          for await (const event of stream) {
-            if (!mountedRef.current) return;
-            if (event.type === 'chunk') {
-              accumulated += event.delta;
-              update((prev) => ({
-                messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
-                isModelSpeaking: true,
-              }));
-            } else if (event.type === 'text_done') {
-              const payload = event.payload;
-              update((prev) => ({
-                messages: upsertAiMessage(prev.messages, aiUid, {
-                  message: payload.message.trim().length > 0 ? payload.message : accumulated,
-                  translatedMessage: payload.translatedMessage,
-                  objectiveCompleted: payload.objectiveCompleted,
-                }),
-                isModelSpeaking: false,
-              }));
-            } else if (event.type === 'done') {
-              isDone = true;
-              const payload = event.payload;
-              const hasAudio = payload.audioUrl != null && payload.audioUrl.length > 0;
-              update((prev) => ({
-                messages: upsertAiMessage(prev.messages, aiUid, {
-                  message: payload.message.trim().length > 0 ? payload.message : accumulated,
-                  translatedMessage: payload.translatedMessage,
-                  audioUrl: payload.audioUrl,
-                  voiceState: hasAudio ? 'Playing' : 'Failed',
-                  objectiveCompleted: payload.objectiveCompleted,
-                }),
-                isModelSpeaking: false,
-                currentlyPlayingUid: hasAudio ? aiUid : null,
-                isObjectiveCompleted:
-                  payload.objectiveCompleted || prev.isObjectiveCompleted,
-              }));
-              if (hasAudio) {
-                const engine = playback();
-                void engine.play(payload.audioUrl as string, () => {
-                  update((prev) => ({
-                    messages: setVoiceState(prev.messages, aiUid, 'Stopped'),
-                    currentlyPlayingUid: prev.currentlyPlayingUid === aiUid ? null : prev.currentlyPlayingUid,
-                  }));
-                });
+          try {
+            const stream = depsRef.current.sendStageChatMessageStreamUseCase.execute(
+              { stageId, userMessage: null, history: [], userLevel: level },
+              controller.signal,
+            );
+            for await (const event of stream) {
+              if (!isCurrent()) return;
+              if (event.type === 'chunk') {
+                accumulated += event.delta;
+                update((prev) => ({
+                  messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
+                  isModelSpeaking: true,
+                }));
+              } else if (event.type === 'text_done') {
+                const payload = event.payload;
+                update((prev) => ({
+                  messages: upsertAiMessage(prev.messages, aiUid, {
+                    message: payload.message.trim().length > 0 ? payload.message : accumulated,
+                    translatedMessage: payload.translatedMessage,
+                    objectiveCompleted: payload.objectiveCompleted,
+                  }),
+                  isModelSpeaking: false,
+                }));
+              } else if (event.type === 'done') {
+                isDone = true;
+                const payload = event.payload;
+                const hasAudio = payload.audioUrl != null && payload.audioUrl.length > 0;
+                const autoPlay = hasAudio && !isUserBusy();
+                setTurnInFlight(false);
+                update((prev) => ({
+                  messages: upsertAiMessage(prev.messages, aiUid, {
+                    message: payload.message.trim().length > 0 ? payload.message : accumulated,
+                    translatedMessage: payload.translatedMessage,
+                    audioUrl: payload.audioUrl,
+                    voiceState: hasAudio ? 'Stopped' : 'Failed',
+                    objectiveCompleted: payload.objectiveCompleted,
+                  }),
+                  isModelSpeaking: false,
+                  isObjectiveCompleted:
+                    payload.objectiveCompleted || prev.isObjectiveCompleted,
+                }));
+                if (hasAudio) {
+                  void playback().preload(payload.audioUrl as string);
+                  if (autoPlay) startAiPlayback(aiUid, payload.audioUrl as string);
+                }
+              } else if (event.type === 'error') {
+                starterError = event.message;
               }
-            } else if (event.type === 'error') {
-              starterError = event.message;
             }
+          } catch {
+            starterError = GENERIC_STREAM_FAILURE_FA;
           }
-        } catch {
-          starterError = 'نتونستیم مکالمه رو شروع کنیم. لطفاً دوباره تلاش کن.';
-        }
 
-        if (!isDone && accumulated.trim().length === 0) {
-          patch({
-            messages: [],
-            isModelSpeaking: false,
-            stageLoadError: starterError ?? 'نتونستیم مکالمه رو شروع کنیم. لطفاً دوباره تلاش کن.',
-          });
-        } else if (!isDone && mountedRef.current) {
-          update((prev) => ({
-            messages: setVoiceState(prev.messages, aiUid, 'Failed'),
-            isModelSpeaking: false,
-          }));
+          if (!isCurrent()) return;
+          if (!isDone && accumulated.trim().length === 0) {
+            patch({
+              messages: [],
+              isModelSpeaking: false,
+              stageLoadError: starterError ?? GENERIC_STREAM_FAILURE_FA,
+            });
+          } else if (!isDone) {
+            update((prev) => ({
+              messages: setVoiceState(prev.messages, aiUid, 'Failed'),
+              isModelSpeaking: false,
+            }));
+          }
+        } finally {
+          if (streamAbortRef.current === controller) {
+            streamAbortRef.current = null;
+            setTurnInFlight(false);
+          }
         }
       })();
     },
-    [patch, playback, update],
+    [isUserBusy, patch, playback, setTurnInFlight, startAiPlayback, update],
   );
 
   const loadStage = useCallback(
     (stageId: string) => {
+      loadGenerationRef.current += 1;
+      const generation = loadGenerationRef.current;
+      // A newer load supersedes any greeting/turn still streaming from the previous one.
+      streamAbortRef.current?.abort();
+      streamAbortRef.current = null;
+      turnInFlightRef.current = false;
       patch({ stageLoadError: null });
+      const isStale = () => !mountedRef.current || loadGenerationRef.current !== generation;
+
       void (async () => {
         const tier = await depsRef.current.getCurrentAccessTierUseCase.execute();
+        if (isStale()) return;
+        // The profile (registered users only) and the stage detail are independent.
+        const [profile, result] = await Promise.all([
+          tier !== 'GUEST'
+            ? depsRef.current.getUserProfileUseCase.execute()
+            : Promise.resolve(null),
+          depsRef.current.getStageDetailUseCase.execute(stageId, tier),
+        ]);
+        if (isStale()) return;
+
         let userLevel = DEFAULT_USER_LEVEL;
-        if (tier !== 'GUEST') {
-          const profile = await depsRef.current.getUserProfileUseCase.execute();
-          if (profile.ok && profile.data.languageLevel.trim().length > 0) {
-            userLevel = profile.data.languageLevel;
-          }
+        if (profile && profile.ok && profile.data.languageLevel.trim().length > 0) {
+          userLevel = profile.data.languageLevel;
         }
         patch({ userLevel });
 
-        const result = await depsRef.current.getStageDetailUseCase.execute(stageId, tier);
-        if (!mountedRef.current) return;
         if (!result.ok) {
           patch({
             stage: null,
@@ -446,13 +586,15 @@ export function useChatController(deps: UseChatControllerDeps): {
           hintsUsedCount: 0,
           isObjectiveCompleted: false,
           isSubmittingEvaluation: false,
+          isModelSpeaking: false,
+          isTurnInFlight: false,
           evaluationSession: null,
           hintSuggestion: null,
           hintError: null,
           hasDismissedAutoFinishDialog: false,
         });
         if (stage.initialSpeaker === 'Model') {
-          requestInitialAiGreeting(stageId);
+          requestInitialAiGreeting(stageId, userLevel, generation);
         }
         // Silently sync the microphone permission without showing a modal on screen enter.
         void recorder()
@@ -467,31 +609,36 @@ export function useChatController(deps: UseChatControllerDeps): {
 
   useEffect(() => {
     mountedRef.current = true;
+    let cancelled = false;
     patch({
       sttEngine: 'ON_DEVICE',
       sttConnectionStatus: 'DISCONNECTED',
     });
-    if (!stageLoadedRef.current) {
-      stageLoadedRef.current = true;
-      loadStage(depsRef.current.stageId);
-    }
+    loadStage(depsRef.current.stageId);
     void (async () => {
       const cached = await (depsRef.current.sttRepository.isOnDeviceCached?.() ?? Promise.resolve(false));
-      if (!mountedRef.current) return;
+      if (cancelled || !mountedRef.current) return;
       if (cached) {
         connectSttSocket();
       }
     })();
 
     return () => {
+      cancelled = true;
       mountedRef.current = false;
-      stageLoadedRef.current = false;
+      // Invalidates any in-flight stage load / greeting (StrictMode re-mounts run this cleanup).
+      loadGenerationRef.current += 1;
       streamAbortRef.current?.abort();
+      streamAbortRef.current = null;
+      turnInFlightRef.current = false;
       clearAutoEvalTimer();
       clearRecordingPrepTimer();
       if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
+      if (noticeTimerRef.current !== null) clearTimeout(noticeTimerRef.current);
       closeSttSession();
       playbackRef.current?.dispose();
+      // Never keep a disposed engine: the re-mounted effect would reuse a dead AudioContext.
+      playbackRef.current = null;
     };
     // eslint-disable-next-line react-hooks/exhaustive-deps
   }, []);
@@ -500,7 +647,14 @@ export function useChatController(deps: UseChatControllerDeps): {
   useEffect(() => {
     const handleOffline = () => {
       const current = stateRef.current;
-      if (!current.isRecording && !current.isRecordingPreparing && !current.isModelSpeaking) return;
+      if (
+        !current.isRecording &&
+        !current.isRecordingPreparing &&
+        !current.isModelSpeaking &&
+        !turnInFlightRef.current
+      ) {
+        return;
+      }
       stopRecordingSession();
       streamAbortRef.current?.abort();
       clearAutoEvalTimer();
@@ -508,26 +662,15 @@ export function useChatController(deps: UseChatControllerDeps): {
         isRecording: false,
         isRecordingPreparing: false,
         isModelSpeaking: false,
-        sttError: 'اتصال اینترنت قطع شد. لطفاً دوباره متصل شو.',
       });
-      showToast('اتصال اینترنت قطع شد.');
+      showInputNotice('اتصال اینترنت قطع شد. لطفاً دوباره متصل شو.');
+      showToast(OFFLINE_FAILURE_FA, true);
     };
     window.addEventListener('offline', handleOffline);
     return () => window.removeEventListener('offline', handleOffline);
-  }, [clearAutoEvalTimer, patch, showToast, stopRecordingSession]);
+  }, [clearAutoEvalTimer, patch, showInputNotice, showToast, stopRecordingSession]);
 
   /* --------------------------- Recording ------------------------------- */
-
-  const pauseAllAudio = useCallback(() => {
-    playback().stop();
-    update((prev) => ({
-      messages: prev.messages.map((m) =>
-        m.kind === 'ai' && m.voiceState === 'Playing' ? { ...m, voiceState: 'Stopped' as const } : m,
-      ),
-      currentlyPlayingUid: null,
-      isDictionaryAudioPlaying: false,
-    }));
-  }, [playback, update]);
 
   const beginRecording = useCallback(() => {
     if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
@@ -543,17 +686,27 @@ export function useChatController(deps: UseChatControllerDeps): {
     pauseAllAudio();
     playback().primeAudioPlayback();
 
-    void recorder().start({
-      onReady: () => patch({ isRecordingPreparing: false }),
-      onFloatSamples: (samples) => sessionRef.current?.sendFloatSamples?.(samples),
-      onSilence: () => {
-        stopRecordingSession();
-        patch({ isRecording: false, isRecordingPreparing: false });
-      },
-      onError: (message) => {
-        stopRecordingSession();
-        patch({ isRecording: false, isRecordingPreparing: false, sttError: message });
-      },
+    const failRecording = (message: string) => {
+      stopRecordingSession();
+      patch({ isRecording: false, isRecordingPreparing: false, sttError: message });
+    };
+
+    void Promise.resolve(
+      recorder().start({
+        onReady: () => patch({ isRecordingPreparing: false }),
+        onFloatSamples: (samples) => sessionRef.current?.sendFloatSamples?.(samples),
+        onSilence: () => {
+          stopRecordingSession();
+          patch({ isRecording: false, isRecordingPreparing: false });
+        },
+        onError: failRecording,
+      }),
+    ).catch((error: unknown) => {
+      failRecording(
+        error instanceof Error && error.message
+          ? `خطا در شروع ضبط صدا (${error.message}).`
+          : 'خطا در شروع ضبط صدا. لطفاً دوباره تلاش کن.',
+      );
     });
 
     // Safety: clear the preparing state after 1.8s even if the hardware is slow.
@@ -607,137 +760,183 @@ export function useChatController(deps: UseChatControllerDeps): {
 
   const runChatTurn = useCallback(
     (content: string, userUid: string, aiUid: string) => {
+      streamAbortRef.current?.abort();
+      const controller = new AbortController();
+      streamAbortRef.current = controller;
+      /** False once a replay / new load / unmount took over this turn. */
+      const isCurrent = () => mountedRef.current && streamAbortRef.current === controller;
+
       void (async () => {
-        const history = buildChatHistory(
-          stateRef.current.messages.filter((m) => m.uid !== userUid && m.uid !== aiUid),
-        );
-        let accumulated = '';
-        let hasTextDone = false;
-        let isDone = false;
-
-        const controller = new AbortController();
-        streamAbortRef.current = controller;
-
         try {
-          const stream = depsRef.current.sendStageChatMessageStreamUseCase.execute(
-            {
-              stageId: depsRef.current.stageId,
-              userMessage: content,
-              history,
-              userLevel: stateRef.current.userLevel,
-            },
-            controller.signal,
+          const history = buildChatHistory(
+            stateRef.current.messages.filter((m) => m.uid !== userUid && m.uid !== aiUid),
           );
-          for await (const event of stream) {
-            if (!mountedRef.current) return;
-            if (event.type === 'chunk') {
-              accumulated += event.delta;
-              update((prev) => ({
-                messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
-                isModelSpeaking: true,
-              }));
-            } else if (event.type === 'text_done') {
-              hasTextDone = true;
-              const payload = event.payload;
-              update((prev) => ({
-                messages: upsertAiMessage(
-                  markUserAnswered(prev.messages, userUid, payload),
-                  aiUid,
-                  {
-                    message: payload.message.trim().length > 0 ? payload.message : accumulated,
-                    translatedMessage: payload.translatedMessage,
-                    objectiveCompleted: payload.objectiveCompleted,
-                  },
-                ),
-                isModelSpeaking: false,
-              }));
-            } else if (event.type === 'done') {
-              isDone = true;
-              const payload = event.payload;
-              const hasAudio = payload.audioUrl != null && payload.audioUrl.length > 0;
-              const goalCompleted = payload.objectiveCompleted || stateRef.current.isObjectiveCompleted;
-              const maxTurns = stateRef.current.stage?.maxTurns ?? FALLBACK_MAX_TURNS;
-              update((prev) => ({
-                messages: upsertAiMessage(
-                  markUserAnswered(prev.messages, userUid, payload),
-                  aiUid,
-                  {
-                    message: payload.message.trim().length > 0 ? payload.message : accumulated,
-                    translatedMessage: payload.translatedMessage,
-                    audioUrl: payload.audioUrl,
-                    voiceState: hasAudio ? 'Playing' : 'Failed',
-                    objectiveCompleted: payload.objectiveCompleted,
-                  },
-                ),
-                isModelSpeaking: false,
-                currentlyPlayingUid: hasAudio ? aiUid : null,
-                isObjectiveCompleted: goalCompleted,
-              }));
+          let accumulated = '';
+          let hasTextDone = false;
+          let isDone = false;
+          let streamError: { message: string; code?: number } | null = null;
 
-              const shouldAutoComplete =
-                !stateRef.current.hasDismissedAutoFinishDialog &&
-                (goalCompleted || stateRef.current.turnsCount >= maxTurns);
+          try {
+            const stream = depsRef.current.sendStageChatMessageStreamUseCase.execute(
+              {
+                stageId: depsRef.current.stageId,
+                userMessage: content,
+                history,
+                userLevel: stateRef.current.userLevel,
+              },
+              controller.signal,
+            );
+            for await (const event of stream) {
+              if (!isCurrent()) return;
+              if (event.type === 'chunk') {
+                accumulated += event.delta;
+                update((prev) => ({
+                  messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
+                  isModelSpeaking: true,
+                }));
+              } else if (event.type === 'text_done') {
+                hasTextDone = true;
+                const payload = event.payload;
+                update((prev) => ({
+                  messages: upsertAiMessage(
+                    markUserAnswered(prev.messages, userUid, payload),
+                    aiUid,
+                    {
+                      message: payload.message.trim().length > 0 ? payload.message : accumulated,
+                      translatedMessage: payload.translatedMessage,
+                      objectiveCompleted: payload.objectiveCompleted,
+                    },
+                  ),
+                  isModelSpeaking: false,
+                }));
+              } else if (event.type === 'done') {
+                isDone = true;
+                const payload = event.payload;
+                const hasAudio = payload.audioUrl != null && payload.audioUrl.length > 0;
+                const goalCompleted = payload.objectiveCompleted || stateRef.current.isObjectiveCompleted;
+                const maxTurns = stateRef.current.stage?.maxTurns ?? FALLBACK_MAX_TURNS;
+                // Evaluate the user's *current* activity: they may have started recording or typing
+                // while the audio was being synthesized.
+                const autoPlay = hasAudio && !isUserBusy();
+                const shouldAutoComplete =
+                  !stateRef.current.hasDismissedAutoFinishDialog &&
+                  (goalCompleted || stateRef.current.turnsCount >= maxTurns);
 
-              if (hasAudio) {
-                const engine = playback();
-                void engine.preload(payload.audioUrl as string);
-                const finish = () => {
-                  update((prev) => ({
-                    messages: setVoiceState(prev.messages, aiUid, 'Stopped'),
-                    currentlyPlayingUid:
-                      prev.currentlyPlayingUid === aiUid ? null : prev.currentlyPlayingUid,
-                  }));
-                  if (shouldAutoComplete) {
-                    clearAutoEvalTimer();
-                    autoEvalTimerRef.current = setTimeout(() => submitRef.current(), AUTO_EVAL_DELAY_MS);
-                  }
-                };
-                void engine.play(payload.audioUrl as string, finish);
-                if (shouldAutoComplete) {
-                  clearAutoEvalTimer();
-                  autoEvalTimerRef.current = setTimeout(() => submitRef.current(), AUTO_EVAL_AUDIO_TIMEOUT_MS);
+                setTurnInFlight(false);
+                update((prev) => ({
+                  messages: upsertAiMessage(
+                    markUserAnswered(prev.messages, userUid, payload),
+                    aiUid,
+                    {
+                      message: payload.message.trim().length > 0 ? payload.message : accumulated,
+                      translatedMessage: payload.translatedMessage,
+                      audioUrl: payload.audioUrl,
+                      voiceState: hasAudio ? 'Stopped' : 'Failed',
+                      objectiveCompleted: payload.objectiveCompleted,
+                    },
+                  ),
+                  isModelSpeaking: false,
+                  isObjectiveCompleted: goalCompleted,
+                }));
+
+                if (hasAudio) {
+                  void playback().preload(payload.audioUrl as string);
                 }
-              } else if (shouldAutoComplete) {
-                clearAutoEvalTimer();
-                autoEvalTimerRef.current = setTimeout(
-                  () => submitRef.current(),
-                  AUTO_EVAL_NO_AUDIO_DELAY_MS,
-                );
+                if (autoPlay) {
+                  if (shouldAutoComplete) scheduleAutoEval(AUTO_EVAL_AUDIO_TIMEOUT_MS);
+                  startAiPlayback(aiUid, payload.audioUrl as string, () => {
+                    if (shouldAutoComplete) scheduleAutoEval(AUTO_EVAL_DELAY_MS);
+                  });
+                } else if (shouldAutoComplete) {
+                  scheduleAutoEval(AUTO_EVAL_NO_AUDIO_DELAY_MS);
+                }
+              } else if (event.type === 'error') {
+                streamError = { message: event.message, code: event.code };
               }
             }
+          } catch {
+            // handled below
           }
-        } catch {
-          // handled below
-        }
 
-        if (!isDone && mountedRef.current) {
-          if (hasTextDone) {
-            update((prev) => ({
-              messages: setVoiceState(prev.messages, aiUid, 'Failed'),
-              isModelSpeaking: false,
-            }));
-          } else {
-            update((prev) => ({
-              messages: prev.messages
-                .map((message) =>
-                  message.uid === userUid && message.kind === 'user'
-                    ? { ...message, status: { kind: 'failed' } as const }
-                    : message,
-                )
-                .filter((message) => message.uid !== aiUid),
-              isModelSpeaking: false,
-              turnsCount: Math.max(0, prev.turnsCount - 1),
-            }));
+          if (!isCurrent()) return;
+          if (!isDone) {
+            if (hasTextDone) {
+              update((prev) => ({
+                messages: setVoiceState(prev.messages, aiUid, 'Failed'),
+                isModelSpeaking: false,
+              }));
+            } else {
+              const reason =
+                streamError?.message.trim() ||
+                (typeof navigator !== 'undefined' && navigator.onLine === false
+                  ? OFFLINE_FAILURE_FA
+                  : undefined);
+              update((prev) => ({
+                messages: prev.messages
+                  .map((message) =>
+                    message.uid === userUid && message.kind === 'user'
+                      ? {
+                          ...message,
+                          status: { kind: 'failed', ...(reason ? { reason } : {}) } as const,
+                        }
+                      : message,
+                  )
+                  .filter((message) => message.uid !== aiUid),
+                isModelSpeaking: false,
+                turnsCount: Math.max(0, prev.turnsCount - 1),
+              }));
+            }
+          }
+        } finally {
+          if (streamAbortRef.current === controller) {
+            streamAbortRef.current = null;
+            setTurnInFlight(false);
           }
         }
       })();
     },
-    [clearAutoEvalTimer, playback, update],
+    [isUserBusy, playback, scheduleAutoEval, setTurnInFlight, startAiPlayback, update],
+  );
+
+  /** Sends `content` as a new turn; `replaceUid` swaps a failed bubble instead of leaving a duplicate. */
+  const sendContent = useCallback(
+    (content: string, replaceUid?: string): boolean => {
+      const snapshot = stateRef.current;
+      if (turnInFlightRef.current || snapshot.isSubmittingEvaluation || snapshot.isModelSpeaking) {
+        return false;
+      }
+      if (replaceUid && (snapshot.isRecording || snapshot.isRecordingPreparing)) return false;
+      playback().primeAudioPlayback();
+      acceptFinalTranscriptRef.current = false;
+      stopRecordingSession();
+
+      const userUid = createChatUid('user');
+      const aiUid = createChatUid('ai');
+      turnInFlightRef.current = true;
+      update((prev) => ({
+        messages: [
+          ...prev.messages.filter((m) => m.uid !== replaceUid),
+          createUserMessage(userUid, content, { kind: 'sending' }),
+          createAiMessage(aiUid, '', { voiceState: 'Loading' }),
+        ],
+        // A retry must not touch whatever the user is composing in the input box.
+        ...(replaceUid ? {} : { messageText: '' }),
+        isRecording: false,
+        isRecordingPreparing: false,
+        turnsCount: prev.turnsCount + 1,
+        isModelSpeaking: true,
+        isTurnInFlight: true,
+        inputNotice: null,
+      }));
+      runChatTurn(content, userUid, aiUid);
+      return true;
+    },
+    [playback, runChatTurn, stopRecordingSession, update],
   );
 
   const sendMessage = useCallback(() => {
     const snapshot = stateRef.current;
-    if (snapshot.isSubmittingEvaluation || snapshot.isModelSpeaking) return;
+    if (turnInFlightRef.current || snapshot.isSubmittingEvaluation || snapshot.isModelSpeaking) return;
     const maxTurns = snapshot.stage?.maxTurns ?? FALLBACK_MAX_TURNS;
     if (!snapshot.hasDismissedAutoFinishDialog && snapshot.turnsCount >= maxTurns) {
       submitRef.current();
@@ -745,114 +944,123 @@ export function useChatController(deps: UseChatControllerDeps): {
     }
     const content = snapshot.messageText.trim();
     if (content.length === 0) return;
-    playback().primeAudioPlayback();
-    acceptFinalTranscriptRef.current = false;
-    stopRecordingSession();
+    sendContent(content);
+  }, [sendContent]);
 
-    const userUid = createChatUid('user');
-    const aiUid = createChatUid('ai');
-    update((prev) => ({
-      messages: [
-        ...prev.messages,
-        createUserMessage(userUid, content, { kind: 'sending' }),
-        createAiMessage(aiUid, '', { voiceState: 'Loading' }),
-      ],
-      messageText: '',
-      isRecording: false,
-      isRecordingPreparing: false,
-      turnsCount: prev.turnsCount + 1,
-      isModelSpeaking: true,
-    }));
-    runChatTurn(content, userUid, aiUid);
-  }, [playback, runChatTurn, stopRecordingSession, update]);
-
-  const retrySendMessage = useCallback(() => {
-    const failed = [...stateRef.current.messages].reverse().find(
-      (m): m is ChatUserMessage => m.kind === 'user' && m.status.kind === 'failed',
-    );
-    if (!failed) return;
-    update((prev) => ({
-      messages: prev.messages.filter((m) => m.uid !== failed.uid),
-      messageText: failed.message,
-    }));
-    sendMessage();
-  }, [sendMessage, update]);
+  const retrySendMessage = useCallback(
+    (uid?: string) => {
+      const messages = stateRef.current.messages;
+      const targetUid = typeof uid === 'string' ? uid : undefined;
+      const failed = [...messages]
+        .reverse()
+        .find(
+          (m): m is ChatUserMessage =>
+            m.kind === 'user' &&
+            m.status.kind === 'failed' &&
+            (targetUid === undefined || m.uid === targetUid),
+        );
+      if (!failed) return;
+      sendContent(failed.message, failed.uid);
+    },
+    [sendContent],
+  );
 
   /* --------------------------- Evaluation ------------------------------ */
 
-  const submitRef = useRef<() => void>(() => {});
-
   const submitEvaluation = useCallback(() => {
-    playback().stop();
+    // The turn is still being produced: evaluating now would grade a truncated transcript and
+    // the late `done` would play audio under the dialog. The finish button is disabled in that
+    // window too, so we refuse instead of aborting (an abort would orphan the user's turn).
+    if (turnInFlightRef.current || stateRef.current.isModelSpeaking) return;
     const stageId = stateRef.current.stage?.id;
     if (!stageId) return;
     if (stateRef.current.isSubmittingEvaluation) return;
     clearAutoEvalTimer();
+    pauseAllAudio();
     patch({ isSubmittingEvaluation: true });
 
     void (async () => {
-      const snapshot = stateRef.current;
-      const hasAiCompletion = snapshot.messages.some(
-        (m) => m.kind === 'ai' && m.objectiveCompleted,
-      );
-      const isGoalDone = snapshot.isObjectiveCompleted || hasAiCompletion;
-      const localErrors = collectLocalGrammarErrors(snapshot.messages);
-      const submission: EvaluationSubmission = {
-        stageId,
-        objectiveCompleted: isGoalDone,
-        hintsUsedCount: snapshot.hintsUsedCount,
-        turnsCount: snapshot.turnsCount,
-        grammarErrorsCount: localErrors.length,
-        grammarErrors: localErrors,
-        transcript: buildChatHistory(snapshot.messages),
-      };
-      const result = await depsRef.current.submitStageEvaluationUseCase.execute(submission);
-      if (!mountedRef.current) return;
-      const session: EvaluationSession | null = result.ok ? result.data : null;
-      patch({
-        isSubmittingEvaluation: false,
-        evaluationSession: session,
-      });
+      try {
+        const snapshot = stateRef.current;
+        const hasAiCompletion = snapshot.messages.some(
+          (m) => m.kind === 'ai' && m.objectiveCompleted,
+        );
+        const isGoalDone = snapshot.isObjectiveCompleted || hasAiCompletion;
+        const localErrors = collectLocalGrammarErrors(snapshot.messages);
+        const submission: EvaluationSubmission = {
+          stageId,
+          objectiveCompleted: isGoalDone,
+          hintsUsedCount: snapshot.hintsUsedCount,
+          turnsCount: snapshot.turnsCount,
+          grammarErrorsCount: localErrors.length,
+          grammarErrors: localErrors,
+          transcript: buildChatHistory(snapshot.messages),
+        };
+        const result = await depsRef.current.submitStageEvaluationUseCase.execute(submission);
+        if (!mountedRef.current) return;
+        if (result.ok) {
+          patch({ isSubmittingEvaluation: false, evaluationSession: result.data as EvaluationSession });
+        } else {
+          patch({ isSubmittingEvaluation: false });
+          showToast(EVALUATION_NOT_SENT_FA, true);
+        }
+      } catch {
+        patch({ isSubmittingEvaluation: false });
+        showToast(EVALUATION_NOT_SENT_FA, true);
+      }
     })();
-  }, [clearAutoEvalTimer, patch, playback]);
+  }, [clearAutoEvalTimer, patch, pauseAllAudio, showToast]);
   submitRef.current = submitEvaluation;
 
   /* ------------------------------ Hints -------------------------------- */
 
   const requestHint = useCallback(() => {
-    if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
-    const stageId = stateRef.current.stage?.id;
+    const snapshot = stateRef.current;
+    if (
+      hintInFlightRef.current ||
+      snapshot.isModelSpeaking ||
+      snapshot.isSubmittingEvaluation ||
+      turnInFlightRef.current
+    ) {
+      return;
+    }
+    const stageId = snapshot.stage?.id;
     if (!stageId) return;
+    hintInFlightRef.current = true;
     patch({ isRequestingHint: true, hintError: null });
     void (async () => {
-      const result = await depsRef.current.requestStageHintUseCase.execute(
-        stageId,
-        stateRef.current.messages,
-        stateRef.current.userLevel,
-      );
-      if (!mountedRef.current) return;
-      if (result.ok) {
-        patch({
-          isRequestingHint: false,
-          hintsUsedCount: stateRef.current.hintsUsedCount + 1,
-          hintSuggestion: result.data,
-          hintError: null,
-        });
-      } else {
-        patch({
-          isRequestingHint: false,
-          hintSuggestion: null,
-          hintError:
-            result.error.message.trim().length > 0
-              ? result.error.message
-              : 'نتونستیم راهنمایی رو دریافت کنیم. اینترنتت رو چک کن و دوباره امتحان کن.',
-        });
+      try {
+        const result = await depsRef.current.requestStageHintUseCase.execute(
+          stageId,
+          stateRef.current.messages,
+          stateRef.current.userLevel,
+        );
+        if (!mountedRef.current) return;
+        if (result.ok) {
+          update((prev) => ({
+            isRequestingHint: false,
+            hintsUsedCount: prev.hintsUsedCount + 1,
+            hintSuggestion: result.data,
+            hintError: null,
+          }));
+        } else {
+          patch({
+            isRequestingHint: false,
+            hintSuggestion: null,
+            hintError:
+              result.error.message.trim().length > 0
+                ? result.error.message
+                : 'نتونستیم راهنمایی رو دریافت کنیم. اینترنتت رو چک کن و دوباره امتحان کن.',
+          });
+        }
+      } finally {
+        hintInFlightRef.current = false;
       }
     })();
-  }, [patch]);
+  }, [patch, update]);
 
   const dismissHint = useCallback(() => {
-    patch({ hintSuggestion: null, hintError: null, sttError: null });
+    patch({ hintSuggestion: null, hintError: null, inputNotice: null });
   }, [patch]);
 
   /* ---------------------------- Dictionary ----------------------------- */
@@ -861,6 +1069,8 @@ export function useChatController(deps: UseChatControllerDeps): {
     (word: string, context: string | null) => {
       const clean = word.trim();
       if (clean.length === 0) return;
+      lookupRequestRef.current += 1;
+      const requestId = lookupRequestRef.current;
       patch({
         showWordSelectorSheet: false,
         showDictionarySheet: true,
@@ -876,7 +1086,8 @@ export function useChatController(deps: UseChatControllerDeps): {
       });
       void (async () => {
         const result = await depsRef.current.lookupDictionaryUseCase.execute(clean, context);
-        if (!mountedRef.current) return;
+        // A newer tap (or closing the sheet) supersedes this response.
+        if (!mountedRef.current || requestId !== lookupRequestRef.current) return;
         if (result.ok) {
           patch({ isDictionaryLoading: false, dictionaryEntry: result.data, dictionaryError: null });
         } else {
@@ -943,21 +1154,10 @@ export function useChatController(deps: UseChatControllerDeps): {
           const resolvedUrl = res.data.audioUrl;
           update((prev) => ({
             messages: prev.messages.map((m) =>
-              m.kind === 'ai'
-                ? m.uid === uid
-                  ? { ...m, audioUrl: resolvedUrl, voiceState: 'Playing' as const }
-                  : { ...m, voiceState: m.voiceState === 'Playing' ? ('Stopped' as const) : m.voiceState }
-                : m,
+              m.kind === 'ai' && m.uid === uid ? { ...m, audioUrl: resolvedUrl } : m,
             ),
-            currentlyPlayingUid: uid,
           }));
-          playback().stop();
-          void playback().play(resolvedUrl, () => {
-            update((prev) => ({
-              messages: setVoiceState(prev.messages, uid, 'Stopped'),
-              currentlyPlayingUid: prev.currentlyPlayingUid === uid ? null : prev.currentlyPlayingUid,
-            }));
-          });
+          startAiPlayback(uid, resolvedUrl);
         });
         return;
       }
@@ -969,22 +1169,9 @@ export function useChatController(deps: UseChatControllerDeps): {
         }));
         return;
       }
-      update((prev) => ({
-        messages: prev.messages.map((m) =>
-          m.kind === 'ai'
-            ? { ...m, voiceState: m.uid === uid ? ('Playing' as const) : ('Stopped' as const) }
-            : m,
-        ),
-        currentlyPlayingUid: uid,
-      }));
-      void playback().play(message.audioUrl, () => {
-        update((prev) => ({
-          messages: setVoiceState(prev.messages, uid, 'Stopped'),
-          currentlyPlayingUid: prev.currentlyPlayingUid === uid ? null : prev.currentlyPlayingUid,
-        }));
-      });
+      startAiPlayback(uid, message.audioUrl);
     },
-    [playback, update],
+    [playback, startAiPlayback, update],
   );
 
   const stopAiVoice = useCallback(
@@ -1001,19 +1188,12 @@ export function useChatController(deps: UseChatControllerDeps): {
   const playDictionaryAudio = useCallback(
     (url: string) => {
       if (!url) return;
-      const playingUid = stateRef.current.currentlyPlayingUid;
-      if (playingUid) {
-        // Stop the active AI message and clear its equalizer state before dictionary audio.
-        playback().stop();
-        update((prev) => ({
-          messages: setVoiceState(prev.messages, playingUid, 'Stopped'),
-          currentlyPlayingUid: null,
-        }));
-      }
+      // Reset any AI bubble indicators first: a stopped playback no longer reports `ended`.
+      pauseAllAudio();
       patch({ isDictionaryAudioPlaying: true });
       void playback().play(url, () => patch({ isDictionaryAudioPlaying: false }));
     },
-    [patch, playback, update],
+    [patch, pauseAllAudio, playback],
   );
 
   const stopDictionaryAudio = useCallback(() => {
@@ -1027,12 +1207,12 @@ export function useChatController(deps: UseChatControllerDeps): {
     () => ({
       onMessageTextChanged: (text) => {
         if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
+        // A manual edit owns the field now: a late dictation `final` must not overwrite it.
+        acceptFinalTranscriptRef.current = false;
         // English-only input: drop Persian/Arabic script characters.
         const sanitized = text.replace(NON_ENGLISH_SCRIPT, '');
-        patch({
-          messageText: sanitized,
-          ...(sanitized !== text ? { sttError: 'فقط انگلیسی بنویس.' } : {}),
-        });
+        patch({ messageText: sanitized });
+        if (sanitized !== text) showInputNotice('فقط انگلیسی بنویس.');
       },
       setInputMode: (mode) => {
         if (stateRef.current.isModelSpeaking || stateRef.current.isSubmittingEvaluation) return;
@@ -1044,6 +1224,9 @@ export function useChatController(deps: UseChatControllerDeps): {
         }
       },
       clearMessageText: () => {
+        // Reset the dictation state too, so a late `final` event cannot resurrect the text.
+        finalizedTranscriptRef.current = '';
+        acceptFinalTranscriptRef.current = false;
         if (stateRef.current.isRecording || stateRef.current.isRecordingPreparing) {
           stopRecordingSession();
           patch({ isRecording: false, isRecordingPreparing: false, messageText: '' });
@@ -1068,9 +1251,14 @@ export function useChatController(deps: UseChatControllerDeps): {
       },
       cancelOnDeviceModelDownload: () => {
         patch({ showModelDownloadDialog: false });
-        if (!stageLoadedRef.current) {
-          stageLoadedRef.current = true;
-          loadStage(depsRef.current.stageId);
+        if (stateRef.current.onDeviceDownloadState.status === 'downloading') {
+          // Closing the session aborts the worker's in-flight download.
+          closeSttSession();
+          patch({
+            sttConnectionStatus: 'DISCONNECTED',
+            sttError: null,
+            onDeviceDownloadState: { status: 'idle', loadedBytes: 0, totalBytes: 0, errorMessage: null },
+          });
         }
       },
       requestMicrophonePermission: () => {
@@ -1112,15 +1300,29 @@ export function useChatController(deps: UseChatControllerDeps): {
       continueChattingAfterFinish: () =>
         patch({ evaluationSession: null, hasDismissedAutoFinishDialog: true }),
       replayStage: () => {
+        // Tear down everything the previous run was doing before starting over.
+        streamAbortRef.current?.abort();
+        streamAbortRef.current = null;
+        turnInFlightRef.current = false;
+        clearAutoEvalTimer();
+        playback().stop();
+        finalizedTranscriptRef.current = '';
+        acceptFinalTranscriptRef.current = false;
         patch({
           evaluationSession: null,
           hasDismissedAutoFinishDialog: false,
           messages: [],
           isObjectiveCompleted: false,
+          isModelSpeaking: false,
+          isTurnInFlight: false,
+          isSubmittingEvaluation: false,
+          currentlyPlayingUid: null,
+          isDictionaryAudioPlaying: false,
+          messageText: '',
+          inputNotice: null,
           turnsCount: 0,
           hintsUsedCount: 0,
         });
-        finalizedTranscriptRef.current = '';
         loadStage(depsRef.current.stageId);
       },
       openWordSelector: (sentence) =>
@@ -1133,6 +1335,7 @@ export function useChatController(deps: UseChatControllerDeps): {
           stateRef.current.dictionaryTargetContext,
         ),
       closeDictionarySheet: () => {
+        lookupRequestRef.current += 1;
         stopDictionaryAudio();
         patch({ showDictionarySheet: false, isDictionaryAudioPlaying: false });
       },
@@ -1158,6 +1361,8 @@ export function useChatController(deps: UseChatControllerDeps): {
     }),
     [
       addCardToLeitner,
+      clearAutoEvalTimer,
+      closeSttSession,
       connectSttSocket,
       lookupWord,
       patch,
@@ -1168,6 +1373,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       requestHint,
       retrySendMessage,
       sendMessage,
+      showInputNotice,
       showToast,
       stopAiVoice,
       stopDictionaryAudio,

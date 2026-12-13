@@ -244,6 +244,8 @@ export class WebSpeechRecorder {
   private silence: SilenceTimer | null = null;
   private callbacks: WebSpeechRecorderCallbacks = {};
   private recording = false;
+  /** Bumped on every start()/stop(); lets a pending getUserMedia detect it was superseded. */
+  private generation = 0;
 
   constructor(options: WebSpeechRecorderOptions = {}) {
     this.options = options;
@@ -281,19 +283,23 @@ export class WebSpeechRecorder {
 
   /** Starts 16 kHz microphone capture for on-device Whistle STT. */
   async start(callbacks: WebSpeechRecorderCallbacks): Promise<void> {
+    this.generation += 1;
+    const generation = this.generation;
     this.callbacks = callbacks;
     this.recording = true;
     this.vadGate.reset();
+    // The silence timer only arms once the microphone is actually capturing, so a slow
+    // permission prompt cannot trigger an auto-pause.
     this.silence = new SilenceTimer(
       this.options.silenceTimeoutMs ?? SILENCE_TIMEOUT_MS,
       () => callbacks.onSilence?.(),
     );
-    this.silence.start();
-    await this.startPcmCapture();
+    await this.startPcmCapture(generation);
   }
 
   /** Stops capture and flushes any pending state. */
   stop(): void {
+    this.generation += 1;
     this.recording = false;
     this.vadGate.reset();
     this.silence?.stop();
@@ -337,21 +343,26 @@ export class WebSpeechRecorder {
     }
   }
 
-  private async startPcmCapture(): Promise<void> {
+  private async startPcmCapture(generation: number): Promise<void> {
+    let stream: MediaStream;
     try {
-      this.stream = await this.getUserMedia({
+      stream = await this.getUserMedia({
         audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true },
       });
     } catch (error) {
-      this.callbacks.onError?.(describeGetUserMediaError(error));
+      if (generation === this.generation) {
+        this.callbacks.onError?.(describeGetUserMediaError(error));
+      }
       return;
     }
 
-    if (!this.recording) {
-      for (const track of this.stream.getTracks()) track.stop();
-      this.stream = null;
+    // Superseded by stop() or a newer start(): release this stream without touching the
+    // current session's state, so the microphone indicator never stays lit.
+    if (generation !== this.generation || !this.recording) {
+      for (const track of stream.getTracks()) track.stop();
       return;
     }
+    this.stream = stream;
 
     try {
       const factory =
@@ -395,7 +406,7 @@ export class WebSpeechRecorder {
       source.connect(processor);
       processor.connect(zeroGain);
       zeroGain.connect(context.destination);
-      this.silence?.reset();
+      this.silence?.start();
       this.callbacks.onReady?.();
     } catch (error) {
       this.callbacks.onError?.(describeAudioGraphError(error));

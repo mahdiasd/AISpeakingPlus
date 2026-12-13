@@ -1,4 +1,4 @@
-import { fireEvent, render, screen } from '@testing-library/react';
+import { act, fireEvent, render, screen } from '@testing-library/react';
 import { describe, expect, it, vi } from 'vitest';
 import type { ChatAiMessage, ChatUserMessage, EvaluationSession } from '@aispeaking/domain';
 import { createAiMessage, createUserMessage } from '@aispeaking/domain';
@@ -60,7 +60,7 @@ describe('AiChatItem', () => {
     expect(screen.getByText('Emily is thinking...')).toBeInTheDocument();
   });
 
-  it('renders the 4-action row and wires dictionary + copy callbacks', () => {
+  it('renders the 4-action row and wires dictionary + copy callbacks', async () => {
     const onOpenDictionary = vi.fn();
     const onCopied = vi.fn();
     const chat: ChatAiMessage = createAiMessage('a1', 'Hello there friend', {
@@ -83,7 +83,14 @@ describe('AiChatItem', () => {
     fireEvent.click(screen.getByText('دیکشنری'));
     expect(onOpenDictionary).toHaveBeenCalledWith('Hello there friend');
 
-    fireEvent.click(screen.getByLabelText('کپی'));
+    // Copy is now awaited: "copied" is only reported once the clipboard write succeeded.
+    Object.defineProperty(navigator, 'clipboard', {
+      value: { writeText: vi.fn(async () => {}) },
+      configurable: true,
+    });
+    await act(async () => {
+      fireEvent.click(screen.getByLabelText('کپی'));
+    });
     expect(onCopied).toHaveBeenCalledTimes(1);
   });
 
@@ -111,6 +118,7 @@ describe('ChatBottomBar', () => {
     sttConnectionStatus: 'CONNECTED' as const,
     onReconnectStt: () => {},
     onTextChange: () => {},
+    onClearText: () => {},
     onInputModeChange: () => {},
     onVoiceToggle: () => {},
     onSendClick: () => {},
@@ -132,7 +140,7 @@ describe('ChatBottomBar', () => {
   it('shows the transcript capsule with circular edit/clear icon actions above it and no live label', () => {
     const onInputModeChange = vi.fn();
     const onTextChange = vi.fn();
-    const onVoiceToggle = vi.fn();
+    const onClearText = vi.fn();
     const { container } = render(
       <ChatBottomBar
         {...baseProps}
@@ -141,7 +149,7 @@ describe('ChatBottomBar', () => {
         text="hello world"
         onInputModeChange={onInputModeChange}
         onTextChange={onTextChange}
-        onVoiceToggle={onVoiceToggle}
+        onClearText={onClearText}
       />,
     );
     expect(screen.queryByText('رونویسی همزمان صدا')).toBeNull();
@@ -154,9 +162,10 @@ describe('ChatBottomBar', () => {
     fireEvent.click(screen.getByLabelText('ویرایش متن'));
     expect(onInputModeChange).toHaveBeenCalledWith('TEXT');
 
+    // Clearing goes through the dedicated action (it also resets the dictation state).
     fireEvent.click(screen.getByLabelText('پاک کردن'));
-    expect(onVoiceToggle).toHaveBeenCalledWith(false);
-    expect(onTextChange).toHaveBeenCalledWith('');
+    expect(onClearText).toHaveBeenCalledTimes(1);
+    expect(onTextChange).not.toHaveBeenCalled();
   });
 });
 
@@ -272,7 +281,7 @@ describe('dialogs and sheets render required copy', () => {
         onDismissRequest={() => {}}
       />,
     );
-    expect(screen.getByText('آفرین! خیلی خوب صحبت کردی 👏')).toBeInTheDocument();
+    expect(screen.getByText('آفرین! خیلی خوب صحبت کردی')).toBeInTheDocument();
     expect(screen.getByText('+۸۵ امتیاز')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('مشاهده خطاها'));
@@ -387,6 +396,7 @@ describe('dialogs and sheets render required copy', () => {
         isSttModelReady
         onReconnectStt={vi.fn()}
         onTextChange={vi.fn()}
+        onClearText={vi.fn()}
         onInputModeChange={vi.fn()}
         onVoiceToggle={vi.fn()}
         onSendClick={vi.fn()}

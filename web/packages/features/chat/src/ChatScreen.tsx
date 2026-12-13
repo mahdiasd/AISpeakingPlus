@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useRef } from 'react';
+import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import type { ChatMessage } from '@aispeaking/domain';
 import {
   AppGuideHost,
@@ -16,7 +16,7 @@ import type { ChatActions } from './useChatController.js';
 import { useIsDarkTheme } from './theme.js';
 import { ChatToolbar } from './components/ChatToolbar.js';
 import { UserChatItem } from './components/UserChatItem.js';
-import { AiChatItem } from './components/AiChatItem.js';
+import { AiChatItem, AiThinkingStatus } from './components/AiChatItem.js';
 import { ChatBottomBar } from './components/ChatBottomBar.js';
 import { HintSuggestionCue } from './components/HintSuggestionCue.js';
 import { HintConfirmDialog } from './components/HintConfirmDialog.js';
@@ -26,10 +26,20 @@ import { ChatSettingsSheet } from './components/ChatSettingsSheet.js';
 import { OnDeviceModelDownloadDialog } from './components/OnDeviceModelDownloadDialog.js';
 import { MicPermissionDialog } from './components/MicPermissionDialog.js';
 import { ChatExitConfirmDialog } from './components/ChatExitConfirmDialog.js';
-import { FinishConversationDialog } from './components/FinishConversationDialog.js';
-import { WordTokenSelectorSheet } from './components/WordTokenSelectorSheet.js';
-import { DictionaryDetailSheet } from '@aispeaking/ui';
 import './ChatScreen.css';
+
+// Heavy, rarely-opened surfaces are split out of the chat entry chunk.
+const FinishConversationDialog = lazy(() =>
+  import('./components/FinishConversationDialog.js').then((m) => ({ default: m.FinishConversationDialog })),
+);
+const WordTokenSelectorSheet = lazy(() =>
+  import('./components/WordTokenSelectorSheet.js').then((m) => ({ default: m.WordTokenSelectorSheet })),
+);
+const DictionaryDetailSheet = lazy(() =>
+  import('@aispeaking/ui/components/DictionaryDetailSheet').then((m) => ({
+    default: m.DictionaryDetailSheet,
+  })),
+);
 
 export interface ChatScreenProps {
   readonly uiState: ChatUiState;
@@ -46,7 +56,6 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
   const isDesktop = useIsDesktop();
   const transcriptRef = useRef<HTMLDivElement>(null);
   const userScrolledAwayRef = useRef(false);
-  const lastAutoScrollRef = useRef(0);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'auto') => {
     const node = transcriptRef.current;
@@ -61,22 +70,38 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
       ? 0
       : lastMessage.message.length
     : 0;
+  const lastUserUid = findLastUserUid(uiState.messages);
 
+  // Sending a new message always brings the conversation back into view, even if the user had
+  // scrolled up to re-read something.
   useEffect(() => {
-    if (userScrolledAwayRef.current) return;
-    const now = Date.now();
-    if (now - lastAutoScrollRef.current < 90) return;
-    lastAutoScrollRef.current = now;
-    scrollToBottom('auto');
+    if (lastUserUid !== null) userScrolledAwayRef.current = false;
+  }, [lastUserUid]);
+
+  // Coalesced to one scroll per frame, always flushing the latest content (no dropped trailing update).
+  useEffect(() => {
+    if (userScrolledAwayRef.current) return undefined;
+    const frame = requestAnimationFrame(() => {
+      if (!userScrolledAwayRef.current) scrollToBottom('auto');
+    });
+    return () => cancelAnimationFrame(frame);
   }, [
     uiState.messages.length,
     lastTextLength,
+    lastUserUid,
     uiState.isModelSpeaking,
     uiState.inputMode,
     scrollToBottom,
   ]);
 
-  const handleScroll = () => {
+  const { showToast } = actions;
+  const handleCopied = useCallback(() => showToast('متن پیام در کلیپ‌بورد کپی شد'), [showToast]);
+  const handleCopyFailed = useCallback(
+    () => showToast('کپی انجام نشد. دوباره تلاش کن.', true),
+    [showToast],
+  );
+
+  const handleScroll = useCallback(() => {
     const node = transcriptRef.current;
     if (!node) return;
     userScrolledAwayRef.current = !deriveIsAtBottom(
@@ -84,7 +109,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
       node.scrollTop,
       node.clientHeight,
     );
-  };
+  }, []);
 
   // Keep the newest message in view when the mobile keyboard opens in TEXT mode.
   useEffect(() => {
@@ -158,6 +183,8 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
             userLevel={uiState.userLevel}
             turnsCount={uiState.turnsCount}
             isFinishing={uiState.isSubmittingEvaluation}
+            isTurnInFlight={uiState.isTurnInFlight}
+            onBackClick={() => actions.openExitConfirmDialog(false)}
             isDark={isDark}
             onObjectiveClick={actions.openObjectiveSheet}
             onHeaderClick={actions.openLanguageLevelSheet}
@@ -170,6 +197,10 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
             ref={transcriptRef}
             onScroll={handleScroll}
             dir="ltr"
+            role="log"
+            aria-live="polite"
+            aria-relevant="additions text"
+            aria-label="گفتگو"
             data-testid="chat-transcript"
           >
             {uiState.stageLoadError ? (
@@ -201,10 +232,11 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
                           uiState.isModelSpeaking &&
                           message.uid === uiState.messages[uiState.messages.length - 1]?.uid
                         }
-                        onPlayVoice={() => actions.playAiVoice(message.uid)}
-                        onStopVoice={() => actions.stopAiVoice(message.uid)}
-                        onCopied={() => actions.showToast('متن پیام در کلیپ‌بورد کپی شد')}
-                        onOpenDictionary={(sentence) => actions.openWordSelector(sentence)}
+                        onPlayVoice={actions.playAiVoice}
+                        onStopVoice={actions.stopAiVoice}
+                        onCopied={handleCopied}
+                        onCopyFailed={handleCopyFailed}
+                        onOpenDictionary={actions.openWordSelector}
                       />
                     ) : (
                       <TypingBubble characterName={stage?.characterName ?? ''} avatarUrl={stage?.characterAvatarUrl ?? null} />
@@ -240,11 +272,15 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
                 enabled={!uiState.isModelSpeaking && !uiState.isSubmittingEvaluation}
                 hintsUsedCount={uiState.hintsUsedCount}
                 isRequestingHint={uiState.isRequestingHint}
+                isTurnInFlight={uiState.isTurnInFlight}
+                inputNotice={uiState.inputNotice}
                 sttEngine={uiState.sttEngine}
                 sttConnectionStatus={uiState.sttConnectionStatus}
+                sttError={uiState.sttError}
                 isSttModelReady={uiState.onDeviceDownloadState.status === 'ready'}
                 onReconnectStt={actions.reconnectSttSocket}
                 onTextChange={actions.onMessageTextChanged}
+                onClearText={actions.clearMessageText}
                 onInputModeChange={actions.setInputMode}
                 onVoiceToggle={actions.toggleRecording}
                 onSendClick={actions.sendMessage}
@@ -277,28 +313,34 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         onStartDownload={actions.startOnDeviceModelDownload}
         onCancel={actions.cancelOnDeviceModelDownload}
       />
-      <WordTokenSelectorSheet
-        visible={uiState.showWordSelectorSheet}
-        sentence={uiState.wordSelectorSentence}
-        onDismiss={actions.closeWordSelector}
-        onWordSelected={(word, context) => actions.lookupWord(word, context)}
-      />
-      <DictionaryDetailSheet
-        visible={uiState.showDictionarySheet}
-        targetWord={uiState.dictionaryTargetWord}
-        entry={uiState.dictionaryEntry}
-        isLoading={uiState.isDictionaryLoading}
-        errorMessage={uiState.dictionaryError}
-        isInvalidWordError={uiState.isDictionaryInvalidWord}
-        isAudioPlaying={uiState.isDictionaryAudioPlaying}
-        isAddedToLeitner={uiState.isCardAddedToLeitner}
-        isAddingToLeitner={uiState.isAddingCardToLeitner}
-        onDismiss={actions.closeDictionarySheet}
-        onRetry={actions.retryDictionaryLookup}
-        onPlayAudio={(url) => actions.playDictionaryAudio(url)}
-        onStopAudio={actions.stopDictionaryAudio}
-        onAddToLeitner={(entry) => actions.addCardToLeitner(entry)}
-      />
+      <Suspense fallback={null}>
+        {uiState.showWordSelectorSheet ? (
+          <WordTokenSelectorSheet
+            visible
+            sentence={uiState.wordSelectorSentence}
+            onDismiss={actions.closeWordSelector}
+            onWordSelected={actions.lookupWord}
+          />
+        ) : null}
+        {uiState.showDictionarySheet ? (
+          <DictionaryDetailSheet
+            visible
+            targetWord={uiState.dictionaryTargetWord}
+            entry={uiState.dictionaryEntry}
+            isLoading={uiState.isDictionaryLoading}
+            errorMessage={uiState.dictionaryError}
+            isInvalidWordError={uiState.isDictionaryInvalidWord}
+            isAudioPlaying={uiState.isDictionaryAudioPlaying}
+            isAddedToLeitner={uiState.isCardAddedToLeitner}
+            isAddingToLeitner={uiState.isAddingCardToLeitner}
+            onDismiss={actions.closeDictionarySheet}
+            onRetry={actions.retryDictionaryLookup}
+            onPlayAudio={actions.playDictionaryAudio}
+            onStopAudio={actions.stopDictionaryAudio}
+            onAddToLeitner={actions.addCardToLeitner}
+          />
+        ) : null}
+      </Suspense>
       <HintConfirmDialog
         visible={uiState.showHintConfirmDialog}
         hintsUsedCount={uiState.hintsUsedCount}
@@ -323,9 +365,12 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         onDismiss={actions.closeExitConfirmDialog}
       />
       {uiState.evaluationSession ? (
+        <Suspense fallback={null}>
         <FinishConversationDialog
           visible
           evaluation={uiState.evaluationSession}
+          onRetrySave={actions.submitEvaluation}
+          isRetryingSave={uiState.isSubmittingEvaluation}
           onContinueChatting={actions.continueChattingAfterFinish}
           onReplayStage={actions.replayStage}
           onConfirmAndNext={() => {
@@ -338,11 +383,19 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
             onNavigateBack();
           }}
         />
+        </Suspense>
       ) : null}
 
       {uiState.toastMessage ? (
-        <div className="chat-screen__toast" role="status">
-          <DoneIcon style={{ width: '16px', height: '16px', color: '#64D2FF' }} />
+        <div
+          className={uiState.toastIsError ? 'chat-screen__toast chat-screen__toast--error' : 'chat-screen__toast'}
+          role={uiState.toastIsError ? 'alert' : 'status'}
+        >
+          {uiState.toastIsError ? (
+            <WarningGlyph />
+          ) : (
+            <DoneIcon style={{ width: '16px', height: '16px', color: '#64D2FF' }} />
+          )}
           <GameText size={13} bold>
             {uiState.toastMessage}
           </GameText>
@@ -358,6 +411,24 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         onSkip={actions.dismissGuide}
       />
     </div>
+  );
+}
+
+function findLastUserUid(messages: readonly ChatMessage[]): string | null {
+  for (let i = messages.length - 1; i >= 0; i -= 1) {
+    const message = messages[i];
+    if (message && message.kind === 'user') return message.uid;
+  }
+  return null;
+}
+
+function WarningGlyph() {
+  return (
+    <svg viewBox="0 0 24 24" width={16} height={16} fill="none" aria-hidden="true" style={{ color: '#FF453A' }}>
+      <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
+      <path d="M12 7.5v5.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
+      <circle cx="12" cy="16.4" r="1.05" fill="currentColor" />
+    </svg>
   );
 }
 
@@ -449,29 +520,8 @@ function TypingBubble({
   return (
     <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
       <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="var(--game-stroke)" />
-      <div
-        className="chat-ai-bubble"
-        style={{
-          padding: '14px 18px',
-          display: 'flex',
-          gap: '8px',
-        }}
-        data-testid="ai-typing-dots"
-      >
-        {[0, 1, 2, 3].map((index) => (
-          <span
-            key={index}
-            className="ai-typing-dot"
-            style={{
-              display: 'block',
-              width: '9px',
-              height: '9px',
-              borderRadius: '9999px',
-              background: '#38BDF8',
-              animationDelay: `${index * 130}ms`,
-            }}
-          />
-        ))}
+      <div className="chat-ai-bubble">
+        <AiThinkingStatus characterName={characterName} />
       </div>
     </div>
   );

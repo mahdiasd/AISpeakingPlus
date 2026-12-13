@@ -16,6 +16,8 @@ export interface RequestOptions {
   readonly skipAuth?: boolean;
   readonly headers?: Record<string, string>;
   readonly signal?: AbortSignal;
+  /** Overrides the client-wide timeout (e.g. for LLM-backed endpoints). */
+  readonly timeoutMs?: number;
 }
 
 export interface PagedResponse<T> {
@@ -148,7 +150,7 @@ export class HttpClient {
     }
 
     const controller = new AbortController();
-    const timeoutId = setTimeout(() => controller.abort(), this.timeoutMs);
+    const timeoutId = setTimeout(() => controller.abort(), options?.timeoutMs ?? this.timeoutMs);
 
     const onExternalAbort = () => controller.abort();
     if (options?.signal) {

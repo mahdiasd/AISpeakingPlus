@@ -24,11 +24,17 @@ export function OnDeviceModelDownloadDialog({
   const isReady = downloadState.status === 'ready';
   const isError = downloadState.status === 'error';
 
+  // Without a Content-Length (gzip / chunked) the total is unknown: show an indeterminate ring
+  // instead of a bar stuck at 0%.
+  const isIndeterminate = isDownloading && downloadState.totalBytes <= 0;
   const progressRatio = isReady
     ? 1
     : downloadState.totalBytes > 0
       ? Math.min(1, Math.max(0, downloadState.loadedBytes / downloadState.totalBytes))
-      : 0;
+      : isIndeterminate
+        ? 0.28
+        : 0;
+  const sizeLabel = formatDownloadSize(downloadState);
 
   const ringRadius = 11;
   const ringCircumference = 2 * Math.PI * ringRadius;
@@ -53,7 +59,7 @@ export function OnDeviceModelDownloadDialog({
         <div style={{ display: 'flex', alignItems: 'center', justifyContent: 'space-between', width: '100%' }}>
           <button
             type="button"
-            aria-label="بستن"
+            aria-label={isDownloading ? 'لغو دانلود و بستن' : 'بستن'}
             onClick={onCancel}
             className="ai-pressable"
             style={{
@@ -102,8 +108,8 @@ export function OnDeviceModelDownloadDialog({
             <GameText size={14} bold color="var(--game-text-primary)">
               زبان انگلیسی
             </GameText>
-            <GameText size={11} color="var(--game-text-muted)">
-              ۱۸٫۴ MB
+            <GameText size={11} color="var(--game-text-muted)" dir="ltr">
+              {sizeLabel}
             </GameText>
           </div>
 
@@ -111,7 +117,7 @@ export function OnDeviceModelDownloadDialog({
             <div
               role="progressbar"
               aria-label="پیشرفت دانلود بسته زبان انگلیسی"
-              aria-valuenow={Math.round(progressRatio * 100)}
+              aria-valuenow={isIndeterminate ? undefined : Math.round(progressRatio * 100)}
               aria-valuemin={0}
               aria-valuemax={100}
               style={{
@@ -124,7 +130,13 @@ export function OnDeviceModelDownloadDialog({
                 flexShrink: 0,
               }}
             >
-              <svg width="30" height="30" viewBox="0 0 30 30" style={{ transform: 'rotate(-90deg)' }}>
+              <svg
+                width="30"
+                height="30"
+                viewBox="0 0 30 30"
+                className={isIndeterminate ? 'chat-download-ring--indeterminate' : undefined}
+                style={{ transform: 'rotate(-90deg)' }}
+              >
                 <circle
                   cx="15"
                   cy="15"
@@ -181,6 +193,12 @@ export function OnDeviceModelDownloadDialog({
           )}
         </div>
 
+        {isDownloading ? (
+          <GameText size={11.5} lineHeight={18} align="center" color="var(--game-text-muted)">
+            با بستن این پنجره دانلود لغو می‌شود.
+          </GameText>
+        ) : null}
+
         {isError ? (
           <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', alignItems: 'center' }}>
             <GameText size={12} color="#FF453A" align="center">
@@ -210,4 +228,15 @@ export function OnDeviceModelDownloadDialog({
       </div>
     </GameModal>
   );
+}
+
+/** `12.3 / 18.4 MB` while downloading, the total once known, else an approximate size. */
+function formatDownloadSize(state: OnDeviceSttDownloadState): string {
+  const toMb = (bytes: number) => (bytes / (1024 * 1024)).toFixed(1);
+  if (state.status === 'downloading' && state.loadedBytes > 0) {
+    return state.totalBytes > 0
+      ? `${toMb(state.loadedBytes)} / ${toMb(state.totalBytes)} MB`
+      : `${toMb(state.loadedBytes)} MB`;
+  }
+  return state.totalBytes > 1 ? `${toMb(state.totalBytes)} MB` : '~18 MB';
 }

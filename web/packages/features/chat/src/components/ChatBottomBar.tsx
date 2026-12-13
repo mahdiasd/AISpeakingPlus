@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { useEffect, useRef, type ReactNode } from 'react';
 import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
 import { EditIcon, GameText, KeyboardIcon, LampIcon, MicrophoneIcon, RefreshIcon, SendIcon, TrashIcon } from '@aispeaking/ui';
 import type { ChatInputMode } from '../ChatContract.js';
@@ -12,12 +12,18 @@ export interface ChatBottomBarProps {
   readonly enabled: boolean;
   readonly hintsUsedCount: number;
   readonly isRequestingHint: boolean;
+  /** An AI turn is still being produced (audio may still be pending): sending is paused. */
+  readonly isTurnInFlight?: boolean;
+  /** Non-STT feedback (English-only hint, offline) — never mixed into the STT banner. */
+  readonly inputNotice?: string | null;
   readonly sttEngine: SttEngine;
   readonly sttConnectionStatus: SttConnectionStatus;
   readonly sttError?: string | null;
   readonly isSttModelReady?: boolean;
   readonly onReconnectStt: () => void;
   readonly onTextChange: (text: string) => void;
+  /** Clears the text and resets any dictation in progress. */
+  readonly onClearText: () => void;
   readonly onInputModeChange: (mode: ChatInputMode) => void;
   readonly onVoiceToggle: (start: boolean) => void;
   readonly onSendClick: () => void;
@@ -40,12 +46,15 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
     enabled,
     hintsUsedCount,
     isRequestingHint,
+    isTurnInFlight = false,
+    inputNotice = null,
     sttEngine,
     sttConnectionStatus,
     sttError,
     isSttModelReady = true,
     onReconnectStt,
     onTextChange,
+    onClearText,
     onInputModeChange,
     onVoiceToggle,
     onSendClick,
@@ -54,6 +63,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
   } = props;
 
   const isInteractive = enabled && !isModelSpeaking;
+  const canSend = isInteractive && !isTurnInFlight;
   const isLiveRecordingActive = isRecording && !isRecordingPreparing;
   const visible = !isModelSpeaking || isGuideActive;
   const showConnectionWarning =
@@ -64,11 +74,22 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
   const showTranscript = text.trim().length > 0 && inputMode === 'VOICE' && !isModelSpeaking;
   const isClustered = inputMode === 'VOICE' && (!isRecording || isRecordingPreparing);
 
+  const dockRef = useRef<HTMLDivElement>(null);
+  // A hidden (translated off-screen) dock must not stay reachable by keyboard / screen readers.
+  // Skipped while a field inside still has focus: `inert` would blur it and close the mobile keyboard.
+  useEffect(() => {
+    const node = dockRef.current;
+    if (!node) return;
+    const hasFocusInside = node.contains(document.activeElement);
+    node.inert = !visible && !hasFocusInside;
+  }, [visible]);
+
   const actionTarget: 'SEND' | 'KEYBOARD' | 'VOICE' =
     inputMode === 'VOICE' ? (text.trim().length > 0 ? 'SEND' : 'KEYBOARD') : text.trim().length > 0 ? 'SEND' : 'VOICE';
 
   return (
     <div
+      ref={dockRef}
       dir="ltr"
       className="chat-dock-wrap"
       style={{
@@ -77,6 +98,28 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
         pointerEvents: visible ? 'auto' : 'none',
       }}
     >
+      {inputNotice ? (
+        <div role="status" style={{ padding: '4px 14px' }} data-testid="chat-input-notice">
+          <div
+            dir="rtl"
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              gap: '10px',
+              padding: '8px 14px',
+              borderRadius: '16px',
+              border: '1px solid color-mix(in srgb, #FF9F0A 50%, transparent)',
+              background: 'color-mix(in srgb, #FF9F0A 14%, transparent)',
+            }}
+          >
+            <span aria-hidden="true" style={{ width: '8px', height: '8px', borderRadius: '9999px', background: '#FF9F0A' }} />
+            <GameText size={12} bold color="#FF9F0A" style={{ flex: 1, wordBreak: 'break-word' }}>
+              {inputNotice}
+            </GameText>
+          </div>
+        </div>
+      ) : null}
+
       {showConnectionWarning ? (
         <div style={{ padding: '4px 14px' }}>
           <div
@@ -131,10 +174,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
             isLive={isLiveRecordingActive}
             enabled={isInteractive}
             onEdit={() => onInputModeChange('TEXT')}
-            onClear={() => {
-              if (isRecording || isRecordingPreparing) onVoiceToggle(false);
-              onTextChange('');
-            }}
+            onClear={onClearText}
           />
         </div>
       ) : null}
@@ -149,9 +189,10 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
               type="button"
               data-guide-target="chat_hint"
               aria-label="راهنما"
-              disabled={!isInteractive}
-              onClick={() => isInteractive && onHintClick()}
-              className={isInteractive ? 'chat-dock-btn chat-dock-btn--mic ai-pressable' : 'chat-dock-btn chat-dock-btn--mic'}
+              disabled={!isInteractive || isRequestingHint}
+              aria-busy={isRequestingHint}
+              onClick={() => isInteractive && !isRequestingHint && onHintClick()}
+              className={isInteractive && !isRequestingHint ? 'chat-dock-btn chat-dock-btn--mic ai-pressable' : 'chat-dock-btn chat-dock-btn--mic'}
               style={{
                 width: '48px',
                 height: '48px',
@@ -164,7 +205,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                       : undefined,
                 color: isRequestingHint ? '#FF7A45' : hintsUsedCount > 0 ? '#FFB236' : 'var(--game-text-secondary)',
                 opacity: enabled ? 1 : 0.38,
-                cursor: isInteractive ? 'pointer' : 'default',
+                cursor: isInteractive && !isRequestingHint ? 'pointer' : 'default',
               }}
             >
               <LampIcon style={{ width: '22px', height: '22px' }} />
@@ -202,6 +243,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
               <CompactInputField
                 text={text}
                 isInteractive={isInteractive}
+                canSend={canSend}
                 isModelSpeaking={isModelSpeaking}
                 onTextChange={onTextChange}
                 onSendClick={onSendClick}
@@ -215,8 +257,8 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
               <button
                 type="button"
                 aria-label="ارسال پیام"
-                disabled={!isInteractive || text.trim().length === 0}
-                onClick={() => isInteractive && text.trim().length > 0 && onSendClick()}
+                disabled={!canSend || text.trim().length === 0}
+                onClick={() => canSend && text.trim().length > 0 && onSendClick()}
                 className="chat-dock-btn ai-pressable"
                 style={{
                   width: '48px',
@@ -225,8 +267,8 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                   background: 'linear-gradient(155deg, #0A84FF, #5E5CE6)',
                   boxShadow: '0 8px 22px rgba(10, 132, 255, 0.34), inset 0 1px 0 rgba(255,255,255,0.42)',
                   color: '#FFFFFF',
-                  opacity: isInteractive && text.trim().length > 0 ? 1 : 0.4,
-                  cursor: isInteractive ? 'pointer' : 'default',
+                  opacity: canSend && text.trim().length > 0 ? 1 : 0.4,
+                  cursor: canSend ? 'pointer' : 'default',
                 }}
               >
                 <span key={actionTarget} className="chat-dock-icon-enter">
@@ -493,22 +535,34 @@ function CompactTranscriptCapsule({
 function CompactInputField({
   text,
   isInteractive,
+  canSend,
   isModelSpeaking,
   onTextChange,
   onSendClick,
 }: {
   readonly text: string;
   readonly isInteractive: boolean;
+  readonly canSend: boolean;
   readonly isModelSpeaking: boolean;
   readonly onTextChange: (text: string) => void;
   readonly onSendClick: () => void;
 }) {
+  const fieldRef = useRef<HTMLTextAreaElement>(null);
+
+  // Switching to TEXT mode is the user's intent to type: open the keyboard right away.
+  useEffect(() => {
+    fieldRef.current?.focus({ preventScroll: true });
+  }, []);
+
   return (
     <div dir="ltr" className="chat-text-field-wrap">
       <textarea
+        ref={fieldRef}
         value={text}
-        disabled={!isInteractive}
+        // `readOnly` (not `disabled`) while the AI answers: a disabled field loses focus and
+        // the mobile keyboard closes on every turn.
         readOnly={!isInteractive}
+        aria-disabled={!isInteractive}
         placeholder={isModelSpeaking ? 'Waiting for response…' : 'Type in English…'}
         aria-label="پیام انگلیسی شما"
         rows={1}
@@ -517,7 +571,7 @@ function CompactInputField({
         onKeyDown={(event) => {
           if (event.key === 'Enter' && !event.shiftKey) {
             event.preventDefault();
-            if (isInteractive && text.trim().length > 0) onSendClick();
+            if (canSend && text.trim().length > 0) onSendClick();
           }
         }}
       />

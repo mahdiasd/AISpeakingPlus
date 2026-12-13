@@ -1,4 +1,5 @@
-import { useEffect, type ReactNode } from 'react';
+import { useRef, type ReactNode } from 'react';
+import { useDialogA11y } from '../hooks/useDialogA11y.js';
 
 export interface GameModalProps {
   readonly visible: boolean;
@@ -15,26 +16,21 @@ export function GameModal({
   ariaLabel,
   children,
 }: GameModalProps) {
-  useEffect(() => {
-    if (!visible) return;
-    const handleKeyDown = (event: KeyboardEvent) => {
-      if (event.key === 'Escape' && dismissOnScrimClick) {
-        onDismiss();
-      }
-    };
-    window.addEventListener('keydown', handleKeyDown);
-    return () => window.removeEventListener('keydown', handleKeyDown);
-  }, [visible, dismissOnScrimClick, onDismiss]);
+  const dialogRef = useRef<HTMLDivElement>(null);
+  useDialogA11y({ visible, containerRef: dialogRef, onDismiss, dismissible: dismissOnScrimClick });
 
   if (!visible) return null;
 
   return (
     <div
+      ref={dialogRef}
       role="dialog"
       aria-modal="true"
       aria-label={ariaLabel}
+      tabIndex={-1}
       dir="rtl"
       style={{
+        outline: 'none',
         position: 'fixed',
         inset: 0,
         zIndex: 1000,

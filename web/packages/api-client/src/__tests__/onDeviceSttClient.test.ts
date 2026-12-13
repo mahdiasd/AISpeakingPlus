@@ -93,6 +93,27 @@ describe('OnDeviceSttClient', () => {
     ]);
   });
 
+  it('aborts the in-flight model download when the session is closed before it is ready', () => {
+    const worker = new FakeWorker();
+    const client = new OnDeviceSttClient('/models/stt');
+    const session = client.connect({ workerFactory: () => worker as unknown as Worker });
+
+    session.close();
+
+    expect(worker.posted).toContainEqual({ type: 'abort-init' });
+  });
+
+  it('does not abort initialisation when closing an already-ready session', () => {
+    const worker = new FakeWorker();
+    const client = new OnDeviceSttClient('/models/stt');
+    const session = client.connect({ workerFactory: () => worker as unknown as Worker });
+    worker.emit('message', { type: 'ready' });
+
+    session.close();
+
+    expect(worker.posted).not.toContainEqual({ type: 'abort-init' });
+  });
+
   it('emits an error event and closes cleanly when Worker is unavailable', async () => {
     const client = new OnDeviceSttClient('/models/stt');
     const session = client.connect({

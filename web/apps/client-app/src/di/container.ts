@@ -157,13 +157,14 @@ export interface AppContainer {
 export function createAppContainer(): AppContainer {
   const storage = new BrowserStorageAdapter();
 
+  const handleUnauthorized = () => {
+    storage.removeItem(StorageKeys.TOKEN);
+    storage.removeItem(StorageKeys.USER);
+  };
   const httpClient = new HttpClient({
     baseUrl: '',
     getToken: () => storage.getItem(StorageKeys.TOKEN),
-    onUnauthorized: () => {
-      storage.removeItem(StorageKeys.TOKEN);
-      storage.removeItem(StorageKeys.USER);
-    },
+    onUnauthorized: handleUnauthorized,
   });
 
   const configApi = new ConfigApi(httpClient);
@@ -178,7 +179,7 @@ export function createAppContainer(): AppContainer {
   const dictionaryApi = new DictionaryApi(httpClient);
   const userProfileApi = new UserProfileApi(httpClient);
   const getToken = () => storage.getItem(StorageKeys.TOKEN);
-  const chatApi = new ChatApi(httpClient, { getToken });
+  const chatApi = new ChatApi(httpClient, { getToken, onUnauthorized: handleUnauthorized });
   const ttsApi = new TtsApi(httpClient);
 
   const configRepository = new ConfigRepositoryImpl(configApi);

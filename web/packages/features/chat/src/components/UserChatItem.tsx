@@ -1,16 +1,17 @@
+import { memo } from 'react';
 import type { ChatUserMessage } from '@aispeaking/domain';
 import { GameChip, GameText, RefreshIcon, SpellCheckIcon } from '@aispeaking/ui';
 
 export interface UserChatItemProps {
   readonly chat: ChatUserMessage;
-  readonly onRetry?: () => void;
+  readonly onRetry?: (uid: string) => void;
 }
 
 /**
  * 2026 Apple Liquid Glass user message bubble with a luminous Azure-Indigo glass surface,
  * theme-aware straddling grammar badge, and a frosted grammar tip card.
  */
-export function UserChatItem({ chat, onRetry = () => {} }: UserChatItemProps) {
+export const UserChatItem = memo(function UserChatItem({ chat, onRetry = noopRetry }: UserChatItemProps) {
   const status = chat.status;
   const showBadge = status.kind === 'sending' || status.kind === 'answered';
   const hasGrammarError = status.kind === 'answered' && status.hasGrammarError;
@@ -74,13 +75,22 @@ export function UserChatItem({ chat, onRetry = () => {} }: UserChatItemProps) {
             text="ارسال نشد؛ دوباره تلاش کن"
             icon={<RefreshIcon style={{ width: '14px', height: '14px' }} />}
             accent="coral"
-            onClick={onRetry}
+            onClick={() => onRetry(chat.uid)}
           />
+          {status.reason ? (
+            <div role="alert" style={{ paddingTop: '4px' }}>
+              <GameText size={11.5} lineHeight={18} color="var(--game-coral, #FF453A)">
+                {status.reason}
+              </GameText>
+            </div>
+          ) : null}
         </div>
       ) : null}
     </div>
   );
-}
+});
+
+function noopRetry(_uid: string): void {}
 
 /** Curved dashed gold line connecting the user bubble badge to the grammar tip card. */
 export function CurvedDashLine() {
