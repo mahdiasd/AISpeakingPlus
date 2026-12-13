@@ -28,8 +28,12 @@ The system SHALL allow viewing stage objectives (`ObjectiveSheet`) and adjusting
 - **THEN** the server awards 3 stars and score 100, persists progress, and returns `unlockedNextStage = true`
 
 #### Scenario: Ending conversation before completing the objective
-- **WHEN** a user submits evaluation with `objectiveCompleted = false`
-- **THEN** the server awards 0 stars and score 0 with Persian guidance to complete the stage mission, and `FinishConversationDialog` shows `"تلاش از ابتدا"`, `"خروج بدون ثبت امتیاز"`, and the top close button (`بستن`) to resume chatting (without an `"ادامه گفتگو برای تکمیل هدف"` button)
+- **WHEN** a user finishes the conversation with `objectiveCompleted = false`
+- **THEN** the client SHALL NOT call `POST /api/v2/stages/{stageId}/evaluate`; it builds the 0-star, score-0 result locally with Persian guidance to complete the stage mission (nothing is persisted, since the server only saves progress when `objectiveCompleted = true`), and `FinishConversationDialog` shows `"تلاش از ابتدا"`, `"خروج بدون ثبت امتیاز"`, and the top close button (`بستن`) to resume chatting (without an `"ادامه گفتگو برای تکمیل هدف"` button)
+
+#### Scenario: Evaluation request fails after completing the objective
+- **WHEN** a user finishes with `objectiveCompleted = true` but `POST /api/v2/stages/{stageId}/evaluate` fails (network error, timeout, or non-success response)
+- **THEN** the client computes a provisional rubric result locally, marks it as not persisted (`persisted = false`), and shows the Persian message that the result was not saved and should be retried, instead of claiming success
 
 ### Requirement: English-Only Chat Input
 The chat input SHALL accept only English text; Persian/Arabic script characters (U+0600–U+06FF, U+0750–U+077F, U+FB50–U+FDFF, U+FE70–U+FEFF) SHALL be stripped from typed or pasted text and a short hint shown.
