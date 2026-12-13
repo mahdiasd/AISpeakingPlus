@@ -155,6 +155,7 @@ describe('LeitnerRepositoryImpl', () => {
       hour: 21,
       minute: 5,
       enabled: false,
+      timezone: Intl.DateTimeFormat().resolvedOptions().timeZone,
     });
   });
 

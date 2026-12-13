@@ -183,11 +183,16 @@ class UserFlashcardRepository {
         userId: UUID,
         reminderTime: String,
         enabled: Boolean = true,
+        timezone: String? = null,
         now: Instant = Clock.System.now()
     ): Pair<String, Boolean> = suspendTransaction {
+        val zone = timezone?.trim()?.takeIf { runCatching { java.time.ZoneId.of(it) }.isSuccess }
         val updated = UserLeitnerSettingsTable.update({ UserLeitnerSettingsTable.userId eq userId }) {
             it[UserLeitnerSettingsTable.reminderTime] = reminderTime
             it[UserLeitnerSettingsTable.reminderEnabled] = enabled
+            if (zone != null) it[UserLeitnerSettingsTable.timezone] = zone
+            // A changed time/enabled flag may legitimately fire again today.
+            it[UserLeitnerSettingsTable.lastReminderSentDate] = null
             it[UserLeitnerSettingsTable.updatedAt] = now
         }
         if (updated == 0) {
@@ -195,6 +200,7 @@ class UserFlashcardRepository {
                 it[UserLeitnerSettingsTable.userId] = userId
                 it[UserLeitnerSettingsTable.reminderTime] = reminderTime
                 it[UserLeitnerSettingsTable.reminderEnabled] = enabled
+                if (zone != null) it[UserLeitnerSettingsTable.timezone] = zone
                 it[UserLeitnerSettingsTable.updatedAt] = now
             }
         }

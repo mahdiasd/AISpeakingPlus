@@ -68,6 +68,8 @@ function clearTimers(): void {
 export interface LeitnerReminderEventDetail {
   readonly title: string;
   readonly body: string;
+  /** Router path (basename-relative) to open when the banner is tapped. Defaults to `/leitner`. */
+  readonly path?: string;
 }
 
 export const LEITNER_REMINDER_EVENT = 'aispeaking:leitner-reminder';

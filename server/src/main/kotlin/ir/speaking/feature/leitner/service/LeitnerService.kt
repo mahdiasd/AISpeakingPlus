@@ -143,10 +143,11 @@ open class LeitnerService(
     open suspend fun setReminderTime(
         userId: UUID,
         reminderTime: String,
-        enabled: Boolean = true
+        enabled: Boolean = true,
+        timezone: String? = null
     ): ReminderTimeResponse {
         val sanitizedTime = reminderTime.trim()
-        val result = flashcardRepository.setReminderTime(userId, sanitizedTime, enabled)
+        val result = flashcardRepository.setReminderTime(userId, sanitizedTime, enabled, timezone)
         val response = ReminderTimeResponse(reminderTime = result.first, enabled = result.second)
 
         // Cache in Redis / in-memory

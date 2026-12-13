@@ -83,16 +83,20 @@ class AdminNotificationService {
             dataMap["click_action"] = "ir.aispeaking.NOTIFICATION_CLICK"
         }
 
-        // Web Link resolution
+        // Web Link resolution (absolute https URL into the React client at /app)
+        val webBase = (System.getenv("WEB_APP_BASE_URL")?.trim()?.trimEnd('/')
+            ?: "https://staging.aispeaking.ir") + "/app"
+        val screenKey = req.screen?.trim()?.lowercase()
         val webLink = when {
-            isNoLink -> "/"
-            !req.url.isNullOrBlank() -> req.url.trim()
-            !req.stageId.isNullOrBlank() -> "/#chat?stageId=${req.stageId.trim()}"
-            req.screen?.lowercase() == "chat" && !req.stageId.isNullOrBlank() -> "/#chat?stageId=${req.stageId.trim()}"
-            req.screen?.lowercase() == "subscription" -> "/#subscription"
-            req.screen?.lowercase() == "profile" -> "/#profile"
-            req.screen?.lowercase() == "stages" -> "/#stages"
-            else -> "/"
+            isNoLink -> "$webBase/"
+            !req.url.isNullOrBlank() && req.url.trim().startsWith("http") -> req.url.trim()
+            !req.stageId.isNullOrBlank() -> "$webBase/chat/${req.stageId.trim()}"
+            screenKey == "subscription" || screenKey == "sub" || screenKey == "vip" -> "$webBase/subscription"
+            screenKey == "profile" -> "$webBase/profile"
+            screenKey == "stages" || screenKey == "stages_list" -> "$webBase/stages"
+            screenKey == "leitner" -> "$webBase/leitner"
+            screenKey == "main" || screenKey == "home" -> "$webBase/home"
+            else -> "$webBase/"
         }
 
         val messageBuilder = Message.builder()

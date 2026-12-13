@@ -228,7 +228,7 @@ private fun Route.registerLeitnerEndpoints(
             }
 
             val enabled = request.enabled ?: true
-            val response = leitnerService.setReminderTime(userId, time, enabled)
+            val response = leitnerService.setReminderTime(userId, time, enabled, request.timezone)
             call.successRespond(response, message = "Reminder time updated successfully")
         }.describe {
             this.tag(tag)

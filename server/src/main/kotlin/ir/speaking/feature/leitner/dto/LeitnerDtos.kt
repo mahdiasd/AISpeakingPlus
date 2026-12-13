@@ -22,7 +22,9 @@ data class SetReminderTimeRequest(
     val reminderTime: String? = null,
     val hour: Int? = null,
     val minute: Int? = null,
-    val enabled: Boolean? = true
+    val enabled: Boolean? = true,
+    /** Optional IANA zone id of the client, e.g. `Asia/Tehran`. */
+    val timezone: String? = null
 )
 
 @Serializable

@@ -9,6 +9,8 @@ import {
 } from './notifications/leitnerReminderScheduler.js';
 import { SessionExpiredHandler } from './auth/SessionExpiredHandler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
+import { PushBridge } from './notifications/PushBridge.js';
+import { NotificationAccessDialog } from './components/NotificationAccessDialog.js';
 
 const IntroRoute = lazy(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazy(() => import('./routes/LoginRoute.js'));
@@ -94,7 +96,7 @@ function LeitnerReminderBanner() {
         type="button"
         onClick={() => {
           setBanner(null);
-          navigate('/leitner');
+          navigate(banner.path ?? '/leitner');
         }}
         style={{
           background: 'transparent',
@@ -150,6 +152,8 @@ export function App() {
       <LegacyPaymentHashNormalizer />
       <LeitnerReminderBanner />
       <SessionExpiredHandler />
+      <PushBridge />
+      <NotificationAccessDialog />
       <Suspense fallback={<RouteFallback />}>
         <Routes>
           <Route path="/" element={<SplashRoute />} />

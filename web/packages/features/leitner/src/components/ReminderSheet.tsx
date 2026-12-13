@@ -4,6 +4,13 @@ import type { LeitnerReminder } from '@aispeaking/domain/models/leitner';
 import { formatLeitnerTime, parseLeitnerTime } from '@aispeaking/domain/models/leitner';
 import { NumberStepper } from './NumberStepper.js';
 
+export type NotificationAccessResult =
+  | 'granted'
+  | 'denied'
+  | 'dismissed'
+  | 'install-required'
+  | 'unsupported';
+
 export interface ReminderSheetProps {
   readonly visible: boolean;
   readonly isSaving: boolean;
@@ -11,6 +18,8 @@ export interface ReminderSheetProps {
   readonly reminder: LeitnerReminder | null;
   readonly onDismiss: () => void;
   readonly onSave: (hour: number, minute: number, enabled: boolean) => void;
+  /** Host-provided flow that explains, requests and registers notification access. */
+  readonly onRequestNotificationAccess?: () => Promise<NotificationAccessResult>;
 }
 
 const wrapHour = (value: number): number => (value + 24) % 24;
@@ -24,6 +33,7 @@ export function ReminderSheet({
   reminder,
   onDismiss,
   onSave,
+  onRequestNotificationAccess,
 }: ReminderSheetProps) {
   const [hour, setHour] = useState(20);
   const [minute, setMinute] = useState(0);
@@ -42,14 +52,14 @@ export function ReminderSheet({
   }, [visible, reminder]);
 
   const handleSave = async () => {
-    // Best-effort notification permission request; the sheet never blocks on it.
-    if (enabled && typeof Notification !== 'undefined' && Notification.permission === 'default') {
+    // The reminder is always saved; access is requested through the host dialogs first.
+    if (enabled && onRequestNotificationAccess) {
       try {
-        const result = await Notification.requestPermission();
-        setPermission(result);
+        await onRequestNotificationAccess();
       } catch {
-        // Ignore environments that reject the permission prompt.
+        // Never block saving on the permission flow.
       }
+      setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
     }
     onSave(hour, minute, enabled);
   };

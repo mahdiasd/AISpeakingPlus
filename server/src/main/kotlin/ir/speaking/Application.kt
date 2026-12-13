@@ -15,4 +15,11 @@ fun Application.module() {
     configureCORS()
     configureRoutingException()
     configureRouting()
+    startLeitnerReminderScheduler()
+}
+
+private fun Application.startLeitnerReminderScheduler() {
+    val scheduler = ir.speaking.feature.leitner.reminder.LeitnerReminderScheduler()
+    scheduler.start()
+    monitor.subscribe(ApplicationStopping) { scheduler.stop() }
 }

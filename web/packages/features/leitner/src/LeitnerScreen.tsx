@@ -25,13 +25,15 @@ import { LeitnerCardDetailModal } from './components/LeitnerCardDetailModal.js';
 import { LeitnerCardTile } from './components/LeitnerCardTile.js';
 import { LeitnerGuestPrompt } from './components/LeitnerGuestPrompt.js';
 import { LeitnerStatsSummary } from './components/LeitnerStatsSummary.js';
-import { ReminderSheet } from './components/ReminderSheet.js';
+import { ReminderSheet, type NotificationAccessResult } from './components/ReminderSheet.js';
 import { ReviewSession } from './components/ReviewSession.js';
 import './LeitnerScreen.css';
 
 export interface LeitnerScreenProps {
   readonly uiState: LeitnerUiState;
   readonly onIntent: (intent: LeitnerIntent) => void;
+  /** Asks the host app for notification access (dialogs + browser permission). */
+  readonly onRequestNotificationAccess?: () => Promise<NotificationAccessResult>;
 }
 
 const MUTATION_TOAST_DISMISS_MS = 4200;
@@ -42,7 +44,7 @@ const MUTATION_TOAST_DISMISS_MS = 4200;
  * custom-card creation, the full-screen coverflow review session, and the daily reminder
  * sheet. Guests get a clean login prompt instead of a `401`.
  */
-export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
+export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }: LeitnerScreenProps) {
   const { cards, stats, activeFilter } = uiState;
 
   const tabs = useMemo(() => buildLeitnerFilterTabs(cards), [cards]);
@@ -261,6 +263,7 @@ export function LeitnerScreen({ uiState, onIntent }: LeitnerScreenProps) {
         errorMessage={uiState.reminderError}
         reminder={uiState.reminder}
         onDismiss={() => onIntent({ type: 'REMINDER_DISMISSED' })}
+        onRequestNotificationAccess={onRequestNotificationAccess}
         onSave={(hour, minute, enabled) => onIntent({ type: 'REMINDER_SAVED', hour, minute, enabled })}
       />
 

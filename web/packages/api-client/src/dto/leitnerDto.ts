@@ -49,6 +49,8 @@ export interface SetReminderTimeRequestDto {
   readonly hour?: number | null;
   readonly minute?: number | null;
   readonly enabled?: boolean | null;
+  /** IANA zone id of the client, e.g. `Asia/Tehran`. */
+  readonly timezone?: string | null;
 }
 
 /** `GET/POST /api/v2/leitner/reminder-time` response body (`ReminderTimeResponse`). */

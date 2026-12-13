@@ -11,6 +11,15 @@ import type { HttpClient } from '../http/httpClient.js';
 
 const BASE_PATH = '/api/v2/leitner';
 
+/** IANA zone of the device, so the server fires the reminder at the user's local time. */
+function resolveClientTimeZone(): string | undefined {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || undefined;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Typed HTTP client for the Ktor Leitner endpoints
  * (`/api/v2/leitner/*`), matching `LeitnerRouting.kt` one-to-one.
@@ -64,7 +73,7 @@ export class LeitnerApi {
   ): Promise<DataResult<ReminderTimeResponseDto>> {
     return this.client.post<ReminderTimeResponseDto, SetReminderTimeRequestDto>(
       `${BASE_PATH}/reminder-time`,
-      body,
+      { timezone: resolveClientTimeZone(), ...body },
     );
   }
 }

@@ -8,7 +8,8 @@ import {
 } from '@aispeaking/feature-leitner';
 import { appContainer } from '../di/container.js';
 import { syncLeitnerReminderSchedule } from '../notifications/leitnerReminderScheduler.js';
-import { syncWebPushRegistration } from '../notifications/webPushManager.js';
+import { registerPushForCurrentUser } from '../notifications/pushRegistration.js';
+import { requestNotificationAccess } from '../notifications/requestNotificationAccess.js';
 
 export function LeitnerRoute() {
   const navigate = useNavigate();
@@ -49,11 +50,15 @@ export function LeitnerRoute() {
     if (uiState.isGuest || !uiState.reminder) return;
     syncLeitnerReminderSchedule(uiState.reminder, dueCount);
     if (uiState.reminder.enabled) {
-      void syncWebPushRegistration(appContainer.registerPushTokenUseCase);
+      void registerPushForCurrentUser();
     }
   }, [uiState.isGuest, uiState.reminder, dueCount]);
 
-  return <LeitnerScreen uiState={uiState} onIntent={processIntent} />;
+  return <LeitnerScreen
+      uiState={uiState}
+      onIntent={processIntent}
+      onRequestNotificationAccess={requestNotificationAccess}
+    />;
 }
 
 export default LeitnerRoute;

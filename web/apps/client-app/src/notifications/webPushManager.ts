@@ -1,85 +1,61 @@
 import type { RegisterPushTokenUseCase } from '@aispeaking/domain';
+import { getFcmToken } from './fcmClient.js';
+import { getNotificationPermission, getPushSupport } from './pushEnvironment.js';
 
-const WEB_PUSH_TOKEN_KEY = 'aispeaking_web_push_token';
-const REGISTERED_PUSH_TOKEN_KEY = 'aispeaking_registered_push_token';
-const DEFAULT_TOPIC = 'AISpeakingPublic';
+const REGISTERED_PUSH_KEY = 'aispeaking_registered_push_token';
+/** Every user joins this FCM topic; the backend broadcasts announcements to it. */
+export const PUBLIC_PUSH_TOPIC = 'AISpeakingPublic';
 
-function getOrCreateFallbackWebToken(): string {
+let inFlight: Promise<boolean> | null = null;
+
+function readRegisteredKey(): string | null {
   try {
-    const existing = window.localStorage.getItem(WEB_PUSH_TOKEN_KEY);
-    if (existing && existing.trim().length > 0) {
-      return existing;
-    }
-    const generated =
-      typeof crypto !== 'undefined' && typeof crypto.randomUUID === 'function'
-        ? `web:${crypto.randomUUID()}`
-        : `web:${Date.now()}-${Math.random().toString(36).slice(2, 10)}`;
-    window.localStorage.setItem(WEB_PUSH_TOKEN_KEY, generated);
-    return generated;
+    return window.localStorage.getItem(REGISTERED_PUSH_KEY);
   } catch {
-    return `web:${Date.now()}`;
+    return null;
   }
 }
 
-async function resolvePushToken(
-  registration: ServiceWorkerRegistration | null,
-): Promise<string> {
-  if (registration && 'pushManager' in registration) {
-    try {
-      const existingSub = await registration.pushManager.getSubscription();
-      if (existingSub?.endpoint) {
-        return existingSub.endpoint;
-      }
-    } catch {
-      // Fallback to stable per-browser token below.
-    }
+function writeRegisteredKey(value: string): void {
+  try {
+    window.localStorage.setItem(REGISTERED_PUSH_KEY, value);
+  } catch {
+    // Ignore storage write errors.
   }
-  return getOrCreateFallbackWebToken();
 }
 
-export async function syncWebPushRegistration(
+/**
+ * Obtains the browser's FCM token (requires granted permission) and registers it with the
+ * backend under the public topic, bound to [userKey] so a guest -> login switch re-registers.
+ * Returns `true` when the backend has this token for this user.
+ */
+export function syncWebPushRegistration(
   registerPushTokenUseCase: RegisterPushTokenUseCase,
-): Promise<void> {
-  if (typeof window === 'undefined' || typeof Notification === 'undefined') {
-    return;
-  }
-
-  let registration: ServiceWorkerRegistration | null = null;
-  if ('serviceWorker' in navigator) {
-    try {
-      registration = await navigator.serviceWorker.register('/app/sw.js', {
-        scope: '/app/',
-      });
-    } catch {
-      registration = null;
+  userKey: string,
+): Promise<boolean> {
+  if (inFlight) return inFlight;
+  inFlight = (async () => {
+    if (getPushSupport() !== 'supported' || getNotificationPermission() !== 'granted') {
+      return false;
     }
-  }
+    const token = await getFcmToken();
+    if (!token) return false;
 
-  if (Notification.permission !== 'granted') {
-    return;
-  }
+    const cacheKey = `${userKey}|${token}`;
+    if (readRegisteredKey() === cacheKey) return true;
 
-  const token = await resolvePushToken(registration);
-  try {
-    const lastRegistered = window.localStorage.getItem(REGISTERED_PUSH_TOKEN_KEY);
-    if (lastRegistered === token) {
-      return;
+    const result = await registerPushTokenUseCase.execute({
+      token,
+      platform: 'web',
+      topic: PUBLIC_PUSH_TOPIC,
+    });
+    if (result.ok && result.data.success) {
+      writeRegisteredKey(cacheKey);
+      return true;
     }
-  } catch {
-    // Ignore storage read errors.
-  }
-
-  const result = await registerPushTokenUseCase.execute({
-    token,
-    platform: 'web',
-    topic: DEFAULT_TOPIC,
+    return false;
+  })().finally(() => {
+    inFlight = null;
   });
-
-  if (result.ok && result.data.success) {
-    try {
-      window.localStorage.setItem(REGISTERED_PUSH_TOKEN_KEY, token);
-    } catch {
-      // Ignore storage write errors.
-    }
-  }
+  return inFlight;
 }
