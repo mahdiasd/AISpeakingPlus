@@ -723,3 +723,42 @@ describe('C22 — cancelling the model download', () => {
     expect(result.current.uiState.showModelDownloadDialog).toBe(false);
   });
 });
+
+describe('C17 — STT session lifecycle', () => {
+  it('does not start recording on a dead session after `disconnected`; it reconnects instead', async () => {
+    const start = vi.fn(async () => {});
+    const h = makeHarness({ recorder: fakeRecorder({ start }) });
+    const { result } = renderHook(() => useChatController(h.deps));
+    await ready(result);
+    await waitFor(() => expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED'));
+    expect(h.stt.handles).toHaveLength(1);
+
+    act(() => h.stt.handles[0]?.emit({ type: 'disconnected' }));
+    await waitFor(() => expect(result.current.uiState.sttConnectionStatus).toBe('DISCONNECTED'));
+
+    act(() => result.current.actions.toggleRecording(true));
+
+    expect(start).not.toHaveBeenCalled();
+    expect(result.current.uiState.isRecording).toBe(false);
+    // A fresh session is opened automatically so the next tap works.
+    expect(h.stt.handles).toHaveLength(2);
+    expect(result.current.uiState.inputNotice).toBeTruthy();
+    await waitFor(() => expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED'));
+
+    act(() => result.current.actions.toggleRecording(true));
+    await waitFor(() => expect(start).toHaveBeenCalledTimes(1));
+  });
+
+  it('closes the session when the engine fails before it ever became ready', async () => {
+    const h = makeHarness({ cached: false });
+    const { result } = renderHook(() => useChatController(h.deps));
+    await waitFor(() => expect(result.current.uiState.stage).not.toBeNull());
+
+    act(() => result.current.actions.startOnDeviceModelDownload());
+    const handle = h.stt.handles[h.stt.handles.length - 1];
+    act(() => handle?.emit({ type: 'error', message: 'wasm failed' }));
+
+    await waitFor(() => expect(result.current.uiState.onDeviceDownloadState.status).toBe('error'));
+    expect(handle?.session.close).toHaveBeenCalled();
+  });
+});

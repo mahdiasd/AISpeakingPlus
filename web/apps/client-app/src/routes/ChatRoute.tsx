@@ -2,6 +2,7 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChatScreen, useChatController, type ChatEffect } from '@aispeaking/feature-chat';
 import { appContainer } from '../di/container.js';
+import { deriveChatGuardInit } from './chatHistoryGuard.js';
 
 /**
  * Lazy-loaded `/chat/:stageId` route: wires the chat controller dependencies from the
@@ -65,13 +66,16 @@ export function ChatRoute() {
     if (!stageId) return undefined;
 
     if (!sentinelPushedRef.current) {
-      const historyState = window.history.state as { idx?: unknown } | null;
-      initialIdxRef.current = typeof historyState?.idx === 'number' ? historyState.idx : 0;
-      window.history.pushState(
-        { ...(typeof historyState === 'object' && historyState !== null ? historyState : {}), chatBackGuard: true },
-        '',
-        window.location.href,
-      );
+      const guard = deriveChatGuardInit(window.history.state);
+      initialIdxRef.current = guard.initialIdx;
+      if (!guard.adoptExistingGuard) {
+        const historyState = window.history.state as unknown;
+        window.history.pushState(
+          { ...(typeof historyState === 'object' && historyState !== null ? historyState : {}), chatBackGuard: true },
+          '',
+          window.location.href,
+        );
+      }
       sentinelPushedRef.current = true;
     }
 

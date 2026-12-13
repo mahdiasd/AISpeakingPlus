@@ -13,7 +13,12 @@ export interface WordTokenSelectorSheetProps {
  * Apple Liquid Glass interactive word-token selector: splits an AI sentence into LTR
  * word chips supporting single-word selection and contiguous multi-word range expansion.
  */
-export function WordTokenSelectorSheet({
+export function WordTokenSelectorSheet(props: WordTokenSelectorSheetProps) {
+  // `key` resets the selection when the sheet is re-used for another sentence.
+  return <WordTokenSelectorSheetContent key={props.sentence} {...props} />;
+}
+
+function WordTokenSelectorSheetContent({
   visible,
   sentence,
   onDismiss,

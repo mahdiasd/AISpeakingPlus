@@ -302,6 +302,16 @@ export function useChatController(deps: UseChatControllerDeps): {
     }
   }, [recorder]);
 
+  /** Closes a session that can no longer be used and forgets it if it is still the active one. */
+  const abandonSession = useCallback(
+    (session: import('@aispeaking/domain/repositories/sttRepository').SttSession | null) => {
+      if (!session) return;
+      if (sessionRef.current === session) sessionRef.current = null;
+      session.close();
+    },
+    [],
+  );
+
   const connectSttSocket = useCallback(
     (force = false) => {
       const current = stateRef.current;
@@ -377,6 +387,8 @@ export function useChatController(deps: UseChatControllerDeps): {
               case 'error':
                 if (!hadConnected) {
                   const errMsg = event.message || 'خطای نامشخص در راه‌اندازی موتور تشخیص گفتار.';
+                  // A session that never became ready is dead: release it so listeners/worker state are cleared.
+                  abandonSession(session);
                   patch({
                     sttConnectionStatus: 'ERROR',
                     sttError: errMsg,
@@ -416,6 +428,7 @@ export function useChatController(deps: UseChatControllerDeps): {
           }
         } catch (err) {
           const detail = err instanceof Error ? `${err.name}: ${err.message}` : String(err);
+          if (!hadConnected) abandonSession(session);
           if (!hadConnected || !stateRef.current.sttError) {
             patch({
               sttConnectionStatus: 'ERROR' as SttConnectionStatus,
@@ -433,7 +446,7 @@ export function useChatController(deps: UseChatControllerDeps): {
         }
       })();
     },
-    [patch, stopRecordingSession],
+    [abandonSession, patch, stopRecordingSession],
   );
 
   /* --------------------------- Stage init ------------------------------- */
@@ -732,6 +745,14 @@ export function useChatController(deps: UseChatControllerDeps): {
         patch({ showModelDownloadDialog: true });
         return;
       }
+      // The engine session may have died (`disconnected`/`error`) while the model is still cached:
+      // never start capturing into a dead session. Reconnect and ask the user to tap again.
+      const connection = stateRef.current.sttConnectionStatus;
+      if (connection !== 'CONNECTED') {
+        if (connection !== 'CONNECTING') connectSttSocket(true);
+        showInputNotice('در حال آماده‌سازی دوباره‌ی موتور صدا… چند لحظه‌ی دیگر دوباره بزن.');
+        return;
+      }
       playback().primeAudioPlayback();
       if (!stateRef.current.isMicPermissionGranted) {
         // Mirror the Compose flow: re-check silently first, only prompt from the dialog.
@@ -753,7 +774,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       }
       beginRecording();
     },
-    [beginRecording, patch, pauseAllAudio, playback, recorder, stopRecordingSession],
+    [beginRecording, connectSttSocket, patch, pauseAllAudio, playback, recorder, showInputNotice, stopRecordingSession],
   );
 
   /* ---------------------------- Sending -------------------------------- */

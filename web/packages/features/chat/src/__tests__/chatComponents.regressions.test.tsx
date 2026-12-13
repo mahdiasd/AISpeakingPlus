@@ -6,6 +6,7 @@ import { UserChatItem } from '../components/UserChatItem.js';
 import { ChatBottomBar, type ChatBottomBarProps } from '../components/ChatBottomBar.js';
 import { ChatToolbar } from '../components/ChatToolbar.js';
 import { FinishConversationDialog } from '../components/FinishConversationDialog.js';
+import { WordTokenSelectorSheet } from '../components/WordTokenSelectorSheet.js';
 import { OnDeviceModelDownloadDialog } from '../components/OnDeviceModelDownloadDialog.js';
 
 const EMOJI = /\p{Extended_Pictographic}/u;
@@ -326,5 +327,18 @@ describe('C22 — model download dialog', () => {
   it('does not hard-code a size before the total is known', () => {
     render(<OnDeviceModelDownloadDialog visible downloadState={idle} onStartDownload={() => {}} onCancel={() => {}} />);
     expect(screen.queryByText('۱۸٫۴ MB')).toBeNull();
+  });
+});
+
+describe('C24 — word selection resets when the sentence changes', () => {
+  it('drops the previous selection if the sheet is re-used for another sentence', () => {
+    const props = { visible: true, onDismiss: () => {}, onWordSelected: () => {} };
+    const { rerender } = render(<WordTokenSelectorSheet {...props} sentence="Hello, world!" />);
+    fireEvent.click(screen.getByText('Hello,'));
+    expect(screen.getByText('Hello')).toBeInTheDocument();
+
+    rerender(<WordTokenSelectorSheet {...props} sentence="Hello, again!" />);
+
+    expect(screen.queryByText('Hello')).not.toBeInTheDocument();
   });
 });
