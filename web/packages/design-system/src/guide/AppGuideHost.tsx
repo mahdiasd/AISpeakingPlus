@@ -23,6 +23,15 @@ export interface AppGuideHostProps {
   readonly onSkip: () => void;
 }
 
+function sameSize(a: SizeBox, b: SizeBox): boolean {
+  return a.width === b.width && a.height === b.height;
+}
+
+function sameRect(a: RectBox | null, b: RectBox | null): boolean {
+  if (a === null || b === null) return a === b;
+  return a.left === b.left && a.top === b.top && a.width === b.width && a.height === b.height;
+}
+
 const TARGET_PADDING = 6;
 const SCREEN_MARGIN = 16;
 const CONNECTOR_GAP = 28;
@@ -64,32 +73,37 @@ export function AppGuideHost({
       setTargetRect(null);
       return;
     }
-    setTargetRect({
+    const next: RectBox = {
       left: rect.left,
       top: rect.top,
       width: rect.width,
       height: rect.height,
-    });
+    };
+    setTargetRect((prev) => (sameRect(prev, next) ? prev : next));
   }, [visible, currentStep]);
 
   useLayoutEffect(() => {
     if (!visible) return;
-    setViewport({
-      width: window.innerWidth,
-      height: window.innerHeight,
-    });
+    const next: SizeBox = { width: window.innerWidth, height: window.innerHeight };
+    setViewport((prev) => (sameSize(prev, next) ? prev : next));
     measureTarget();
   }, [visible, stepIndex, measureTarget]);
 
   useEffect(() => {
     if (!visible || !currentStep) return;
 
-    const handleUpdate = () => {
-      setViewport({
-        width: window.innerWidth,
-        height: window.innerHeight,
-      });
+    // Coalesce bursts (capture-phase scroll fires for every scrollable ancestor) into one measure per
+    // frame; state setters bail out when the geometry did not change.
+    let frame = 0;
+    const applyUpdate = () => {
+      frame = 0;
+      const next: SizeBox = { width: window.innerWidth, height: window.innerHeight };
+      setViewport((prev) => (sameSize(prev, next) ? prev : next));
       measureTarget();
+    };
+    const handleUpdate = () => {
+      if (frame !== 0) return;
+      frame = requestAnimationFrame(applyUpdate);
     };
 
     window.addEventListener('resize', handleUpdate);
@@ -105,6 +119,7 @@ export function AppGuideHost({
     return () => {
       window.removeEventListener('resize', handleUpdate);
       window.removeEventListener('scroll', handleUpdate, true);
+      if (frame !== 0) cancelAnimationFrame(frame);
       ro?.disconnect();
     };
   }, [visible, currentStep, measureTarget]);

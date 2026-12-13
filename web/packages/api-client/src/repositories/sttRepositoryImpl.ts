@@ -40,4 +40,8 @@ export class SttRepositoryImpl implements SttRepository {
   isOnDeviceCached(): Promise<boolean> {
     return this.onDeviceClient.isCached();
   }
+
+  releaseOnDevice(): void {
+    this.onDeviceClient.releaseWorker();
+  }
 }

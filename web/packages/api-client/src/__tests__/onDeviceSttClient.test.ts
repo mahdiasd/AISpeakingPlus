@@ -151,3 +151,53 @@ describe('SttRepositoryImpl', () => {
     });
   });
 });
+
+describe('OnDeviceSttClient — worker lifecycle and backpressure', () => {
+  it('terminates the shared worker on release and creates a fresh one afterwards', () => {
+    const created: Array<{ terminate: ReturnType<typeof vi.fn> }> = [];
+    class StubWorker {
+      readonly terminate = vi.fn();
+      constructor() {
+        created.push(this);
+      }
+      addEventListener(): void {}
+      removeEventListener(): void {}
+      postMessage(): void {}
+    }
+    vi.stubGlobal('Worker', StubWorker);
+    try {
+      const client = new OnDeviceSttClient('/models/stt');
+      const first = client.connect();
+      first.close();
+      expect(created).toHaveLength(1);
+
+      client.releaseWorker();
+      expect(created[0]?.terminate).toHaveBeenCalledTimes(1);
+
+      client.connect().close();
+      expect(created).toHaveLength(2); // the terminated worker is never reused
+    } finally {
+      vi.unstubAllGlobals();
+    }
+  });
+
+  it('stops queueing audio when the worker falls behind real time and resumes after it catches up', () => {
+    const worker = new FakeWorker();
+    const client = new OnDeviceSttClient('/models/stt');
+    const session = client.connect({ workerFactory: () => worker as unknown as Worker });
+    worker.emit('message', { type: 'ready' });
+
+    const oneSecond = () => new Float32Array(16000);
+    for (let i = 0; i < 40; i += 1) session.sendFloatSamples?.(oneSecond());
+
+    const audioMessages = () => worker.posted.filter((m) => (m as { type: string }).type === 'audio');
+    // Bounded: far fewer than the 40 s that were captured.
+    expect(audioMessages().length).toBeLessThanOrEqual(12);
+    const queued = audioMessages().length;
+
+    // Worker catches up on everything it has received.
+    worker.emit('message', { type: 'audio-ack', samples: queued * 16000 });
+    session.sendFloatSamples?.(oneSecond());
+    expect(audioMessages().length).toBe(queued + 1);
+  });
+});

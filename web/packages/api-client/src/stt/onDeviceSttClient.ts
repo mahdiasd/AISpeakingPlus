@@ -17,10 +17,14 @@ export interface OnDeviceSttClientOptions {
 
 type WorkerOutMessage =
   | { readonly type: 'ready' }
+  | { readonly type: 'audio-ack'; readonly samples: number }
   | { readonly type: 'download-progress'; readonly loadedBytes: number; readonly totalBytes: number }
   | { readonly type: 'chunk'; readonly committed: string; readonly pending: string }
   | { readonly type: 'final'; readonly committed: string }
   | { readonly type: 'error'; readonly message: string };
+
+/** 16 kHz mono: audio the worker has been sent but not yet processed is capped at this many samples (~8 s). */
+const MAX_UNPROCESSED_SAMPLES = 16000 * 8;
 
 /** Converts little-endian signed PCM16 bytes to normalized [-1, 1] Float32 samples. */
 export function pcm16ToFloat32(pcmBytes: Uint8Array): Float32Array {
@@ -91,6 +95,11 @@ export class OnDeviceSttClient {
     let committedSoFar = '';
     const pendingFloatFrames: Float32Array[] = [];
 
+    // Inference runs synchronously inside the worker; if it is slower than real time its message queue
+    // would grow without bound. The worker acknowledges processed samples, and frames beyond the cap
+    // are dropped (the user is far behind anyway) instead of piling up memory and latency.
+    let unprocessedSamples = 0;
+
     const postAudio = (samples: Float32Array) => {
       if (closed) return;
       if (!ready) {
@@ -98,6 +107,8 @@ export class OnDeviceSttClient {
         pendingFloatFrames.push(samples);
         return;
       }
+      if (unprocessedSamples + samples.length > MAX_UNPROCESSED_SAMPLES) return;
+      unprocessedSamples += samples.length;
       const copy = new Float32Array(samples);
       worker.postMessage(
         { type: 'audio', samples: copy, language, keywords },
@@ -120,6 +131,9 @@ export class OnDeviceSttClient {
             if (frame) postAudio(frame);
           }
           break;
+        case 'audio-ack':
+          unprocessedSamples = Math.max(0, unprocessedSamples - msg.samples);
+          break;
         case 'chunk': {
           if (msg.committed.trim()) {
             committedSoFar = [committedSoFar, msg.committed.trim()]
@@ -135,6 +149,7 @@ export class OnDeviceSttClient {
           break;
         }
         case 'final': {
+          unprocessedSamples = 0;
           const finalText = [committedSoFar, msg.committed.trim()]
             .filter(Boolean)
             .join(' ');
@@ -192,6 +207,16 @@ export class OnDeviceSttClient {
         queue.close();
       },
     };
+  }
+
+  /**
+   * Terminates the shared inference worker, freeing its WASM heap and the in-memory model copy.
+   * Persisted model files stay in the Cache API, so the next session only pays a local reload.
+   */
+  releaseWorker(): void {
+    const worker = this.sharedWorker;
+    this.sharedWorker = null;
+    worker?.terminate();
   }
 
   private getOrCreateWorker(workerFactory?: () => Worker): Worker {

@@ -649,6 +649,8 @@ export function useChatController(deps: UseChatControllerDeps): {
       if (toastTimerRef.current !== null) clearTimeout(toastTimerRef.current);
       if (noticeTimerRef.current !== null) clearTimeout(noticeTimerRef.current);
       closeSttSession();
+      // Free the model worker/heap once the chat is gone (model files stay cached on disk).
+      depsRef.current.sttRepository.releaseOnDevice?.();
       playbackRef.current?.dispose();
       // Never keep a disposed engine: the re-mounted effect would reuse a dead AudioContext.
       playbackRef.current = null;

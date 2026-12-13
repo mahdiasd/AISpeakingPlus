@@ -11,7 +11,7 @@
   --chat-hud-inset: rgba(255, 255, 255, 0.28);
   --chat-hud-shadow: 0 8px 24px rgba(0, 0, 0, 0.28), inset 0 1px 0 var(--chat-hud-inset);
 
-  --chat-obj-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.20) 0%, rgba(10, 132, 255, 0.11) 100%);
+  --chat-obj-bg: linear-gradient(180deg, rgba(56, 189, 248, 0.20) 0%, rgba(10, 132, 255, 0.11) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
   --chat-obj-border: rgba(100, 210, 255, 0.42);
   --chat-obj-fg: #64D2FF;
 
@@ -22,8 +22,8 @@
   --chat-ai-translation-bg: rgba(255, 255, 255, 0.05);
   --chat-ai-translation-border: rgba(255, 255, 255, 0.10);
 
-  --chat-chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.06) 100%);
-  --chat-chip-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.10) 100%);
+  --chat-chip-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.13) 0%, rgba(255, 255, 255, 0.06) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
+  --chat-chip-bg-hover: linear-gradient(180deg, rgba(255, 255, 255, 0.19) 0%, rgba(255, 255, 255, 0.10) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
   --chat-chip-border: rgba(255, 255, 255, 0.22);
   --chat-chip-active-bg: rgba(10, 132, 255, 0.22);
   --chat-chip-active-border: rgba(100, 210, 255, 0.62);
@@ -61,8 +61,8 @@
   --chat-stt-clear-bg: rgba(255, 69, 58, 0.14);
   --chat-stt-clear-border: rgba(255, 69, 58, 0.42);
 
-  --chat-dock-btn-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 100%);
-  --chat-dock-btn-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.23) 0%, rgba(255, 255, 255, 0.11) 100%);
+  --chat-dock-btn-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
+  --chat-dock-btn-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.23) 0%, rgba(255, 255, 255, 0.11) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
   --chat-dock-btn-border: rgba(255, 255, 255, 0.25);
   --chat-dock-btn-shadow: 0 10px 28px rgba(0, 0, 0, 0.30), inset 0 1.5px 0 rgba(255, 255, 255, 0.32), inset 0 -1px 0 rgba(0, 0, 0, 0.18);
 
@@ -78,6 +78,9 @@
   height: 100dvh;
   min-height: 100svh;
   overflow: hidden;
+  /* `clip` (unlike `hidden`) is not a scroll container, so focusing the textarea can never scroll the
+     oversized desktop backdrop into view and shove the whole stage up by ~90px. */
+  overflow: clip;
   box-sizing: border-box;
 }
 
@@ -239,11 +242,16 @@
   background: linear-gradient(180deg, rgba(248, 250, 252, 0.54) 0%, transparent 100%);
 }
 
+/* Blur budget: at most ~4 concurrent backdrop-filter layers (capsule, dock centre, STT capsule, toast).
+   Small repeated controls (chips, copy, side buttons, objective/finish) use opaque-ish fills instead. */
+.chat-toolbar__capsule {
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
+}
+
 .chat-toolbar__objective,
 .chat-toolbar__capsule,
 .chat-toolbar__finish {
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
   cursor: pointer;
   transition: transform 140ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
 }
@@ -402,8 +410,6 @@
   border-radius: 9999px;
   border: 1px solid var(--chat-chip-border);
   background: var(--chat-chip-bg);
-  backdrop-filter: blur(31px) saturate(190%);
-  -webkit-backdrop-filter: blur(31px) saturate(190%);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   transition:
     transform 140ms var(--ease-out),
@@ -450,8 +456,6 @@
   border-radius: 9999px;
   border: 1px solid var(--chat-chip-border);
   background: var(--chat-chip-bg);
-  backdrop-filter: blur(31px) saturate(190%);
-  -webkit-backdrop-filter: blur(31px) saturate(190%);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   color: var(--game-text-secondary);
   cursor: pointer;
@@ -654,8 +658,6 @@
   border-radius: 9999px;
   border: 1px solid var(--chat-chip-border);
   background: var(--chat-chip-bg);
-  backdrop-filter: blur(31px) saturate(190%);
-  -webkit-backdrop-filter: blur(31px) saturate(190%);
   box-shadow: 0 4px 16px rgba(0, 0, 0, 0.16), inset 0 1px 0 rgba(255, 255, 255, 0.28);
   cursor: pointer;
   transition:
@@ -772,14 +774,17 @@
   border: 1px solid var(--chat-dock-btn-border);
   background: var(--chat-dock-btn-bg);
   box-shadow: var(--chat-dock-btn-shadow);
-  backdrop-filter: blur(28px) saturate(190%);
-  -webkit-backdrop-filter: blur(28px) saturate(190%);
   transition:
     transform 150ms var(--ease-out),
     background 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
     box-shadow 160ms var(--ease-out),
     opacity 160ms var(--ease-out);
+}
+
+.chat-dock-center .chat-dock-btn {
+  backdrop-filter: blur(28px) saturate(190%);
+  -webkit-backdrop-filter: blur(28px) saturate(190%);
 }
 
 .chat-dock-btn--mic {

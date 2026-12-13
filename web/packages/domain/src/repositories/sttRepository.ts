@@ -41,4 +41,10 @@ export interface SttRepository {
 
   /** Returns true if the on-device speech model assets are already cached locally. */
   isOnDeviceCached?(): Promise<boolean>;
+
+  /**
+   * Frees the on-device inference engine (worker, WASM heap, in-memory model) once no screen
+   * needs speech recognition. Cached model files are kept for the next session.
+   */
+  releaseOnDevice?(): void;
 }

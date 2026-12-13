@@ -762,3 +762,18 @@ describe('C17 — STT session lifecycle', () => {
     expect(handle?.session.close).toHaveBeenCalled();
   });
 });
+
+describe('STT worker release on leaving the chat', () => {
+  it('asks the repository to free the on-device engine on unmount', async () => {
+    const h = makeHarness({});
+    const release = vi.fn();
+    (h.stt.repo as { releaseOnDevice?: () => void }).releaseOnDevice = release;
+    const { result, unmount } = renderHook(() => useChatController(h.deps));
+    await ready(result);
+    expect(release).not.toHaveBeenCalled();
+
+    unmount();
+
+    expect(release).toHaveBeenCalledTimes(1);
+  });
+});
