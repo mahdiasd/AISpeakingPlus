@@ -16,16 +16,18 @@ The client SHALL verify microphone permission before voice recording (displaying
 ### Requirement: On-Device Browser Speech Recognition and Mandatory Model Download (Web)
 The web client SHALL load the self-hosted Cactus WASM runtime (`cactus.js`, `cactus.wasm`) and Whistle weights (`whistle.cact`) from same-origin `/models/stt/` paths, cache them persistently in the browser Cache API after the first download, run inference inside a dedicated Web Worker without blocking the UI thread, and emit `ready`, `partial`, `final`, and `error` events matching the `SttSession` contract.
 
-#### Scenario: First-time model download prompt and persistent caching
+#### Scenario: Entering chat and first-time model download prompt on record
 - **WHEN** a user enters chat and the English speech model is not yet cached locally in the browser Cache API
+- **THEN** the stage loads normally and the AI response arrives without blocking on `OnDeviceModelDownloadDialog`
+- **AND WHEN** the user clicks the voice record button while Whistle is not yet downloaded/ready
 - **THEN** the client displays `OnDeviceModelDownloadDialog` with a download action and a close (`×`) button, and no alternative STT engine option
 - **AND WHEN** the user confirms the download
 - **THEN** the client downloads the runtime and weights from `/models/stt/`, stores them in the browser Cache API, initializes Cactus WASM (`_cactus_load`), transitions to `ready` without error, and closes the dialog
 
 #### Scenario: Dismissing download dialog and retrying voice recording
 - **WHEN** the user clicks the close (`×`) button on `OnDeviceModelDownloadDialog` before downloading Whistle
-- **THEN** the dialog closes and the user can continue on the chat screen (stage loads normally)
-- **AND WHEN** the user clicks the voice record button while Whistle is not yet downloaded/ready
+- **THEN** the dialog closes and the user can continue on the chat screen
+- **AND WHEN** the user clicks the voice record button again while Whistle is not yet downloaded/ready
 - **THEN** the client displays `OnDeviceModelDownloadDialog` again so the user must download Whistle before recording
 
 ### Requirement: Real-Time WebSocket Streaming STT

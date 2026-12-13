@@ -77,16 +77,24 @@
 | **کانتینرها** | `server-app-1` (`127.0.0.1:8080`)، `server-db-1`، `server-redis-1` | سرویس‌های بک‌اند |
 
 ### دستورات دیپلوی
+> [!IMPORTANT]
+> پس از هر **کامیت و Push روی `develop`**، برای دیپلوی روی سرور استیجینگ از اسکریپت استاندارد زیر از روت پروژه در لوکال استفاده کنید:
+> ```bash
+> ./scripts/deploy-develop.sh
+> ```
+> گزینه‌های کمکی: `--web-only` (فقط وب React)، `--backend-only` (فقط بک‌اند Ktor)، `--skip-local-pull`.
+
 ```bash
+# جزئیات دستی (در صورت نیاز به اجرای مرحله‌ای):
 # الف) بک‌اند Ktor (روی سرور 193.93.169.198)
 cd /home/ubuntu/AISpeakingPlus && git fetch origin && git pull origin develop
 ./gradlew :server:buildFatJar -x test
-docker build -t ai-speaking:latest -f server/Dockerfile . && docker restart server-app-1
+docker build -t ai-speaking:latest -f server/Dockerfile server && (cd server && docker compose up -d --no-deps app)
 curl -I http://127.0.0.1:8080/health
 
 # ب) وب‌اپ React (از لوکال)
 pnpm --dir web --filter @aispeaking/client-app build
-rsync -avz web/apps/client-app/dist/ ubuntu@193.93.169.198:/var/www/aispeaking.ir/html/app/
+rsync -avz --delete web/apps/client-app/dist/ ubuntu@193.93.169.198:/var/www/aispeaking.ir/html/app/
 # (نسخه میراث Compose Web فقط در صورت درخواست صریح: ./gradlew :webApp:composeCompatibilityBrowserDistribution)
 ```
 
