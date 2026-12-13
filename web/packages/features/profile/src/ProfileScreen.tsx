@@ -35,12 +35,10 @@ function SignOutActionButton({ onClick }: { readonly onClick: () => void }) {
     <button
       type="button"
       onClick={onClick}
-      className="profile-signout-btn ai-pressable ai-pressable-hover"
+      className="profile-signout-btn pf-pressable"
     >
       <SignOutIcon style={{ width: '18px', height: '18px' }} aria-hidden="true" />
-      <GameText size={14} bold color="var(--game-coral)">
-        خروج از حساب کاربری
-      </GameText>
+      <span>خروج از حساب کاربری</span>
     </button>
   );
 }
@@ -115,10 +113,10 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
               currentThemeMode={uiState.themeMode}
               onThemeSelected={(mode) => onIntent({ type: 'THEME_SELECTED', mode })}
             />
-            <div className="profile-utility-grid">
+            <>
               <StoryVideoCard onPlay={() => onIntent({ type: 'STORY_VIDEO_CLICKED' })} />
               <SupportCard onClick={() => onIntent({ type: 'SUPPORT_CLICKED' })} />
-            </div>
+            </>
           </section>
 
           {!user.isGuest ? (

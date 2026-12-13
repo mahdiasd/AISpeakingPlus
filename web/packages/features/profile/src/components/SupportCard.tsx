@@ -1,4 +1,5 @@
-import { GameText, GlassCard, SupportIcon } from '@aispeaking/ui';
+import { GameText, SupportIcon } from '@aispeaking/ui';
+import { ProfileCard } from './ProfileCard.js';
 import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface SupportCardProps {
@@ -7,41 +8,18 @@ export interface SupportCardProps {
 
 export function SupportCard({ onClick }: SupportCardProps) {
   return (
-    <GlassCard
-      tone="slate"
-      borderRadius={20}
-      interactive
-      onClick={onClick}
-      aria-label="پشتیبانی و ارتباط با ما"
-      style={{ height: '100%' }}
-    >
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          gap: '14px',
-          padding: '16px',
-        }}
-      >
-        <ProfileIconBadge
-          accent="var(--game-blue)"
-          size={42}
-          radius={13}
-          backgroundMix={14}
-          borderMix={28}
-        >
-          <SupportIcon style={{ width: '21px', height: '21px' }} />
-        </ProfileIconBadge>
-
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '3px', minWidth: 0 }}>
-          <GameText size={15} bold>
-            پشتیبانی و ارتباط با ما
-          </GameText>
-          <GameText size={12} lineHeight={18} color="var(--profile-text-secondary)">
-            ارتباط سریع در تلگرام و روبیکا
-          </GameText>
-        </div>
+    <ProfileCard row onClick={onClick} aria-label="پشتیبانی و ارتباط با ما">
+      <ProfileIconBadge accent="var(--pf-azure-text)" size={40} radius={16} backgroundMix={15} borderMix={30}>
+        <SupportIcon style={{ width: '20px', height: '20px' }} />
+      </ProfileIconBadge>
+      <div className="pf-stack" style={{ flex: 1, gap: '4px' }}>
+        <GameText size={16} bold>
+          پشتیبانی و ارتباط با ما
+        </GameText>
+        <GameText size={13} lineHeight={20} color="var(--profile-text-secondary)">
+          ارتباط سریع در تلگرام و روبیکا
+        </GameText>
       </div>
-    </GlassCard>
+    </ProfileCard>
   );
 }

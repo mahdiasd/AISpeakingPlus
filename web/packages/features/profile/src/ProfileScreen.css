@@ -3,6 +3,28 @@
   --profile-section-label: rgba(235, 235, 245, 0.68);
   --profile-tile-bg: rgba(255, 255, 255, 0.045);
   --profile-tile-border: rgba(255, 255, 255, 0.11);
+
+  /* Glass design tokens (dark) */
+  --pf-card-bg: rgba(21, 25, 35, 0.68);
+  --pf-card-border: rgba(51, 58, 74, 0.7);
+  --pf-card-edge: rgba(255, 255, 255, 0.12);
+  --pf-card-shadow: 0 12px 32px -12px rgba(0, 0, 0, 0.45);
+  --pf-tile-bg: rgba(28, 33, 45, 0.55);
+  --pf-tile-border: rgba(51, 58, 74, 0.72);
+  --pf-track: rgba(8, 10, 16, 0.8);
+  --pf-azure: #0a84ff;
+  --pf-azure-text: #aac7ff;
+  --pf-azure-tint: rgba(10, 132, 255, 0.16);
+  --pf-azure-border: rgba(170, 199, 255, 0.28);
+  --pf-azure-chip: rgba(38, 71, 120, 0.6);
+  --pf-amber: #f59e0b;
+  --pf-amber-text: #ffb691;
+  --pf-amber-tint: rgba(245, 158, 11, 0.15);
+  --pf-amber-border: rgba(255, 182, 145, 0.3);
+  --pf-cyan: #38bdf8;
+  --pf-danger: #ffb4ab;
+  --pf-danger-bg: rgba(147, 0, 10, 0.25);
+  --pf-danger-border: rgba(255, 180, 171, 0.3);
   position: relative;
   min-height: 100dvh;
   width: 100%;
@@ -18,6 +40,26 @@
   --profile-section-label: #4b5563;
   --profile-tile-bg: rgba(255, 255, 255, 0.56);
   --profile-tile-border: rgba(15, 23, 42, 0.1);
+  --pf-card-bg: rgba(255, 255, 255, 0.72);
+  --pf-card-border: rgba(15, 23, 42, 0.1);
+  --pf-card-edge: rgba(255, 255, 255, 0.9);
+  --pf-card-shadow: 0 8px 24px -10px rgba(15, 23, 42, 0.14);
+  --pf-tile-bg: rgba(255, 255, 255, 0.6);
+  --pf-tile-border: rgba(15, 23, 42, 0.09);
+  --pf-track: rgba(15, 23, 42, 0.08);
+  --pf-azure: #0073e0;
+  --pf-azure-text: #005ab3;
+  --pf-azure-tint: rgba(0, 115, 224, 0.1);
+  --pf-azure-border: rgba(0, 90, 179, 0.28);
+  --pf-azure-chip: rgba(166, 196, 253, 0.5);
+  --pf-amber: #d97706;
+  --pf-amber-text: #9a4100;
+  --pf-amber-tint: rgba(245, 158, 11, 0.12);
+  --pf-amber-border: rgba(154, 65, 0, 0.3);
+  --pf-cyan: #0284c7;
+  --pf-danger: #ba1a1a;
+  --pf-danger-bg: rgba(186, 26, 26, 0.08);
+  --pf-danger-border: rgba(186, 26, 26, 0.28);
 }
 
 .profile-topbar {
@@ -108,12 +150,6 @@
   gap: 12px;
 }
 
-.profile-utility-grid {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr);
-  gap: 12px;
-}
-
 @media (min-width: 720px) {
   .profile-body {
     padding: 12px 24px calc(40px + env(safe-area-inset-bottom, 0px));
@@ -121,7 +157,7 @@
   }
 
   .profile-hero-grid {
-    grid-template-columns: minmax(0, 1.15fr) minmax(0, 0.85fr);
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
     align-items: stretch;
   }
 
@@ -129,10 +165,6 @@
     grid-column: 1 / -1;
   }
 
-  .profile-utility-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-    align-items: stretch;
-  }
 }
 
 .profile-center-state {
@@ -156,26 +188,6 @@
   outline-offset: 2px;
 }
 
-.profile-signout-btn {
-  display: inline-flex;
-  align-items: center;
-  justify-content: center;
-  gap: 8px;
-  width: 100%;
-  min-height: 52px;
-  padding: 0 18px;
-  border-radius: 16px;
-  background: color-mix(in srgb, var(--game-coral) 12%, transparent);
-  border: 1px solid color-mix(in srgb, var(--game-coral) 34%, transparent);
-  color: var(--game-coral);
-  cursor: pointer;
-  font-family: inherit;
-}
-
-.profile-signout-btn:focus-visible {
-  outline: 2px solid var(--game-coral);
-  outline-offset: 2px;
-}
 
 .profile-toast-btn {
   position: fixed;
@@ -206,4 +218,312 @@
     transition-duration: 0.01ms !important;
     animation-duration: 0.01ms !important;
   }
+}
+
+/* ------------------------------------------------------------------ */
+/* Glass redesign: ambient light pools + card surfaces                */
+/* ------------------------------------------------------------------ */
+
+/* Static radial pools (no blur filter, no layer promotion) behind the grain. */
+.profile-root::before {
+  content: '';
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  pointer-events: none;
+  background:
+    radial-gradient(260px 260px at 25% -2%, rgba(10, 132, 255, 0.12), transparent 70%),
+    radial-gradient(240px 240px at 105% 34%, rgba(245, 158, 11, 0.1), transparent 70%),
+    radial-gradient(240px 240px at 36% 104%, rgba(38, 71, 120, 0.22), transparent 70%);
+}
+
+[data-theme='light'] .profile-root::before {
+  opacity: 0.55;
+}
+
+.pf-card {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  min-width: 0;
+  width: 100%;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 24px;
+  border: 1px solid var(--pf-card-border);
+  background: var(--pf-card-bg);
+  box-shadow:
+    inset 0 1px 0 0 var(--pf-card-edge),
+    var(--pf-card-shadow);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.pf-card--azure {
+  border-color: var(--pf-azure-border);
+  background:
+    radial-gradient(120% 100% at 15% 0%, var(--pf-azure-tint) 0%, transparent 60%),
+    var(--pf-card-bg);
+}
+
+.pf-card--amber {
+  border-color: var(--pf-amber-border);
+  background:
+    radial-gradient(120% 100% at 85% 0%, var(--pf-amber-tint) 0%, transparent 60%),
+    var(--pf-card-bg);
+}
+
+.pf-card--row {
+  flex-direction: row;
+  align-items: center;
+  gap: 16px;
+}
+
+button.pf-card {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.pf-card:focus-visible,
+.pf-pill-btn:focus-visible,
+.pf-icon-btn:focus-visible {
+  outline: 2px solid var(--pf-azure);
+  outline-offset: 2px;
+}
+
+.pf-tile {
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+  gap: 16px;
+  min-width: 0;
+  padding: 16px;
+  box-sizing: border-box;
+  border-radius: 20px;
+  border: 1px solid var(--pf-tile-border);
+  background: var(--pf-tile-bg);
+  box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.08);
+  color: inherit;
+  font: inherit;
+  text-align: start;
+}
+
+.pf-tile--accent {
+  border-color: var(--pf-azure-border);
+}
+
+button.pf-tile {
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+button.pf-tile:focus-visible {
+  outline: 2px solid var(--pf-azure);
+  outline-offset: 2px;
+}
+
+.pf-row-between {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  min-width: 0;
+}
+
+.pf-stack {
+  display: flex;
+  flex-direction: column;
+  min-width: 0;
+}
+
+.pf-chip {
+  display: inline-flex;
+  align-items: center;
+  gap: 4px;
+  padding: 4px 8px;
+  border-radius: 9999px;
+  border: 1px solid var(--pf-tile-border);
+  background: var(--pf-tile-bg);
+  color: var(--profile-text-secondary);
+  font-size: 12px;
+  font-weight: 500;
+  line-height: 18px;
+  font-variant-numeric: tabular-nums;
+}
+
+.pf-chip--azure {
+  background: var(--pf-azure-chip);
+  border-color: var(--pf-azure-border);
+  color: var(--pf-azure-text);
+}
+
+.pf-pill-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  min-height: 36px;
+  padding: 0 16px;
+  border-radius: 9999px;
+  border: 1px solid var(--pf-amber-border);
+  background: var(--pf-tile-bg);
+  color: var(--pf-amber-text);
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pf-icon-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+  width: 32px;
+  height: 32px;
+  padding: 0;
+  border-radius: 9999px;
+  border: 1px solid var(--pf-tile-border);
+  background: var(--pf-tile-bg);
+  color: var(--profile-text-secondary);
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pf-progress {
+  height: 6px;
+  border-radius: 9999px;
+  background: var(--pf-track);
+  overflow: hidden;
+}
+
+.pf-progress > span {
+  display: block;
+  height: 100%;
+  width: 100%;
+  border-radius: inherit;
+  background: var(--pf-amber);
+  transform-origin: right center;
+  transform: scaleX(var(--pf-progress, 0));
+  transition: transform 320ms cubic-bezier(0.2, 0, 0, 1);
+}
+
+.pf-segmented {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 4px;
+  padding: 4px;
+  border-radius: 20px;
+  border: 1px solid var(--pf-tile-border);
+  background: var(--pf-track);
+}
+
+.pf-segment {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 4px;
+  min-height: 44px;
+  padding: 0 8px;
+  border-radius: 16px;
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--profile-text-secondary);
+  font: inherit;
+  font-size: 12px;
+  font-weight: 500;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: background-color 120ms ease-out, color 120ms ease-out;
+}
+
+.pf-segment[aria-checked='true'] {
+  background: var(--pf-azure-chip);
+  border-color: var(--pf-azure-border);
+  color: var(--pf-azure-text);
+}
+
+.pf-segment:focus-visible {
+  outline: 2px solid var(--pf-azure);
+  outline-offset: 2px;
+}
+
+.profile-signout-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 8px;
+  width: 100%;
+  min-height: 52px;
+  padding: 0 24px;
+  border-radius: 24px;
+  background: var(--pf-danger-bg);
+  border: 1px solid var(--pf-danger-border);
+  color: var(--pf-danger);
+  cursor: pointer;
+  font: inherit;
+  font-size: 14px;
+  font-weight: 600;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.profile-signout-btn:focus-visible {
+  outline: 2px solid var(--pf-danger);
+  outline-offset: 2px;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  button.pf-card:hover {
+    border-color: var(--pf-azure-border);
+  }
+
+  .pf-icon-btn:hover,
+  .pf-segment:not([aria-checked='true']):hover {
+    color: var(--game-text-primary);
+  }
+
+  .pf-pill-btn:hover,
+  .profile-signout-btn:hover {
+    opacity: 0.9;
+  }
+}
+
+.pf-pressable:active {
+  transform: scale(0.97);
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .pf-progress > span {
+    transition: none;
+  }
+}
+
+.pf-avatar-btn {
+  position: relative;
+  display: inline-flex;
+  flex-shrink: 0;
+  padding: 0;
+  border: none;
+  border-radius: 50%;
+  background: transparent;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+}
+
+.pf-avatar-badge {
+  position: absolute;
+  inset-block-end: -2px;
+  inset-inline-start: -2px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  background: var(--pf-azure);
+  border: 2px solid var(--game-panel-solid);
+  color: #fff;
 }

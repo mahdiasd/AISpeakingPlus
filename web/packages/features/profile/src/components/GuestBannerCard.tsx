@@ -1,4 +1,5 @@
-import { GameButton, GameText, GlassCard, StarIcon } from '@aispeaking/ui';
+import { GameButton, GameText, StarIcon } from '@aispeaking/ui';
+import { ProfileCard } from './ProfileCard.js';
 import { ProfileIconBadge } from './ProfileIconBadge.js';
 
 export interface GuestBannerCardProps {
@@ -7,18 +8,17 @@ export interface GuestBannerCardProps {
 
 export function GuestBannerCard({ onLoginClick }: GuestBannerCardProps) {
   return (
-    <GlassCard as="section" tone="violet" borderRadius={24} aria-label="ذخیره پیشرفت">
+    <ProfileCard tone="azure" aria-label="ذخیره پیشرفت">
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           gap: '12px',
-          padding: '18px',
         }}
       >
         <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
           <ProfileIconBadge
-            accent="var(--game-violet)"
+            accent="var(--pf-azure-text)"
             size={38}
             radius={12}
             backgroundMix={16}
@@ -46,6 +46,6 @@ export function GuestBannerCard({ onLoginClick }: GuestBannerCardProps) {
           />
         </div>
       </div>
-    </GlassCard>
+    </ProfileCard>
   );
 }
