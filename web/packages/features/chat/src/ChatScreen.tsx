@@ -11,9 +11,10 @@ import {
   DoneIcon,
   useIsDesktop,
 } from '@aispeaking/ui';
-import { buildGuideSteps, deriveIsAtBottom, type ChatUiState } from './ChatContract.js';
+import { buildGuideSteps, deriveUserScrolledAway, type ChatUiState } from './ChatContract.js';
 import type { ChatActions } from './useChatController.js';
 import { useIsDarkTheme } from './theme.js';
+import { useStickToBottomOnResize } from './useStickToBottomOnResize.js';
 import { ChatToolbar } from './components/ChatToolbar.js';
 import { UserChatItem } from './components/UserChatItem.js';
 import { AiChatItem, AiThinkingStatus } from './components/AiChatItem.js';
@@ -56,6 +57,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
   const isDesktop = useIsDesktop();
   const transcriptRef = useRef<HTMLDivElement>(null);
   const userScrolledAwayRef = useRef(false);
+  const lastScrollTopRef = useRef(0);
 
   const scrollToBottom = useCallback((behavior: ScrollBehavior = 'auto') => {
     const node = transcriptRef.current;
@@ -94,6 +96,14 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
     scrollToBottom,
   ]);
 
+  // Rows grow after their last text update (typewriter reveal, action chips); keep following the bottom.
+  const shouldFollowBottom = useCallback(() => !userScrolledAwayRef.current, []);
+  useStickToBottomOnResize(
+    transcriptRef,
+    shouldFollowBottom,
+    `${uiState.messages.length}|${uiState.stage != null}|${uiState.stageLoadError != null}`,
+  );
+
   const { showToast } = actions;
   const handleCopied = useCallback(() => showToast('متن پیام در کلیپ‌بورد کپی شد'), [showToast]);
   const handleCopyFailed = useCallback(
@@ -104,11 +114,14 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
   const handleScroll = useCallback(() => {
     const node = transcriptRef.current;
     if (!node) return;
-    userScrolledAwayRef.current = !deriveIsAtBottom(
-      node.scrollHeight,
-      node.scrollTop,
-      node.clientHeight,
-    );
+    userScrolledAwayRef.current = deriveUserScrolledAway({
+      wasAway: userScrolledAwayRef.current,
+      scrollHeight: node.scrollHeight,
+      scrollTop: node.scrollTop,
+      clientHeight: node.clientHeight,
+      lastScrollTop: lastScrollTopRef.current,
+    });
+    lastScrollTopRef.current = node.scrollTop;
   }, []);
 
   // Keep the newest message in view when the mobile keyboard opens in TEXT mode.

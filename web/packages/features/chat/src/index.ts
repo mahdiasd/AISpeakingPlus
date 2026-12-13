@@ -12,6 +12,7 @@ export {
   createInitialChatState,
   DEFAULT_USER_LEVEL,
   deriveIsAtBottom,
+  deriveUserScrolledAway,
   toggleTokenSelection,
   tokenizeSentence,
 } from './ChatContract.js';

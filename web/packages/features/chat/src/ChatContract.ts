@@ -237,6 +237,26 @@ export function deriveIsAtBottom(
   return scrollHeight - scrollTop - clientHeight <= 24;
 }
 
+/**
+ * Whether the user has deliberately scrolled away from the live bottom of the transcript.
+ *
+ * Programmatic scrolls are delivered as asynchronous `scroll` events, so by the time one arrives the
+ * content may already have grown (typewriter reveal, action chips) and the bottom gap looks large even
+ * though the user did nothing. Only an *upward* movement away from the bottom counts as intent;
+ * reaching the bottom again always re-pins.
+ */
+export function deriveUserScrolledAway(input: {
+  readonly wasAway: boolean;
+  readonly scrollHeight: number;
+  readonly scrollTop: number;
+  readonly clientHeight: number;
+  readonly lastScrollTop: number;
+}): boolean {
+  if (deriveIsAtBottom(input.scrollHeight, input.scrollTop, input.clientHeight)) return false;
+  if (input.scrollTop < input.lastScrollTop - 1) return true;
+  return input.wasAway;
+}
+
 const GUIDE_STEPS: readonly GuideStep[] = [
   {
     key: 'chat_mic',
