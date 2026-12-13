@@ -66,6 +66,8 @@ services:
       - ./audio_cache:/app/audio_cache
       - ./models:/app/models
       - ./native:/app/native
+      # FCM service account (gitignored; copy it next to this file on the host)
+      - ./service-account-key.json:/app/service-account-key.json:ro
 
   db:
     image: postgres:15  # Official Postgres image
