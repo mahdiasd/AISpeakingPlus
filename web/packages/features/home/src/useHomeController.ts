@@ -151,30 +151,36 @@ export function useHomeController(deps: UseHomeControllerDeps) {
       return;
     }
 
-    const { checkSubscriptionStatusUseCase, getDueCardsCountUseCase, authRepository } =
-      depsRef.current;
+    try {
+      const { checkSubscriptionStatusUseCase, getDueCardsCountUseCase, authRepository } =
+        depsRef.current;
 
-    const cachedUser = await authRepository.getCurrentUser();
-    const [subRes, leitnerRes, remoteUserRes] = await Promise.all([
-      checkSubscriptionStatusUseCase.execute(),
-      getDueCardsCountUseCase.execute(),
-      cachedUser?.avatar
-        ? Promise.resolve(null)
-        : authRepository.fetchCurrentUserRemote(),
-    ]);
+      const cachedUser = await authRepository.getCurrentUser();
+      const [subRes, leitnerRes, remoteUserRes] = await Promise.all([
+        // REGISTERED_FREE already implies remainingDays === 0 from GetCurrentAccessTierUseCase.
+        tier === 'SUBSCRIBER' ? checkSubscriptionStatusUseCase.execute() : Promise.resolve(null),
+        getDueCardsCountUseCase.execute(),
+        cachedUser?.avatar
+          ? Promise.resolve(null)
+          : authRepository.fetchCurrentUserRemote(),
+      ]);
 
-    if (!isMountedRef.current) return;
+      if (!isMountedRef.current) return;
 
-    const resolvedAvatar =
-      (cachedUser?.avatar || null) ??
-      (remoteUserRes && remoteUserRes.ok ? remoteUserRes.data.avatar || null : null);
+      const resolvedAvatar =
+        (cachedUser?.avatar || null) ??
+        (remoteUserRes && remoteUserRes.ok ? remoteUserRes.data.avatar || null : null);
 
-    setState((prev) => ({
-      ...prev,
-      remainingDays: subRes.ok ? subRes.data.remainingDays : prev.remainingDays,
-      dueLeitnerCardsCount: leitnerRes.ok ? leitnerRes.data : prev.dueLeitnerCardsCount,
-      userAvatarUrl: resolvedAvatar,
-    }));
+      setState((prev) => ({
+        ...prev,
+        remainingDays:
+          tier === 'SUBSCRIBER' ? (subRes && subRes.ok ? subRes.data.remainingDays : prev.remainingDays) : 0,
+        dueLeitnerCardsCount: leitnerRes.ok ? leitnerRes.data : prev.dueLeitnerCardsCount,
+        userAvatarUrl: resolvedAvatar,
+      }));
+    } catch {
+      // HUD enrichment is best-effort; keep stages usable even if secondary HUD requests fail.
+    }
   }, []);
 
   const loadHome = useCallback(
@@ -207,7 +213,12 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         const { getCurrentAccessTierUseCase, getHomeStagesUseCase, guideRepository } =
           depsRef.current;
         const tier = await getCurrentAccessTierUseCase.execute();
-        const result = await getHomeStagesUseCase.execute(tier, 2);
+        if (!isMountedRef.current) return;
+
+        const [result] = await Promise.all([
+          getHomeStagesUseCase.execute(tier, 2),
+          enrichAuthenticatedHud(tier),
+        ]);
 
         if (!isMountedRef.current) return;
 
@@ -236,8 +247,17 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           currentTier: win.currentTier,
           showGuide: prev.showGuide || shouldShowGuide,
         }));
-
-        await enrichAuthenticatedHud(win.currentTier);
+      } catch (error: unknown) {
+        if (!isMountedRef.current) return;
+        const message =
+          error instanceof Error && error.message
+            ? error.message
+            : 'خطا در برقراری ارتباط با سرور';
+        setState((prev) => ({
+          ...prev,
+          isLoading: false,
+          errorMessage: prev.stagesBuffer.length === 0 ? message : prev.errorMessage,
+        }));
       } finally {
         inFlightRef.current = false;
       }

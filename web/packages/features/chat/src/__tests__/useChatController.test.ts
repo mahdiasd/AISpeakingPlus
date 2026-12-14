@@ -291,7 +291,7 @@ describe('useChatController', () => {
   });
 
   it('adds a dictionary word to Leitner using its lexicon id', async () => {
-    const { deps } = makeHarness({});
+    const { deps } = makeHarness({ tier: 'REGISTERED_FREE' });
     const addExecute = vi.fn(async () => okResult(null));
     (deps as unknown as { addLeitnerCardUseCase: { execute: typeof addExecute } }).addLeitnerCardUseCase = {
       execute: addExecute,
@@ -317,6 +317,35 @@ describe('useChatController', () => {
 
     await waitFor(() => expect(addExecute).toHaveBeenCalledTimes(1));
     expect(addExecute).toHaveBeenCalledWith(expect.objectContaining({ lexiconId: 'lex-42' }));
+  });
+
+  it('guards addCardToLeitner in guest mode without triggering 401', async () => {
+    const { deps } = makeHarness({ tier: 'GUEST' });
+    const addExecute = vi.fn(async () => okResult(null));
+    (deps as unknown as { addLeitnerCardUseCase: { execute: typeof addExecute } }).addLeitnerCardUseCase = {
+      execute: addExecute,
+    };
+
+    const { result } = renderHook(() => useChatController(deps));
+    await waitFor(() => expect(result.current.uiState.stage).not.toBeNull());
+
+    act(() =>
+      result.current.actions.addCardToLeitner({
+        id: 'lex-42',
+        headword: 'coffee',
+        phonetic: null,
+        partOfSpeech: null,
+        contextMeaningFa: 'قهوه',
+        otherMeaningsFa: [],
+        definitionEn: null,
+        sampleSentenceEn: null,
+        sampleSentenceFa: null,
+        audioUrl: null,
+      }),
+    );
+
+    expect(addExecute).not.toHaveBeenCalled();
+    expect(result.current.uiState.toastIsError).toBe(true);
   });
 
   it('loads stage without showing model download dialog on enter when uncached, and opens it on record click', async () => {

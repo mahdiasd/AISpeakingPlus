@@ -61,15 +61,13 @@ export function useSplashController(deps: SplashDependencies) {
     }));
 
     const delayMs = depsRef.current.splashDelayMs ?? DEFAULT_SPLASH_DELAY_MS;
-    await sleep(delayMs);
-
-    if (runIdRef.current !== currentRunId) return;
 
     try {
       const [configResult, authStatus, announcement] = await Promise.all([
         depsRef.current.getAppConfigUseCase.execute(),
         depsRef.current.checkAuthStatusUseCase.execute(),
         depsRef.current.getActiveAnnouncementUseCase.execute(),
+        sleep(delayMs),
       ]);
 
       if (runIdRef.current !== currentRunId) return;

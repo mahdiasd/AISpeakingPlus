@@ -13,7 +13,7 @@ import {
 } from '@aispeaking/domain';
 import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
-import type { EvaluationSession } from '@aispeaking/domain';
+import type { AccessTier, EvaluationSession } from '@aispeaking/domain';
 import {
   buildGuideSteps,
   CHAT_GUIDE_KEY,
@@ -254,6 +254,7 @@ export function useChatController(deps: UseChatControllerDeps): {
     );
   }, []);
 
+  const accessTierRef = useRef<AccessTier>('GUEST');
   const submitRef = useRef<() => void>(() => {});
 
   /**
@@ -567,6 +568,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       void (async () => {
         const tier = await depsRef.current.getCurrentAccessTierUseCase.execute();
         if (isStale()) return;
+        accessTierRef.current = tier;
         // The profile (registered users only) and the stage detail are independent.
         const [profile, result] = await Promise.all([
           tier !== 'GUEST'
@@ -1022,7 +1024,16 @@ export function useChatController(deps: UseChatControllerDeps): {
         const result = await depsRef.current.submitStageEvaluationUseCase.execute(submission);
         if (!mountedRef.current) return;
         if (result.ok) {
-          patch({ isSubmittingEvaluation: false, evaluationSession: result.data as EvaluationSession });
+          const session = result.data as EvaluationSession;
+          if (accessTierRef.current === 'GUEST' && session.calculatedStars > 0) {
+            void depsRef.current.saveLocalGuestProgressUseCase?.execute({
+              stageId,
+              stars: session.calculatedStars,
+              score: session.score,
+              completedAt: new Date().toISOString(),
+            });
+          }
+          patch({ isSubmittingEvaluation: false, evaluationSession: session });
         } else {
           patch({ isSubmittingEvaluation: false });
           showToast(EVALUATION_NOT_SENT_FA, true);
@@ -1128,6 +1139,10 @@ export function useChatController(deps: UseChatControllerDeps): {
   const addCardToLeitner = useCallback(
     (entry: DictionaryEntry) => {
       if (stateRef.current.isCardAddedToLeitner || stateRef.current.isAddingCardToLeitner) return;
+      if (accessTierRef.current === 'GUEST') {
+        showToast('برای ذخیره در جعبه لایتنر ابتدا وارد حساب کاربری شوید.', true);
+        return;
+      }
       patch({ isAddingCardToLeitner: true });
       void (async () => {
         const result = await depsRef.current.addLeitnerCardUseCase.execute({
@@ -1150,7 +1165,7 @@ export function useChatController(deps: UseChatControllerDeps): {
         }
       })();
     },
-    [patch],
+    [patch, showToast],
   );
 
   /* ------------------------------ Audio -------------------------------- */

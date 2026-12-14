@@ -2,6 +2,7 @@ import type { DataResult } from '../models/dataResult.js';
 import type {
   AccessTier,
   HomeStagesWindow,
+  LocalGuestProgress,
   Stage,
   StageCatalogPage,
   StageProgress,
@@ -42,5 +43,13 @@ export class SyncGuestProgressUseCase {
 
   async execute(): Promise<DataResult<StageProgress[]>> {
     return this.repository.syncGuestProgress();
+  }
+}
+
+export class SaveLocalGuestProgressUseCase {
+  constructor(private readonly stageRepository: StageRepository) {}
+
+  async execute(progress: LocalGuestProgress): Promise<DataResult<void>> {
+    return this.stageRepository.saveLocalGuestProgress(progress);
   }
 }

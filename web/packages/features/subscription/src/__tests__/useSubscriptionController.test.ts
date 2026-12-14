@@ -230,4 +230,49 @@ describe('useSubscriptionController', () => {
 
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_BACK' });
   });
+
+  it('prevents duplicate checkout calls on rapid double-tap', async () => {
+    const { deps } = buildHarness('jwt');
+    let resolveCheckout!: (v: unknown) => void;
+    (deps.createDirectCheckoutUseCase.execute as ReturnType<typeof vi.fn>).mockImplementation(
+      () => new Promise((resolve) => { resolveCheckout = resolve; }),
+    );
+    const { result } = renderHook(() => useSubscriptionController(deps));
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => {
+      result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' });
+      result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' });
+    });
+
+    await waitFor(() => expect(deps.createDirectCheckoutUseCase.execute).toHaveBeenCalledTimes(1));
+    await act(async () => {
+      resolveCheckout(okResult({ paymentUrl: 'https://gateway/pay', transactionId: 'tx', amountTomans: 92_000 }));
+    });
+  });
+
+  it('clears applied promo when switching plans and blocks checkout if plans failed to load', async () => {
+    const { deps } = buildHarness('jwt');
+    const { result } = renderHook(() => useSubscriptionController(deps));
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => result.current.processIntent({ type: 'ON_PROMO_CODE_CHANGED', code: 'GOLD20' }));
+    act(() => result.current.processIntent({ type: 'APPLY_PROMO_CODE' }));
+    await waitFor(() => expect(result.current.uiState.appliedDiscountPercent).toBe(20));
+
+    act(() => result.current.processIntent({ type: 'SELECT_PLAN', planId: 'plan-6m' }));
+    expect(result.current.uiState.appliedDiscountPercent).toBe(0);
+    expect(result.current.uiState.promoFeedbackMessage).toBeNull();
+
+    const emptyHarness = buildHarness('jwt');
+    (emptyHarness.deps.getSubscriptionPlansUseCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue(
+      errResult({ kind: 'BAD_REQUEST', message: 'خطای شبکه', httpStatus: 500 }),
+    );
+    const { result: emptyResult } = renderHook(() => useSubscriptionController(emptyHarness.deps));
+    await waitFor(() => expect(emptyResult.current.uiState.isLoading).toBe(false));
+
+    act(() => emptyResult.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' }));
+    await waitFor(() => expect(emptyResult.current.uiState.snackbarMessage).not.toBeNull());
+    expect(emptyHarness.deps.createDirectCheckoutUseCase.execute).not.toHaveBeenCalled();
+  });
 });

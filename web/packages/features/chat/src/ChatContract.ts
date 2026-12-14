@@ -8,7 +8,9 @@ import type {
 import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import type { AddLeitnerCardUseCase, LookupDictionaryUseCase } from '@aispeaking/domain';
 import type {
+  AccessTier,
   GetStageDetailUseCase,
+  SaveLocalGuestProgressUseCase,
   SaveSttEngineUseCase,
   GetSttEngineUseCase,
   RequestStageHintUseCase,
@@ -116,6 +118,7 @@ export interface UseChatControllerDeps {
   readonly sttRepository: SttRepository;
   readonly ttsRepository: TtsRepository;
   readonly guideRepository: GuideRepository;
+  readonly saveLocalGuestProgressUseCase?: SaveLocalGuestProgressUseCase;
   readonly onEffect: (effect: ChatEffect) => void;
   readonly createRecorder?: () => WebSpeechRecorder;
   readonly createPlaybackEngine?: () => WebAudioPlaybackEngine;

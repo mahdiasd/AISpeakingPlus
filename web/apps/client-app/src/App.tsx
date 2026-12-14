@@ -1,8 +1,10 @@
-import { lazy, Suspense, useEffect, useState } from 'react';
+import { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
 import { AppLoadingView } from '@aispeaking/ui';
 import SplashRoute from './routes/SplashRoute.js';
+import { AppErrorBoundary, lazyWithRetry } from './components/AppErrorBoundary.js';
 import {
+  destroyLeitnerReminderScheduler,
   initLeitnerReminderSchedulerFromStorage,
   LEITNER_REMINDER_EVENT,
   type LeitnerReminderEventDetail,
@@ -12,17 +14,17 @@ import { useThemeSync } from './theme/useThemeMode.js';
 import { PushBridge } from './notifications/PushBridge.js';
 import { NotificationAccessDialog } from './components/NotificationAccessDialog.js';
 
-const IntroRoute = lazy(() => import('./routes/IntroRoute.js'));
-const LoginRoute = lazy(() => import('./routes/LoginRoute.js'));
-const HomeRoute = lazy(() => import('./routes/HomeRoute.js'));
-const StageListRoute = lazy(() => import('./routes/StageListRoute.js'));
-const LeaderboardRoute = lazy(() => import('./routes/LeaderboardRoute.js'));
-const LeitnerRoute = lazy(() => import('./routes/LeitnerRoute.js'));
-const ProfileRoute = lazy(() => import('./routes/ProfileRoute.js'));
-const SubscriptionRoute = lazy(() => import('./routes/SubscriptionRoute.js'));
-const PaymentResultRoute = lazy(() => import('./routes/PaymentResultRoute.js'));
-const ChatRoute = lazy(() => import('./routes/ChatRoute.js'));
-const PlacementTestRoute = lazy(() => import('./routes/PlacementTestRoute.js'));
+const IntroRoute = lazyWithRetry(() => import('./routes/IntroRoute.js'));
+const LoginRoute = lazyWithRetry(() => import('./routes/LoginRoute.js'));
+const HomeRoute = lazyWithRetry(() => import('./routes/HomeRoute.js'));
+const StageListRoute = lazyWithRetry(() => import('./routes/StageListRoute.js'));
+const LeaderboardRoute = lazyWithRetry(() => import('./routes/LeaderboardRoute.js'));
+const LeitnerRoute = lazyWithRetry(() => import('./routes/LeitnerRoute.js'));
+const ProfileRoute = lazyWithRetry(() => import('./routes/ProfileRoute.js'));
+const SubscriptionRoute = lazyWithRetry(() => import('./routes/SubscriptionRoute.js'));
+const PaymentResultRoute = lazyWithRetry(() => import('./routes/PaymentResultRoute.js'));
+const ChatRoute = lazyWithRetry(() => import('./routes/ChatRoute.js'));
+const PlacementTestRoute = lazyWithRetry(() => import('./routes/PlacementTestRoute.js'));
 
 const LEGACY_PAYMENT_HASH_PREFIX = '#payment-result';
 
@@ -145,6 +147,9 @@ export function App() {
 
   useEffect(() => {
     initLeitnerReminderSchedulerFromStorage();
+    return () => {
+      destroyLeitnerReminderScheduler();
+    };
   }, []);
 
   return (
@@ -154,24 +159,26 @@ export function App() {
       <SessionExpiredHandler />
       <PushBridge />
       <NotificationAccessDialog />
-      <Suspense fallback={<RouteFallback />}>
-        <Routes>
-          <Route path="/" element={<SplashRoute />} />
-          <Route path="/intro" element={<IntroRoute />} />
-          <Route path="/login" element={<LoginRoute />} />
-          <Route path="/home" element={<HomeRoute />} />
-          <Route path="/main" element={<Navigate to="/home" replace />} />
-          <Route path="/stages" element={<StageListRoute />} />
-          <Route path="/leaderboard" element={<LeaderboardRoute />} />
-          <Route path="/profile" element={<ProfileRoute />} />
-          <Route path="/subscription" element={<SubscriptionRoute />} />
-          <Route path="/payment-result" element={<PaymentResultRoute />} />
-          <Route path="/placement-test" element={<PlacementTestRoute />} />
-          <Route path="/leitner" element={<LeitnerRoute />} />
-          <Route path="/chat/:stageId" element={<ChatRoute />} />
-          <Route path="*" element={<Navigate to="/" replace />} />
-        </Routes>
-      </Suspense>
+      <AppErrorBoundary>
+        <Suspense fallback={<RouteFallback />}>
+          <Routes>
+            <Route path="/" element={<SplashRoute />} />
+            <Route path="/intro" element={<IntroRoute />} />
+            <Route path="/login" element={<LoginRoute />} />
+            <Route path="/home" element={<HomeRoute />} />
+            <Route path="/main" element={<Navigate to="/home" replace />} />
+            <Route path="/stages" element={<StageListRoute />} />
+            <Route path="/leaderboard" element={<LeaderboardRoute />} />
+            <Route path="/profile" element={<ProfileRoute />} />
+            <Route path="/subscription" element={<SubscriptionRoute />} />
+            <Route path="/payment-result" element={<PaymentResultRoute />} />
+            <Route path="/placement-test" element={<PlacementTestRoute />} />
+            <Route path="/leitner" element={<LeitnerRoute />} />
+            <Route path="/chat/:stageId" element={<ChatRoute />} />
+            <Route path="*" element={<Navigate to="/" replace />} />
+          </Routes>
+        </Suspense>
+      </AppErrorBoundary>
     </BrowserRouter>
   );
 }

@@ -72,6 +72,8 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
   const [state, setState] = useState<SubscriptionUiState>(INITIAL_STATE);
   const isMountedRef = useRef(true);
   const inFlightRef = useRef(false);
+  const purchaseInFlightRef = useRef(false);
+  const promoRequestIdRef = useRef(0);
   const depsRef = useRef(deps);
   depsRef.current = deps;
   const stateRef = useRef(state);
@@ -179,6 +181,7 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
       return;
     }
 
+    const requestId = ++promoRequestIdRef.current;
     setState((prev) => ({ ...prev, isPromoLoading: true, promoFeedbackMessage: null }));
 
     const result = await depsRef.current.validatePromoCodeUseCase.execute(
@@ -186,7 +189,7 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
       stateRef.current.selectedPlanId,
       MARKET,
     );
-    if (!isMountedRef.current) return;
+    if (!isMountedRef.current || promoRequestIdRef.current !== requestId) return;
 
     if (result.ok) {
       const { discountPercent, bonusDays, dynamicDiscountToken, userMessage, message } = result.data;
@@ -214,67 +217,84 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
   }, []);
 
   const purchaseSelectedPlan = useCallback(async () => {
-    const { authRepository, createDirectCheckoutUseCase } = depsRef.current;
+    if (purchaseInFlightRef.current) return;
+    purchaseInFlightRef.current = true;
 
-    const token = await authRepository.getToken();
-    if (!isMountedRef.current) return;
-    if (!token || token.trim().length === 0) {
+    try {
+      const { authRepository, createDirectCheckoutUseCase } = depsRef.current;
+
+      const token = await authRepository.getToken();
+      if (!isMountedRef.current) return;
+      if (!token || token.trim().length === 0) {
+        setState((prev) => ({
+          ...prev,
+          showRegisterSheet: true,
+          registerStep: 1,
+          registerError: null,
+          isRegisterLoading: false,
+        }));
+        return;
+      }
+
+      if (stateRef.current.plans.length === 0) {
+        const message = 'لیست پلن‌ها از سرور دریافت نشد. لطفاً صفحه را دوباره بارگذاری کنید.';
+        setState((prev) => ({
+          ...prev,
+          errorMessage: message,
+          snackbarMessage: message,
+        }));
+        return;
+      }
+
+      const plan = resolveSelectedPlan(stateRef.current);
+      if (!plan) return;
+
+      const current = stateRef.current;
+      const promoCode =
+        current.appliedDiscountPercent > 0 ? current.promoCodeInput.trim() : undefined;
+
       setState((prev) => ({
         ...prev,
-        showRegisterSheet: true,
-        registerStep: 1,
-        registerError: null,
-        isRegisterLoading: false,
+        isPurchasing: true,
+        purchaseProgressMessage: 'در حال ایجاد شناسه پرداخت مستقیم...',
+        errorMessage: null,
       }));
-      return;
-    }
 
-    const plan = resolveSelectedPlan(stateRef.current);
-    if (!plan) return;
+      const result = await createDirectCheckoutUseCase.execute(
+        plan.id,
+        promoCode && promoCode.length > 0 ? promoCode : undefined,
+      );
+      if (!isMountedRef.current) return;
 
-    const current = stateRef.current;
-    const promoCode =
-      current.appliedDiscountPercent > 0 ? current.promoCodeInput.trim() : undefined;
+      if (result.ok) {
+        setState((prev) => ({ ...prev, isPurchasing: false, purchaseProgressMessage: null }));
+        depsRef.current.onEffect({ type: 'OPEN_PAYMENT_URL', url: result.data.paymentUrl });
+        return;
+      }
 
-    setState((prev) => ({
-      ...prev,
-      isPurchasing: true,
-      purchaseProgressMessage: 'در حال ایجاد شناسه پرداخت مستقیم...',
-      errorMessage: null,
-    }));
+      if (result.error.kind === 'UNAUTHORIZED') {
+        setState((prev) => ({
+          ...prev,
+          isPurchasing: false,
+          purchaseProgressMessage: null,
+          showRegisterSheet: true,
+          registerStep: 1,
+          registerError: 'نشست کاربری شما منقضی شده است. لطفاً مجدداً وارد شوید.',
+        }));
+        return;
+      }
 
-    const result = await createDirectCheckoutUseCase.execute(
-      plan.id,
-      promoCode && promoCode.length > 0 ? promoCode : undefined,
-    );
-    if (!isMountedRef.current) return;
-
-    if (result.ok) {
-      setState((prev) => ({ ...prev, isPurchasing: false, purchaseProgressMessage: null }));
-      depsRef.current.onEffect({ type: 'OPEN_PAYMENT_URL', url: result.data.paymentUrl });
-      return;
-    }
-
-    if (result.error.kind === 'UNAUTHORIZED') {
+      const errorMessage = result.error.message || 'خطا در برقراری ارتباط با درگاه پرداخت مستقیم';
       setState((prev) => ({
         ...prev,
         isPurchasing: false,
         purchaseProgressMessage: null,
-        showRegisterSheet: true,
-        registerStep: 1,
-        registerError: 'نشست کاربری شما منقضی شده است. لطفاً مجدداً وارد شوید.',
+        errorMessage,
+        snackbarMessage: errorMessage,
       }));
-      return;
+    } finally {
+      purchaseInFlightRef.current = false;
     }
-
-    const errorMessage = result.error.message || 'خطا در برقراری ارتباط با درگاه پرداخت مستقیم';
-    setState((prev) => ({
-      ...prev,
-      isPurchasing: false,
-      purchaseProgressMessage: null,
-      errorMessage,
-      snackbarMessage: errorMessage,
-    }));
   }, []);
 
   const processIntent = useCallback(
@@ -287,20 +307,39 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
           depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
           break;
         case 'SELECT_PLAN':
-          setState((prev) => ({ ...prev, selectedPlanId: intent.planId }));
+          promoRequestIdRef.current += 1;
+          setState((prev) => {
+            if (prev.selectedPlanId === intent.planId) return prev;
+            return {
+              ...prev,
+              selectedPlanId: intent.planId,
+              appliedDiscountPercent: 0,
+              promoBonusDays: 0,
+              dynamicDiscountToken: null,
+              promoFeedbackMessage: null,
+              isPromoError: false,
+              isPromoLoading: false,
+            };
+          });
           break;
         case 'ON_PROMO_CODE_CHANGED':
+          promoRequestIdRef.current += 1;
           setState((prev) => ({
             ...prev,
             promoCodeInput: intent.code,
+            appliedDiscountPercent: 0,
+            promoBonusDays: 0,
+            dynamicDiscountToken: null,
             promoFeedbackMessage: null,
             isPromoError: false,
+            isPromoLoading: false,
           }));
           break;
         case 'APPLY_PROMO_CODE':
           void applyPromoCode();
           break;
         case 'CLEAR_PROMO_CODE':
+          promoRequestIdRef.current += 1;
           setState((prev) => ({
             ...prev,
             promoCodeInput: '',
@@ -309,6 +348,7 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
             dynamicDiscountToken: null,
             promoFeedbackMessage: null,
             isPromoError: false,
+            isPromoLoading: false,
           }));
           break;
         case 'PURCHASE_SELECTED_PLAN':

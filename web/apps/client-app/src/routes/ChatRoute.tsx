@@ -54,6 +54,7 @@ export function ChatRoute() {
     sttRepository: appContainer.sttRepository,
     ttsRepository: appContainer.ttsRepository,
     guideRepository: appContainer.guideRepository,
+    saveLocalGuestProgressUseCase: appContainer.saveLocalGuestProgressUseCase,
     onEffect: handleEffect,
   });
 

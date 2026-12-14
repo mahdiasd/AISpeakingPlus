@@ -63,6 +63,7 @@ import {
   RegisterPushTokenUseCase,
   RequestStageHintUseCase,
   ReviewLeitnerCardUseCase,
+  SaveLocalGuestProgressUseCase,
   SaveSttEngineUseCase,
   SendOtpUseCase,
   SendStageChatMessageStreamUseCase,
@@ -118,6 +119,7 @@ export interface AppContainer {
   readonly verifyOtpUseCase: VerifyOtpUseCase;
   readonly logoutUseCase: LogoutUseCase;
   readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
+  readonly saveLocalGuestProgressUseCase: SaveLocalGuestProgressUseCase;
   readonly getActiveAnnouncementUseCase: GetActiveAnnouncementUseCase;
   readonly suppressAnnouncementUseCase: SuppressAnnouncementUseCase;
   readonly getHomeStagesUseCase: GetHomeStagesUseCase;
@@ -225,6 +227,7 @@ export function createAppContainer(): AppContainer {
     verifyOtpUseCase: new VerifyOtpUseCase(authRepository),
     logoutUseCase: new LogoutUseCase(authRepository),
     syncGuestProgressUseCase: new SyncGuestProgressUseCase(stageProgressRepository),
+    saveLocalGuestProgressUseCase: new SaveLocalGuestProgressUseCase(stageRepository),
     getActiveAnnouncementUseCase: new GetActiveAnnouncementUseCase(announcementRepository),
     suppressAnnouncementUseCase: new SuppressAnnouncementUseCase(announcementRepository),
     getHomeStagesUseCase: new GetHomeStagesUseCase(stageRepository),

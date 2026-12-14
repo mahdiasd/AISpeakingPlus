@@ -165,6 +165,7 @@ export {
   GetHomeStagesUseCase,
   GetStageDetailUseCase,
   GetStagesPageUseCase,
+  SaveLocalGuestProgressUseCase,
   SyncGuestProgressUseCase,
 } from './usecases/stageUseCases.js';
 export {
