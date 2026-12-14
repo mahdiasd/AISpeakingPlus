@@ -4,12 +4,14 @@ import authVectorUrl from '../assets/images/auth_vector.png';
 import dialogMessageVectorUrl from '../assets/images/dialog_message_vector.png';
 import flashcardUrl from '../assets/images/ic_flashcard.png';
 import homeDesktopBgUrl from '../assets/images/home_desktop_bg.jpg';
+import loginDesktopHeroUrl from '../assets/images/login_desktop_hero.jpg';
 
 export const appLogoSrc = logoUrl;
 export const authVectorSrc = authVectorUrl;
 export const dialogMessageVectorSrc = dialogMessageVectorUrl;
 export const flashcardIconSrc = flashcardUrl;
 export const homeDesktopBgSrc = homeDesktopBgUrl;
+export const loginDesktopHeroSrc = loginDesktopHeroUrl;
 
 export function SupportIcon(props: SVGProps<SVGSVGElement>) {
   return (

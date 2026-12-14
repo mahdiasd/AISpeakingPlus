@@ -138,6 +138,7 @@ export {
   HistoryIcon,
   homeDesktopBgSrc,
   LockIcon,
+  loginDesktopHeroSrc,
   MinusIcon,
   MoonIcon,
   PlacementIcon,

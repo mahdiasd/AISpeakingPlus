@@ -1,6 +1,6 @@
-import { useRef } from 'react';
 import {
   AppBackButton,
+  appLogoSrc,
   authVectorSrc,
   dialogMessageVectorSrc,
   EditIcon,
@@ -8,9 +8,11 @@ import {
   GameChip,
   GameText,
   GameTextField,
-  GlassPanel,
+  loginDesktopHeroSrc,
+  ProfileIcon,
   RefreshIcon,
 } from '@aispeaking/ui';
+import { AnimatedOtpInput } from './AnimatedOtpInput.js';
 import type { LoginIntent, LoginStep, LoginUiState } from './loginContract.js';
 
 export interface LoginScreenProps {
@@ -49,158 +51,211 @@ export function LoginScreen({
   return (
     <main
       dir="rtl"
-      className="login-screen-bg"
+      className="login-shell min-h-dvh w-full lg:grid lg:grid-cols-[minmax(400px,42%)_1fr]"
       style={{
-        display: 'flex',
-        flexDirection: 'column',
-        width: '100%',
-        minHeight: '100dvh',
         paddingTop: 'env(safe-area-inset-top)',
         paddingBottom: 'env(safe-area-inset-bottom)',
-        boxSizing: 'border-box',
       }}
     >
       <style>{`
-        .login-screen-bg {
-          background: linear-gradient(180deg, #1B1F4B 0%, #0E1433 50%, var(--game-ink) 100%);
+        .login-shell {
+          background: radial-gradient(circle at 50% 0%, #151E3B 0%, #090C15 58%);
+          color: var(--game-text);
         }
-        [data-theme="light"] .login-screen-bg {
+        [data-theme="light"] .login-shell {
           background: linear-gradient(180deg, #EBF4FF 0%, #F4F6F9 50%, #FFFFFF 100%);
         }
-        @keyframes authFloat {
-          0%, 100% { transform: translateY(-4px); }
-          50% { transform: translateY(4px); }
+        .login-mobile-card {
+          background: radial-gradient(circle at 50% 0%, rgba(44, 72, 138, 0.28) 0%, rgba(15, 20, 35, 0.9) 62%);
+          border: 1px solid rgba(255, 255, 255, 0.1);
+          box-shadow: 0 24px 48px rgba(0, 0, 0, 0.45);
         }
-        .auth-character-float {
-          animation: authFloat 2.4s ease-in-out infinite;
+        [data-theme="light"] .login-mobile-card {
+          background: rgba(255, 255, 255, 0.88);
+          border: 1px solid var(--game-stroke-strong);
+          box-shadow: 0 20px 40px rgba(15, 23, 42, 0.08);
         }
-        @media (prefers-reduced-motion: reduce) {
-          .auth-character-float { animation: none; }
+        @media (min-width: 1024px) {
+          .login-mobile-card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+          }
+          [data-theme="light"] .login-mobile-card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+          }
         }
       `}</style>
 
-      <header
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'space-between',
-          width: '100%',
-          padding: '12px 16px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <AppBackButton onClick={handleBack} />
+      {/* Right Column (Start in RTL): Form Panel on Desktop, Full Column on Mobile */}
+      <section className="flex min-h-dvh flex-col justify-between px-4 py-3 sm:px-6 lg:px-10 lg:py-6">
+        {/* Mobile Header */}
+        <header className="flex w-full items-center justify-between lg:hidden">
+          <AppBackButton onClick={handleBack} />
 
-        <GameText size={17} bold align="center">
-          ورود به حساب
-        </GameText>
-
-        <div aria-hidden="true" style={{ width: '38px', height: '38px' }} />
-      </header>
-
-      <div
-        style={{
-          flex: 1,
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          padding: '12px 18px',
-          boxSizing: 'border-box',
-        }}
-      >
-        <div
-          style={{
-            width: '100%',
-            maxWidth: '440px',
-            display: 'flex',
-            flexDirection: 'column',
-            alignItems: 'center',
-            gap: '14px',
-          }}
-        >
-          <CharacterHeroSection step={uiState.step} />
-
-          <GlassPanel
-            variant="solid"
+          <div
+            className="rounded-full border px-5 py-1.5 backdrop-blur-md"
             style={{
-              width: '100%',
-              borderRadius: '30px',
+              background: 'var(--game-panel)',
               borderColor: 'var(--game-stroke-strong)',
             }}
           >
-            <div
-              style={{
-                padding: '24px 20px',
-                display: 'flex',
-                flexDirection: 'column',
-                alignItems: 'center',
-              }}
-            >
-              {uiState.step === 'ENTER_PHONE' ? (
-                <PhoneInputStep uiState={uiState} onIntent={onIntent} />
-              ) : (
-                <OtpInputStep uiState={uiState} onIntent={onIntent} />
-              )}
-            </div>
-          </GlassPanel>
+            <GameText size={14} bold align="center">
+              ورود به حساب
+            </GameText>
+          </div>
 
-          <GameText
-            size={12}
-            color="var(--game-text-muted)"
-            align="center"
-            style={{ marginTop: '2px' }}
-          >
-            ورود امن و سریع با کد یک‌بار مصرف پیامکی
-          </GameText>
+          <div aria-hidden="true" className="h-[38px] w-[38px]" />
+        </header>
+
+        {/* Desktop Header */}
+        <header className="hidden w-full items-center justify-between lg:flex">
+          <AppBackButton onClick={handleBack} />
+
+          <div className="flex items-center gap-2.5">
+            <span
+              dir="ltr"
+              style={{
+                unicodeBidi: 'isolate',
+                fontFamily: 'var(--font-latin, "Poppins", sans-serif)',
+              }}
+              className="text-sm font-semibold tracking-tight"
+            >
+              AI Speaking
+            </span>
+            <img
+              src={appLogoSrc}
+              alt="AI Speaking"
+              className="h-8 w-8 rounded-full border border-white/15 object-cover"
+            />
+          </div>
+        </header>
+
+        {/* Center Content */}
+        <div className="mx-auto flex w-full max-w-[440px] flex-1 flex-col items-center justify-center gap-4 py-4 lg:max-w-[380px]">
+          <MobileCharacterSpeech step={uiState.step} />
+
+          <div className="login-mobile-card w-full rounded-[28px] p-5 sm:p-6 lg:rounded-none lg:p-0">
+            {uiState.step === 'ENTER_PHONE' ? (
+              <PhoneInputStep uiState={uiState} onIntent={onIntent} />
+            ) : (
+              <OtpInputStep uiState={uiState} onIntent={onIntent} />
+            )}
+          </div>
         </div>
-      </div>
+
+        {/* Desktop Footer */}
+        <footer className="hidden w-full items-center justify-between text-xs lg:flex">
+          <GameText size={11} color="var(--game-text-muted)">
+            مکالمه انگلیسی، مثل یک ماجراجویی
+          </GameText>
+          <GameText size={11} color="var(--game-text-muted)">
+            آزمون تعیین سطح رایگان
+          </GameText>
+        </footer>
+
+        {/* Mobile Bottom Spacer */}
+        <div className="h-2 lg:hidden" aria-hidden="true" />
+      </section>
+
+      {/* Left Column (End in RTL): Desktop Hero Showcase Panel */}
+      <aside className="relative hidden overflow-hidden p-4 lg:flex">
+        <div className="relative flex h-full w-full flex-col justify-end overflow-hidden rounded-[28px] border border-white/10">
+          <img
+            src={loginDesktopHeroSrc}
+            alt=""
+            aria-hidden="true"
+            className="absolute inset-0 h-full w-full object-cover object-center"
+          />
+          <div
+            aria-hidden="true"
+            className="absolute inset-0 bg-gradient-to-t from-[#070A12] via-[#090C15]/45 to-[#090C15]/20"
+          />
+
+          <div className="relative z-10 flex flex-col gap-3 p-6 xl:p-8">
+            <div className="flex items-center gap-4 rounded-2xl border border-white/15 bg-[#101626]/75 p-5 backdrop-blur-xl">
+              <img
+                src={
+                  uiState.step === 'ENTER_PHONE'
+                    ? authVectorSrc
+                    : dialogMessageVectorSrc
+                }
+                alt=""
+                aria-hidden="true"
+                className="h-14 w-14 shrink-0 rounded-full border border-white/20 bg-white/5 object-cover"
+              />
+              <div className="flex flex-col gap-1.5">
+                <h2 className="text-base font-bold text-white">
+                  آماده یک گفتگوی واقعی به انگلیسی هستی؟
+                </h2>
+                <p className="text-xs leading-6 text-slate-300">
+                  از سفارش قهوه در کافه تا مصاحبه شغلی؛ با تمرین روزانه و مرور هوشمند لغات، بدون استرس صحبت کن.
+                </p>
+              </div>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2.5">
+              <FeaturePill label="مکالمه در موقعیت‌های روزمره" dotColor="#38BDF8" />
+              <FeaturePill label="جعبه لایتنر هوشمند" dotColor="#A78BFA" />
+              <FeaturePill label="ذخیره پیشرفت یادگیری" dotColor="#FBBF24" />
+            </div>
+          </div>
+        </div>
+      </aside>
     </main>
   );
 }
 
-function CharacterHeroSection({ step }: { readonly step: LoginStep }) {
+function FeaturePill({
+  label,
+  dotColor,
+}: {
+  readonly label: string;
+  readonly dotColor: string;
+}) {
+  return (
+    <div className="inline-flex items-center gap-2 rounded-xl border border-white/12 bg-[#101626]/70 px-3.5 py-2 text-xs font-medium text-slate-200 backdrop-blur-md">
+      <span
+        aria-hidden="true"
+        className="h-2 w-2 rounded-full"
+        style={{ backgroundColor: dotColor }}
+      />
+      <span>{label}</span>
+    </div>
+  );
+}
+
+function MobileCharacterSpeech({ step }: { readonly step: LoginStep }) {
   const message =
     step === 'ENTER_PHONE'
-      ? 'سلام دوست من!\nشماره موبایلت رو بنویس تا با هم شروع کنیم.'
-      : 'عالیه!\nکدی که برات پیامک شد رو وارد کن.';
+      ? 'سلام دوست من! شماره موبایلت رو بنویس تا با هم شروع کنیم.'
+      : 'عالیه! کدی که برات پیامک شد رو وارد کن.';
 
   return (
-    <div
-      className="auth-character-float"
-      style={{
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        width: '100%',
-        gap: '8px',
-      }}
-    >
-      <div
-        style={{
-          padding: '10px 16px',
-          borderRadius: '20px',
-          background: 'var(--game-panel-raised)',
-          border: '1px solid var(--game-stroke-strong)',
-          maxWidth: '340px',
-        }}
-      >
-        <GameText
-          size={14}
-          lineHeight={22}
-          bold
-          align="center"
-          style={{ whiteSpace: 'pre-line' }}
-        >
-          {message}
-        </GameText>
-      </div>
-
+    <div className="flex w-full items-center gap-3 lg:hidden">
       <img
         src={step === 'ENTER_PHONE' ? authVectorSrc : dialogMessageVectorSrc}
         alt=""
         aria-hidden="true"
-        style={{ width: '132px', height: '132px', objectFit: 'contain' }}
+        className="h-12 w-12 shrink-0 rounded-full border object-cover"
+        style={{
+          borderColor: 'var(--game-stroke-strong)',
+          background: 'var(--game-panel-raised)',
+        }}
       />
+      <div
+        className="flex-1 rounded-2xl border px-4 py-3 backdrop-blur-md"
+        style={{
+          background: 'var(--game-panel)',
+          borderColor: 'var(--game-stroke-strong)',
+        }}
+      >
+        <GameText size={13} lineHeight={21} bold>
+          {message}
+        </GameText>
+      </div>
     </div>
   );
 }
@@ -216,15 +271,7 @@ function PhoneInputStep({
   const error = uiState.phoneError ?? uiState.generalError;
 
   return (
-    <div
-      style={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '14px',
-      }}
-    >
+    <div className="flex w-full flex-col items-center gap-3.5">
       <GameText size={22} bold align="center">
         ورود / ثبت‌نام
       </GameText>
@@ -270,23 +317,23 @@ function PhoneInputStep({
         loading={uiState.isLoading}
       />
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          width: '100%',
-          gap: '10px',
-        }}
-      >
-        <div style={{ flex: 1, height: '1px', background: 'var(--game-stroke)' }} />
+      <div className="flex w-full items-center gap-2.5">
+        <div
+          className="h-px flex-1"
+          style={{ background: 'var(--game-stroke)' }}
+        />
         <GameText size={12} color="var(--game-text-muted)">
           یا
         </GameText>
-        <div style={{ flex: 1, height: '1px', background: 'var(--game-stroke)' }} />
+        <div
+          className="h-px flex-1"
+          style={{ background: 'var(--game-stroke)' }}
+        />
       </div>
 
       <GameButton
         text="ورود به‌عنوان مهمان"
+        icon={<ProfileIcon style={{ width: '16px', height: '16px' }} />}
         onClick={() => onIntent({ type: 'SKIP_GUEST_CLICKED' })}
         variant="glass"
         height={48}
@@ -318,15 +365,7 @@ function OtpInputStep({
   const error = uiState.otpError ?? uiState.generalError;
 
   return (
-    <div
-      style={{
-        width: '100%',
-        display: 'flex',
-        flexDirection: 'column',
-        alignItems: 'center',
-        gap: '14px',
-      }}
-    >
+    <div className="flex w-full flex-col items-center gap-3.5">
       <GameText size={22} bold align="center">
         کد تایید رو وارد کن
       </GameText>
@@ -335,15 +374,7 @@ function OtpInputStep({
         کدی که برات پیامک کردیم رو بنویس:
       </GameText>
 
-      <div
-        style={{
-          display: 'flex',
-          alignItems: 'center',
-          justifyContent: 'center',
-          gap: '10px',
-          flexWrap: 'wrap',
-        }}
-      >
+      <div className="flex flex-wrap items-center justify-center gap-2.5">
         <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
           <GameText size={17} bold latin>
             {uiState.phoneNumber}
@@ -358,9 +389,11 @@ function OtpInputStep({
         />
       </div>
 
-      <OtpDigitBoxes
+      <AnimatedOtpInput
         code={uiState.otpCode}
+        length={5}
         isError={uiState.otpError !== null}
+        disabled={uiState.isLoading}
         onCodeChanged={(otp) => {
           onIntent({ type: 'ON_OTP_CHANGED', otp });
           if (otp.length === 5 && !uiState.isLoading) {
@@ -389,13 +422,7 @@ function OtpInputStep({
         loading={uiState.isLoading}
       />
 
-      <div
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          width: '100%',
-        }}
-      >
+      <div className="flex w-full justify-center">
         {uiState.canResendOtp ? (
           <GameChip
             text="ارسال دوباره کد"
@@ -408,117 +435,6 @@ function OtpInputStep({
             {`ارسال دوباره کد تا ${toPersianDigits(uiState.countdownSeconds)} ثانیه دیگه`}
           </GameText>
         )}
-      </div>
-    </div>
-  );
-}
-
-function OtpDigitBoxes({
-  code,
-  isError,
-  onCodeChanged,
-  onDone,
-}: {
-  readonly code: string;
-  readonly isError: boolean;
-  readonly onCodeChanged: (otp: string) => void;
-  readonly onDone: () => void;
-}) {
-  const inputRef = useRef<HTMLInputElement | null>(null);
-  const boxCount = 5;
-
-  return (
-    <div
-      style={{
-        position: 'relative',
-        width: '100%',
-        display: 'flex',
-        justifyContent: 'center',
-      }}
-    >
-      <input
-        ref={inputRef}
-        type="text"
-        inputMode="numeric"
-        autoComplete="one-time-code"
-        aria-label="کد تایید ۵ رقمی"
-        maxLength={boxCount}
-        value={code}
-        onChange={(e) => {
-          const raw = e.target.value;
-          onCodeChanged(raw.slice(0, boxCount));
-        }}
-        onKeyDown={(e) => {
-          if (e.key === 'Enter') {
-            e.preventDefault();
-            onDone();
-          }
-        }}
-        style={{
-          position: 'absolute',
-          inset: 0,
-          opacity: 0,
-          width: '100%',
-          height: '100%',
-          fontSize: '16px',
-          cursor: 'text',
-        }}
-      />
-
-      <div
-        dir="ltr"
-        style={{
-          display: 'flex',
-          justifyContent: 'center',
-          gap: '8px',
-          width: '100%',
-          unicodeBidi: 'isolate',
-        }}
-      >
-        {Array.from({ length: boxCount }, (_, index) => {
-          const char = code[index] ?? '';
-          const isFocused =
-            code.length === index || (index === boxCount - 1 && code.length >= boxCount);
-
-          const borderColor = isError
-            ? 'var(--game-coral)'
-            : isFocused
-              ? 'var(--game-blue)'
-              : char
-                ? 'color-mix(in srgb, var(--game-blue) 50%, transparent)'
-                : 'var(--game-stroke-strong)';
-
-          return (
-            <button
-              key={index}
-              type="button"
-              tabIndex={-1}
-              onClick={() => {
-                if (index < code.length) {
-                  onCodeChanged(code.slice(0, index));
-                }
-                inputRef.current?.focus();
-              }}
-              style={{
-                width: '50px',
-                height: '60px',
-                borderRadius: '16px',
-                background: isFocused ? 'var(--game-panel-raised)' : 'var(--game-panel)',
-                border: `${isFocused ? 2 : 1}px solid ${borderColor}`,
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'center',
-                cursor: 'text',
-                padding: 0,
-                WebkitTapHighlightColor: 'transparent',
-              }}
-            >
-              <GameText size={24} bold latin align="center">
-                {char}
-              </GameText>
-            </button>
-          );
-        })}
       </div>
     </div>
   );
