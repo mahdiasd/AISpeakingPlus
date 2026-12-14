@@ -1,5 +1,5 @@
-import { useContext, type KeyboardEvent } from 'react';
-import { OTPInput, OTPInputContext } from 'input-otp';
+import { type KeyboardEvent } from 'react';
+import { OTPInput, type SlotProps } from 'input-otp';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { filterNumericInput } from '@aispeaking/domain/utils/phoneUtils';
 
@@ -53,32 +53,34 @@ export function AnimatedOtpInput({
         onKeyDown={handleKeyDown}
         maxLength={length}
         disabled={disabled}
+        autoFocus
         inputMode="numeric"
         autoComplete="one-time-code"
         aria-label="کد تایید ۵ رقمی"
         spellCheck={false}
-        style={{ fontSize: '16px' }}
-        containerClassName="group flex items-center justify-center w-full"
-        render={() => <OtpSlotGroup length={length} isError={isError} />}
+        style={{ fontSize: '16px', cursor: 'text' }}
+        containerClassName="relative group flex items-center justify-center w-full"
+        render={({ slots }) => (
+          <OtpSlotGroup slots={slots} length={length} isError={isError} />
+        )}
       />
     </div>
   );
 }
 
 function OtpSlotGroup({
+  slots,
   length,
   isError,
 }: {
+  readonly slots: SlotProps[];
   readonly length: number;
   readonly isError: boolean;
 }) {
-  const otpContext = useContext(OTPInputContext);
-  const slots = otpContext?.slots ?? [];
-
   return (
     <div
       data-slot="input-otp-group"
-      className="flex items-center justify-center gap-2 sm:gap-2.5"
+      className="pointer-events-none flex items-center justify-center gap-2 sm:gap-2.5"
     >
       {Array.from({ length }, (_, index) => {
         const slot = slots[index];

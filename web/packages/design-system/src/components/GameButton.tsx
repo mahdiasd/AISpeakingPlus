@@ -92,7 +92,7 @@ export function GameButton({
         background: disabled ? 'var(--game-ink-soft)' : palette.background,
         color: disabled ? 'var(--game-text-muted)' : palette.color,
         cursor: active ? 'pointer' : 'default',
-        opacity: disabled ? 0.72 : 1,
+        opacity: 1,
         outline: 'none',
         boxSizing: 'border-box',
         ...style,
