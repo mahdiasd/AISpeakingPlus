@@ -2,16 +2,17 @@ import { parseLeitnerTime, type LeitnerReminder } from '@aispeaking/domain/model
 
 const REMINDER_STORAGE_KEY = 'aispeaking_leitner_reminder';
 const LAST_FIRED_STORAGE_KEY = 'aispeaking_leitner_reminder_last_fired';
-const CHECK_INTERVAL_MS = 15_000;
 
 interface StoredReminderPayload {
   readonly reminderTime: string;
   readonly enabled: boolean;
   readonly dueCount?: number;
+  readonly dueCountUpdatedAt?: number;
 }
 
+const DUE_COUNT_STALE_MS = 6 * 60 * 60 * 1000;
+
 let activeTimeoutId: number | null = null;
-let activeIntervalId: number | null = null;
 let listenersAttached = false;
 
 function formatDateKey(date: Date): string {
@@ -38,6 +39,8 @@ function readStoredReminder(): StoredReminderPayload | null {
       reminderTime: parsed.reminderTime,
       enabled: parsed.enabled,
       dueCount: typeof parsed.dueCount === 'number' ? parsed.dueCount : undefined,
+      dueCountUpdatedAt:
+        typeof parsed.dueCountUpdatedAt === 'number' ? parsed.dueCountUpdatedAt : undefined,
     };
   } catch {
     return null;
@@ -59,10 +62,34 @@ function clearTimers(): void {
     window.clearTimeout(activeTimeoutId);
     activeTimeoutId = null;
   }
-  if (activeIntervalId !== null) {
-    window.clearInterval(activeIntervalId);
-    activeIntervalId = null;
+}
+
+const handleVisibilityChange = (): void => {
+  if (document.visibilityState === 'visible') {
+    checkAndFireIfDue();
   }
+};
+
+const handleWindowFocus = (): void => {
+  checkAndFireIfDue();
+};
+
+function attachGlobalListeners(): void {
+  if (listenersAttached || typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  listenersAttached = true;
+  document.addEventListener('visibilitychange', handleVisibilityChange);
+  window.addEventListener('focus', handleWindowFocus);
+}
+
+function detachGlobalListeners(): void {
+  if (!listenersAttached || typeof document === 'undefined' || typeof window === 'undefined') {
+    return;
+  }
+  listenersAttached = false;
+  document.removeEventListener('visibilitychange', handleVisibilityChange);
+  window.removeEventListener('focus', handleWindowFocus);
 }
 
 export interface LeitnerReminderEventDetail {
@@ -85,14 +112,14 @@ export async function fireLeitnerReminderNotification(dueCount?: number): Promis
       ? `${dueCount} کارت آماده مرور دارید. وقت مرور روزانه است!`
       : 'وقت مرور فلش‌کارت‌های امروزه! همین الان مرورت رو شروع کن.';
 
-  window.dispatchEvent(
-    new CustomEvent<LeitnerReminderEventDetail>(LEITNER_REMINDER_EVENT, {
-      detail: { title, body },
-    }),
-  );
-
-  if (typeof Notification === 'undefined' || Notification.permission !== 'granted') {
-    return false;
+  const isTabVisible = typeof document !== 'undefined' && document.visibilityState === 'visible';
+  if (isTabVisible || typeof Notification === 'undefined' || Notification.permission !== 'granted') {
+    window.dispatchEvent(
+      new CustomEvent<LeitnerReminderEventDetail>(LEITNER_REMINDER_EVENT, {
+        detail: { title, body },
+      }),
+    );
+    return isTabVisible;
   }
 
   const options: NotificationOptions = {
@@ -137,13 +164,26 @@ export async function fireLeitnerReminderNotification(dueCount?: number): Promis
   }
 }
 
+function resolveFreshDueCount(stored: StoredReminderPayload): number | undefined {
+  if (stored.dueCount === undefined) return undefined;
+  if (
+    stored.dueCountUpdatedAt !== undefined &&
+    Date.now() - stored.dueCountUpdatedAt > DUE_COUNT_STALE_MS
+  ) {
+    return undefined;
+  }
+  return stored.dueCount;
+}
+
 function checkAndFireIfDue(): void {
   const stored = readStoredReminder();
   if (!stored || !stored.enabled) return;
 
   const { hour, minute } = parseLeitnerTime(stored.reminderTime);
   const now = new Date();
-  if (now.getHours() !== hour || now.getMinutes() !== minute) {
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const targetMinutes = hour * 60 + minute;
+  if (nowMinutes < targetMinutes) {
     return;
   }
 
@@ -157,7 +197,7 @@ function checkAndFireIfDue(): void {
     // Proceed even if localStorage is restricted.
   }
 
-  void fireLeitnerReminderNotification(stored.dueCount);
+  void fireLeitnerReminderNotification(resolveFreshDueCount(stored));
 }
 
 function computeNextTriggerDelayMs(hour: number, minute: number, now: Date = new Date()): number {
@@ -184,21 +224,17 @@ function scheduleNextRun(): void {
     scheduleNextRun();
   }, delayMs);
 
-  activeIntervalId = window.setInterval(() => {
-    checkAndFireIfDue();
-  }, CHECK_INTERVAL_MS);
+  attachGlobalListeners();
+}
 
-  if (!listenersAttached) {
-    listenersAttached = true;
-    document.addEventListener('visibilitychange', () => {
-      if (document.visibilityState === 'visible') {
-        checkAndFireIfDue();
-      }
-    });
-    window.addEventListener('focus', () => {
-      checkAndFireIfDue();
-    });
-  }
+export function updateLeitnerReminderDueCount(dueCount: number): void {
+  const stored = readStoredReminder();
+  if (!stored) return;
+  writeStoredReminder({
+    ...stored,
+    dueCount,
+    dueCountUpdatedAt: Date.now(),
+  });
 }
 
 export function syncLeitnerReminderSchedule(
@@ -208,6 +244,7 @@ export function syncLeitnerReminderSchedule(
   if (typeof window === 'undefined') return;
   if (!reminder) {
     clearTimers();
+    detachGlobalListeners();
     return;
   }
 
@@ -215,14 +252,21 @@ export function syncLeitnerReminderSchedule(
     reminderTime: reminder.reminderTime,
     enabled: reminder.enabled,
     dueCount,
+    dueCountUpdatedAt: dueCount !== undefined ? Date.now() : undefined,
   });
 
   if (!reminder.enabled) {
     clearTimers();
+    detachGlobalListeners();
     return;
   }
 
   scheduleNextRun();
+}
+
+export function destroyLeitnerReminderScheduler(): void {
+  clearTimers();
+  detachGlobalListeners();
 }
 
 export function initLeitnerReminderSchedulerFromStorage(): void {
