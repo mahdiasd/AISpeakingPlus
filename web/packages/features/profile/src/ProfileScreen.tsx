@@ -54,7 +54,9 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
           <div className="profile-topbar-start">
             <AppBackButton onClick={() => onIntent({ type: 'BACK_CLICKED' })} />
           </div>
-          <h1 className="profile-topbar-title">پروفایل کاربری</h1>
+          <div className="profile-topbar-title">
+            <h1 className="profile-title-pill ai-glass-surface">پروفایل کاربری</h1>
+          </div>
           <div className="profile-topbar-end">
             <div style={{ width: '44px', height: '44px' }} aria-hidden="true" />
           </div>

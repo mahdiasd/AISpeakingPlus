@@ -96,13 +96,16 @@ export function LoginScreen({
           <AppBackButton onClick={handleBack} />
 
           <div
-            className="rounded-full border px-5 py-1.5 backdrop-blur-md"
+            className="ai-glass-surface rounded-full border px-[18px] py-[7px]"
             style={{
-              background: 'var(--game-panel)',
-              borderColor: 'var(--game-stroke-strong)',
+              background: 'var(--ai-hud-glass-bg)',
+              borderColor: 'var(--ai-hud-glass-border)',
+              boxShadow: 'var(--ai-hud-glass-shadow)',
+              backdropFilter: 'blur(14px) saturate(1.6)',
+              WebkitBackdropFilter: 'blur(14px) saturate(1.6)',
             }}
           >
-            <GameText size={14} bold align="center">
+            <GameText size={16} lineHeight={22} bold align="center">
               ورود به حساب
             </GameText>
           </div>

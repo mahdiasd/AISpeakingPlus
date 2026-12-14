@@ -109,11 +109,21 @@ export function PaymentResultScreen({
       />
 
       <header className="payment-result-topbar">
-        <AppBackButton onClick={onNavigateHome} />
-        <GameText size={17} bold align="center" style={{ flex: 1 }}>
-          وضعیت پرداخت
-        </GameText>
-        <div style={{ width: '38px', height: '38px' }} aria-hidden="true" />
+        <div className="payment-result-topbar-inner">
+          <div className="payment-result-topbar-start">
+            <AppBackButton onClick={onNavigateHome} />
+          </div>
+          <div className="payment-result-topbar-title">
+            <div className="payment-result-title-pill ai-glass-surface">
+              <GameText size={16} lineHeight={22} bold align="center">
+                وضعیت پرداخت
+              </GameText>
+            </div>
+          </div>
+          <div className="payment-result-topbar-end">
+            <div style={{ width: '44px', height: '44px' }} aria-hidden="true" />
+          </div>
+        </div>
       </header>
 
       <div className="payment-result-body">

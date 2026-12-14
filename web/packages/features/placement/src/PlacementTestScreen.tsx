@@ -43,26 +43,37 @@ export function PlacementTestScreen({ uiState, onIntent }: PlacementTestScreenPr
 
   return (
     <main dir="rtl" className="placement-root">
+      <header className="placement-topbar">
+        <div className="placement-topbar-inner">
+          <div className="placement-topbar-start">
+            <AppBackButton onClick={handleBackClick} />
+          </div>
+
+          <div className="placement-topbar-title">
+            <div className="placement-title-pill ai-glass-surface">
+              <GameText size={16} lineHeight={22} bold align="center">
+                آزمون تعیین سطح انگلیسی
+              </GameText>
+            </div>
+          </div>
+
+          <div className="placement-topbar-end">
+            {isInProgress ? (
+              <button
+                type="button"
+                className="placement-early-chip"
+                onClick={() => onIntent({ type: 'SHOW_EARLY_FINISH_CONFIRM' })}
+              >
+                اتمام آزمون
+              </button>
+            ) : (
+              <div style={{ width: '44px', height: '44px' }} aria-hidden="true" />
+            )}
+          </div>
+        </div>
+      </header>
+
       <div className="placement-shell">
-        <header className="placement-topbar">
-          <AppBackButton onClick={handleBackClick} />
-
-          <GameText size={17} bold color="var(--pt-text-primary)" align="center">
-            آزمون تعیین سطح انگلیسی
-          </GameText>
-
-          {isInProgress ? (
-            <button
-              type="button"
-              className="placement-early-chip"
-              onClick={() => onIntent({ type: 'SHOW_EARLY_FINISH_CONFIRM' })}
-            >
-              اتمام آزمون
-            </button>
-          ) : (
-            <div style={{ width: '38px', height: '38px' }} aria-hidden="true" />
-          )}
-        </header>
 
         {uiState.isLoading ? (
           <div

@@ -75,7 +75,9 @@ export function IntroScreen({ uiState, onIntent }: IntroScreenProps) {
                 )}
               </div>
 
-              <h1 className="intro-topbar-title">داستان بازی</h1>
+              <div className="intro-topbar-title">
+                <h1 className="intro-title-pill ai-glass-surface">داستان بازی</h1>
+              </div>
 
               <div className="intro-topbar-end">
                 {isSplash ? (
