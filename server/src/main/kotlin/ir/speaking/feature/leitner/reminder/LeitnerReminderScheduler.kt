@@ -165,10 +165,11 @@ class LeitnerReminderScheduler(
                 val code = e.messagingErrorCode
                 if (code == MessagingErrorCode.UNREGISTERED ||
                     code == MessagingErrorCode.SENDER_ID_MISMATCH ||
+                    code == MessagingErrorCode.THIRD_PARTY_AUTH_ERROR ||
                     (code == MessagingErrorCode.INVALID_ARGUMENT && token.startsWith("https://"))
                 ) {
                     suspendTransaction { DeviceTokensTable.deleteWhere { DeviceTokensTable.token eq token } }
-                    logger.info("Removed invalid FCM token for user=$userId")
+                    logger.info("Removed invalid FCM token for user=$userId (code=$code)")
                 } else {
                     logger.warn("FCM reminder send failed user=$userId: ${e.message}")
                 }

@@ -44,11 +44,24 @@ export async function getFcmToken(): Promise<string | null> {
     const registration = await ensureServiceWorker();
     if (!registration) return null;
     const vapidKey = import.meta.env.VITE_FIREBASE_VAPID_KEY;
-    const token = await getToken(getMessaging(await getFirebaseApp()), {
+    const options = {
       ...(typeof vapidKey === 'string' && vapidKey.trim() ? { vapidKey: vapidKey.trim() } : {}),
       serviceWorkerRegistration: registration,
-    });
-    return token || null;
+    };
+    const messaging = getMessaging(await getFirebaseApp());
+    try {
+      const token = await getToken(messaging, options);
+      return token || null;
+    } catch {
+      // If a stale PushSubscription exists from an older VAPID key, clear it and retry once.
+      const existingSub = await registration.pushManager.getSubscription().catch(() => null);
+      if (existingSub) {
+        await existingSub.unsubscribe().catch(() => false);
+        const retriedToken = await getToken(messaging, options);
+        return retriedToken || null;
+      }
+      return null;
+    }
   } catch {
     return null;
   }
