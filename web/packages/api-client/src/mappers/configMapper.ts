@@ -20,5 +20,6 @@ export function mapConfigDtoToDomain(dto: ConfigResponseDto): AppConfig {
         }
       : null,
     tokenAlive: dto.tokenAlive,
+    isNonIranIp: dto.isNonIranIp ?? false,
   };
 }

@@ -26,4 +26,5 @@ export interface ConfigResponseDto {
   readonly update: UpdateResponseDto;
   readonly welcomeMessage?: WelcomeMessageResponseDto | null;
   readonly tokenAlive: boolean;
+  readonly isNonIranIp?: boolean;
 }

@@ -61,11 +61,14 @@ fun Application.configRouting() {
             }
 
             val updateConfig = appConfigService.getUpdateResponseDto()
+            val countryHeader = call.request.headers["ar-real-country"]?.trim()
+            val isNonIranIp = !countryHeader.isNullOrBlank() && !countryHeader.equals("IR", ignoreCase = true)
 
             val response = ConfigResponseDto(
                 update = updateConfig,
                 welcomeMessage = null,
-                tokenAlive = true
+                tokenAlive = true,
+                isNonIranIp = isNonIranIp
             )
 
             call.successRespond(response, message = "تنظیمات با موفقیت دریافت شد")

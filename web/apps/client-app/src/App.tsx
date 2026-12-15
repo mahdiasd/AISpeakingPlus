@@ -13,6 +13,7 @@ import { SessionExpiredHandler } from './auth/SessionExpiredHandler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
 import { PushBridge } from './notifications/PushBridge.js';
 import { NotificationAccessDialog } from './components/NotificationAccessDialog.js';
+import { VpnWarningBanner } from './components/VpnWarningBanner.js';
 
 const IntroRoute = lazyWithRetry(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazyWithRetry(() => import('./routes/LoginRoute.js'));
@@ -155,6 +156,7 @@ export function App() {
   return (
     <BrowserRouter basename="/app">
       <LegacyPaymentHashNormalizer />
+      <VpnWarningBanner />
       <LeitnerReminderBanner />
       <SessionExpiredHandler />
       <PushBridge />

@@ -51,8 +51,32 @@ describe('ConfigRepositoryImpl', () => {
         },
         welcomeMessage: null,
         tokenAlive: true,
+        isNonIranIp: false,
       },
     });
+  });
+
+  it('maps isNonIranIp when true in ConfigResponseDto', async () => {
+    const fetchMock = vi.fn<typeof fetch>(async () =>
+      jsonResponse({
+        data: {
+          update: {
+            force_version: 10,
+            last_version: 10,
+            suggest_version: 10,
+            link: 'https://cafebazaar.ir/app/ir.aispeaking',
+            message: 'بروزرسانی',
+          },
+          welcomeMessage: null,
+          tokenAlive: true,
+          isNonIranIp: true,
+        },
+        message: 'ok',
+      }),
+    );
+    const repo = new ConfigRepositoryImpl(new ConfigApi(new HttpClient({ fetchImpl: fetchMock })));
+    const result = await repo.fetchConfig();
+    expect(result.ok && result.data.isNonIranIp).toBe(true);
   });
 });
 

@@ -41,7 +41,8 @@ data class WelcomeMessageResponseDto(
 data class ConfigResponseDto(
     val update: UpdateResponseDto,
     val welcomeMessage: WelcomeMessageResponseDto? = null,
-    val tokenAlive: Boolean = true
+    val tokenAlive: Boolean = true,
+    val isNonIranIp: Boolean = false
 )
 
 @Serializable
