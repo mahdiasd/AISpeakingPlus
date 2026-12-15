@@ -4,11 +4,10 @@ import { AppLoadingView } from '@aispeaking/ui';
 import SplashRoute from './routes/SplashRoute.js';
 import { AppErrorBoundary, lazyWithRetry } from './components/AppErrorBoundary.js';
 import {
-  destroyLeitnerReminderScheduler,
-  initLeitnerReminderSchedulerFromStorage,
   LEITNER_REMINDER_EVENT,
   type LeitnerReminderEventDetail,
 } from './notifications/leitnerReminderScheduler.js';
+import { ensureServiceWorker } from './notifications/fcmClient.js';
 import { SessionExpiredHandler } from './auth/SessionExpiredHandler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
 import { PushBridge } from './notifications/PushBridge.js';
@@ -147,10 +146,7 @@ export function App() {
   useThemeSync();
 
   useEffect(() => {
-    initLeitnerReminderSchedulerFromStorage();
-    return () => {
-      destroyLeitnerReminderScheduler();
-    };
+    void ensureServiceWorker();
   }, []);
 
   return (

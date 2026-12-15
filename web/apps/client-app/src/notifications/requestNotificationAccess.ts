@@ -1,5 +1,6 @@
 import { openAccessDialog, type NotificationAccessOutcome } from './notificationAccess.js';
 import { getNotificationPermission, getPushSupport } from './pushEnvironment.js';
+import { registerPushForCurrentUser } from './pushRegistration.js';
 
 /**
  * Entry point used by the reminder sheet: decides which dialog (if any) to show and returns
@@ -12,7 +13,10 @@ export async function requestNotificationAccess(): Promise<NotificationAccessOut
   if (support === 'unsupported') return openAccessDialog('unsupported');
 
   const permission = getNotificationPermission();
-  if (permission === 'granted') return 'granted';
+  if (permission === 'granted') {
+    void registerPushForCurrentUser();
+    return 'granted';
+  }
   if (permission === 'denied') return openAccessDialog('blocked');
   return openAccessDialog('explain');
 }

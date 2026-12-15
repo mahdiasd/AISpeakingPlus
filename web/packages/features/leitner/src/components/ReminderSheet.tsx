@@ -116,6 +116,14 @@ export function ReminderSheet({
           <span className="leitner-switch-knob" aria-hidden="true" />
         </button>
 
+        {enabled && permission === 'granted' ? (
+          <div role="note">
+            <GameText size={11} lineHeight={18} color="var(--game-sky)" align="center">
+              دسترسی نوتیفیکیشن مرورگر فعال است.
+            </GameText>
+          </div>
+        ) : null}
+
         {enabled && permission === 'denied' ? (
           <div role="note">
             <GameText size={11} lineHeight={18} color="var(--game-coral)" align="center">
