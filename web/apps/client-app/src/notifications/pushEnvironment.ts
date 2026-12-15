@@ -3,6 +3,7 @@ export type PushSupport = 'supported' | 'needs-install' | 'unsupported';
 function isIosDevice(): boolean {
   if (typeof navigator === 'undefined') return false;
   const ua = navigator.userAgent;
+  if (/Android/i.test(ua)) return false;
   if (/iPad|iPhone|iPod/.test(ua)) return true;
   // iPadOS 13+ reports itself as a Mac with touch support.
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;

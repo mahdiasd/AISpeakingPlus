@@ -70,7 +70,9 @@ export function NotificationAccessDialog() {
   useEffect(() => {
     const onOpen = (event: Event) => {
       const detail = (event as CustomEvent<AccessDialogRequest>).detail;
-      requestRef.current?.resolve('dismissed');
+      const prev = requestRef.current;
+      requestRef.current = detail;
+      prev?.resolve('dismissed');
       setBusy(false);
       setRequest(detail);
     };
@@ -79,9 +81,11 @@ export function NotificationAccessDialog() {
   }, []);
 
   const finish = useCallback((outcome: NotificationAccessOutcome) => {
-    requestRef.current?.resolve(outcome);
+    const active = requestRef.current;
+    requestRef.current = null;
     setRequest(null);
     setBusy(false);
+    active?.resolve(outcome);
   }, []);
 
   const handleConfirm = () => {
