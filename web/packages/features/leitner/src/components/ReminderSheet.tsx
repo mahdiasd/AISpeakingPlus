@@ -20,6 +20,8 @@ export interface ReminderSheetProps {
   readonly onSave: (hour: number, minute: number, enabled: boolean) => void;
   /** Host-provided flow that explains, requests and registers notification access. */
   readonly onRequestNotificationAccess?: () => Promise<NotificationAccessResult>;
+  readonly showInstallHint?: boolean;
+  readonly onInstallApp?: () => void;
 }
 
 const wrapHour = (value: number): number => (value + 24) % 24;
@@ -41,6 +43,8 @@ export function ReminderSheet({
   onDismiss,
   onSave,
   onRequestNotificationAccess,
+  showInstallHint = false,
+  onInstallApp,
 }: ReminderSheetProps) {
   const [hour, setHour] = useState(20);
   const [minute, setMinute] = useState(0);
@@ -265,6 +269,43 @@ export function ReminderSheet({
             </button>
           </div>
         </div>
+
+        {showInstallHint && onInstallApp ? (
+          <div
+            style={{
+              display: 'flex',
+              alignItems: 'center',
+              justifyContent: 'space-between',
+              gap: '10px',
+              padding: '12px 14px',
+              borderRadius: '14px',
+              background: 'color-mix(in srgb, var(--game-blue) 8%, transparent)',
+              border: '1px solid color-mix(in srgb, var(--game-blue) 28%, transparent)',
+            }}
+          >
+            <GameText size={12} lineHeight={19} color="var(--game-text-secondary)" style={{ flex: 1 }}>
+              اگر اپلیکیشن را نصب کنی، یادآورها راحت‌تر و مطمئن‌تر به دستت می‌رسد.
+            </GameText>
+            <button
+              type="button"
+              onClick={onInstallApp}
+              className="ai-pressable"
+              style={{
+                padding: '6px 12px',
+                borderRadius: '9999px',
+                border: '1px solid color-mix(in srgb, var(--game-blue) 45%, transparent)',
+                background: 'color-mix(in srgb, var(--game-blue) 16%, transparent)',
+                color: 'var(--game-blue)',
+                fontSize: '12px',
+                fontWeight: 700,
+                cursor: 'pointer',
+                flexShrink: 0,
+              }}
+            >
+              نصب اپ
+            </button>
+          </div>
+        ) : null}
 
         {enabled && permission === 'denied' ? (
           <div role="note">

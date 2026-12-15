@@ -7,6 +7,8 @@ import {
   type NotificationAccessOutcome,
 } from '../notifications/notificationAccess.js';
 import { registerPushForCurrentUser } from '../notifications/pushRegistration.js';
+import { isAndroidDevice } from '../notifications/pushEnvironment.js';
+import { shouldSuggestAndroidInstall, triggerPwaInstall } from '../notifications/pwaInstall.js';
 import { readStoredThemeMode, resolveTheme } from '../theme/useThemeMode.js';
 
 interface DialogCopy {
@@ -116,8 +118,27 @@ export function NotificationAccessDialog() {
   };
 
   if (!request) return null;
-  const copy = COPY[request.mode];
+  const androidInstallCopy: DialogCopy = {
+    title: 'نصب وب‌اپلیکیشن',
+    body: 'اگر اپلیکیشن را روی گوشی نصب کنی، یادآورهای مرور خیلی راحت‌تر و مطمئن‌تر به دستت می‌رسد:',
+    stepsTitle: 'مراحل نصب در کروم اندروید',
+    steps: [
+      'روی منوی سه‌نقطه (⋮) در بالای مرورگر بزن.',
+      'گزینه‌ی «Add to Home screen» یا «Install app» را انتخاب کن.',
+      'گزینه‌ی «Install» را تأیید کن تا آیکون اپ به گوشی اضافه شود.',
+    ],
+  };
+  const copy =
+    request.mode === 'install' && isAndroidDevice() ? androidInstallCopy : COPY[request.mode];
   const isExplain = request.mode === 'explain';
+  const showAndroidInstallTip = isExplain && shouldSuggestAndroidInstall();
+
+  const handleInstallFromExplain = async () => {
+    const result = await triggerPwaInstall();
+    if (result === 'manual') {
+      setRequest((prev) => (prev ? { ...prev, mode: 'install' } : null));
+    }
+  };
 
   return (
     // Sheets and modals share z-index 1000; lift above any open sheet (e.g. the reminder sheet).
@@ -144,7 +165,48 @@ export function NotificationAccessDialog() {
             <GameText size={19} bold>
               {copy.title}
             </GameText>
-            {isExplain ? (
+            {showAndroidInstallTip ? (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                padding: '12px 14px',
+                borderRadius: '14px',
+                background: isDark ? 'rgba(10, 132, 255, 0.08)' : 'rgba(10, 132, 255, 0.06)',
+                border: isDark
+                  ? '1px solid rgba(100, 210, 255, 0.28)'
+                  : '1px solid rgba(10, 132, 255, 0.24)',
+              }}
+            >
+              <GameText size={12} lineHeight={19} color="var(--game-text-secondary)" style={{ flex: 1 }}>
+                اگر اپ را نصب کنی، یادآورها راحت‌تر برایت ارسال می‌شود.
+              </GameText>
+              <button
+                type="button"
+                onClick={() => {
+                  void handleInstallFromExplain();
+                }}
+                className="ai-pressable"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid color-mix(in srgb, var(--game-blue) 45%, transparent)',
+                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
+                  color: isDark ? '#7CB8FF' : 'var(--game-blue)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                نصب اپ
+              </button>
+            </div>
+          ) : null}
+
+          {isExplain ? (
               <button
                 type="button"
                 aria-label="بستن"
@@ -208,6 +270,47 @@ export function NotificationAccessDialog() {
                   <li key={step}>{step}</li>
                 ))}
               </ol>
+            </div>
+          ) : null}
+
+          {showAndroidInstallTip ? (
+            <div
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                padding: '12px 14px',
+                borderRadius: '14px',
+                background: isDark ? 'rgba(10, 132, 255, 0.08)' : 'rgba(10, 132, 255, 0.06)',
+                border: isDark
+                  ? '1px solid rgba(100, 210, 255, 0.28)'
+                  : '1px solid rgba(10, 132, 255, 0.24)',
+              }}
+            >
+              <GameText size={12} lineHeight={19} color="var(--game-text-secondary)" style={{ flex: 1 }}>
+                اگر اپ را نصب کنی، یادآورها راحت‌تر برایت ارسال می‌شود.
+              </GameText>
+              <button
+                type="button"
+                onClick={() => {
+                  void handleInstallFromExplain();
+                }}
+                className="ai-pressable"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid color-mix(in srgb, var(--game-blue) 45%, transparent)',
+                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
+                  color: isDark ? '#7CB8FF' : 'var(--game-blue)',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                نصب اپ
+              </button>
             </div>
           ) : null}
 

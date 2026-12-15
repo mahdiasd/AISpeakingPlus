@@ -1,4 +1,4 @@
-import { useEffect, useMemo } from 'react';
+import { useEffect, useMemo, useState } from 'react';
 import {
   AppBackButton,
   AppLoadingView,
@@ -34,6 +34,8 @@ export interface LeitnerScreenProps {
   readonly onIntent: (intent: LeitnerIntent) => void;
   /** Asks the host app for notification access (dialogs + browser permission). */
   readonly onRequestNotificationAccess?: () => Promise<NotificationAccessResult>;
+  readonly showInstallHint?: boolean;
+  readonly onInstallApp?: () => void;
 }
 
 const MUTATION_TOAST_DISMISS_MS = 4200;
@@ -44,7 +46,14 @@ const MUTATION_TOAST_DISMISS_MS = 4200;
  * custom-card creation, the full-screen coverflow review session, and the daily reminder
  * sheet. Guests get a clean login prompt instead of a `401`.
  */
-export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }: LeitnerScreenProps) {
+export function LeitnerScreen({
+  uiState,
+  onIntent,
+  onRequestNotificationAccess,
+  showInstallHint = false,
+  onInstallApp,
+}: LeitnerScreenProps) {
+  const [installHintDismissed, setInstallHintDismissed] = useState(false);
   const { cards, stats, activeFilter } = uiState;
 
   const tabs = useMemo(() => buildLeitnerFilterTabs(cards), [cards]);
@@ -152,6 +161,61 @@ export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }
         </div>
       ) : (
         <div className={`leitner-body${dueCount > 0 ? ' has-floating-review' : ''}`}>
+          {showInstallHint && !installHintDismissed && onInstallApp ? (
+            <div
+              className="ai-glass-surface"
+              style={{
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'space-between',
+                gap: '10px',
+                padding: '12px 14px',
+                borderRadius: '18px',
+                background: 'color-mix(in srgb, var(--game-blue) 10%, var(--game-panel))',
+                border: '1px solid color-mix(in srgb, var(--game-blue) 32%, transparent)',
+              }}
+            >
+              <GameText size={12} lineHeight={19} style={{ flex: 1 }}>
+                اگر اپلیکیشن را نصب کنی، یادآورهای مرور خیلی راحت‌تر به دستت می‌رسد.
+              </GameText>
+              <button
+                type="button"
+                onClick={onInstallApp}
+                className="ai-pressable"
+                style={{
+                  padding: '6px 12px',
+                  borderRadius: '9999px',
+                  border: '1px solid color-mix(in srgb, var(--game-blue) 45%, transparent)',
+                  background: 'var(--game-blue)',
+                  color: '#FFFFFF',
+                  fontSize: '12px',
+                  fontWeight: 700,
+                  cursor: 'pointer',
+                  flexShrink: 0,
+                }}
+              >
+                نصب اپ
+              </button>
+              <button
+                type="button"
+                aria-label="بستن پیشنهاد نصب"
+                onClick={() => setInstallHintDismissed(true)}
+                className="ai-pressable"
+                style={{
+                  background: 'transparent',
+                  border: 'none',
+                  color: 'var(--game-text-secondary)',
+                  fontSize: '16px',
+                  lineHeight: 1,
+                  padding: '4px',
+                  cursor: 'pointer',
+                }}
+              >
+                ×
+              </button>
+            </div>
+          ) : null}
+
           <LeitnerStatsSummary
             totalCards={stats?.totalCards ?? cards.length}
             dueCards={stats?.dueCards ?? dueCount}
@@ -276,6 +340,8 @@ export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }
         reminder={uiState.reminder}
         onDismiss={() => onIntent({ type: 'REMINDER_DISMISSED' })}
         onRequestNotificationAccess={onRequestNotificationAccess}
+        showInstallHint={showInstallHint}
+        onInstallApp={onInstallApp}
         onSave={(hour, minute, enabled) => onIntent({ type: 'REMINDER_SAVED', hour, minute, enabled })}
       />
 

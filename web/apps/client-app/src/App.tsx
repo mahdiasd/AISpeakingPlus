@@ -8,6 +8,7 @@ import {
   type LeitnerReminderEventDetail,
 } from './notifications/leitnerReminderScheduler.js';
 import { ensureServiceWorker } from './notifications/fcmClient.js';
+import { initPwaInstallListener } from './notifications/pwaInstall.js';
 import { SessionExpiredHandler } from './auth/SessionExpiredHandler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
 import { PushBridge } from './notifications/PushBridge.js';
@@ -147,6 +148,7 @@ export function App() {
 
   useEffect(() => {
     void ensureServiceWorker();
+    initPwaInstallListener();
   }, []);
 
   return (

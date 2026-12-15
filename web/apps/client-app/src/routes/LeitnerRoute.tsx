@@ -8,6 +8,8 @@ import {
 import { appContainer } from '../di/container.js';
 import { registerPushForCurrentUser } from '../notifications/pushRegistration.js';
 import { requestNotificationAccess } from '../notifications/requestNotificationAccess.js';
+import { openAccessDialog } from '../notifications/notificationAccess.js';
+import { shouldSuggestAndroidInstall, triggerPwaInstall } from '../notifications/pwaInstall.js';
 
 export function LeitnerRoute() {
   const navigate = useNavigate();
@@ -44,10 +46,22 @@ export function LeitnerRoute() {
     void registerPushForCurrentUser();
   }, [uiState.isGuest, uiState.reminder?.enabled]);
 
+  const showInstallHint = shouldSuggestAndroidInstall();
+  const handleInstallApp = useCallback(() => {
+    void (async () => {
+      const outcome = await triggerPwaInstall();
+      if (outcome === 'manual') {
+        await openAccessDialog('install');
+      }
+    })();
+  }, []);
+
   return <LeitnerScreen
       uiState={uiState}
       onIntent={processIntent}
       onRequestNotificationAccess={requestNotificationAccess}
+      showInstallHint={showInstallHint}
+      onInstallApp={handleInstallApp}
     />;
 }
 
