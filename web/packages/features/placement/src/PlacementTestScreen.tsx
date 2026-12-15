@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { AppBackButton, AppLoadingIndicator, GameButton, GameText } from '@aispeaking/ui';
+import { AppBackButton, GameButton, GameText, LoaderGooeyBlobs } from '@aispeaking/ui';
 import type { PlacementTestIntent, PlacementTestUiState } from './PlacementTestContract.js';
 import { PlacementEarlyFinishDialog } from './components/PlacementEarlyFinishDialog.js';
 import { PlacementExitConfirmDialog } from './components/PlacementExitConfirmDialog.js';
@@ -87,7 +87,7 @@ export function PlacementTestScreen({ uiState, onIntent }: PlacementTestScreenPr
               padding: '32px',
             }}
           >
-            <AppLoadingIndicator color="var(--pt-sky)" size={38} />
+            <LoaderGooeyBlobs color="var(--pt-sky)" size={20} />
             <GameText size={13} color="var(--pt-text-secondary)">
               در حال بارگذاری سوالات آزمون…
             </GameText>

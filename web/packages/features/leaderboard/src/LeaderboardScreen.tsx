@@ -1,6 +1,6 @@
 import {
   AppBackButton,
-  AppLoadingIndicator,
+  LoaderGooeyBlobs,
   GameButton,
   GameText,
   GlassCard,
@@ -76,7 +76,7 @@ export function LeaderboardScreen({ uiState, onIntent }: LeaderboardScreenProps)
 
       {uiState.isLoading && leaderboard === null ? (
         <div className="leaderboard-center-state">
-          <AppLoadingIndicator size={42} color="var(--game-blue)" />
+          <LoaderGooeyBlobs size={20} color="var(--game-blue)" />
           <GameText size={14} color="var(--game-text-secondary)" align="center">
             در حال بارگذاری جدول برترین‌ها…
           </GameText>

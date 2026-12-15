@@ -2,7 +2,7 @@ import { lazy, Suspense, useCallback, useEffect, useRef } from 'react';
 import type { ChatMessage } from '@aispeaking/domain';
 import {
   AppGuideHost,
-  AppLoadingIndicator,
+  LoaderGooeyBlobs,
   GameChip,
   GameAvatar,
   GameText,
@@ -450,7 +450,7 @@ function LoadingState() {
     <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }} role="status" aria-live="polite">
       <GlassCard tone="blue" borderRadius={22} style={{ width: 'auto', padding: '14px 22px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-          <AppLoadingIndicator size={20} color="#0A84FF" />
+          <LoaderGooeyBlobs size={14} color="#0A84FF" />
           <GameText size={14} color="var(--game-text-secondary)">
             در حال آماده‌سازی گفتگو…
           </GameText>

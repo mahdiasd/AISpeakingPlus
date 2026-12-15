@@ -1,4 +1,4 @@
-import { AppLoadingIndicator } from './AppLoadingIndicator.js';
+import { LoaderGooeyBlobs } from './LoaderGooeyBlobs.js';
 import { GameButton } from './GameButton.js';
 import { GameText } from './GameText.js';
 
@@ -14,7 +14,7 @@ export function ScreenLoadingState({ message, className }: ScreenLoadingStatePro
       className={`flex min-h-dvh w-full items-center justify-center bg-[var(--game-ink)] p-8 ${className ?? ''}`}
     >
       <div className="flex flex-col items-center gap-4">
-        <AppLoadingIndicator size={42} color="var(--game-gold)" />
+        <LoaderGooeyBlobs size={20} color="var(--game-gold)" />
         <GameText size={15} lineHeight={24} color="var(--game-text-secondary)" align="center">
           {message}
         </GameText>

@@ -1,11 +1,11 @@
 import { useState } from 'react';
 import {
   AnnouncementDialog,
-  AppLoadingIndicator,
   appLogoSrc,
   GameButton,
   GameText,
   GlassPanel,
+  LoaderGooeyBlobs,
   SupportDialog,
   SupportIcon,
 } from '@aispeaking/ui';
@@ -101,7 +101,7 @@ export function SplashScreen({
       </div>
 
       {showMinimalSpinner ? (
-        <AppLoadingIndicator size={36} color="var(--game-blue)" />
+        <LoaderGooeyBlobs size={20} color="var(--game-blue)" />
       ) : (
         <div
           style={{
@@ -225,7 +225,7 @@ export function SplashScreen({
 
           {uiState.isLoading && !showText ? (
             <div style={{ marginTop: '24px' }}>
-              <AppLoadingIndicator size={34} color="var(--game-blue)" />
+              <LoaderGooeyBlobs size={18} color="var(--game-blue)" />
             </div>
           ) : null}
 

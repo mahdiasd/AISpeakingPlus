@@ -1,5 +1,6 @@
 import type { CSSProperties } from 'react';
 import { GameText } from './GameText.js';
+import { LoaderGooeyBlobs } from './LoaderGooeyBlobs.js';
 
 export interface AppLoadingIndicatorProps {
   readonly size?: number;
@@ -78,7 +79,7 @@ export interface AppLoadingViewProps {
 
 export function AppLoadingView({
   text,
-  indicatorSize = 38,
+  indicatorSize = 18,
   color = 'var(--game-blue)',
 }: AppLoadingViewProps) {
   return (
@@ -90,11 +91,12 @@ export function AppLoadingView({
         justifyContent: 'center',
         width: '100%',
         height: '100%',
+        minHeight: 'inherit',
         padding: '24px',
         gap: '14px',
       }}
     >
-      <AppLoadingIndicator size={indicatorSize} color={color} />
+      <LoaderGooeyBlobs size={indicatorSize} color={color} />
       {text ? (
         <GameText size={14} color="var(--game-text-secondary)" align="center">
           {text}

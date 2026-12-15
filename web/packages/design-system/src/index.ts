@@ -60,6 +60,9 @@ export {
   AppLoadingView,
 } from './components/AppLoadingIndicator.js';
 
+export type { LoaderGooeyBlobsProps } from './components/LoaderGooeyBlobs.js';
+export { LoaderGooeyBlobs } from './components/LoaderGooeyBlobs.js';
+
 export type { GlassPanelProps, GlassPanelVariant } from './components/GlassPanel.js';
 export { GlassPanel } from './components/GlassPanel.js';
 
