@@ -1,5 +1,5 @@
 import { useCallback } from 'react';
-import { AppBackButton, GameButton, GameText, LoaderGooeyBlobs } from '@aispeaking/ui';
+import { AppBackButton, AppLoadingView, GameButton, GameText } from '@aispeaking/ui';
 import type { PlacementTestIntent, PlacementTestUiState } from './PlacementTestContract.js';
 import { PlacementEarlyFinishDialog } from './components/PlacementEarlyFinishDialog.js';
 import { PlacementExitConfirmDialog } from './components/PlacementExitConfirmDialog.js';
@@ -76,22 +76,13 @@ export function PlacementTestScreen({ uiState, onIntent }: PlacementTestScreenPr
       <div className="placement-shell">
 
         {uiState.isLoading ? (
-          <div
-            style={{
-              flex: 1,
-              display: 'flex',
-              flexDirection: 'column',
-              alignItems: 'center',
-              justifyContent: 'center',
-              gap: '14px',
-              padding: '32px',
-            }}
-          >
-            <LoaderGooeyBlobs color="var(--pt-sky)" size={20} />
-            <GameText size={13} color="var(--pt-text-secondary)">
-              در حال بارگذاری سوالات آزمون…
-            </GameText>
-          </div>
+          <AppLoadingView
+            color="var(--pt-sky)"
+            text="در حال بارگذاری سوالات آزمون…"
+            textSize={13}
+            textColor="var(--pt-text-secondary)"
+            style={{ flex: 1, padding: '32px' }}
+          />
         ) : uiState.errorMessage !== null && totalQuestions === 0 ? (
           <div
             style={{

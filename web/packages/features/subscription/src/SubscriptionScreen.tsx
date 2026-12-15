@@ -10,7 +10,7 @@ import {
   resolvePlanAccentColor,
 } from '@aispeaking/domain';
 import {
-  LoaderGooeyBlobs,
+  AppLoadingView,
   AppSnackbar,
   GameText,
   NoiseBg,
@@ -164,12 +164,12 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
 
       <div className="subscription-body">
         {uiState.isLoading && uiState.plans.length === 0 ? (
-          <div className="subscription-center-state" data-testid="subscription-loading">
-            <LoaderGooeyBlobs size={20} color={activeAccent} />
-            <GameText size={14} color="var(--game-text-secondary)" align="center">
-              در حال آماده‌سازی تعرفه‌های اشتراک…
-            </GameText>
-          </div>
+          <AppLoadingView
+            className="subscription-center-state"
+            testId="subscription-loading"
+            color={activeAccent}
+            text="در حال آماده‌سازی تعرفه‌های اشتراک…"
+          />
         ) : (
           <div className="subscription-content">
             {uiState.errorMessage && uiState.plans.length === 0 ? (

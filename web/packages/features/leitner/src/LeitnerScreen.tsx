@@ -1,7 +1,7 @@
 import { useEffect, useMemo } from 'react';
 import {
   AppBackButton,
-  LoaderGooeyBlobs,
+  AppLoadingView,
   BellIcon,
   GameButton,
   GameText,
@@ -121,12 +121,10 @@ export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }
       {uiState.isGuest ? (
         <LeitnerGuestPrompt onLogin={() => onIntent({ type: 'LOGIN_CLICKED' })} />
       ) : showLoading ? (
-        <div className="leitner-center-state">
-          <LoaderGooeyBlobs size={20} color="var(--game-blue)" />
-          <GameText size={14} color="var(--game-text-secondary)" align="center">
-            در حال بارگذاری جعبه لایتنر…
-          </GameText>
-        </div>
+        <AppLoadingView
+          className="leitner-center-state"
+          text="در حال بارگذاری جعبه لایتنر…"
+        />
       ) : showError ? (
         <div className="leitner-center-state">
           <GameText size={14} lineHeight={22} color="var(--game-text-secondary)" align="center">

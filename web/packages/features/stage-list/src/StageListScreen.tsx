@@ -2,7 +2,7 @@ import { useEffect, useRef } from 'react';
 import {
   AppBackButton,
   AppLoadingIndicator,
-  LoaderGooeyBlobs,
+  AppLoadingView,
   GameButton,
   GameText,
   GlassPanel,
@@ -132,12 +132,10 @@ export function StageListScreen({ uiState, onIntent }: StageListScreenProps) {
 
       {/* Body States */}
       {uiState.isLoading && uiState.stages.length === 0 ? (
-        <div className="stage-list-center-state">
-          <LoaderGooeyBlobs size={20} color="var(--game-blue)" />
-          <GameText size={14} color="var(--game-text-secondary)" align="center">
-            در حال بارگذاری مرحله‌های ماجراجویی…
-          </GameText>
-        </div>
+        <AppLoadingView
+          className="stage-list-center-state"
+          text="در حال بارگذاری مرحله‌های ماجراجویی…"
+        />
       ) : uiState.stages.length === 0 && uiState.errorMessage !== null ? (
         <div className="stage-list-center-state">
           <GameText

@@ -1,6 +1,6 @@
 import {
   AppBackButton,
-  LoaderGooeyBlobs,
+  AppLoadingView,
   GameButton,
   GameText,
   GlassPanel,
@@ -64,12 +64,13 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
       </header>
 
       {uiState.isLoading && user === null ? (
-        <div className="profile-center-state" role="status" aria-live="polite">
-          <LoaderGooeyBlobs size={20} color="var(--game-blue)" />
-          <GameText size={13} color="var(--profile-text-secondary)" align="center">
-            در حال دریافت اطلاعات کاربر…
-          </GameText>
-        </div>
+        <AppLoadingView
+          className="profile-center-state"
+          live
+          text="در حال دریافت اطلاعات کاربر…"
+          textSize={13}
+          textColor="var(--profile-text-secondary)"
+        />
       ) : user !== null ? (
         <div className="profile-body">
           <section className="profile-group" aria-label="هویت و اشتراک">

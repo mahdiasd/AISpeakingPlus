@@ -75,15 +75,31 @@ export interface AppLoadingViewProps {
   readonly text?: string;
   readonly indicatorSize?: number;
   readonly color?: string;
+  readonly textSize?: number;
+  readonly textColor?: string;
+  readonly className?: string;
+  readonly style?: CSSProperties;
+  readonly testId?: string;
+  readonly live?: boolean;
 }
 
 export function AppLoadingView({
   text,
-  indicatorSize = 18,
+  indicatorSize = 20,
   color = 'var(--game-blue)',
+  textSize = 14,
+  textColor = 'var(--game-text-secondary)',
+  className,
+  style,
+  testId,
+  live = false,
 }: AppLoadingViewProps) {
   return (
     <div
+      className={className}
+      data-testid={testId}
+      role={live ? 'status' : undefined}
+      aria-live={live ? 'polite' : undefined}
       style={{
         display: 'flex',
         flexDirection: 'column',
@@ -94,11 +110,13 @@ export function AppLoadingView({
         minHeight: 'inherit',
         padding: '24px',
         gap: '14px',
+        boxSizing: 'border-box',
+        ...style,
       }}
     >
-      <LoaderGooeyBlobs size={indicatorSize} color={color} />
+      <LoaderGooeyBlobs size={indicatorSize} color={color} label={text ?? 'در حال بارگذاری'} />
       {text ? (
-        <GameText size={14} color="var(--game-text-secondary)" align="center">
+        <GameText size={textSize} color={textColor} align="center">
           {text}
         </GameText>
       ) : null}
