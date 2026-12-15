@@ -197,7 +197,6 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
             turnsCount={uiState.turnsCount}
             isFinishing={uiState.isSubmittingEvaluation}
             isTurnInFlight={uiState.isTurnInFlight}
-            onBackClick={() => actions.openExitConfirmDialog(false)}
             isDark={isDark}
             onObjectiveClick={actions.openObjectiveSheet}
             onHeaderClick={actions.openLanguageLevelSheet}

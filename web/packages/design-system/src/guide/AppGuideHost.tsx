@@ -108,6 +108,8 @@ export function AppGuideHost({
 
     window.addEventListener('resize', handleUpdate);
     window.addEventListener('scroll', handleUpdate, true);
+    window.addEventListener('transitionend', handleUpdate, true);
+    window.addEventListener('animationend', handleUpdate, true);
 
     const el = document.querySelector(`[data-guide-target="${currentStep.key}"]`);
     let ro: ResizeObserver | undefined;
@@ -116,10 +118,26 @@ export function AppGuideHost({
       ro.observe(el);
     }
 
+    // Track CSS transform transitions (e.g., dock slide-in) for the first ~420ms so the
+    // spotlight cutout and connector stay locked onto the moving target until it settles.
+    let settleFrame = 0;
+    const settleStart = typeof performance !== 'undefined' ? performance.now() : Date.now();
+    const trackSettle = () => {
+      applyUpdate();
+      const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+      if (now - settleStart < 420) {
+        settleFrame = requestAnimationFrame(trackSettle);
+      }
+    };
+    settleFrame = requestAnimationFrame(trackSettle);
+
     return () => {
       window.removeEventListener('resize', handleUpdate);
       window.removeEventListener('scroll', handleUpdate, true);
+      window.removeEventListener('transitionend', handleUpdate, true);
+      window.removeEventListener('animationend', handleUpdate, true);
       if (frame !== 0) cancelAnimationFrame(frame);
+      if (settleFrame !== 0) cancelAnimationFrame(settleFrame);
       ro?.disconnect();
     };
   }, [visible, currentStep, measureTarget]);

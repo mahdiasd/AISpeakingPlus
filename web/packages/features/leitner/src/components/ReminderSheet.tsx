@@ -52,14 +52,14 @@ export function ReminderSheet({
   }, [visible, reminder]);
 
   const handleSave = async () => {
-    // The reminder is always saved; access is requested through the host dialogs first.
     if (enabled && onRequestNotificationAccess) {
       try {
-        await onRequestNotificationAccess();
+        const result = await onRequestNotificationAccess();
+        setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
+        if (result !== 'granted') return;
       } catch {
-        // Never block saving on the permission flow.
+        return;
       }
-      setPermission(typeof Notification === 'undefined' ? 'unsupported' : Notification.permission);
     }
     onSave(hour, minute, enabled);
   };

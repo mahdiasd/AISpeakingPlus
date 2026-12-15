@@ -333,6 +333,7 @@ function VoiceControl({
     return (
       <button
         type="button"
+        data-guide-target="chat_mic"
         aria-label="اتصال مجدد به سرویس صوتی"
         onClick={onReconnect}
         className="chat-dock-btn ai-pressable"
@@ -432,6 +433,7 @@ function RecordingWaveformButton({ onStop }: { readonly onStop: () => void }) {
 function ConnectingButton() {
   return (
     <span
+      data-guide-target="chat_mic"
       aria-label="در حال اتصال به سرور صوتی"
       className="chat-dock-btn"
       style={{

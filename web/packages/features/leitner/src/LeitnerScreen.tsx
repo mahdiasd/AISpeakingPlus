@@ -79,6 +79,18 @@ export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }
   const showError = stats === null && !uiState.isLoading && uiState.errorMessage !== null;
   const isDeckEmpty = stats !== null && cards.length === 0;
 
+  const handleOpenReminder = async () => {
+    if (onRequestNotificationAccess) {
+      try {
+        const result = await onRequestNotificationAccess();
+        if (result !== 'granted') return;
+      } catch {
+        return;
+      }
+    }
+    onIntent({ type: 'REMINDER_OPENED' });
+  };
+
   return (
     <main dir="rtl" className="leitner-root">
       <NoiseBg />
@@ -102,7 +114,9 @@ export function LeitnerScreen({ uiState, onIntent, onRequestNotificationAccess }
               type="button"
               className="leitner-icon-btn ai-glass-surface ai-pressable ai-pressable-hover"
               aria-label="تنظیم یادآور روزانه"
-              onClick={() => onIntent({ type: 'REMINDER_OPENED' })}
+              onClick={() => {
+                void handleOpenReminder();
+              }}
             >
               <BellIcon className="leitner-icon" />
             </button>

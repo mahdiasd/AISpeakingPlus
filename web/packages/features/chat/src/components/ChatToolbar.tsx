@@ -44,7 +44,6 @@ export function ChatToolbar({
         onClick={onObjectiveClick}
         className="chat-toolbar__objective ai-pressable"
       >
-        <TargetGlyph color={objectiveAccent} />
         <GameText size={12} bold color={objectiveAccent} maxLines={1}>
           هدف مرحله
         </GameText>
@@ -85,14 +84,14 @@ export function ChatToolbar({
               width: '13px',
               height: '13px',
               borderRadius: '9999px',
-              border: '2px solid rgba(26, 18, 0, 0.25)',
-              borderTopColor: '#1A1200',
+              border: '2px solid rgba(255, 255, 255, 0.30)',
+              borderTopColor: '#FFFFFF',
               display: 'inline-block',
               animation: 'chatAudioSpin 0.8s linear infinite',
             }}
           />
         ) : null}
-        <GameText size={12} bold color="#1A1200" maxLines={1}>
+        <GameText size={12} bold color="#FFFFFF" maxLines={1}>
           {isFinishing ? 'در حال بررسی' : 'پایان'}
         </GameText>
       </button>
@@ -101,16 +100,6 @@ export function ChatToolbar({
         <AppBackButton onClick={onBackClick} ariaLabel="بازگشت" size={40} iconSize={17} />
       ) : null}
     </div>
-  );
-}
-
-function TargetGlyph({ color }: { readonly color: string }) {
-  return (
-    <svg viewBox="0 0 24 24" width={14} height={14} fill="none" aria-hidden="true" style={{ color, flexShrink: 0 }}>
-      <circle cx="12" cy="12" r="8.5" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="4" stroke="currentColor" strokeWidth="1.8" />
-      <circle cx="12" cy="12" r="1.4" fill="currentColor" />
-    </svg>
   );
 }
 
