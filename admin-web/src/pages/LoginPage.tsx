@@ -13,8 +13,8 @@ export const LoginPage: React.FC = () => {
   const { resolvedTheme, toggleTheme } = useTheme();
   const navigate = useNavigate();
 
-  const [username, setUsername] = useState('admin@aispeaking.ir');
-  const [password, setPassword] = useState('Admin@123456!');
+  const [username, setUsername] = useState('');
+  const [password, setPassword] = useState('');
   const [showPassword, setShowPassword] = useState(false);
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [formErrors, setFormErrors] = useState<{ username?: string; password?: string }>({});
@@ -86,10 +86,6 @@ export const LoginPage: React.FC = () => {
           <p className="text-sm text-slate-500 dark:text-slate-400 mt-1.5">
             برای دسترسی به پنل مدیریت وارد حساب کاربری خود شوید
           </p>
-
-          <div className="mt-4 p-3 rounded-xl bg-indigo-50 dark:bg-indigo-500/10 border border-indigo-200 dark:border-indigo-500/20 text-xs text-indigo-800 dark:text-indigo-300 text-center font-medium">
-            اطلاعات ورود پیش‌فرض SuperAdmin جهت تست بارگذاری شده است.
-          </div>
         </div>
 
         {/* Login Form */}
@@ -98,7 +94,7 @@ export const LoginPage: React.FC = () => {
             <Input
               label="نام کاربری یا ایمیل"
               type="text"
-              placeholder="admin@aispeaking.ir"
+              placeholder="admin@example.com"
               value={username}
               onChange={(e) => setUsername(e.target.value)}
               error={formErrors.username}

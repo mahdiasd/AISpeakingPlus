@@ -64,6 +64,9 @@ fun Route.adminMediaRouting() {
                             if (bytes.size > maxFileSizeBytes) {
                                 validationErrorStatus = HttpStatusCode.PayloadTooLarge
                                 validationErrorMessage = "حجم فایل بیش از حد مجاز (حداکثر ۵ مگابایت) است."
+                            } else if (!isValidImageMagicBytes(bytes, extension)) {
+                                validationErrorStatus = HttpStatusCode.UnsupportedMediaType
+                                validationErrorMessage = "محتوای فایل با فرمت تصویر مجاز (JPG، PNG یا WEBP) مطابقت ندارد."
                             } else {
                                 val uniqueName = "${UUID.randomUUID()}.$extension"
                                 val file = File(uploadDir, uniqueName)
@@ -110,5 +113,33 @@ fun Route.adminMediaRouting() {
                 }
             }
         }
+    }
+}
+
+private fun isValidImageMagicBytes(bytes: ByteArray, extension: String): Boolean {
+    return when (extension) {
+        "jpg", "jpeg" -> bytes.size >= 3 &&
+            bytes[0] == 0xFF.toByte() &&
+            bytes[1] == 0xD8.toByte() &&
+            bytes[2] == 0xFF.toByte()
+        "png" -> bytes.size >= 8 &&
+            bytes[0] == 0x89.toByte() &&
+            bytes[1] == 0x50.toByte() &&
+            bytes[2] == 0x4E.toByte() &&
+            bytes[3] == 0x47.toByte() &&
+            bytes[4] == 0x0D.toByte() &&
+            bytes[5] == 0x0A.toByte() &&
+            bytes[6] == 0x1A.toByte() &&
+            bytes[7] == 0x0A.toByte()
+        "webp" -> bytes.size >= 12 &&
+            bytes[0] == 'R'.code.toByte() &&
+            bytes[1] == 'I'.code.toByte() &&
+            bytes[2] == 'F'.code.toByte() &&
+            bytes[3] == 'F'.code.toByte() &&
+            bytes[8] == 'W'.code.toByte() &&
+            bytes[9] == 'E'.code.toByte() &&
+            bytes[10] == 'B'.code.toByte() &&
+            bytes[11] == 'P'.code.toByte()
+        else -> false
     }
 }

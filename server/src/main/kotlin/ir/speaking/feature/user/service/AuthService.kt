@@ -51,6 +51,16 @@ class AuthService(
             val exp = globalTokenBlacklist[jti] ?: return false
             return exp > System.currentTimeMillis()
         }
+
+        fun blacklist(jti: String, ttlSeconds: Long) {
+            if (jti.isBlank()) return
+            globalInstance?.let {
+                it.blacklistToken(jti, ttlSeconds)
+                return
+            }
+            val effectiveTtl = if (ttlSeconds > 0) ttlSeconds else 3600L
+            globalTokenBlacklist[jti] = System.currentTimeMillis() + (effectiveTtl * 1000L)
+        }
     }
 
     init {

@@ -70,7 +70,16 @@ internal fun Application.configureTestDatabases(dropTables: Boolean = false) {
                     UserLeitnerSettingsTable,
                     AppVersionConfigTable
                 )
-                seedSuperAdminIfEmpty()
+                if (ir.speaking.feature.admin.db.AdminUserTable.selectAll().empty()) {
+                    val hash = at.favre.lib.crypto.bcrypt.BCrypt.withDefaults().hashToString(12, "Admin@123456!".toCharArray())
+                    ir.speaking.feature.admin.db.AdminUserTable.insert {
+                        it[username] = "admin@aispeaking.ir"
+                        it[passwordHash] = hash
+                        it[fullName] = "Super Admin"
+                        it[role] = "ROLE_SUPER_ADMIN"
+                        it[isActive] = true
+                    }
+                }
                 seedOrSyncStages()
                 PlacementSeedData.seedIfEmpty()
                 if (ir.speaking.feature.subscription.db.PromoCodeTable.selectAll().where { ir.speaking.feature.subscription.db.PromoCodeTable.code eq "GOLD20" }.empty()) {

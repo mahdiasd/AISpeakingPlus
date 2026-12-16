@@ -5,12 +5,58 @@ import ir.speaking.feature.admin.db.AdminUserTable
 import ir.speaking.feature.admin.model.AdminInfoDto
 import ir.speaking.feature.admin.model.AdminLoginRequest
 import kotlinx.coroutines.Dispatchers
-import org.jetbrains.exposed.sql.or
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.experimental.newSuspendedTransaction
 import java.util.UUID
+import java.util.concurrent.ConcurrentHashMap
 
 class AdminAuthService {
+
+    companion object {
+        private const val MAX_FAILED_PER_ACCOUNT = 5
+        private const val MAX_FAILED_PER_IP = 15
+        private const val WINDOW_MILLIS = 15L * 60L * 1000L
+    }
+
+    private val failedAttempts = ConcurrentHashMap<String, MutableList<Long>>()
+
+    fun isRateLimited(clientIp: String, username: String): Boolean {
+        val now = System.currentTimeMillis()
+        val accountKey = "acc:$clientIp:${username.trim().lowercase()}"
+        val ipKey = "ip:$clientIp"
+        return countRecent(accountKey, now) >= MAX_FAILED_PER_ACCOUNT ||
+            countRecent(ipKey, now) >= MAX_FAILED_PER_IP
+    }
+
+    fun recordFailedAttempt(clientIp: String, username: String) {
+        val now = System.currentTimeMillis()
+        addAttempt("acc:$clientIp:${username.trim().lowercase()}", now)
+        addAttempt("ip:$clientIp", now)
+    }
+
+    fun clearFailedAttempts(clientIp: String, username: String) {
+        failedAttempts.remove("acc:$clientIp:${username.trim().lowercase()}")
+    }
+
+    private fun countRecent(key: String, now: Long): Int {
+        val list = failedAttempts[key] ?: return 0
+        synchronized(list) {
+            list.removeAll { now - it > WINDOW_MILLIS }
+            if (list.isEmpty()) {
+                failedAttempts.remove(key)
+                return 0
+            }
+            return list.size
+        }
+    }
+
+    private fun addAttempt(key: String, now: Long) {
+        val list = failedAttempts.computeIfAbsent(key) { mutableListOf() }
+        synchronized(list) {
+            list.removeAll { now - it > WINDOW_MILLIS }
+            list.add(now)
+        }
+    }
 
     data class AuthenticatedAdmin(
         val id: UUID,

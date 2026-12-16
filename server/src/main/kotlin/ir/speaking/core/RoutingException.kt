@@ -52,10 +52,10 @@ fun Application.configureRoutingException() {
         }
 
         exception<Throwable> { call, cause ->
-            println("configureRoutingException Throwable -> $cause.message")
+            call.application.environment.log.error("Unhandled server exception", cause)
             call.failureRespond(
                 HttpStatusCode.InternalServerError,
-                "Internal server error: ${cause.message}"
+                "Internal server error"
             )
         }
     }

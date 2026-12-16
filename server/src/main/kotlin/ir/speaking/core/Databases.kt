@@ -128,19 +128,7 @@ fun seedDefaultAppVersionConfigIfEmpty() {
 }
 
 fun seedSuperAdminIfEmpty() {
-    if (AdminUserTable.selectAll().empty()) {
-        val email = System.getenv("ADMIN_INITIAL_EMAIL") ?: "admin@aispeaking.ir"
-        val password = System.getenv("ADMIN_INITIAL_PASSWORD") ?: "Admin@123456!"
-        val hash = at.favre.lib.crypto.bcrypt.BCrypt.withDefaults().hashToString(12, password.toCharArray())
-        AdminUserTable.insert {
-            it[username] = email
-            it[passwordHash] = hash
-            it[fullName] = "Super Admin"
-            it[role] = "ROLE_SUPER_ADMIN"
-            it[isActive] = true
-        }
-        PrintHelper.info("Initial SuperAdmin created: $email")
-    }
+    ir.speaking.feature.admin.auth.AdminBootstrapper.seedIfEmpty()
 }
 
 fun seedStagesIfEmpty() {

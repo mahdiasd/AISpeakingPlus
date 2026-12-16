@@ -926,7 +926,7 @@ class AdminApiIntegrationTest {
         val uploadPngRes = client.submitFormWithBinaryData(
             url = "/api/admin/media/upload",
             formData = formData {
-                append("file", byteArrayOf(0x89.toByte(), 0x50.toByte(), 0x4E.toByte(), 0x47.toByte()), Headers.build {
+                append("file", byteArrayOf(0x89.toByte(), 0x50.toByte(), 0x4E.toByte(), 0x47.toByte(), 0x0D, 0x0A, 0x1A, 0x0A), Headers.build {
                     append(HttpHeaders.ContentType, "image/png")
                     append(HttpHeaders.ContentDisposition, "filename=\"avatar.png\"")
                 })
@@ -944,7 +944,7 @@ class AdminApiIntegrationTest {
         val uploadWebpRes = client.submitFormWithBinaryData(
             url = "/api/admin/media/upload",
             formData = formData {
-                append("file", byteArrayOf(0x52, 0x49, 0x46, 0x46), Headers.build {
+                append("file", byteArrayOf(0x52, 0x49, 0x46, 0x46, 0x00, 0x00, 0x00, 0x00, 0x57, 0x45, 0x42, 0x50), Headers.build {
                     append(HttpHeaders.ContentType, "image/webp")
                     append(HttpHeaders.ContentDisposition, "filename=\"scene.webp\"")
                 })

@@ -6,16 +6,18 @@ import io.ktor.http.*
 import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
+import io.ktor.server.request.*
 import io.ktor.server.routing.*
+import ir.speaking.core.network.utils.PrintHelper
 import ir.speaking.core.response.failureRespond
 import ir.speaking.core.utils.MyConstant
+import ir.speaking.feature.admin.auth.AdminPrincipal
+import ir.speaking.feature.admin.db.AdminUserTable
+import ir.speaking.feature.user.db.UserTable
+import ir.speaking.feature.user.service.AuthService
 import java.util.*
 import java.util.concurrent.TimeUnit
-
-
 import io.ktor.util.AttributeKey
-import ir.speaking.feature.admin.auth.AdminPrincipal
-import ir.speaking.feature.user.db.UserTable
 import kotlinx.coroutines.Dispatchers
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.selectAll
@@ -33,6 +35,9 @@ private fun resolveJwtSecret(config: io.ktor.server.config.ApplicationConfig?): 
 
 fun Application.configureSecurity() {
     val jwtSecret = resolveJwtSecret(environment.config)
+    if (jwtSecret == "secret") {
+        PrintHelper.warning("SECURITY WARNING: JWT_SECRET is not configured and is using the default fallback secret.")
+    }
     val issuer = environment.config.property("jwt.issuer").getString()
     val jwtAudience = environment.config.property("jwt.audience").getString()
     val jwtRealm = environment.config.property("jwt.realm").getString()
@@ -41,14 +46,32 @@ fun Application.configureSecurity() {
         jwt(MyConstant.ADMIN_JWT_NAME) {
             realm = "admin-$jwtRealm"
             authHeader { call ->
+                val isWebSocketOrStt = call.request.headers[HttpHeaders.Upgrade]?.equals("websocket", ignoreCase = true) == true ||
+                    call.request.path().startsWith("/api/admin/stt/")
                 val authHeader = call.request.parseAuthorizationHeader()
-                if (authHeader != null) {
-                    authHeader
-                } else {
-                    call.request.queryParameters["token"]?.let { token ->
-                        io.ktor.http.auth.HttpAuthHeader.Single("Bearer", token)
+                    ?: if (isWebSocketOrStt) {
+                        call.request.queryParameters["token"]?.let { token ->
+                            io.ktor.http.auth.HttpAuthHeader.Single("Bearer", token)
+                        }
+                    } else {
+                        null
+                    }
+
+                if (authHeader is io.ktor.http.auth.HttpAuthHeader.Single &&
+                    authHeader.authScheme.equals("Bearer", ignoreCase = true)
+                ) {
+                    try {
+                        val decoded = JWT.decode(authHeader.blob)
+                        val expiresAt = decoded.expiresAt
+                        if (expiresAt != null && expiresAt.before(Date())) {
+                            call.attributes.put(ExpiredTokenAttributeKey, true)
+                            return@authHeader null
+                        }
+                    } catch (_: Exception) {
+                        return@authHeader null
                     }
                 }
+                authHeader
             }
             verifier(
                 JWT
@@ -58,28 +81,41 @@ fun Application.configureSecurity() {
                     .build()
             )
             validate { credential ->
+                val jti = credential.payload.id ?: credential.payload.getClaim("jti")?.asString()
+                if (!jti.isNullOrBlank() && AuthService.isBlacklisted(jti)) {
+                    return@validate null
+                }
+
                 val uid = credential.payload.getClaim("uid").asString()
-                val role = credential.payload.getClaim("role")?.asString() ?: "ROLE_ADMIN"
-                val username = credential.payload.getClaim("username")?.asString() ?: ""
-                val fullName = credential.payload.getClaim("fullName")?.asString() ?: "Admin"
-                if (!uid.isNullOrBlank()) {
-                    try {
-                        AdminPrincipal(
-                            id = UUID.fromString(uid),
-                            username = username,
-                            fullName = fullName,
-                            role = role
-                        )
-                    } catch (_: Exception) {
-                        null
+                if (uid.isNullOrBlank()) return@validate null
+
+                val adminId = try { UUID.fromString(uid) } catch (_: Exception) { return@validate null }
+                val activeAdmin = try {
+                    newSuspendedTransaction(Dispatchers.IO) {
+                        AdminUserTable.selectAll()
+                            .where { (AdminUserTable.id eq adminId) and (AdminUserTable.isActive eq true) }
+                            .singleOrNull()
+                            ?.let { row ->
+                                AdminPrincipal(
+                                    id = row[AdminUserTable.id].value,
+                                    username = row[AdminUserTable.username],
+                                    fullName = row[AdminUserTable.fullName],
+                                    role = row[AdminUserTable.role]
+                                )
+                            }
                     }
-                } else {
+                } catch (_: Exception) {
                     null
                 }
+                activeAdmin
             }
 
             challenge { _, _ ->
-                call.failureRespond(HttpStatusCode.Unauthorized)
+                if (call.attributes.getOrNull(ExpiredTokenAttributeKey) == true) {
+                    call.failureRespond(HttpStatusCode.Unauthorized, "نشست کاری شما منقضی شده است. لطفاً دوباره وارد شوید.")
+                } else {
+                    call.failureRespond(HttpStatusCode.Unauthorized)
+                }
             }
         }
 
@@ -202,7 +238,7 @@ fun generateAdminToken(call: ApplicationCall, id: UUID, username: String, fullNa
     val issuer = call.application.environment.config.propertyOrNull("jwt.issuer")?.getString() ?: "http://0.0.0.0:8080/"
     val jwtAudience =
         call.application.environment.config.propertyOrNull("jwt.audience")?.getString() ?: "http://0.0.0.0:8080/hello"
-    val expirationTime = Date(System.currentTimeMillis() + TimeUnit.DAYS.toMillis(30))
+    val expirationTime = Date(System.currentTimeMillis() + TimeUnit.HOURS.toMillis(24))
 
     return JWT.create()
         .withJWTId(UUID.randomUUID().toString())
