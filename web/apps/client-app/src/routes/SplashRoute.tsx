@@ -6,6 +6,12 @@ import {
   type SplashEffect,
 } from '@aispeaking/feature-splash';
 import { appContainer } from '../di/container.js';
+import { openExternalUrl } from '../native/openExternalUrl.js';
+import {
+  getAndroidVersionCode,
+  getDistributionChannel,
+  isCapacitorDistribution,
+} from '../config/distribution.js';
 
 export function SplashRoute() {
   const navigate = useNavigate();
@@ -26,21 +32,25 @@ export function SplashRoute() {
           navigate(`/${effect.route.replace(/^\/+/, '')}`, { replace: true });
           break;
         case 'OPEN_URL':
-          if (typeof window !== 'undefined') {
-            window.open(effect.url, '_blank', 'noopener,noreferrer');
-          }
+          void openExternalUrl(effect.url);
           break;
       }
     },
     [navigate],
   );
 
+  const channel = getDistributionChannel();
   const { uiState, processIntent } = useSplashController({
     getAppConfigUseCase: appContainer.getAppConfigUseCase,
     checkAuthStatusUseCase: appContainer.checkAuthStatusUseCase,
     hasSeenIntroVideoUseCase: appContainer.hasSeenIntroVideoUseCase,
     getActiveAnnouncementUseCase: appContainer.getActiveAnnouncementUseCase,
     suppressAnnouncementUseCase: appContainer.suppressAnnouncementUseCase,
+    appVersionCode: isCapacitorDistribution() ? getAndroidVersionCode() : undefined,
+    marketStoreUrl:
+      channel === 'myket'
+        ? 'https://myket.ir/app/ir.aispeaking'
+        : 'https://cafebazaar.ir/app/ir.aispeaking',
     onEffect: handleEffect,
   });
 

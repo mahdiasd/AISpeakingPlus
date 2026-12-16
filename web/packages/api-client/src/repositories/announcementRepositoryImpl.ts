@@ -2,6 +2,7 @@ import type { Announcement } from '@aispeaking/domain/models/announcement';
 import type { AnnouncementRepository } from '@aispeaking/domain/repositories/announcementRepository';
 import type { AnnouncementApi } from '../api/announcementApi.js';
 import { mapAnnouncementDtoToDomain } from '../mappers/announcementMapper.js';
+import { resolveMediaUrl } from '../http/mediaUrl.js';
 import type { StorageAdapter } from '../storage/storageAdapter.js';
 import { StorageKeys } from '../storage/storageKeys.js';
 
@@ -12,6 +13,7 @@ export class AnnouncementRepositoryImpl implements AnnouncementRepository {
     private readonly announcementApi: AnnouncementApi,
     private readonly storage: StorageAdapter,
     private readonly now: () => number = Date.now,
+    private readonly mediaBaseUrl = '',
   ) {}
 
   async getActiveAnnouncement(): Promise<Announcement | null> {
@@ -20,7 +22,11 @@ export class AnnouncementRepositoryImpl implements AnnouncementRepository {
       if (!result.ok || result.data === null) {
         return null;
       }
-      return mapAnnouncementDtoToDomain(result.data);
+      const mapped = mapAnnouncementDtoToDomain(result.data);
+      return {
+        ...mapped,
+        imageUrl: resolveMediaUrl(mapped.imageUrl, this.mediaBaseUrl),
+      };
     } catch {
       return null;
     }

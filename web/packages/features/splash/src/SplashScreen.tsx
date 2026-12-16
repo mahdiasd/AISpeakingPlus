@@ -333,6 +333,70 @@ export function SplashScreen({
           }
         }}
       />
+
+      {uiState.showUpdateDialog !== null ? (
+        <div
+          role="dialog"
+          aria-modal="true"
+          data-testid="splash-update-dialog"
+          style={{
+            position: 'fixed',
+            inset: 0,
+            zIndex: 50,
+            display: 'flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            padding: '24px',
+            backgroundColor: 'rgba(6, 10, 24, 0.72)',
+            backdropFilter: 'blur(8px)',
+          }}
+        >
+          <GlassPanel
+            borderRadius={28}
+            style={{ width: '100%', maxWidth: '360px', padding: '24px' }}
+          >
+            <div
+              style={{
+                display: 'flex',
+                flexDirection: 'column',
+                alignItems: 'center',
+                gap: '12px',
+              }}
+            >
+              <GameText size={18} bold align="center">
+                {uiState.showUpdateDialog === 'force'
+                  ? 'به‌روزرسانی اجباری'
+                  : 'نسخه جدید منتشر شد'}
+              </GameText>
+              <GameText
+                size={14}
+                color="var(--game-text-secondary)"
+                align="center"
+              >
+                {uiState.updateConfig?.message?.trim() ||
+                  (uiState.showUpdateDialog === 'force'
+                    ? 'برای ادامه استفاده از اپلیکیشن، لطفاً آخرین نسخه را از مارکت دریافت و نصب کنید.'
+                    : 'نسخه جدید اپلیکیشن با امکانات و بهبودهای تازه در دسترس است.')}
+              </GameText>
+              <div style={{ height: '4px' }} />
+              <GameButton
+                text="به‌روزرسانی"
+                variant="primary"
+                fullWidth
+                onClick={() => onIntent({ type: 'ACCEPT_UPDATE' })}
+              />
+              {uiState.showUpdateDialog === 'suggest' ? (
+                <GameButton
+                  text="بعداً"
+                  variant="glass"
+                  fullWidth
+                  onClick={() => onIntent({ type: 'DISMISS_UPDATE' })}
+                />
+              ) : null}
+            </div>
+          </GlassPanel>
+        </div>
+      ) : null}
     </main>
   );
 }

@@ -1,4 +1,8 @@
+import { Capacitor } from '@capacitor/core';
+import { LocalNotifications } from '@capacitor/local-notifications';
 import { parseLeitnerTime, type LeitnerReminder } from '@aispeaking/domain/models/leitner';
+
+const LEITNER_LOCAL_NOTIFICATION_ID = 1001;
 
 const REMINDER_STORAGE_KEY = 'aispeaking_leitner_reminder';
 const LAST_FIRED_STORAGE_KEY = 'aispeaking_leitner_reminder_last_fired';
@@ -237,11 +241,58 @@ export function updateLeitnerReminderDueCount(dueCount: number): void {
   });
 }
 
+async function syncNativeLocalNotification(
+  reminder: LeitnerReminder | null,
+  dueCount?: number,
+): Promise<void> {
+  if (!Capacitor.isNativePlatform()) return;
+  try {
+    await LocalNotifications.cancel({
+      notifications: [{ id: LEITNER_LOCAL_NOTIFICATION_ID }],
+    });
+  } catch {
+    // Ignore if no notification was scheduled yet.
+  }
+
+  if (!reminder?.enabled) return;
+
+  try {
+    const perms = await LocalNotifications.checkPermissions();
+    if (perms.display !== 'granted') return;
+
+    const { hour, minute } = parseLeitnerTime(reminder.reminderTime);
+    const body =
+      dueCount !== undefined && dueCount > 0
+        ? `${dueCount} کارت آماده مرور دارید. وقت مرور روزانه است!`
+        : 'وقت مرور فلش‌کارت‌های امروزه! همین الان مرورت رو شروع کن.';
+
+    await LocalNotifications.schedule({
+      notifications: [
+        {
+          id: LEITNER_LOCAL_NOTIFICATION_ID,
+          title: 'یادآور جعبه لایتنر',
+          body,
+          schedule: {
+            on: { hour, minute },
+            repeats: true,
+            allowWhileIdle: true,
+          },
+          extra: { path: '/leitner' },
+        },
+      ],
+    });
+  } catch {
+    // Ignore native scheduling failures gracefully.
+  }
+}
+
 export function syncLeitnerReminderSchedule(
   reminder: LeitnerReminder | null,
   dueCount?: number,
 ): void {
   if (typeof window === 'undefined') return;
+  void syncNativeLocalNotification(reminder, dueCount);
+
   if (!reminder) {
     clearTimers();
     detachGlobalListeners();
@@ -255,7 +306,7 @@ export function syncLeitnerReminderSchedule(
     dueCountUpdatedAt: dueCount !== undefined ? Date.now() : undefined,
   });
 
-  if (!reminder.enabled) {
+  if (!reminder.enabled || Capacitor.isNativePlatform()) {
     clearTimers();
     detachGlobalListeners();
     return;
@@ -271,6 +322,7 @@ export function destroyLeitnerReminderScheduler(): void {
 
 export function initLeitnerReminderSchedulerFromStorage(): void {
   if (typeof window === 'undefined') return;
+  if (Capacitor.isNativePlatform()) return;
   if ('serviceWorker' in navigator) {
     void navigator.serviceWorker.register('/app/sw.js', { scope: '/app/' }).catch(() => undefined);
   }

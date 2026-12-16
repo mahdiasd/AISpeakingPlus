@@ -1,5 +1,7 @@
 import { useEffect } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
+import { Capacitor } from '@capacitor/core';
+import { attachNativeNotificationListeners } from './capacitorPush.js';
 import { registerPushForCurrentUser } from './pushRegistration.js';
 import { LEITNER_REMINDER_EVENT, type LeitnerReminderEventDetail } from './leitnerReminderScheduler.js';
 
@@ -25,6 +27,9 @@ export function PushBridge() {
   }, [pathname]);
 
   useEffect(() => {
+    if (Capacitor.isNativePlatform()) {
+      return attachNativeNotificationListeners(navigate);
+    }
     if (!('serviceWorker' in navigator)) return undefined;
     const onMessage = (event: MessageEvent<ServiceWorkerPushMessage>) => {
       const message = event.data;

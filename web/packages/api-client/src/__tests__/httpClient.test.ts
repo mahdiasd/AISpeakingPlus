@@ -166,4 +166,13 @@ describe('HttpClient', () => {
       expect(errRes.error.kind).toBe('UNKNOWN');
     }
   });
+
+  it('resolves relative and absolute paths against normalized baseUrl', () => {
+    const client = new HttpClient({ baseUrl: 'https://aispeaking.ir///' });
+    expect(client.resolveUrl('/api/v2/config')).toBe('https://aispeaking.ir/api/v2/config');
+    expect(client.resolveUrl('api/v2/config')).toBe('https://aispeaking.ir/api/v2/config');
+    expect(client.resolveUrl('https://cdn.aispeaking.ir/file.mp3')).toBe(
+      'https://cdn.aispeaking.ir/file.mp3',
+    );
+  });
 });

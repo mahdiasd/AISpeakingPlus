@@ -56,11 +56,19 @@ export type {
 export type { SubscriptionStatus } from './models/subscription.js';
 export type {
   DirectCheckoutResult,
+  MarketType,
   PaymentResultParams,
   PaymentResultStatus,
   SubscriptionPlan,
   ValidatePromoResult,
+  VerifyMarketPurchaseInput,
+  VerifyMarketPurchaseResult,
 } from './models/subscription.js';
+export type {
+  BillingGateway,
+  BillingPurchaseOutcome,
+  BillingPurchaseRequest,
+} from './gateways/billingGateway.js';
 export {
   calculateDiscountedPrice,
   calculateMonthlyEquivalent,
@@ -171,6 +179,7 @@ export {
 export {
   CheckSubscriptionStatusUseCase,
   CreateDirectCheckoutUseCase,
+  VerifyMarketPurchaseUseCase,
   GetCurrentAccessTierUseCase,
   GetSubscriptionPlansUseCase,
   ValidatePromoCodeUseCase,

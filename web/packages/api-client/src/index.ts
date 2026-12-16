@@ -119,6 +119,7 @@ export { mapTtsVoiceDtoToDomain } from './mappers/ttsMapper.js';
 export { mapHttpStatusToAppError } from './http/httpErrorMapper.js';
 export type { HttpClientOptions, PagedResponse, RequestOptions } from './http/httpClient.js';
 export { HttpClient } from './http/httpClient.js';
+export { resolveMediaUrl, resolveRequiredMediaUrl } from './http/mediaUrl.js';
 export { SseParser } from './http/sseParser.js';
 export type { RawFetchOptions } from './api/chatApi.js';
 export { ChatApi } from './api/chatApi.js';

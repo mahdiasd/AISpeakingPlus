@@ -4,10 +4,14 @@ import type { DictionaryEntry } from '@aispeaking/domain/models/dictionary';
 import type { DictionaryRepository } from '@aispeaking/domain/repositories/dictionaryRepository';
 import type { DictionaryApi } from '../api/dictionaryApi.js';
 import { mapDictionaryLookupDtoToDomain } from '../mappers/dictionaryMapper.js';
+import { resolveMediaUrl } from '../http/mediaUrl.js';
 
 /** Data-layer implementation of {@link DictionaryRepository} over `/api/v2/dictionary/lookup`. */
 export class DictionaryRepositoryImpl implements DictionaryRepository {
-  constructor(private readonly dictionaryApi: DictionaryApi) {}
+  constructor(
+    private readonly dictionaryApi: DictionaryApi,
+    private readonly mediaBaseUrl = '',
+  ) {}
 
   async lookup(
     word: string,
@@ -20,6 +24,13 @@ export class DictionaryRepositoryImpl implements DictionaryRepository {
     if (!result.ok) {
       return errResult(result.error);
     }
-    return okResult(mapDictionaryLookupDtoToDomain(result.data), result.message);
+    const mapped = mapDictionaryLookupDtoToDomain(result.data);
+    return okResult(
+      {
+        ...mapped,
+        audioUrl: resolveMediaUrl(mapped.audioUrl, this.mediaBaseUrl),
+      },
+      result.message,
+    );
   }
 }

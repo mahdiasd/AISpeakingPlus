@@ -233,7 +233,7 @@ export class HttpClient {
     }
   }
 
-  private resolveUrl(path: string): string {
+  resolveUrl(path: string): string {
     if (path.startsWith('http://') || path.startsWith('https://')) {
       return path;
     }

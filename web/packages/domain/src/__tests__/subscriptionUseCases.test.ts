@@ -40,6 +40,9 @@ function createMockSubscriptionRepository(
     createDirectCheckout: vi.fn(async () =>
       errResult<DirectCheckoutResult>(createAppError('UNKNOWN', 'not implemented')),
     ),
+    verifyMarketPurchase: vi.fn(async () =>
+      errResult(createAppError('UNKNOWN', 'not implemented')),
+    ),
     ...overrides,
   };
 }

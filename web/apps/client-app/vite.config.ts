@@ -3,6 +3,9 @@ import react from '@vitejs/plugin-react';
 import tailwindcss from '@tailwindcss/vite';
 
 const apiProxyTarget = process.env.VITE_API_PROXY_TARGET ?? 'https://staging.aispeaking.ir';
+const distributionChannel = (process.env.VITE_DISTRIBUTION_CHANNEL ?? 'web').trim().toLowerCase();
+const isCapacitorBuild = distributionChannel === 'cafebazaar' || distributionChannel === 'myket';
+const appBase = isCapacitorBuild ? '/' : '/app/';
 
 const sharedProxy = {
   '/api': {
@@ -34,7 +37,7 @@ const sharedProxy = {
 };
 
 export default defineConfig({
-  base: '/app/',
+  base: appBase,
   plugins: [react(), tailwindcss()],
   server: {
     port: 5173,

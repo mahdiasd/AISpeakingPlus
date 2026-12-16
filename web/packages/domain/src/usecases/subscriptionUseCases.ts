@@ -7,6 +7,8 @@ import type {
   SubscriptionPlan,
   SubscriptionStatus,
   ValidatePromoResult,
+  VerifyMarketPurchaseInput,
+  VerifyMarketPurchaseResult,
 } from '../models/subscription.js';
 import type { AuthRepository } from '../repositories/authRepository.js';
 import type { SubscriptionRepository } from '../repositories/subscriptionRepository.js';
@@ -85,5 +87,16 @@ export class CreateDirectCheckoutUseCase {
       normalizedPlan,
       normalizedPromo && normalizedPromo.length > 0 ? normalizedPromo : undefined,
     );
+  }
+}
+
+export class VerifyMarketPurchaseUseCase {
+  constructor(private readonly subscriptionRepository: SubscriptionRepository) {}
+
+  async execute(input: VerifyMarketPurchaseInput): Promise<DataResult<VerifyMarketPurchaseResult>> {
+    if (input.purchaseToken.trim().length === 0) {
+      return errResult(createAppError('BAD_REQUEST', 'توکن خرید نامعتبر است.', 400));
+    }
+    return this.subscriptionRepository.verifyMarketPurchase(input);
   }
 }

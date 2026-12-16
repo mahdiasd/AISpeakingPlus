@@ -19,6 +19,18 @@ export function SubscriptionRoute() {
         case 'OPEN_PAYMENT_URL':
           window.location.assign(effect.url);
           break;
+        case 'NAVIGATE_TO_PAYMENT_RESULT': {
+          const query = new URLSearchParams();
+          query.set('status', effect.params.status);
+          if (effect.params.refId) query.set('ref_id', effect.params.refId);
+          if (effect.params.orderId) query.set('order_id', effect.params.orderId);
+          if (effect.params.plan) query.set('plan', effect.params.plan);
+          if (effect.params.planTitle) query.set('plan_title', effect.params.planTitle);
+          if (effect.params.market) query.set('market', effect.params.market);
+          if (effect.params.error) query.set('error', effect.params.error);
+          navigate(`/payment-result?${query.toString()}`, { replace: true });
+          break;
+        }
       }
     },
     [navigate],
@@ -29,6 +41,7 @@ export function SubscriptionRoute() {
     checkSubscriptionStatusUseCase: appContainer.checkSubscriptionStatusUseCase,
     validatePromoCodeUseCase: appContainer.validatePromoCodeUseCase,
     createDirectCheckoutUseCase: appContainer.createDirectCheckoutUseCase,
+    billingGateway: appContainer.billingGateway,
     sendOtpUseCase: appContainer.sendOtpUseCase,
     verifyOtpUseCase: appContainer.verifyOtpUseCase,
     syncGuestProgressUseCase: appContainer.syncGuestProgressUseCase,

@@ -4,6 +4,8 @@ import type {
   SubscriptionPlan,
   SubscriptionStatus,
   ValidatePromoResult,
+  VerifyMarketPurchaseInput,
+  VerifyMarketPurchaseResult,
 } from '../models/subscription.js';
 
 export interface SubscriptionRepository {
@@ -18,4 +20,7 @@ export interface SubscriptionRepository {
     planId: string,
     promoCode?: string,
   ): Promise<DataResult<DirectCheckoutResult>>;
+  verifyMarketPurchase(
+    input: VerifyMarketPurchaseInput,
+  ): Promise<DataResult<VerifyMarketPurchaseResult>>;
 }

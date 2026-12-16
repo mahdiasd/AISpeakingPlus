@@ -6,6 +6,8 @@ import type {
   SubscriptionStatusResponseDto,
   ValidatePromoRequestDto,
   ValidatePromoResponseDto,
+  VerifyMarketPurchaseRequestDto,
+  VerifyMarketPurchaseResponseDto,
 } from '../dto/subscriptionDto.js';
 import type { HttpClient } from '../http/httpClient.js';
 
@@ -37,6 +39,15 @@ export class SubscriptionApi {
   ): Promise<DataResult<DirectCheckoutResponseDto>> {
     return this.http.post<DirectCheckoutResponseDto, DirectCheckoutRequestDto>(
       '/api/v2/subscriptions/direct-checkout',
+      body,
+    );
+  }
+
+  async verifyMarketPurchase(
+    body: VerifyMarketPurchaseRequestDto,
+  ): Promise<DataResult<VerifyMarketPurchaseResponseDto>> {
+    return this.http.post<VerifyMarketPurchaseResponseDto, VerifyMarketPurchaseRequestDto>(
+      '/api/v2/subscriptions/verify-market-purchase',
       body,
     );
   }

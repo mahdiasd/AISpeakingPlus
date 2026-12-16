@@ -275,4 +275,113 @@ describe('useSubscriptionController', () => {
     await waitFor(() => expect(emptyResult.current.uiState.snackbarMessage).not.toBeNull());
     expect(emptyHarness.deps.createDirectCheckoutUseCase.execute).not.toHaveBeenCalled();
   });
+
+  it('routes CAFE_BAZAAR channel through BillingGateway with dynamicDiscountToken and never calls ZarinPal direct-checkout', async () => {
+    const { deps, onEffect } = buildHarness('jwt');
+    const bazaarGateway = {
+      market: 'CAFE_BAZAAR' as const,
+      purchase: vi.fn(async () => ({
+        status: 'verified' as const,
+        transactionId: 'tx-bazaar-1',
+        orderId: 'ord-1',
+        planId: 'plan-3m',
+        planTitle: 'اشتراک ۳ ماهه ویژه',
+        market: 'CAFE_BAZAAR' as const,
+      })),
+    };
+    (deps.validatePromoCodeUseCase.execute as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+      okResult({
+        ...PROMO_RESULT,
+        dynamicDiscountToken: 'dyn-token-xyz',
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useSubscriptionController({ ...deps, billingGateway: bazaarGateway }),
+    );
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => result.current.processIntent({ type: 'ON_PROMO_CODE_CHANGED', code: 'GOLD20' }));
+    act(() => result.current.processIntent({ type: 'APPLY_PROMO_CODE' }));
+    await waitFor(() =>
+      expect(result.current.uiState.dynamicDiscountToken).toBe('dyn-token-xyz'),
+    );
+    expect(deps.validatePromoCodeUseCase.execute).toHaveBeenCalledWith(
+      'GOLD20',
+      'plan-3m',
+      'CAFE_BAZAAR',
+    );
+
+    act(() => result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' }));
+    await waitFor(() => expect(bazaarGateway.purchase).toHaveBeenCalledTimes(1));
+
+    expect(bazaarGateway.purchase).toHaveBeenCalledWith({
+      plan: PLANS[1],
+      promoCode: 'GOLD20',
+      dynamicDiscountToken: 'dyn-token-xyz',
+    });
+    expect(deps.createDirectCheckoutUseCase.execute).not.toHaveBeenCalled();
+    expect(onEffect).toHaveBeenCalledWith({
+      type: 'NAVIGATE_TO_PAYMENT_RESULT',
+      params: {
+        status: 'success',
+        paymentStatus: 'OK',
+        refId: 'tx-bazaar-1',
+        orderId: 'ord-1',
+        plan: 'plan-3m',
+        planTitle: 'اشتراک ۳ ماهه ویژه',
+        error: null,
+        market: 'CAFE_BAZAAR',
+      },
+    });
+  });
+
+  it('routes MYKET channel with bonusDays/userMessage and handles user cancellation cleanly', async () => {
+    const { deps, onEffect } = buildHarness('jwt');
+    const myketGateway = {
+      market: 'MYKET' as const,
+      purchase: vi.fn(async () => ({
+        status: 'cancelled' as const,
+        message: 'پرداخت در مایکت لغو شد.',
+      })),
+    };
+    (deps.validatePromoCodeUseCase.execute as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+      okResult({
+        ...PROMO_RESULT,
+        promoCode: 'BONUS15',
+        discountPercent: 0,
+        bonusDays: 15,
+        userMessage: '۱۵ روز هدیه پس از خرید در مایکت فعال می‌شود.',
+      }),
+    );
+
+    const { result } = renderHook(() =>
+      useSubscriptionController({ ...deps, billingGateway: myketGateway }),
+    );
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => result.current.processIntent({ type: 'ON_PROMO_CODE_CHANGED', code: 'BONUS15' }));
+    act(() => result.current.processIntent({ type: 'APPLY_PROMO_CODE' }));
+    await waitFor(() => expect(result.current.uiState.promoBonusDays).toBe(15));
+    expect(deps.validatePromoCodeUseCase.execute).toHaveBeenCalledWith(
+      'BONUS15',
+      'plan-3m',
+      'MYKET',
+    );
+    expect(result.current.uiState.promoFeedbackMessage).toBe(
+      '۱۵ روز هدیه پس از خرید در مایکت فعال می‌شود.',
+    );
+
+    act(() => result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' }));
+    await waitFor(() => expect(myketGateway.purchase).toHaveBeenCalledTimes(1));
+    expect(myketGateway.purchase).toHaveBeenCalledWith({
+      plan: PLANS[1],
+      promoCode: 'BONUS15',
+      dynamicDiscountToken: null,
+    });
+    expect(deps.createDirectCheckoutUseCase.execute).not.toHaveBeenCalled();
+    expect(onEffect).not.toHaveBeenCalled();
+    expect(result.current.uiState.isPurchasing).toBe(false);
+    expect(result.current.uiState.snackbarMessage).toBe('پرداخت در مایکت لغو شد.');
+  });
 });

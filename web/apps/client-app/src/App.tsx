@@ -14,6 +14,8 @@ import { useThemeSync } from './theme/useThemeMode.js';
 import { PushBridge } from './notifications/PushBridge.js';
 import { NotificationAccessDialog } from './components/NotificationAccessDialog.js';
 import { VpnWarningBanner } from './components/VpnWarningBanner.js';
+import { getRouterBasename, isCapacitorDistribution } from './config/distribution.js';
+import { CapacitorBackHandler } from './native/CapacitorBackHandler.js';
 
 const IntroRoute = lazyWithRetry(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazyWithRetry(() => import('./routes/LoginRoute.js'));
@@ -147,12 +149,14 @@ export function App() {
   useThemeSync();
 
   useEffect(() => {
+    if (isCapacitorDistribution()) return;
     void ensureServiceWorker();
     initPwaInstallListener();
   }, []);
 
   return (
-    <BrowserRouter basename="/app">
+    <BrowserRouter basename={getRouterBasename()}>
+      <CapacitorBackHandler />
       <LegacyPaymentHashNormalizer />
       <VpnWarningBanner />
       <LeitnerReminderBanner />

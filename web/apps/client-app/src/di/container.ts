@@ -18,6 +18,7 @@ import {
   LeitnerRepositoryImpl,
   NotificationApi,
   NotificationRepositoryImpl,
+  OnDeviceSttClient,
   PlacementApi,
   PlacementTestRepositoryImpl,
   StageApi,
@@ -78,8 +79,10 @@ import {
   SynthesizeTtsUseCase,
   UpdateUserProfileUseCase,
   ValidatePromoCodeUseCase,
+  VerifyMarketPurchaseUseCase,
   VerifyOtpUseCase,
   type AuthRepository,
+  type BillingGateway,
   type ChatRepository,
   type DictionaryRepository,
   type GuideRepository,
@@ -95,6 +98,9 @@ import {
   type UserProfileRepository,
 } from '@aispeaking/domain';
 import { SESSION_EXPIRED_EVENT, createUnauthorizedHandler } from '../auth/sessionExpiry.js';
+import { getApiBaseUrl, getDistributionChannel, resolveServerUrl } from '../config/distribution.js';
+import { CapacitorMarketBillingGateway } from '../billing/CapacitorMarketBillingGateway.js';
+import { DirectWebBillingGateway } from '../billing/DirectWebBillingGateway.js';
 
 export interface AppContainer {
   readonly authRepository: AuthRepository;
@@ -130,6 +136,8 @@ export interface AppContainer {
   readonly getSubscriptionPlansUseCase: GetSubscriptionPlansUseCase;
   readonly validatePromoCodeUseCase: ValidatePromoCodeUseCase;
   readonly createDirectCheckoutUseCase: CreateDirectCheckoutUseCase;
+  readonly verifyMarketPurchaseUseCase: VerifyMarketPurchaseUseCase;
+  readonly billingGateway: BillingGateway;
   readonly getJourneyLeaderboardUseCase: GetJourneyLeaderboardUseCase;
   readonly getDueCardsCountUseCase: GetDueCardsCountUseCase;
   readonly getLeitnerStatsUseCase: GetLeitnerStatsUseCase;
@@ -165,8 +173,9 @@ export function createAppContainer(): AppContainer {
   const handleUnauthorized = createUnauthorizedHandler(storage, () => {
     window.dispatchEvent(new CustomEvent(SESSION_EXPIRED_EVENT));
   });
+  const apiBaseUrl = getApiBaseUrl();
   const httpClient = new HttpClient({
-    baseUrl: '',
+    baseUrl: apiBaseUrl,
     getToken: () => storage.getItem(StorageKeys.TOKEN),
     onUnauthorized: handleUnauthorized,
   });
@@ -186,23 +195,44 @@ export function createAppContainer(): AppContainer {
   const chatApi = new ChatApi(httpClient, { getToken, onUnauthorized: handleUnauthorized });
   const ttsApi = new TtsApi(httpClient);
 
-  const configRepository = new ConfigRepositoryImpl(configApi);
-  const announcementRepository = new AnnouncementRepositoryImpl(announcementApi, storage);
+  const configRepository = new ConfigRepositoryImpl(configApi, apiBaseUrl);
+  const announcementRepository = new AnnouncementRepositoryImpl(
+    announcementApi,
+    storage,
+    Date.now,
+    apiBaseUrl,
+  );
   const authRepository = new AuthRepositoryImpl(authApi, storage);
-  const stageRepository = new StageRepositoryImpl(stageApi, storage);
+  const stageRepository = new StageRepositoryImpl(stageApi, storage, apiBaseUrl);
   const stageProgressRepository = new StageProgressRepositoryImpl(stageApi, storage);
   const subscriptionRepository = new SubscriptionRepositoryImpl(subscriptionApi);
-  const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi);
-  const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi);
+  const leaderboardRepository = new LeaderboardRepositoryImpl(leaderboardApi, apiBaseUrl);
+  const leitnerRepository = new LeitnerRepositoryImpl(leitnerApi, apiBaseUrl);
   const notificationRepository = new NotificationRepositoryImpl(notificationApi);
   const placementTestRepository = new PlacementTestRepositoryImpl(placementApi);
-  const dictionaryRepository = new DictionaryRepositoryImpl(dictionaryApi);
+  const dictionaryRepository = new DictionaryRepositoryImpl(dictionaryApi, apiBaseUrl);
   const chatRepository = new ChatRepositoryImpl(chatApi);
-  const sttRepository = new SttRepositoryImpl(storage);
-  const ttsRepository = new TtsRepositoryImpl(ttsApi);
+  const sttRepository = new SttRepositoryImpl(
+    storage,
+    new OnDeviceSttClient(resolveServerUrl('/models/stt')),
+  );
+  const ttsRepository = new TtsRepositoryImpl(
+    ttsApi,
+    () => apiBaseUrl || (typeof window !== 'undefined' ? window.location.origin : ''),
+  );
   const guideRepository = new GuideRepositoryImpl(storage);
   const userProfileRepository = new UserProfileRepositoryImpl(userProfileApi, storage);
   const themeRepository = new ThemeRepositoryImpl(storage);
+
+  const createDirectCheckoutUseCase = new CreateDirectCheckoutUseCase(subscriptionRepository);
+  const verifyMarketPurchaseUseCase = new VerifyMarketPurchaseUseCase(subscriptionRepository);
+  const channel = getDistributionChannel();
+  const billingGateway: BillingGateway =
+    channel === 'cafebazaar'
+      ? new CapacitorMarketBillingGateway('CAFE_BAZAAR', verifyMarketPurchaseUseCase)
+      : channel === 'myket'
+        ? new CapacitorMarketBillingGateway('MYKET', verifyMarketPurchaseUseCase)
+        : new DirectWebBillingGateway(createDirectCheckoutUseCase);
 
   return {
     authRepository,
@@ -240,7 +270,9 @@ export function createAppContainer(): AppContainer {
     checkSubscriptionStatusUseCase: new CheckSubscriptionStatusUseCase(subscriptionRepository),
     getSubscriptionPlansUseCase: new GetSubscriptionPlansUseCase(subscriptionRepository),
     validatePromoCodeUseCase: new ValidatePromoCodeUseCase(subscriptionRepository),
-    createDirectCheckoutUseCase: new CreateDirectCheckoutUseCase(subscriptionRepository),
+    createDirectCheckoutUseCase,
+    verifyMarketPurchaseUseCase,
+    billingGateway,
     getJourneyLeaderboardUseCase: new GetJourneyLeaderboardUseCase(leaderboardRepository),
     getDueCardsCountUseCase: new GetDueCardsCountUseCase(leitnerRepository),
     getLeitnerStatsUseCase: new GetLeitnerStatsUseCase(leitnerRepository),

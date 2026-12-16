@@ -2,6 +2,8 @@ import { useCallback, useEffect, useRef, useState } from 'react';
 import {
   DEFAULT_SELECTED_PLAN_ID,
   DEFAULT_SUBSCRIPTION_PLANS,
+  formatTomansFa,
+  type BillingGateway,
   type CheckSubscriptionStatusUseCase,
   type CreateDirectCheckoutUseCase,
   type GetSubscriptionPlansUseCase,
@@ -18,13 +20,12 @@ import type {
   SubscriptionUiState,
 } from './SubscriptionContract.js';
 
-const MARKET = 'DIRECT_WEB';
-
 export interface UseSubscriptionControllerDeps {
   readonly getSubscriptionPlansUseCase: GetSubscriptionPlansUseCase;
   readonly checkSubscriptionStatusUseCase: CheckSubscriptionStatusUseCase;
   readonly validatePromoCodeUseCase: ValidatePromoCodeUseCase;
   readonly createDirectCheckoutUseCase: CreateDirectCheckoutUseCase;
+  readonly billingGateway?: BillingGateway;
   readonly sendOtpUseCase: SendOtpUseCase;
   readonly verifyOtpUseCase: VerifyOtpUseCase;
   readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
@@ -184,15 +185,18 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
     const requestId = ++promoRequestIdRef.current;
     setState((prev) => ({ ...prev, isPromoLoading: true, promoFeedbackMessage: null }));
 
+    const market = depsRef.current.billingGateway?.market ?? 'DIRECT_WEB';
     const result = await depsRef.current.validatePromoCodeUseCase.execute(
       rawCode,
       stateRef.current.selectedPlanId,
-      MARKET,
+      market,
     );
     if (!isMountedRef.current || promoRequestIdRef.current !== requestId) return;
 
     if (result.ok) {
       const { discountPercent, bonusDays, dynamicDiscountToken, userMessage, message } = result.data;
+      const fallbackBonusMessage =
+        bonusDays > 0 ? `${formatTomansFa(bonusDays)} روز هدیه پس از خرید اضافه می‌شود.` : message;
       setState((prev) => ({
         ...prev,
         isPromoLoading: false,
@@ -200,7 +204,7 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
         promoBonusDays: bonusDays,
         dynamicDiscountToken,
         promoCodeInput: result.data.promoCode || prev.promoCodeInput,
-        promoFeedbackMessage: userMessage ?? message,
+        promoFeedbackMessage: userMessage ?? fallbackBonusMessage,
         isPromoError: false,
       }));
     } else {
@@ -221,7 +225,8 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
     purchaseInFlightRef.current = true;
 
     try {
-      const { authRepository, createDirectCheckoutUseCase } = depsRef.current;
+      const { authRepository, billingGateway, createDirectCheckoutUseCase } = depsRef.current;
+      const market = billingGateway?.market ?? 'DIRECT_WEB';
 
       const token = await authRepository.getToken();
       if (!isMountedRef.current) return;
@@ -250,20 +255,97 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
       if (!plan) return;
 
       const current = stateRef.current;
-      const promoCode =
-        current.appliedDiscountPercent > 0 ? current.promoCodeInput.trim() : undefined;
+      const rawPromo =
+        current.appliedDiscountPercent > 0 || current.promoBonusDays > 0
+          ? current.promoCodeInput.trim()
+          : '';
+      const promoCode = rawPromo.length > 0 ? rawPromo : undefined;
 
       setState((prev) => ({
         ...prev,
         isPurchasing: true,
-        purchaseProgressMessage: 'در حال ایجاد شناسه پرداخت مستقیم...',
+        purchaseProgressMessage:
+          market === 'DIRECT_WEB'
+            ? 'در حال ایجاد شناسه پرداخت مستقیم...'
+            : 'در حال اتصال به درگاه پرداخت مارکت...',
         errorMessage: null,
       }));
 
-      const result = await createDirectCheckoutUseCase.execute(
-        plan.id,
-        promoCode && promoCode.length > 0 ? promoCode : undefined,
-      );
+      if (billingGateway) {
+        const outcome = await billingGateway.purchase({
+          plan,
+          promoCode,
+          dynamicDiscountToken: current.dynamicDiscountToken,
+        });
+        if (!isMountedRef.current) return;
+
+        switch (outcome.status) {
+          case 'redirect':
+            setState((prev) => ({ ...prev, isPurchasing: false, purchaseProgressMessage: null }));
+            depsRef.current.onEffect({ type: 'OPEN_PAYMENT_URL', url: outcome.url });
+            return;
+          case 'verified':
+            setState((prev) => ({ ...prev, isPurchasing: false, purchaseProgressMessage: null }));
+            depsRef.current.onEffect({
+              type: 'NAVIGATE_TO_PAYMENT_RESULT',
+              params: {
+                status: 'success',
+                paymentStatus: 'OK',
+                refId: outcome.transactionId,
+                orderId: outcome.orderId ?? null,
+                plan: outcome.planId,
+                planTitle: outcome.planTitle,
+                error: null,
+                market: outcome.market,
+              },
+            });
+            return;
+          case 'cancelled': {
+            const cancelMsg = outcome.message || 'پرداخت توسط شما لغو شد.';
+            setState((prev) => ({
+              ...prev,
+              isPurchasing: false,
+              purchaseProgressMessage: null,
+              snackbarMessage: cancelMsg,
+            }));
+            return;
+          }
+          case 'unauthorized':
+            setState((prev) => ({
+              ...prev,
+              isPurchasing: false,
+              purchaseProgressMessage: null,
+              showRegisterSheet: true,
+              registerStep: 1,
+              registerError:
+                outcome.message || 'نشست کاربری شما منقضی شده است. لطفاً مجدداً وارد شوید.',
+            }));
+            return;
+          case 'error':
+            setState((prev) => ({
+              ...prev,
+              isPurchasing: false,
+              purchaseProgressMessage: null,
+              errorMessage: outcome.message,
+              snackbarMessage: outcome.message,
+            }));
+            return;
+        }
+      }
+
+      if (market !== 'DIRECT_WEB') {
+        const errorMessage = 'درگاه پرداخت مارکت پیکربندی نشده است.';
+        setState((prev) => ({
+          ...prev,
+          isPurchasing: false,
+          purchaseProgressMessage: null,
+          errorMessage,
+          snackbarMessage: errorMessage,
+        }));
+        return;
+      }
+
+      const result = await createDirectCheckoutUseCase.execute(plan.id, promoCode);
       if (!isMountedRef.current) return;
 
       if (result.ok) {

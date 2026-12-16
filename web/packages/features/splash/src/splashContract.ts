@@ -8,6 +8,7 @@ export interface SplashUiState {
   readonly activeAnnouncement: Announcement | null;
   readonly showAnnouncementDialog: boolean;
   readonly updateConfig: AppUpdateConfig | null;
+  readonly showUpdateDialog: 'force' | 'suggest' | null;
 }
 
 export const INITIAL_SPLASH_UI_STATE: SplashUiState = {
@@ -16,6 +17,7 @@ export const INITIAL_SPLASH_UI_STATE: SplashUiState = {
   activeAnnouncement: null,
   showAnnouncementDialog: false,
   updateConfig: null,
+  showUpdateDialog: null,
 };
 
 export type SplashIntent =
@@ -24,7 +26,9 @@ export type SplashIntent =
   | { readonly type: 'DISMISS_ANNOUNCEMENT' }
   | { readonly type: 'SUPPRESS_ANNOUNCEMENT'; readonly announcementId: string }
   | { readonly type: 'ANNOUNCEMENT_PRIMARY_ACTION' }
-  | { readonly type: 'ANNOUNCEMENT_SECONDARY_ACTION' };
+  | { readonly type: 'ANNOUNCEMENT_SECONDARY_ACTION' }
+  | { readonly type: 'ACCEPT_UPDATE' }
+  | { readonly type: 'DISMISS_UPDATE' };
 
 export type SplashEffect =
   | { readonly type: 'NAVIGATE_TO_MAIN'; readonly user: User | null }

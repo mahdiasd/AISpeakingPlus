@@ -1,3 +1,5 @@
+import { Capacitor } from '@capacitor/core';
+import { requestNativeNotificationAccess } from './capacitorPush.js';
 import { openAccessDialog, type NotificationAccessOutcome } from './notificationAccess.js';
 import { getNotificationPermission, getPushSupport } from './pushEnvironment.js';
 import { registerPushForCurrentUser } from './pushRegistration.js';
@@ -8,6 +10,14 @@ import { registerPushForCurrentUser } from './pushRegistration.js';
  * dialog's confirm click handler so Safari treats it as a user gesture.
  */
 export async function requestNotificationAccess(): Promise<NotificationAccessOutcome> {
+  if (Capacitor.isNativePlatform()) {
+    const outcome = await requestNativeNotificationAccess();
+    if (outcome === 'granted') {
+      void registerPushForCurrentUser();
+    }
+    return outcome;
+  }
+
   const support = getPushSupport();
   if (support === 'needs-install') return openAccessDialog('install');
   if (support === 'unsupported') return openAccessDialog('unsupported');

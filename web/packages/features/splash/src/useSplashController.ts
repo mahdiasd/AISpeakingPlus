@@ -24,6 +24,8 @@ export interface SplashDependencies {
   readonly getActiveAnnouncementUseCase: GetActiveAnnouncementUseCase;
   readonly suppressAnnouncementUseCase: SuppressAnnouncementUseCase;
   readonly splashDelayMs?: number;
+  readonly appVersionCode?: number;
+  readonly marketStoreUrl?: string;
   readonly onEffect: (effect: SplashEffect) => void;
 }
 
@@ -90,6 +92,34 @@ export function useSplashController(deps: SplashDependencies) {
         ? { type: 'NAVIGATE_TO_INTRO_VIDEO' }
         : { type: 'NAVIGATE_TO_MAIN', user };
 
+      const versionCode = depsRef.current.appVersionCode;
+      const { forceVersion, suggestVersion } = configResult.data.update;
+      if (versionCode != null) {
+        if (forceVersion > 0 && versionCode < forceVersion) {
+          setUiState({
+            isLoading: false,
+            errorMessage: null,
+            activeAnnouncement: null,
+            showAnnouncementDialog: false,
+            updateConfig: configResult.data.update,
+            showUpdateDialog: 'force',
+          });
+          return;
+        }
+        if (suggestVersion > 0 && versionCode < suggestVersion) {
+          pendingDestinationRef.current = destination;
+          setUiState({
+            isLoading: false,
+            errorMessage: null,
+            activeAnnouncement: announcement,
+            showAnnouncementDialog: false,
+            updateConfig: configResult.data.update,
+            showUpdateDialog: 'suggest',
+          });
+          return;
+        }
+      }
+
       if (announcement !== null) {
         pendingDestinationRef.current = destination;
         setUiState({
@@ -98,6 +128,7 @@ export function useSplashController(deps: SplashDependencies) {
           activeAnnouncement: announcement,
           showAnnouncementDialog: true,
           updateConfig: configResult.data.update,
+          showUpdateDialog: null,
         });
         return;
       }
@@ -108,6 +139,7 @@ export function useSplashController(deps: SplashDependencies) {
         activeAnnouncement: null,
         showAnnouncementDialog: false,
         updateConfig: configResult.data.update,
+        showUpdateDialog: null,
       });
       depsRef.current.onEffect(destination);
     } catch (error: unknown) {
@@ -211,6 +243,24 @@ export function useSplashController(deps: SplashDependencies) {
             );
           }
           break;
+        case 'ACCEPT_UPDATE': {
+          const targetUrl =
+            uiState.updateConfig?.link?.trim() ||
+            depsRef.current.marketStoreUrl ||
+            'https://cafebazaar.ir/app/ir.aispeaking';
+          depsRef.current.onEffect({ type: 'OPEN_URL', url: targetUrl });
+          if (uiState.showUpdateDialog === 'suggest') {
+            setUiState((prev) => ({ ...prev, showUpdateDialog: null }));
+            dispatchPendingNavigation();
+          }
+          break;
+        }
+        case 'DISMISS_UPDATE':
+          if (uiState.showUpdateDialog === 'suggest') {
+            setUiState((prev) => ({ ...prev, showUpdateDialog: null }));
+            dispatchPendingNavigation();
+          }
+          break;
       }
     },
     [
@@ -218,6 +268,8 @@ export function useSplashController(deps: SplashDependencies) {
       handleAnnouncementAction,
       runInitialization,
       uiState.activeAnnouncement,
+      uiState.showUpdateDialog,
+      uiState.updateConfig,
     ],
   );
 

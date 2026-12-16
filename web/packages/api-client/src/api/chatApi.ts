@@ -78,7 +78,7 @@ export class ChatApi {
     request: StageChatRequestDto,
     signal?: AbortSignal,
   ): AsyncGenerator<StageChatStreamEvent, void, void> {
-    const url = `/api/v2/stages/${encodeURIComponent(stageId)}/chat/stream`;
+    const url = this.http.resolveUrl(`/api/v2/stages/${encodeURIComponent(stageId)}/chat/stream`);
     const headers: Record<string, string> = {
       Accept: 'text/event-stream',
       'Content-Type': 'application/json',

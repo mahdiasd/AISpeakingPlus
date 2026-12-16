@@ -10,6 +10,7 @@ import type {
 import type { StageRepository } from '@aispeaking/domain/repositories/stageRepository';
 import type { StageApi } from '../api/stageApi.js';
 import type { RequestOptions } from '../http/httpClient.js';
+import { resolveMediaUrl, resolveRequiredMediaUrl } from '../http/mediaUrl.js';
 import {
   mapHomeStagesDtoToDomain,
   mapStageCatalogPageDtoToDomain,
@@ -29,7 +30,17 @@ export class StageRepositoryImpl implements StageRepository {
   constructor(
     private readonly stageApi: StageApi,
     private readonly storage: StorageAdapter,
+    private readonly mediaBaseUrl = '',
   ) {}
+
+  private withResolvedMedia(stage: Stage): Stage {
+    if (!this.mediaBaseUrl) return stage;
+    return {
+      ...stage,
+      backgroundUrl: resolveRequiredMediaUrl(stage.backgroundUrl, this.mediaBaseUrl),
+      characterAvatarUrl: resolveMediaUrl(stage.characterAvatarUrl, this.mediaBaseUrl),
+    };
+  }
 
   async getHomeStages(
     tier: AccessTier,
@@ -43,7 +54,11 @@ export class StageRepositoryImpl implements StageRepository {
       return errResult(networkResult.error);
     }
 
-    const mapped = mapHomeStagesDtoToDomain(networkResult.data);
+    const rawMapped = mapHomeStagesDtoToDomain(networkResult.data);
+    const mapped: HomeStagesWindow = {
+      ...rawMapped,
+      stages: rawMapped.stages.map((s) => this.withResolvedMedia(s)),
+    };
     if (!this.isGuestContext(tier, clearedStaleToken)) {
       return okResult(mapped, networkResult.message);
     }
@@ -86,7 +101,9 @@ export class StageRepositoryImpl implements StageRepository {
       return errResult(networkResult.error);
     }
 
-    const stages = networkResult.data.stages.map(mapStageSummaryDtoToDomain);
+    const stages = networkResult.data.stages.map((dto) =>
+      this.withResolvedMedia(mapStageSummaryDtoToDomain(dto)),
+    );
     if (!this.isGuestContext(tier, clearedStaleToken)) {
       return okResult(stages, networkResult.message);
     }
@@ -113,11 +130,15 @@ export class StageRepositoryImpl implements StageRepository {
       return errResult(networkResult.error);
     }
 
-    const mapped = mapStageCatalogPageDtoToDomain(
+    const rawMapped = mapStageCatalogPageDtoToDomain(
       networkResult.data.data,
       networkResult.data.pagingMeta,
       safePage,
     );
+    const mapped: StageCatalogPage = {
+      ...rawMapped,
+      stages: rawMapped.stages.map((s) => this.withResolvedMedia(s)),
+    };
     if (!this.isGuestContext(tier, clearedStaleToken)) {
       return okResult(mapped, networkResult.message);
     }
@@ -182,7 +203,7 @@ export class StageRepositoryImpl implements StageRepository {
       return errResult(networkResult.error);
     }
 
-    const stage = mapStageDetailDtoToDomain(networkResult.data);
+    const stage = this.withResolvedMedia(mapStageDetailDtoToDomain(networkResult.data));
     if (!this.isGuestContext(tier, clearedStaleToken)) {
       return okResult(stage, networkResult.message);
     }

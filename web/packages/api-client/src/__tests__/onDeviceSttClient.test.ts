@@ -200,4 +200,15 @@ describe('OnDeviceSttClient — worker lifecycle and backpressure', () => {
     session.sendFloatSamples?.(oneSecond());
     expect(audioMessages().length).toBe(queued + 1);
   });
+
+  it('forwards full origin baseUrl to the worker when configured for Capacitor', () => {
+    const worker = new FakeWorker();
+    const client = new OnDeviceSttClient('https://aispeaking.ir/models/stt');
+    const session = client.connect({ workerFactory: () => worker as unknown as Worker });
+    expect(worker.posted).toEqual([
+      { type: 'reset' },
+      { type: 'init', baseUrl: 'https://aispeaking.ir/models/stt' },
+    ]);
+    session.close();
+  });
 });

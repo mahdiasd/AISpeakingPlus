@@ -6,6 +6,7 @@ import {
   type LeitnerEffect,
 } from '@aispeaking/feature-leitner';
 import { appContainer } from '../di/container.js';
+import { syncLeitnerReminderSchedule } from '../notifications/leitnerReminderScheduler.js';
 import { registerPushForCurrentUser } from '../notifications/pushRegistration.js';
 import { requestNotificationAccess } from '../notifications/requestNotificationAccess.js';
 import { openAccessDialog } from '../notifications/notificationAccess.js';
@@ -42,9 +43,12 @@ export function LeitnerRoute() {
   });
 
   useEffect(() => {
-    if (uiState.isGuest || !uiState.reminder?.enabled) return;
-    void registerPushForCurrentUser();
-  }, [uiState.isGuest, uiState.reminder?.enabled]);
+    if (uiState.isGuest || !uiState.reminder) return;
+    syncLeitnerReminderSchedule(uiState.reminder, uiState.stats?.dueCards);
+    if (uiState.reminder.enabled) {
+      void registerPushForCurrentUser();
+    }
+  }, [uiState.isGuest, uiState.reminder, uiState.stats?.dueCards]);
 
   const showInstallHint = shouldSuggestAndroidInstall();
   const handleInstallApp = useCallback(() => {

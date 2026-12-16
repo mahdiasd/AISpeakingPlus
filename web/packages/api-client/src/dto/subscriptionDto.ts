@@ -45,3 +45,21 @@ export interface DirectCheckoutResponseDto {
   readonly transactionId: string;
   readonly amountTomans: number;
 }
+
+export interface VerifyMarketPurchaseRequestDto {
+  readonly market: string;
+  readonly planId: string;
+  readonly sku: string;
+  readonly purchaseToken: string;
+  readonly orderId?: string | null;
+  readonly developerPayload?: string | null;
+  readonly promoCode?: string | null;
+}
+
+export interface VerifyMarketPurchaseResponseDto {
+  readonly isSubscriber: boolean;
+  readonly planType: string;
+  readonly expiresAt: string;
+  readonly remainingDays: number;
+  readonly transactionId: string;
+}

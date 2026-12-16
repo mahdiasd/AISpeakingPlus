@@ -1,4 +1,4 @@
-import type { SubscriptionPlan, SubscriptionStatus } from '@aispeaking/domain';
+import type { PaymentResultParams, SubscriptionPlan, SubscriptionStatus } from '@aispeaking/domain';
 
 export interface SubscriptionUiState {
   readonly isLoading: boolean;
@@ -41,7 +41,8 @@ export type SubscriptionIntent =
 
 export type SubscriptionEffect =
   | { readonly type: 'NAVIGATE_BACK' }
-  | { readonly type: 'OPEN_PAYMENT_URL'; readonly url: string };
+  | { readonly type: 'OPEN_PAYMENT_URL'; readonly url: string }
+  | { readonly type: 'NAVIGATE_TO_PAYMENT_RESULT'; readonly params: PaymentResultParams };
 
 export const SUBSCRIPTION_SCREEN_TITLE = 'تعرفه‌های اشتراک';
 export const SUBSCRIPTION_REGISTER_TITLE = 'ورود یا ثبت‌نام برای خرید اشتراک';

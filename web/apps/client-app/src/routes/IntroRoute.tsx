@@ -1,11 +1,13 @@
 import { useCallback } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
+  DEFAULT_INTRO_VIDEO_URL,
   IntroScreen,
   useIntroController,
   type IntroEffect,
   type IntroEntrySource,
 } from '@aispeaking/feature-intro';
+import { resolveServerUrl } from '../config/distribution.js';
 import { appContainer } from '../di/container.js';
 
 interface IntroLocationState {
@@ -42,6 +44,7 @@ export function IntroRoute() {
 
   const { uiState, processIntent } = useIntroController({
     source,
+    videoUrl: resolveServerUrl(DEFAULT_INTRO_VIDEO_URL),
     setHasSeenIntroVideoUseCase: appContainer.setHasSeenIntroVideoUseCase,
     onEffect: handleEffect,
   });

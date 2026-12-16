@@ -17,10 +17,21 @@ import {
   mapLeitnerStatsDtoToDomain,
   mapReminderTimeDtoToDomain,
 } from '../mappers/leitnerMapper.js';
+import { resolveMediaUrl } from '../http/mediaUrl.js';
 
 /** Data-layer implementation of {@link LeitnerRepository} over the Ktor Leitner endpoints. */
 export class LeitnerRepositoryImpl implements LeitnerRepository {
-  constructor(private readonly leitnerApi: LeitnerApi) {}
+  constructor(
+    private readonly leitnerApi: LeitnerApi,
+    private readonly mediaBaseUrl = '',
+  ) {}
+
+  private withResolvedAudio(card: LeitnerCard): LeitnerCard {
+    return {
+      ...card,
+      audioUrl: resolveMediaUrl(card.audioUrl, this.mediaBaseUrl),
+    };
+  }
 
   async getDueCardsSummary(): Promise<DataResult<LeitnerDueSummary>> {
     const result = await this.leitnerApi.getStats();
@@ -43,7 +54,10 @@ export class LeitnerRepositoryImpl implements LeitnerRepository {
     if (!result.ok) {
       return errResult(result.error);
     }
-    return okResult(result.data.map(mapLeitnerCardDtoToDomain), result.message);
+    return okResult(
+      result.data.map((dto) => this.withResolvedAudio(mapLeitnerCardDtoToDomain(dto))),
+      result.message,
+    );
   }
 
   async addCard(input: AddLeitnerCardInput): Promise<DataResult<LeitnerCard>> {
@@ -56,7 +70,7 @@ export class LeitnerRepositoryImpl implements LeitnerRepository {
     if (!result.ok) {
       return errResult(result.error);
     }
-    return okResult(mapLeitnerCardDtoToDomain(result.data), result.message);
+    return okResult(this.withResolvedAudio(mapLeitnerCardDtoToDomain(result.data)), result.message);
   }
 
   async deleteCard(cardId: string): Promise<DataResult<boolean>> {
@@ -72,7 +86,7 @@ export class LeitnerRepositoryImpl implements LeitnerRepository {
     if (!result.ok) {
       return errResult(result.error);
     }
-    return okResult(mapLeitnerCardDtoToDomain(result.data), result.message);
+    return okResult(this.withResolvedAudio(mapLeitnerCardDtoToDomain(result.data)), result.message);
   }
 
   async getReminderTime(): Promise<DataResult<LeitnerReminder>> {

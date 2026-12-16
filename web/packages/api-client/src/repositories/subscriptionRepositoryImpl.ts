@@ -5,6 +5,8 @@ import type {
   SubscriptionPlan,
   SubscriptionStatus,
   ValidatePromoResult,
+  VerifyMarketPurchaseInput,
+  VerifyMarketPurchaseResult,
 } from '@aispeaking/domain/models/subscription';
 import type { SubscriptionRepository } from '@aispeaking/domain/repositories/subscriptionRepository';
 import type { SubscriptionApi } from '../api/subscriptionApi.js';
@@ -55,5 +57,23 @@ export class SubscriptionRepositoryImpl implements SubscriptionRepository {
       return errResult(result.error);
     }
     return okResult(mapDirectCheckoutDtoToDomain(result.data), result.message);
+  }
+
+  async verifyMarketPurchase(
+    input: VerifyMarketPurchaseInput,
+  ): Promise<DataResult<VerifyMarketPurchaseResult>> {
+    const result = await this.subscriptionApi.verifyMarketPurchase({
+      market: input.market,
+      planId: input.planId,
+      sku: input.sku,
+      purchaseToken: input.purchaseToken,
+      orderId: input.orderId ?? null,
+      developerPayload: input.developerPayload ?? null,
+      promoCode: input.promoCode ?? null,
+    });
+    if (!result.ok) {
+      return errResult(result.error);
+    }
+    return okResult(result.data, result.message);
   }
 }
