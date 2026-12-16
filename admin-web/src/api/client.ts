@@ -15,7 +15,6 @@ import {
   TtsVoiceInfo,
   TtsSynthesizePayload,
   TtsSynthesizeResponse,
-  SttTranscribeResponse,
   KOKORO_VOICES,
   PromoCodeItem,
   PromoCodeUpsertPayload,
@@ -84,6 +83,16 @@ class ApiClient {
   }
 
   logout() {
+    const token = this.getToken();
+    if (token) {
+      fetch(`${BASE_URL}/api/admin/auth/logout`, {
+        method: 'POST',
+        headers: {
+          Authorization: `Bearer ${token}`,
+        },
+        keepalive: true,
+      }).catch(() => {});
+    }
     this.setToken(null);
     window.location.href = '/admin/login';
   }
@@ -320,37 +329,6 @@ class ApiClient {
       }),
     });
     return res.data;
-  }
-
-  async transcribeAudio(audioData: Blob | File | ArrayBuffer): Promise<SttTranscribeResponse> {
-    let body: BodyInit;
-    const headers: Record<string, string> = {};
-
-    if (audioData instanceof File) {
-      const formData = new FormData();
-      formData.append('file', audioData);
-      body = formData;
-    } else if (audioData instanceof Blob) {
-      body = audioData;
-      headers['Content-Type'] = 'audio/wav';
-    } else {
-      body = new Blob([audioData], { type: 'audio/wav' });
-      headers['Content-Type'] = 'audio/wav';
-    }
-
-    const res = await this.request<SttTranscribeResponse>('/api/admin/stt/transcribe', {
-      method: 'POST',
-      body,
-      headers,
-    });
-    return res.data;
-  }
-
-  getSttWebSocketUrl(): string {
-    const protocol = window.location.protocol === 'https:' ? 'wss:' : 'ws:';
-    const host = window.location.host;
-    const token = this.getToken() || '';
-    return `${protocol}//${host}/api/admin/stt/live?token=${encodeURIComponent(token)}`;
   }
 
   // Promo / Discount Codes

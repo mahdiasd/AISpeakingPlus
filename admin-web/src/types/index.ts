@@ -218,17 +218,6 @@ export interface TtsSynthesizeResponse {
   voiceName: string;
 }
 
-export interface SttTranscribeResponse {
-  text: string;
-  durationMs: number;
-}
-
-export type SttWsMessage =
-  | { type: 'ready'; message: string }
-  | { type: 'partial'; text: string }
-  | { type: 'final'; text: string }
-  | { type: 'error'; message: string };
-
 // Promo / Discount Code Models
 export type DiscountType = 'PERCENTAGE' | 'FIXED_AMOUNT';
 

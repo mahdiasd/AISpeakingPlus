@@ -32,7 +32,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
     },
     {
       to: '/admin/voice-lab',
-      label: 'آزمایشگاه صوت (TTS & STT)',
+      label: 'آزمایشگاه صوت (TTS)',
       icon: AudioWaveform,
     },
     {
