@@ -88,15 +88,7 @@ export function LeitnerScreen({
   const showError = stats === null && !uiState.isLoading && uiState.errorMessage !== null;
   const isDeckEmpty = stats !== null && cards.length === 0;
 
-  const handleOpenReminder = async () => {
-    if (onRequestNotificationAccess) {
-      try {
-        const result = await onRequestNotificationAccess();
-        if (result !== 'granted') return;
-      } catch {
-        return;
-      }
-    }
+  const handleOpenReminder = () => {
     onIntent({ type: 'REMINDER_OPENED' });
   };
 

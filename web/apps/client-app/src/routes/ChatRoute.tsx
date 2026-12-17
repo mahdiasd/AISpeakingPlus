@@ -103,7 +103,7 @@ export function ChatRoute() {
       );
 
       if (!current.isSubmittingEvaluation && current.evaluationSession == null) {
-        actionsRef.current.openExitConfirmDialog(true);
+        actionsRef.current.openExitConfirmDialog(false);
       }
     };
 

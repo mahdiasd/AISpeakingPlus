@@ -31,6 +31,17 @@ const PlacementTestRoute = lazyWithRetry(() => import('./routes/PlacementTestRou
 
 const LEGACY_PAYMENT_HASH_PREFIX = '#payment-result';
 
+function normalizeLegacyPaymentHashSynchronously() {
+  if (typeof window === 'undefined') return;
+  const { hash } = window.location;
+  if (!hash.startsWith(LEGACY_PAYMENT_HASH_PREFIX)) return;
+  const query = hash.slice(LEGACY_PAYMENT_HASH_PREFIX.length);
+  const basename = getRouterBasename().replace(/\/+$/, '');
+  window.history.replaceState(window.history.state, '', `${basename}/payment-result${query}`);
+}
+
+normalizeLegacyPaymentHashSynchronously();
+
 /**
  * Normalizes legacy `#payment-result?...` hash callbacks (from cached ZarinPal redirects)
  * onto the clean BrowserRouter `/payment-result?...` route.

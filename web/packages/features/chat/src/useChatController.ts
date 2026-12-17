@@ -1053,8 +1053,7 @@ export function useChatController(deps: UseChatControllerDeps): {
     if (
       hintInFlightRef.current ||
       snapshot.isModelSpeaking ||
-      snapshot.isSubmittingEvaluation ||
-      turnInFlightRef.current
+      snapshot.isSubmittingEvaluation
     ) {
       return;
     }

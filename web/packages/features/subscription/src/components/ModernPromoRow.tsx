@@ -154,7 +154,10 @@ export function ModernPromoRow({
           </form>
 
           {feedbackMessage ? (
-            <div className="subscription-promo-feedback">
+            <div
+              className="subscription-promo-feedback"
+              role={isError ? 'alert' : 'status'}
+            >
               {isError ? (
                 <AlertCircleIcon
                   style={{ width: '13px', height: '13px', color: 'var(--game-coral)', flexShrink: 0 }}

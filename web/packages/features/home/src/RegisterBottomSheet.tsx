@@ -115,6 +115,7 @@ export function RegisterBottomSheet({
           ) : (
             <GameTextField
               label="کد تایید"
+              ariaLabel="کد تایید ۵ رقمی"
               placeholder="•••••"
               value={otpCode}
               onChange={(raw) => {

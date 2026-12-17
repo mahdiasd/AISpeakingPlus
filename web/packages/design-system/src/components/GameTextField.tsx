@@ -14,6 +14,7 @@ export interface GameTextFieldProps {
   readonly isError?: boolean;
   readonly disabled?: boolean;
   readonly maxLength?: number;
+  readonly ariaLabel?: string;
   readonly onSubmit?: () => void;
   readonly className?: string;
   readonly style?: CSSProperties;
@@ -31,6 +32,7 @@ export function GameTextField({
   isError = false,
   disabled = false,
   maxLength,
+  ariaLabel,
   onSubmit,
   className,
   style,
@@ -85,6 +87,7 @@ export function GameTextField({
           value={value}
           disabled={disabled}
           maxLength={maxLength}
+          aria-label={ariaLabel}
           placeholder={placeholder}
           dir={ltr ? 'ltr' : 'rtl'}
           onChange={(e) => onChange(e.target.value)}
