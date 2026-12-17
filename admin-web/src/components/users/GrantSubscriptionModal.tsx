@@ -79,7 +79,7 @@ export const GrantSubscriptionModal: React.FC<GrantSubscriptionModalProps> = ({
       description={`اهدای اشتراک به ${user.nickName || 'کاربر'} (${user.mobile})`}
       maxWidth="md"
     >
-      <form onSubmit={handleSubmit} className="space-y-5">
+      <form onSubmit={handleSubmit} noValidate className="space-y-5">
         {/* Banner */}
         <div className="p-3.5 rounded-xl bg-slate-100 dark:bg-[#24262b] border border-slate-200 dark:border-[#32353e] text-xs sm:text-sm text-slate-800 dark:text-[#f1f3f5] flex items-start gap-2.5">
           <Gift className="w-5 h-5 text-indigo-600 dark:text-indigo-400 shrink-0 mt-0.5" />
