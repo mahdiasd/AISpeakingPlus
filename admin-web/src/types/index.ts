@@ -193,7 +193,7 @@ export interface MediaUploadResponse {
   sizeBytes: number;
 }
 
-// TTS & STT Testing Models
+// TTS Testing Models
 export interface TtsVoiceInfo {
   id: number;
   code: string;

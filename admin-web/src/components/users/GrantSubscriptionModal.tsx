@@ -124,7 +124,10 @@ export const GrantSubscriptionModal: React.FC<GrantSubscriptionModalProps> = ({
               min={1}
               max={3650}
               value={customDays}
-              onChange={(e) => setCustomDays(parseInt(e.target.value) || 1)}
+              onChange={(e) => {
+                const parsed = parseInt(e.target.value, 10);
+                setCustomDays(Number.isNaN(parsed) ? 0 : parsed);
+              }}
               dir="ltr"
               leftIcon={<Calendar className="w-4 h-4" />}
             />
