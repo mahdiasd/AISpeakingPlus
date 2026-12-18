@@ -24,7 +24,7 @@ data class StageSeedItem(
 )
 
 object StageSeedData {
-    private const val STAGE_ASSET_VERSION = 2
+    private const val STAGE_ASSET_VERSION = 3
 
     val stages = listOf(
         StageSeedItem(
