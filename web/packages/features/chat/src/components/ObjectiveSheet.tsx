@@ -1,5 +1,5 @@
 import type { Stage } from '@aispeaking/domain';
-import { GameButton, GameModal, GameText } from '@aispeaking/ui';
+import { GameButton, GameSheet, GameText } from '@aispeaking/ui';
 import { useIsDarkTheme } from '../theme.js';
 
 export interface ObjectiveSheetProps {
@@ -19,9 +19,9 @@ export function ObjectiveSheet({ visible, stage, onDismiss }: ObjectiveSheetProp
   const hasBriefingFa = (stage?.briefingFa.trim().length ?? 0) > 0;
 
   return (
-    <GameModal visible={visible} onDismiss={onDismiss} ariaLabel="هدف مرحله">
+    <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="هدف مرحله">
       {stage ? (
-        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: '22px' }}>
+        <div style={{ display: 'flex', flexDirection: 'column', gap: '14px', padding: '12px 20px 22px' }}>
           <GameText size={19} bold>
             {stage.titleFa}
           </GameText>
@@ -97,6 +97,6 @@ export function ObjectiveSheet({ visible, stage, onDismiss }: ObjectiveSheetProp
           />
         </div>
       ) : null}
-    </GameModal>
+    </GameSheet>
   );
 }

@@ -813,11 +813,14 @@
   flex: 1;
   min-width: 0;
   width: 100%;
+  display: flex;
+  align-items: center;
   border-radius: 24px;
   position: relative;
 }
 
 .chat-text-field {
+  display: block;
   width: 100%;
   box-sizing: border-box;
   min-height: 48px;

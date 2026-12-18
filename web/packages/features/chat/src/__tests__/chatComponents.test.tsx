@@ -53,11 +53,11 @@ describe('UserChatItem', () => {
 });
 
 describe('AiChatItem', () => {
-  it('renders shimmer thinking status while the message is empty', () => {
+  it('renders shimmer typing status while the message is empty', () => {
     const chat = createAiMessage('a1', '');
     render(<AiChatItem chat={chat} characterName="Emily" characterAvatarUrl={null} />);
     expect(screen.getByTestId('ai-typing-dots')).toBeInTheDocument();
-    expect(screen.getByText('Emily is thinking...')).toBeInTheDocument();
+    expect(screen.getByText('Emily is typing...')).toBeInTheDocument();
   });
 
   it('renders the 4-action row and wires dictionary + copy callbacks', async () => {

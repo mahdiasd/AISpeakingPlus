@@ -336,7 +336,7 @@ function Equalizer() {
 
 export function AiThinkingStatus({ characterName }: { readonly characterName: string }) {
   const trimmedName = characterName.trim();
-  const label = trimmedName.length > 0 ? `${trimmedName} is thinking...` : 'Thinking...';
+  const label = trimmedName.length > 0 ? `${trimmedName} is typing...` : 'Typing...';
 
   return (
     <div style={{ display: 'flex', alignItems: 'center', padding: '2px 0' }} data-testid="ai-typing-dots">

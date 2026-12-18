@@ -446,7 +446,52 @@ function WarningGlyph() {
 
 function LoadingState() {
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }} role="status" aria-live="polite">
+    <div
+      style={{
+        flex: 1,
+        display: 'flex',
+        flexDirection: 'column',
+        alignItems: 'center',
+        justifyContent: 'center',
+        gap: '20px',
+        padding: '24px 16px',
+      }}
+      role="status"
+      aria-live="polite"
+    >
+      <div
+        dir="ltr"
+        aria-hidden="true"
+        style={{
+          width: '100%',
+          maxWidth: '420px',
+          display: 'flex',
+          flexDirection: 'column',
+          gap: '12px',
+          opacity: 0.55,
+        }}
+      >
+        <div
+          style={{
+            alignSelf: 'flex-start',
+            width: '68%',
+            height: '44px',
+            borderRadius: '20px 20px 20px 6px',
+            background: 'var(--game-surface-item-bg)',
+            border: '1px solid var(--game-stroke)',
+          }}
+        />
+        <div
+          style={{
+            alignSelf: 'flex-end',
+            width: '54%',
+            height: '40px',
+            borderRadius: '20px 20px 6px 20px',
+            background: 'color-mix(in srgb, #0A84FF 16%, transparent)',
+            border: '1px solid color-mix(in srgb, #0A84FF 28%, transparent)',
+          }}
+        />
+      </div>
       <GlassCard tone="blue" borderRadius={22} style={{ width: 'auto', padding: '14px 22px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
           <LoaderGooeyBlobs size={14} color="#0A84FF" />
