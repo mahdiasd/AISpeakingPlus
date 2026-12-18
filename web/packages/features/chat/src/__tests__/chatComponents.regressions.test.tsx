@@ -90,9 +90,15 @@ describe('C10 — text field keeps the keyboard', () => {
 });
 
 describe('C19 — hint button', () => {
-  it('is disabled while a hint is being requested', () => {
+  it('is disabled and shows loading spinner while a hint is being requested', () => {
     render(<ChatBottomBar {...barProps} inputMode="VOICE" isRequestingHint />);
     expect((screen.getByLabelText('راهنما') as HTMLButtonElement).disabled).toBe(true);
+    expect(screen.getByTestId('hint-loading-spinner')).toBeInTheDocument();
+  });
+
+  it('shows wait prompt while microphone is preparing', () => {
+    render(<ChatBottomBar {...barProps} inputMode="VOICE" isRecording isRecordingPreparing />);
+    expect(screen.getByText('چند لحظه صبر کن…')).toBeInTheDocument();
   });
 });
 

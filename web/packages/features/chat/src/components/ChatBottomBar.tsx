@@ -208,7 +208,23 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                 cursor: isInteractive && !isRequestingHint ? 'pointer' : 'default',
               }}
             >
-              <LampIcon style={{ width: '22px', height: '22px' }} />
+              {isRequestingHint ? (
+                <span
+                  aria-hidden="true"
+                  className="ai-spinner"
+                  data-testid="hint-loading-spinner"
+                  style={{
+                    width: '20px',
+                    height: '20px',
+                    borderRadius: '9999px',
+                    border: '2.2px solid rgba(255, 122, 69, 0.28)',
+                    borderTopColor: '#FF7A45',
+                    display: 'inline-block',
+                  }}
+                />
+              ) : (
+                <LampIcon style={{ width: '22px', height: '22px' }} />
+              )}
               {hintsUsedCount > 0 && !isRequestingHint ? (
                 <span
                   style={{
@@ -388,7 +404,7 @@ function RecordingPreparingButton({ onStop }: { readonly onStop: () => void }) {
     >
       <span style={{ width: '8px', height: '8px', borderRadius: '9999px', background: '#FFB236' }} className="ai-cursor-pulse" />
       <GameText size={12.5} bold color="#FFB236" maxLines={1}>
-        در حال آماده‌سازی…
+        چند لحظه صبر کن…
       </GameText>
     </button>
   );

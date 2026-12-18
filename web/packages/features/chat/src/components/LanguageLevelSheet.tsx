@@ -1,4 +1,4 @@
-import { GameButton, GameSheet, GameText, SpellCheckIcon } from '@aispeaking/ui';
+import { CloseIcon, GameButton, GameSheet, GameText, SpellCheckIcon } from '@aispeaking/ui';
 
 export interface LanguageLevelSheetProps {
   readonly visible: boolean;
@@ -7,8 +7,8 @@ export interface LanguageLevelSheetProps {
 }
 
 /**
- * Apple Liquid Glass language-level explanation sheet, explaining how the conversation
- * is tuned to the learner's CEFR level and how to change it from Profile.
+ * Leitner-style bottom sheet (mobile) / centered dialog (desktop) concisely explaining
+ * the active CEFR level and where to change it.
  */
 export function LanguageLevelSheet({ visible, userLevel, onDismiss }: LanguageLevelSheetProps) {
   const displayLevel = userLevel && userLevel.trim().length > 0 ? userLevel.trim() : 'A1';
@@ -16,104 +16,93 @@ export function LanguageLevelSheet({ visible, userLevel, onDismiss }: LanguageLe
   return (
     <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="سطح زبان">
       <div
+        data-testid="language-level-sheet"
         style={{
           display: 'flex',
           flexDirection: 'column',
-          alignItems: 'center',
-          gap: '16px',
-          padding: '14px 20px 20px',
+          gap: '14px',
+          padding: '12px 20px 22px',
         }}
       >
-        <span
-          aria-hidden="true"
+        <div
           style={{
-            display: 'inline-flex',
+            display: 'flex',
             alignItems: 'center',
-            justifyContent: 'center',
-            width: '56px',
-            height: '56px',
-            borderRadius: '9999px',
-            color: '#0A84FF',
-            background: 'color-mix(in srgb, #0A84FF 16%, transparent)',
-            border: '1.5px solid color-mix(in srgb, #0A84FF 60%, transparent)',
+            justifyContent: 'space-between',
+            gap: '12px',
           }}
         >
-          <SpellCheckIcon style={{ width: '28px', height: '28px' }} />
-        </span>
+          <div style={{ display: 'inline-flex', alignItems: 'center', gap: '8px' }}>
+            <SpellCheckIcon style={{ width: '20px', height: '20px', color: 'var(--game-sky)', flexShrink: 0 }} />
+            <GameText size={17} bold color="var(--game-text-primary)">
+              سطح گفتگو:{' '}
+              <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+                {displayLevel}
+              </span>
+            </GameText>
+          </div>
 
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '4px' }}>
-          <GameText size={19} bold align="center">
-            سطح این گفتگو:{' '}
-            <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-              {displayLevel}
-            </span>
-          </GameText>
-          <GameText size={12.5} bold align="center" color="#64D2FF">
-            هوش مصنوعی با مهارت زبانی تو هماهنگ شده
-          </GameText>
+          <button
+            type="button"
+            aria-label="بستن"
+            onClick={onDismiss}
+            className="ai-pressable"
+            style={{
+              display: 'inline-flex',
+              alignItems: 'center',
+              justifyContent: 'center',
+              width: '36px',
+              height: '36px',
+              borderRadius: '9999px',
+              border: '1px solid var(--game-stroke)',
+              background: 'var(--game-surface-item-bg)',
+              color: 'var(--game-text-secondary)',
+              cursor: 'pointer',
+              flexShrink: 0,
+            }}
+          >
+            <CloseIcon style={{ width: '15px', height: '15px' }} />
+          </button>
         </div>
 
-        <div style={cardStyle}>
-          <GameText size={13.5} lineHeight={22} align="justify">
-            من هوای سطحت رو دارم! تمام کلمه‌ها، اصطلاحات و سرعت ادای جملاتم دقیقاً بر اساس سطح «
-            <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
-              {displayLevel}
-            </span>
-            » برات تنظیم شده تا راحت و بدون دغدغه صحبت کنی و قدم‌به‌قدم پیشرفت کنی.
-          </GameText>
-        </div>
+        <GameText size={13.5} lineHeight={22} color="var(--game-text-secondary)">
+          واژگان و سرعت گفتگو دقیقاً متناسب با سطح{' '}
+          <span dir="ltr" style={{ unicodeBidi: 'isolate' }}>
+            {displayLevel}
+          </span>{' '}
+          تنظیم شده است.
+        </GameText>
 
         <div
           style={{
-            ...cardStyle,
-            background: 'color-mix(in srgb, #0A84FF 14%, transparent)',
-            border: '1.5px solid color-mix(in srgb, #0A84FF 50%, transparent)',
+            display: 'flex',
+            flexDirection: 'column',
+            width: '100%',
+            boxSizing: 'border-box',
+            gap: '6px',
+            padding: '14px 16px',
             borderRadius: '18px',
-            gap: '10px',
+            background: 'var(--game-surface-item-bg)',
+            border: '1px solid var(--game-stroke)',
           }}
         >
-          <GameText size={15} bold>
-            می‌خوای سطحت رو تغییر بدی؟
+          <GameText size={13} bold color="var(--game-sky)">
+            تغییر سطح
           </GameText>
-          <GameText size={13.5} lineHeight={22} align="justify">
-            خیلی راحته! هر وقت احساس کردی گفتگوها برات ساده یا خیلی چالشی شدن، کافیه بری به بخش
-            پروفایل و از اونجا سطح دلخواهت رو انتخاب کنی تا بلافاصله همه‌چیز با سطح جدیدت هماهنگ
-            بشه.
+          <GameText size={13} lineHeight={21} color="var(--game-text-secondary)">
+            پروفایل ← سطح زبان انگلیسی ← تغییر
           </GameText>
-          <div
-            style={{
-              display: 'flex',
-              alignItems: 'center',
-              gap: '8px',
-              padding: '9px 12px',
-              borderRadius: '12px',
-              background: 'color-mix(in srgb, #0A84FF 22%, transparent)',
-              border: '1px solid color-mix(in srgb, #0A84FF 45%, transparent)',
-            }}
-          >
-            <GameText size={12} bold color="#0A84FF">
-              راه تغییر:
-            </GameText>
-            <GameText size={12} bold>
-              صفحه پروفایل ← بخش سطح زبان انگلیسی ← دکمه تغییر
-            </GameText>
-          </div>
         </div>
 
-        <GameButton text="متوجه شدم، بزن بریم!" variant="primary" onClick={onDismiss} fullWidth height={48} />
+        <GameButton
+          text="متوجه شدم"
+          variant="primary"
+          onClick={onDismiss}
+          fullWidth
+          height={48}
+          style={{ borderRadius: '9999px', marginTop: '2px' }}
+        />
       </div>
     </GameSheet>
   );
 }
-
-const cardStyle = {
-  display: 'flex' as const,
-  flexDirection: 'column' as const,
-  width: '100%',
-  boxSizing: 'border-box' as const,
-  gap: '8px',
-  padding: '16px',
-  borderRadius: '20px',
-  background: 'var(--game-panel-raised)',
-  border: '1px solid var(--game-stroke)',
-};

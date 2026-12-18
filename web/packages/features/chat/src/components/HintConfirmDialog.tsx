@@ -1,4 +1,4 @@
-import { GameButton, GameModal, GameText, toFaDigits } from '@aispeaking/ui';
+import { CloseIcon, GameButton, GameSheet, GameText, toFaDigits } from '@aispeaking/ui';
 import { useIsDarkTheme } from '../theme.js';
 
 export interface HintConfirmDialogProps {
@@ -9,8 +9,8 @@ export interface HintConfirmDialogProps {
 }
 
 /**
- * Apple Liquid Glass hint confirmation modal, highlighting the star-penalty trade-off of
- * requesting a conversational hint.
+ * Leitner-style bottom sheet (mobile) / centered dialog (desktop) for confirming a
+ * conversational hint and showing the star-penalty trade-off.
  */
 export function HintConfirmDialog({
   visible,
@@ -21,13 +21,13 @@ export function HintConfirmDialog({
   const isDark = useIsDarkTheme();
 
   return (
-    <GameModal visible={visible} onDismiss={onDismiss} ariaLabel="راهنمای مکالمه">
+    <GameSheet visible={visible} onDismiss={onDismiss} ariaLabel="راهنمای مکالمه">
       <div
         style={{
           display: 'flex',
           flexDirection: 'column',
           gap: '14px',
-          padding: '22px',
+          padding: '12px 20px 22px',
         }}
       >
         <div
@@ -38,7 +38,7 @@ export function HintConfirmDialog({
             gap: '12px',
           }}
         >
-          <GameText size={19} bold>
+          <GameText size={17} bold color="var(--game-text-primary)">
             راهنما می‌خوای؟
           </GameText>
           <button
@@ -60,12 +60,12 @@ export function HintConfirmDialog({
               flexShrink: 0,
             }}
           >
-            <CloseGlyph />
+            <CloseIcon style={{ width: '15px', height: '15px' }} />
           </button>
         </div>
 
-        <GameText size={14} lineHeight={23} color="var(--game-text-secondary)">
-          یه جمله آماده و کاربردی بهت پیشنهاد می‌دیم تا مکالمه رو راحت ادامه بدی و گیر نکنی.
+        <GameText size={13.5} lineHeight={22} color="var(--game-text-secondary)">
+          یه جمله آماده بهت پیشنهاد می‌دیم تا مکالمه رو راحت ادامه بدی.
         </GameText>
 
         <div
@@ -75,23 +75,20 @@ export function HintConfirmDialog({
             width: '100%',
             boxSizing: 'border-box',
             gap: '6px',
-            padding: '16px',
+            padding: '14px 16px',
             borderRadius: '18px',
-            background: isDark ? 'rgba(245, 158, 11, 0.05)' : 'rgba(245, 158, 11, 0.06)',
-            border: isDark
-              ? '1px solid rgba(245, 158, 11, 0.34)'
-              : '1px solid rgba(180, 83, 9, 0.28)',
+            background: 'var(--game-surface-item-bg)',
+            border: '1px solid var(--game-stroke)',
           }}
         >
           <GameText size={13} bold color={isDark ? '#E89B6C' : '#B45309'}>
             یه نکته کوچیک
           </GameText>
-          <GameText size={13} lineHeight={22}>
-            هر بار گرفتن راهنما از ستاره‌های این مرحله کم می‌کنه. اگه ۳ تا ستاره کامل می‌خوای،
-            سعی کن بدون راهنما و خطا صحبت کنی!
+          <GameText size={13} lineHeight={21} color="var(--game-text-secondary)">
+            گرفتن راهنما از ستاره‌های این مرحله کم می‌کنه.
           </GameText>
           {hintsUsedCount > 0 ? (
-            <GameText size={12} color={isDark ? '#64D2FF' : '#0369A1'}>
+            <GameText size={12} color="var(--game-sky)">
               تا الان {toFaDigits(hintsUsedCount)} بار از راهنما استفاده کردی.
             </GameText>
           ) : null}
@@ -103,17 +100,9 @@ export function HintConfirmDialog({
           onClick={onConfirm}
           fullWidth
           height={48}
-          style={{ borderRadius: '9999px', marginTop: '4px' }}
+          style={{ borderRadius: '9999px', marginTop: '2px' }}
         />
       </div>
-    </GameModal>
-  );
-}
-
-function CloseGlyph() {
-  return (
-    <svg viewBox="0 0 24 24" width={16} height={16} fill="none" aria-hidden="true">
-      <path d="M6 6l12 12M18 6 6 18" stroke="currentColor" strokeWidth="2" strokeLinecap="round" />
-    </svg>
+    </GameSheet>
   );
 }
