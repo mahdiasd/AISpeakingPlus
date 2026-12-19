@@ -16,6 +16,7 @@ import { NotificationAccessDialog } from './components/NotificationAccessDialog.
 import { VpnWarningBanner } from './components/VpnWarningBanner.js';
 import { getRouterBasename, isCapacitorDistribution } from './config/distribution.js';
 import { CapacitorBackHandler } from './native/CapacitorBackHandler.js';
+import { RouteTelemetryTracker } from './telemetry/RouteTelemetryTracker.js';
 
 const IntroRoute = lazyWithRetry(() => import('./routes/IntroRoute.js'));
 const LoginRoute = lazyWithRetry(() => import('./routes/LoginRoute.js'));
@@ -167,6 +168,7 @@ export function App() {
 
   return (
     <BrowserRouter basename={getRouterBasename()}>
+      <RouteTelemetryTracker />
       <CapacitorBackHandler />
       <LegacyPaymentHashNormalizer />
       <VpnWarningBanner />

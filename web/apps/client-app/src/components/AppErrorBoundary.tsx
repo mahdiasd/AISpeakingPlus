@@ -1,4 +1,5 @@
 import { Component, lazy, type ComponentType, type ErrorInfo, type ReactNode } from 'react';
+import { recordError } from '../telemetry/telemetry.js';
 
 const CHUNK_RELOAD_STORAGE_KEY = 'aispeaking_chunk_reload_at';
 const CHUNK_RELOAD_COOLDOWN_MS = 15_000;
@@ -65,6 +66,11 @@ export class AppErrorBoundary extends Component<AppErrorBoundaryProps, AppErrorB
 
   override componentDidCatch(error: Error, info: ErrorInfo): void {
     console.error('[AppErrorBoundary]', error, info.componentStack);
+    recordError(error, {
+      source: 'react_error_boundary',
+      fatal: true,
+      componentStack: info.componentStack,
+    });
   }
 
   private readonly handleReload = () => {
