@@ -60,7 +60,7 @@ export function LoginScreen({
       <style>{`
         .login-shell {
           background: radial-gradient(circle at 50% 0%, #151E3B 0%, #090C15 58%);
-          color: var(--game-text);
+          color: var(--game-text-primary);
         }
         [data-theme="light"] .login-shell {
           background: linear-gradient(180deg, #EBF4FF 0%, #F4F6F9 50%, #FFFFFF 100%);

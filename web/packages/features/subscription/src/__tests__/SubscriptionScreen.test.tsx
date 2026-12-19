@@ -99,7 +99,7 @@ describe('SubscriptionScreen', () => {
     fireEvent.click(screen.getByText('کد تخفیف دارید؟'));
     expect(onIntent).not.toHaveBeenCalled(); // collapsing/expanding is local UI state
 
-    const input = screen.getByPlaceholderText('MIX1122') as HTMLInputElement;
+    const input = screen.getByPlaceholderText('کد تخفیف را وارد کنید') as HTMLInputElement;
     fireEvent.change(input, { target: { value: 'gold20' } });
     expect(onIntent).toHaveBeenCalledWith({ type: 'ON_PROMO_CODE_CHANGED', code: 'GOLD20' });
 

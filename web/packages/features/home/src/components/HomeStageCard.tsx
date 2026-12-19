@@ -105,8 +105,8 @@ export function HomeStageCard({
         <div
           className="pointer-events-none absolute inset-0 z-[-1] rounded-[26px]"
           style={{
-            backdropFilter: 'blur(12px) saturate(1.5)',
-            WebkitBackdropFilter: 'blur(12px) saturate(1.5)',
+            backdropFilter: 'blur(18px) saturate(1.6)',
+            WebkitBackdropFilter: 'blur(18px) saturate(1.6)',
           }}
           aria-hidden="true"
         />
@@ -124,7 +124,7 @@ export function HomeStageCard({
               </GameText>
             </div>
             <div className="flex shrink-0 items-center gap-1">
-              <GameText size={12} bold color="var(--game-blue)" maxLines={1}>
+              <GameText size={12} bold color="var(--home-stage-step-color)" maxLines={1}>
                 {`مرحله ${toFaDigits(currentStage.orderIndex)} از ${toFaDigits(totalStagesCount)}`}
               </GameText>
               {isToggleable ? (
@@ -178,7 +178,7 @@ export function HomeStageCard({
               <GameText
                 size={13}
                 lineHeight={20}
-                color="var(--game-text-secondary)"
+                color="var(--home-stage-desc-color)"
                 maxLines={isDescriptionExpanded ? undefined : isDesktop ? 5 : 3}
                 className="home-card-subtitle"
               >

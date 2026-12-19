@@ -171,7 +171,7 @@ function AnimatedOtpSlot({
             }
             style={{
               fontFamily: 'var(--font-latin, "Poppins", sans-serif)',
-              color: 'var(--game-text, #F8FAFC)',
+              color: 'var(--game-text-primary)',
             }}
           >
             {char}

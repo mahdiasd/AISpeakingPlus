@@ -115,9 +115,9 @@ export function ModernPromoRow({
 
             <input
               type="text"
-              dir="ltr"
+              dir={promoCode.length > 0 ? 'ltr' : 'rtl'}
               aria-label="کد تخفیف"
-              placeholder="MIX1122"
+              placeholder="کد تخفیف را وارد کنید"
               value={promoCode}
               onChange={(event) => onPromoCodeChanged(event.target.value.toUpperCase())}
               autoComplete="off"
