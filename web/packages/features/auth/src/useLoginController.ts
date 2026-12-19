@@ -14,6 +14,7 @@ import type {
   LoginIntent,
   LoginUiState,
 } from './loginContract.js';
+import { useWebOtp } from './useWebOtp.js';
 
 export interface UseLoginControllerDeps {
   readonly sendOtpUseCase: SendOtpUseCase;
@@ -69,6 +70,7 @@ export function useLoginController({
   stateRef.current = uiState;
 
   const isBusyRef = useRef(false);
+  const lastFailedOtpRef = useRef<string | null>(null);
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const onEffectRef = useRef(onEffect);
   onEffectRef.current = onEffect;
@@ -130,6 +132,7 @@ export function useLoginController({
     try {
       const result = await sendOtpUseCase.execute(phone);
       if (result.ok) {
+        lastFailedOtpRef.current = null;
         authRepository.setPendingOtpPhone(phone);
         const cooldownSeconds = Math.max(30, Math.min(result.data, 60));
         setUiState((prev) => ({
@@ -176,6 +179,7 @@ export function useLoginController({
       try {
         const result = await verifyOtpUseCase.execute(phone, otp);
         if (result.ok) {
+          lastFailedOtpRef.current = null;
           clearTimer();
           authRepository.setPendingOtpPhone(null);
           try {
@@ -187,9 +191,11 @@ export function useLoginController({
           onEffectRef.current({ type: 'LOGIN_SUCCESS', user: result.data });
           onEffectRef.current({ type: 'NAVIGATE_TO_MAIN' });
         } else {
+          lastFailedOtpRef.current = otp;
           setUiState((prev) => ({
             ...prev,
             isLoading: false,
+            otpCode: '',
             otpError: result.error.message || DEFAULT_VERIFY_ERROR,
           }));
         }
@@ -215,12 +221,22 @@ export function useLoginController({
         }
         case 'ON_OTP_CHANGED': {
           const filtered = filterNumericInput(intent.otp, 5);
+          if (filtered.length < 5) {
+            lastFailedOtpRef.current = null;
+          }
           setUiState((prev) => ({
             ...prev,
             otpCode: filtered,
             otpError: null,
             generalError: null,
           }));
+          if (
+            filtered.length === 5 &&
+            !isBusyRef.current &&
+            filtered !== lastFailedOtpRef.current
+          ) {
+            void verifyOtp(filtered);
+          }
           break;
         }
         case 'SEND_OTP_CLICKED':
@@ -235,6 +251,7 @@ export function useLoginController({
           void verifyOtp(intent.otpOverride);
           break;
         case 'CHANGE_PHONE_CLICKED':
+          lastFailedOtpRef.current = null;
           clearTimer();
           authRepository.setPendingOtpPhone(null);
           setUiState((prev) => ({
@@ -264,6 +281,19 @@ export function useLoginController({
     },
     [authRepository, clearTimer, sendOtp, verifyOtp],
   );
+
+  const handleWebOtpReceived = useCallback(
+    (code: string) => {
+      processIntent({ type: 'ON_OTP_CHANGED', otp: code });
+    },
+    [processIntent],
+  );
+
+  useWebOtp({
+    enabled: uiState.step === 'ENTER_OTP' && !uiState.isLoading,
+    length: 5,
+    onOtpReceived: handleWebOtpReceived,
+  });
 
   return { uiState, processIntent };
 }

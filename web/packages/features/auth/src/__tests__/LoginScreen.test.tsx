@@ -183,4 +183,73 @@ describe('LoginScreen & useLoginController', () => {
       vi.useRealTimers();
     }
   });
+
+  it('clears otpCode after verification failure and blocks duplicate auto-submit of the same failed code', async () => {
+    const mocks = createMocks({
+      getPendingOtpPhone: vi.fn(() => '09123456789'),
+      verifyOtp: vi.fn(async () =>
+        errResult(createAppError('UNAUTHORIZED', 'کد تایید نامعتبر است', 401)),
+      ),
+    });
+    render(<TestHarness mocks={mocks} />);
+
+    const otpInput = screen.getByLabelText('کد تایید ۵ رقمی') as HTMLInputElement;
+    fireEvent.change(otpInput, { target: { value: '12345' } });
+
+    await waitFor(() => {
+      expect(screen.getByText('کد تایید نامعتبر است')).toBeInTheDocument();
+    });
+    expect(otpInput.value).toBe('');
+    expect(mocks.authRepository.verifyOtp).toHaveBeenCalledTimes(1);
+
+    // Repeating the exact same failed code should NOT auto-submit again
+    fireEvent.change(otpInput, { target: { value: '12345' } });
+    expect(mocks.authRepository.verifyOtp).toHaveBeenCalledTimes(1);
+
+    // Entering a different code auto-submits once
+    fireEvent.change(otpInput, { target: { value: '54321' } });
+    await waitFor(() => {
+      expect(mocks.authRepository.verifyOtp).toHaveBeenCalledTimes(2);
+    });
+  });
+
+  it('auto-fills and verifies OTP via Web OTP API when supported', async () => {
+    const originalOtpCredential = (window as unknown as Record<string, unknown>).OTPCredential;
+    const originalCredentials = navigator.credentials;
+
+    const getMock = vi.fn(async () => ({ code: '\u200E۸۷۷۹۹\u200F' }));
+    (window as unknown as Record<string, unknown>).OTPCredential = function OTPCredential() {};
+    Object.defineProperty(navigator, 'credentials', {
+      configurable: true,
+      value: { get: getMock },
+    });
+
+    try {
+      const mocks = createMocks({
+        getPendingOtpPhone: vi.fn(() => '09152413498'),
+      });
+      const onEffect = vi.fn();
+      render(<TestHarness mocks={mocks} onEffect={onEffect} />);
+
+      await waitFor(() => {
+        expect(getMock).toHaveBeenCalledTimes(1);
+      });
+      await waitFor(() => {
+        expect(mocks.authRepository.verifyOtp).toHaveBeenCalledWith('09152413498', '87799');
+      });
+      await waitFor(() => {
+        expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_MAIN' });
+      });
+    } finally {
+      if (originalOtpCredential === undefined) {
+        delete (window as unknown as Record<string, unknown>).OTPCredential;
+      } else {
+        (window as unknown as Record<string, unknown>).OTPCredential = originalOtpCredential;
+      }
+      Object.defineProperty(navigator, 'credentials', {
+        configurable: true,
+        value: originalCredentials,
+      });
+    }
+  });
 });

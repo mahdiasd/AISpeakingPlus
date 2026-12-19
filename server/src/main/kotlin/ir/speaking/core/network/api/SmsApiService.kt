@@ -15,11 +15,17 @@ class SmsApiService(
     private val apiKey: String = System.getenv("SMS_API_KEY")
         ?.takeIf { it.isNotBlank() } ?: "InIBEeagvNpmc1gpp53HqtZUpdEf9FCnCOH6G91O4ev31gsR"
 
+    private val defaultTemplateId: Int = System.getenv("SMS_TEMPLATE_ID")
+        ?.toIntOrNull() ?: 715365
+
+    private val defaultHashCode: String = System.getenv("SMS_HASH_CODE")
+        ?.takeIf { it.isNotBlank() } ?: "sEkR5IGvUNM" // release hash matching AiSpeakingKtor
+
     suspend fun sendMessage(
         mobile: String,
         otpCode: String,
-//        hashCode: String = "VxmaRlfmLW3", // debug
-        hashCode: String = "sEkR5IGvUNM", // release
+        hashCode: String = defaultHashCode,
+        templateId: Int = defaultTemplateId,
     ) = httpClient.post {
         url("https://api.sms.ir/v1/send/verify")
         header("x-api-key", apiKey)
@@ -27,7 +33,7 @@ class SmsApiService(
         setBody(
             SmsRequest(
                 mobile = mobile,
-                templateId = 715365,
+                templateId = templateId,
                 parameters = listOf(
                     SmsParameter(
                         name = "OTP_CODE",
@@ -35,7 +41,7 @@ class SmsApiService(
                     ),
                     SmsParameter(
                         name = "HASH_CODE",
-                        value = "$hashCode"
+                        value = hashCode
                     )
                 )
             )

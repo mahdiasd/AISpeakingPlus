@@ -8,6 +8,7 @@ import ir.speaking.feature.user.dto.UserProfileResponse
 import ir.speaking.feature.user.repository.UserRepo
 import org.koin.core.annotation.Single
 import org.redisson.api.RedissonClient
+import org.redisson.client.codec.StringCodec
 import org.slf4j.LoggerFactory
 import java.time.Duration
 import java.util.concurrent.ConcurrentHashMap
@@ -35,7 +36,7 @@ class AuthService(
         const val BYPASS_OTP = "87799"
         const val OTP_TTL_SECONDS = 120L
         const val OTP_COOLDOWN_SECONDS = 60L
-        const val MAX_FAILED_ATTEMPTS = 3
+        const val MAX_FAILED_ATTEMPTS = 5
         const val BLOCK_DURATION_MINUTES = 5L
         const val ATTEMPTS_EXPIRATION_MINUTES = 5L
         const val RATE_LIMIT_MAX_REQUESTS = 5
@@ -86,7 +87,7 @@ class AuthService(
         }
 
         if (isMobileBlocked(cleanMobile)) {
-            throw AccountBlockedException("این شماره به دلیل تلاش‌های مکرر ناموفق مسدود شده است. لطفاً ۵ دقیقه دیگر دوباره تلاش کنید.")
+            throw AccountBlockedException("این شماره به دلیل تلاش‌های مکرر ناموفق مسدود شده است. لطفاً $BLOCK_DURATION_MINUTES دقیقه دیگر دوباره تلاش کنید.")
         }
 
         if (isMobileInCooldown(cleanMobile)) {
@@ -113,7 +114,7 @@ class AuthService(
         if (mobile == BYPASS_MOBILE) return false
         try {
             if (redissonClient != null) {
-                val isBlocked = redissonClient.getBucket<String>("auth:blocked:$mobile").isExists
+                val isBlocked = redissonClient.getBucket<String>("auth:blocked:$mobile", StringCodec.INSTANCE).isExists
                 if (isBlocked) return true
             }
         } catch (e: Exception) {
@@ -132,7 +133,7 @@ class AuthService(
         if (mobile == BYPASS_MOBILE) return false
         try {
             if (redissonClient != null) {
-                val inCooldown = redissonClient.getBucket<String>("auth:cooldown:$mobile").isExists
+                val inCooldown = redissonClient.getBucket<String>("auth:cooldown:$mobile", StringCodec.INSTANCE).isExists
                 if (inCooldown) return true
             }
         } catch (e: Exception) {
@@ -150,7 +151,7 @@ class AuthService(
     private fun setMobileCooldown(mobile: String, seconds: Long = OTP_COOLDOWN_SECONDS) {
         if (mobile == BYPASS_MOBILE) return
         try {
-            redissonClient?.getBucket<String>("auth:cooldown:$mobile")
+            redissonClient?.getBucket<String>("auth:cooldown:$mobile", StringCodec.INSTANCE)
                 ?.set("active", Duration.ofSeconds(seconds))
         } catch (e: Exception) {
             logger.warn("Redis set cooldown failed for {}: {}", mobile, e.message)
@@ -191,7 +192,7 @@ class AuthService(
         if (mobile == BYPASS_MOBILE) return
         try {
             if (redissonClient != null) {
-                redissonClient.getBucket<String>("auth:blocked:$mobile")
+                redissonClient.getBucket<String>("auth:blocked:$mobile", StringCodec.INSTANCE)
                     .set("blocked", Duration.ofMinutes(minutes))
                 redissonClient.getAtomicLong("auth:attempts:$mobile").delete()
             }
@@ -205,7 +206,7 @@ class AuthService(
     private fun clearMobileAttemptsAndCooldown(mobile: String) {
         try {
             redissonClient?.getAtomicLong("auth:attempts:$mobile")?.delete()
-            redissonClient?.getBucket<String>("auth:cooldown:$mobile")?.delete()
+            redissonClient?.getBucket<String>("auth:cooldown:$mobile", StringCodec.INSTANCE)?.delete()
         } catch (e: Exception) {
             logger.warn("Redis clear attempts and cooldown failed for {}: {}", mobile, e.message)
         }
@@ -217,7 +218,7 @@ class AuthService(
         if (jti.isBlank()) return
         val effectiveTtl = if (ttlSeconds > 0) ttlSeconds else 3600L
         try {
-            redissonClient?.getBucket<String>("auth:token_blacklist:$jti")
+            redissonClient?.getBucket<String>("auth:token_blacklist:$jti", StringCodec.INSTANCE)
                 ?.set("blacklisted", Duration.ofSeconds(effectiveTtl))
         } catch (e: Exception) {
             logger.warn("Redis token blacklist failed for jti {}: {}", jti, e.message)
@@ -231,7 +232,7 @@ class AuthService(
         if (jti.isBlank()) return false
         try {
             if (redissonClient != null) {
-                val exists = redissonClient.getBucket<String>("auth:token_blacklist:$jti").isExists
+                val exists = redissonClient.getBucket<String>("auth:token_blacklist:$jti", StringCodec.INSTANCE).isExists
                 if (exists) return true
             }
         } catch (e: Exception) {
@@ -299,25 +300,45 @@ class AuthService(
         otpCache[mobile] = Pair(otpCode, expiresAt)
 
         try {
-            redissonClient?.getBucket<String>("otp:code:$mobile")
+            redissonClient?.getBucket<String>("otp:code:$mobile", StringCodec.INSTANCE)
                 ?.set(otpCode, Duration.ofSeconds(OTP_TTL_SECONDS))
         } catch (e: Exception) {
             logger.warn("Redis OTP store failed for {}, using fallback cache: {}", mobile, e.message)
         }
     }
 
+    private fun sanitizeOtpCode(raw: String): String {
+        return ir.speaking.core.utils.AppUtils.normalizeDigits(raw.trim()).filter { it.isDigit() }
+    }
+
     private fun verifyAndConsumeStoredOtp(mobile: String, code: String): Boolean {
         try {
             if (redissonClient != null) {
-                val bucket = redissonClient.getBucket<String>("otp:code:$mobile")
-                val stored = bucket.get()
-                return if (stored != null && stored == code) {
+                val bucket = redissonClient.getBucket<String>("otp:code:$mobile", StringCodec.INSTANCE)
+                val stored = bucket.get()?.let { sanitizeOtpCode(it) }
+                if (stored != null && stored == code) {
                     bucket.delete()
                     otpCache.remove(mobile)
-                    true
-                } else {
-                    false
+                    return true
                 }
+                if (stored != null) {
+                    logger.warn(
+                        "OTP mismatch for {}: storedPresent=true, storedLength={}, inputLength={}",
+                        mobile, stored.length, code.length
+                    )
+                    return false
+                }
+                // Check fallback in-memory cache only if Redis key does not exist
+                val fallback = otpCache[mobile]
+                if (fallback != null && fallback.second > System.currentTimeMillis() && fallback.first == code) {
+                    otpCache.remove(mobile)
+                    return true
+                }
+                logger.warn(
+                    "OTP mismatch for {}: storedPresent=false, inputLength={}",
+                    mobile, code.length
+                )
+                return false
             }
         } catch (e: Exception) {
             logger.warn("Redis OTP read failed for {}, checking fallback cache: {}", mobile, e.message)
@@ -327,6 +348,11 @@ class AuthService(
         val matched = cached != null && cached.first == code && cached.second > System.currentTimeMillis()
         if (matched) {
             otpCache.remove(mobile)
+        } else {
+            logger.warn(
+                "OTP mismatch (fallback) for {}: storedPresent={}, storedLength={}, inputLength={}",
+                mobile, cached != null, cached?.first?.length ?: 0, code.length
+            )
         }
         return matched
     }
@@ -335,7 +361,7 @@ class AuthService(
         val cleanMobile = mobile.trim()
         if (cleanMobile == BYPASS_MOBILE) return BYPASS_OTP
         try {
-            val redisVal = redissonClient?.getBucket<String>("otp:code:$cleanMobile")?.get()
+            val redisVal = redissonClient?.getBucket<String>("otp:code:$cleanMobile", StringCodec.INSTANCE)?.get()
             if (redisVal != null) return redisVal
         } catch (_: Exception) {
         }
@@ -348,7 +374,7 @@ class AuthService(
         tokenGenerator: (uid: String) -> String
     ): AuthResponse? {
         val cleanMobile = mobile.trim()
-        val cleanCode = otpCode.trim()
+        val cleanCode = sanitizeOtpCode(otpCode)
 
         if (cleanMobile == BYPASS_MOBILE) {
             val isValidCode = cleanCode == BYPASS_OTP || verifyAndConsumeStoredOtp(cleanMobile, cleanCode)
@@ -364,15 +390,19 @@ class AuthService(
         }
 
         if (isMobileBlocked(cleanMobile)) {
-            throw AccountBlockedException("این شماره به دلیل ۳ تلاش ناموفق به مدت ۵ دقیقه مسدود شده است.")
+            throw AccountBlockedException("این شماره به دلیل ۵ تلاش ناموفق به مدت ۵ دقیقه مسدود شده است.")
         }
 
         val isValidCode = verifyAndConsumeStoredOtp(cleanMobile, cleanCode)
         if (!isValidCode) {
             val attempts = recordFailedAttempt(cleanMobile)
+            logger.warn(
+                "OTP verification failed for {} (attempt {}/{})",
+                cleanMobile, attempts, MAX_FAILED_ATTEMPTS
+            )
             if (attempts >= MAX_FAILED_ATTEMPTS) {
                 blockMobile(cleanMobile, BLOCK_DURATION_MINUTES)
-                throw AccountBlockedException("تعداد تلاش‌های ناموفق بیش از ۳ بار بوده است. شماره شما به مدت ۵ دقیقه مسدود شد.")
+                throw AccountBlockedException("تعداد تلاش‌های ناموفق بیش از ۵ بار بوده است. شماره شما به مدت ۵ دقیقه مسدود شد.")
             }
             return null
         }

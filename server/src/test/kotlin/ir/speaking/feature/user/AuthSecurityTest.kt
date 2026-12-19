@@ -67,7 +67,7 @@ class AuthSecurityTest {
     }
 
     @Test
-    fun `test OTP verify brute force locks mobile for 5 minutes after 3 failed attempts`() = testApplication {
+    fun `test OTP verify brute force locks mobile for 5 minutes after 5 failed attempts`() = testApplication {
         val authService = AuthService(UserRepo(), SmsApiService(httpClient = io.ktor.client.HttpClient()))
         authService.resetCachesForTesting()
 
@@ -97,34 +97,31 @@ class AuthSecurityTest {
         }
         assertEquals(HttpStatusCode.OK, sendRes.status)
 
-        // 1st failed attempt -> 401 Unauthorized
-        val attempt1 = client.post("/api/v2/auth/otp/verify") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"mobile": "$testMobile", "otpCode": "00001"}""")
+        // First 4 failed attempts -> 401 Unauthorized
+        for (i in 1..4) {
+            val attempt = client.post("/api/v2/auth/otp/verify") {
+                contentType(ContentType.Application.Json)
+                setBody("""{"mobile": "$testMobile", "otpCode": "0000$i"}""")
+            }
+            assertEquals(HttpStatusCode.Unauthorized, attempt.status, "Attempt $i should return 401")
         }
-        assertEquals(HttpStatusCode.Unauthorized, attempt1.status)
 
-        // 2nd failed attempt -> 401 Unauthorized
-        val attempt2 = client.post("/api/v2/auth/otp/verify") {
+        // 5th failed attempt -> 429 Too Many Requests (Account blocked for 5 minutes)
+        val attempt5 = client.post("/api/v2/auth/otp/verify") {
             contentType(ContentType.Application.Json)
-            setBody("""{"mobile": "$testMobile", "otpCode": "00002"}""")
+            setBody("""{"mobile": "$testMobile", "otpCode": "00005"}""")
         }
-        assertEquals(HttpStatusCode.Unauthorized, attempt2.status)
+        assertEquals(HttpStatusCode.TooManyRequests, attempt5.status)
+        val body5 = attempt5.bodyAsText()
+        assertTrue(body5.contains("مسدود"), "Should indicate account is blocked: $body5")
+        assertTrue(body5.contains("۵"), "Should mention 5 failed attempts/minutes: $body5")
 
-        // 3rd failed attempt -> 429 Too Many Requests (Account blocked)
-        val attempt3 = client.post("/api/v2/auth/otp/verify") {
+        // 6th attempt -> 429 Too Many Requests immediately because mobile is blocked
+        val attempt6 = client.post("/api/v2/auth/otp/verify") {
             contentType(ContentType.Application.Json)
-            setBody("""{"mobile": "$testMobile", "otpCode": "00003"}""")
+            setBody("""{"mobile": "$testMobile", "otpCode": "00006"}""")
         }
-        assertEquals(HttpStatusCode.TooManyRequests, attempt3.status)
-        assertTrue(attempt3.bodyAsText().contains("مسدود"), "Should indicate account is blocked")
-
-        // 4th attempt -> 429 Too Many Requests immediately because mobile is blocked
-        val attempt4 = client.post("/api/v2/auth/otp/verify") {
-            contentType(ContentType.Application.Json)
-            setBody("""{"mobile": "$testMobile", "otpCode": "00004"}""")
-        }
-        assertEquals(HttpStatusCode.TooManyRequests, attempt4.status)
+        assertEquals(HttpStatusCode.TooManyRequests, attempt6.status)
 
         // Also trying to send OTP while blocked should return 429
         val sendWhileBlocked = client.post("/api/v2/auth/otp/send") {
@@ -132,6 +129,50 @@ class AuthSecurityTest {
             setBody("""{"mobile": "$testMobile"}""")
         }
         assertEquals(HttpStatusCode.TooManyRequests, sendWhileBlocked.status)
+    }
+
+    @Test
+    fun `test OTP verify strips invisible BiDi characters and normalizes Persian digits`() = testApplication {
+        val authService = AuthService(UserRepo(), SmsApiService(httpClient = io.ktor.client.HttpClient()))
+        authService.resetCachesForTesting()
+
+        application {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+
+            install(Koin) {
+                modules(module {
+                    single { UserRepo() }
+                    single { SmsApiService(httpClient = io.ktor.client.HttpClient()) }
+                    single { authService }
+                })
+            }
+            authRouting()
+        }
+
+        val testMobile = "09124445566"
+
+        val sendRes = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"mobile": "$testMobile"}""")
+        }
+        assertEquals(HttpStatusCode.OK, sendRes.status)
+
+        val storedOtp = authService.getStoredOtpForTesting(testMobile)
+        assertNotNull(storedOtp, "Stored OTP should exist")
+
+        // Wrap OTP in invisible Unicode BiDi marks, spaces, and Persian numerals
+        val persianOtp = storedOtp.map { '۰' + (it - '0') }.joinToString("")
+        val pollutedOtp = "\u200E\u2066${persianOtp.substring(0, 2)} ${persianOtp.substring(2)}\u2069\u200F"
+
+        val verifyRes = client.post("/api/v2/auth/otp/verify") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"mobile": "$testMobile", "otpCode": "$pollutedOtp"}""")
+        }
+        assertEquals(HttpStatusCode.OK, verifyRes.status, "OTP with BiDi marks and Persian digits should succeed")
     }
 
     @Test

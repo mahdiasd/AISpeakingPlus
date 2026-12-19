@@ -42,7 +42,7 @@ data class VerifyOtpRequest(
 
     fun getNormalizedOtpCode(): String? {
         val raw = otpCode ?: code ?: otp
-        return raw?.let { AppUtils.normalizeDigits(it.trim()) }
+        return raw?.let { AppUtils.normalizeDigits(it.trim()).filter { ch -> ch.isDigit() } }
     }
 }
 

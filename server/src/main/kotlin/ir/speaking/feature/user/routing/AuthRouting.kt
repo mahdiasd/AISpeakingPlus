@@ -172,7 +172,7 @@ fun Application.authRouting() {
                                     val extractedCode = jsonElem["otpCode"]?.jsonPrimitive?.contentOrNull
                                         ?: jsonElem["code"]?.jsonPrimitive?.contentOrNull
                                         ?: jsonElem["otp"]?.jsonPrimitive?.contentOrNull
-                                    otpCode = extractedCode?.let { AppUtils.normalizeDigits(it.trim()) }
+                                    otpCode = extractedCode?.let { AppUtils.normalizeDigits(it.trim()).filter { ch -> ch.isDigit() } }
                                 }
                             } catch (_: Exception) {
                                 // Fallthrough
@@ -186,7 +186,7 @@ fun Application.authRouting() {
                         val extracted = params["mobile"] ?: params["phoneNumber"] ?: params["phone"]
                         mobileNumber = extracted?.let { AppUtils.normalizeMobileNumber(it) }
                         val extractedCode = params["otpCode"] ?: params["code"] ?: params["otp"]
-                        otpCode = extractedCode?.let { AppUtils.normalizeDigits(it.trim()) }
+                        otpCode = extractedCode?.let { AppUtils.normalizeDigits(it.trim()).filter { ch -> ch.isDigit() } }
                     }
                 }
 
@@ -204,7 +204,7 @@ fun Application.authRouting() {
                         ?: call.request.queryParameters["code"]
                         ?: call.request.queryParameters["otp"]
                     if (!paramCode.isNullOrBlank()) {
-                        otpCode = AppUtils.normalizeDigits(paramCode.trim())
+                        otpCode = AppUtils.normalizeDigits(paramCode.trim()).filter { ch -> ch.isDigit() }
                     }
                 }
 

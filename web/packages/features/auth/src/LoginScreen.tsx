@@ -399,9 +399,6 @@ function OtpInputStep({
         disabled={uiState.isLoading}
         onCodeChanged={(otp) => {
           onIntent({ type: 'ON_OTP_CHANGED', otp });
-          if (otp.length === 5 && !uiState.isLoading) {
-            onIntent({ type: 'VERIFY_OTP_CLICKED', otpOverride: otp });
-          }
         }}
         onDone={() => {
           if (canSubmit) {
