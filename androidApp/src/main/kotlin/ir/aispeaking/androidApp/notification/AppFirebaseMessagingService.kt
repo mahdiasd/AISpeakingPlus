@@ -33,7 +33,7 @@ class AppFirebaseMessagingService : FirebaseMessagingService() {
         val data = remoteMessage.data
         val notificationTitle = remoteMessage.notification?.title
             ?: data["title"]
-            ?: "AI Speaking Plus"
+            ?: "AISpeaking"
         val notificationBody = remoteMessage.notification?.body
             ?: data["body"]
             ?: data["message"]

@@ -2,7 +2,7 @@ import type { CapacitorConfig } from '@capacitor/cli';
 
 const config: CapacitorConfig = {
   appId: 'ir.aispeaking',
-  appName: 'AI Speaking Plus',
+  appName: 'AISpeaking',
   webDir: 'dist',
   server: {
     androidScheme: 'https',

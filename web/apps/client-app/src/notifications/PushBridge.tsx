@@ -40,7 +40,7 @@ export function PushBridge() {
         window.dispatchEvent(
           new CustomEvent<LeitnerReminderEventDetail>(LEITNER_REMINDER_EVENT, {
             detail: {
-              title: message.title ?? 'AI Speaking Plus',
+              title: message.title ?? 'AISpeaking',
               body: message.body ?? '',
               path: message.path ?? undefined,
             },

@@ -71,7 +71,7 @@ fun SubscriptionHeader(
 
         // Main Title
         GameText(
-            text = "دسترسی نامحدود به AISpeaking Plus",
+            text = "دسترسی نامحدود به AISpeaking",
             color = Game.TextPrimary,
             size = 18.sp,
             bold = true,

@@ -66,7 +66,7 @@ describe('Splash feature (MVI)', () => {
 
     render(<SplashHarness deps={deps} />);
 
-    expect(screen.getByText('AI Speaking Plus')).toBeInTheDocument();
+    expect(screen.getByText('AISpeaking')).toBeInTheDocument();
     expect(screen.getByText('مکالمه انگلیسی، مثل یک ماجراجویی')).toBeInTheDocument();
 
     await waitFor(() => {

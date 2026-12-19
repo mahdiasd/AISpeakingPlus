@@ -1,4 +1,4 @@
-// Firebase Cloud Messaging Service Worker for AI Speaking Plus Admin & Web
+// Firebase Cloud Messaging Service Worker for AISpeaking Admin & Web
 // Handles background push notifications and deep linking navigation
 
 importScripts('https://www.gstatic.com/firebasejs/10.14.1/firebase-app-compat.js');
@@ -26,7 +26,7 @@ self.addEventListener('activate', (event) => {
 // Background message handler
 messaging.onBackgroundMessage((payload) => {
   console.log('[firebase-messaging-sw.js] Background message received:', payload);
-  const notificationTitle = payload.notification?.title || payload.data?.title || 'AI Speaking Plus';
+  const notificationTitle = payload.notification?.title || payload.data?.title || 'AISpeaking';
   const notificationOptions = {
     body: payload.notification?.body || payload.data?.body || payload.data?.message || '',
     icon: payload.notification?.icon || payload.data?.icon || '/vite.svg',

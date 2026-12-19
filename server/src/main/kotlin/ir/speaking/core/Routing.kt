@@ -73,7 +73,7 @@ fun Application.configureRouting() {
         val openApiSource = OpenApiDocSource.Routing(ContentType.Application.Json) {
             routingRoot.descendants()
         }
-        val apiInfo = OpenApiInfo("AI Speaking Plus API", "2.0.0")
+        val apiInfo = OpenApiInfo("AISpeaking API", "2.0.0")
 
         // Live OpenAPI 3.0 JSON specification for Apidog Live Sync and API clients
         get("/openapi") {

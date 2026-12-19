@@ -1,6 +1,6 @@
 {
-  "name": "AI Speaking Plus",
-  "short_name": "AI Speaking Plus",
+  "name": "AISpeaking",
+  "short_name": "AISpeaking",
   "start_url": "/app/",
   "scope": "/app/",
   "display": "standalone",

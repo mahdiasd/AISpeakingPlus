@@ -1,4 +1,4 @@
-/* AI Speaking Plus service worker (scope /app/).
+/* AISpeaking service worker (scope /app/).
  *
  * Receives FCM web pushes directly through the standard `push` event (no gstatic scripts), so
  * it works without reaching Google CDNs. Payload shape sent by the backend / Firebase console:
@@ -87,7 +87,7 @@ self.addEventListener('push', (event) => {
   const data = payload.data || {};
   const fcmLink = payload.fcmOptions && payload.fcmOptions.link;
 
-  const title = notification.title || data.title || payload.title || 'AI Speaking Plus';
+  const title = notification.title || data.title || payload.title || 'AISpeaking';
   const body = notification.body || data.body || data.message || payload.body || '';
   const route = resolveRoute(data, fcmLink || payload.url);
   const tag = notification.tag || data.tag || undefined;

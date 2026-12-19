@@ -150,7 +150,7 @@ export function attachNativeNotificationListeners(
       window.dispatchEvent(
         new CustomEvent<LeitnerReminderEventDetail>(LEITNER_REMINDER_EVENT, {
           detail: {
-            title: notification.title ?? 'AI Speaking Plus',
+            title: notification.title ?? 'AISpeaking',
             body: notification.body ?? '',
             path: path ?? undefined,
           },

@@ -174,7 +174,7 @@ export function SplashScreen({
                   />
                   <img
                     src={appLogoSrc}
-                    alt="AI Speaking Plus"
+                    alt="AISpeaking"
                     width={66}
                     height={66}
                     style={{
@@ -202,7 +202,7 @@ export function SplashScreen({
                   align="center"
                   color="var(--game-text-primary)"
                 >
-                  AI Speaking Plus
+                  AISpeaking
                 </GameText>
               </div>
 

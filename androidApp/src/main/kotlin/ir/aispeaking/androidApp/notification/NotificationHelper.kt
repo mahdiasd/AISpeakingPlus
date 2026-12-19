@@ -66,7 +66,7 @@ object NotificationHelper {
                 PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE
             )
 
-            val notificationTitle = title?.takeIf { it.isNotBlank() } ?: "AI Speaking Plus"
+            val notificationTitle = title?.takeIf { it.isNotBlank() } ?: "AISpeaking"
             val notificationBody = body ?: ""
 
             val builder = NotificationCompat.Builder(context, CHANNEL_ID)

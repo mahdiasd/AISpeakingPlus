@@ -203,7 +203,7 @@ fun SplashScreen(
                                 ) {
                                     Image(
                                         painter = painterResource(Res.drawable.ic_logo),
-                                        contentDescription = "AI Speaking Plus",
+                                        contentDescription = "AISpeaking",
                                         modifier = Modifier.size(80.dp)
                                     )
                                 }
@@ -212,7 +212,7 @@ fun SplashScreen(
                             Spacer(modifier = Modifier.height(28.dp))
 
                             GameText(
-                                text = "AI Speaking Plus",
+                                text = "AISpeaking",
                                 size = 30.sp,
                                 bold = true,
                                 latin = true,
