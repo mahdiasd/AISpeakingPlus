@@ -146,9 +146,9 @@ fun Application.subscriptionRouting() {
                         type = "1_MONTH",
                         titleFa = "اشتراک ۱ ماهه",
                         durationDays = 30,
-                        priceTomans = 65_000L,
-                        originalPriceTomans = 119_000L,
-                        discountPercent = 45,
+                        priceTomans = 79_000L,
+                        originalPriceTomans = 129_000L,
+                        discountPercent = 39,
                         badge = null
                     ),
                     SubscriptionPlanItem(
@@ -156,9 +156,9 @@ fun Application.subscriptionRouting() {
                         type = "3_MONTHS",
                         titleFa = "اشتراک ۳ ماهه ویژه",
                         durationDays = 90,
-                        priceTomans = 115_000L,
-                        originalPriceTomans = 299_000L,
-                        discountPercent = 62,
+                        priceTomans = 195_000L,
+                        originalPriceTomans = 387_000L,
+                        discountPercent = 50,
                         badge = "محبوب‌ترین"
                     ),
                     SubscriptionPlanItem(
@@ -166,9 +166,9 @@ fun Application.subscriptionRouting() {
                         type = "6_MONTHS",
                         titleFa = "اشتراک ۶ ماهه طلایی",
                         durationDays = 180,
-                        priceTomans = 200_000L,
-                        originalPriceTomans = 499_000L,
-                        discountPercent = 60,
+                        priceTomans = 348_000L,
+                        originalPriceTomans = 774_000L,
+                        discountPercent = 55,
                         badge = "بهترین ارزش"
                     )
                 )
@@ -509,7 +509,7 @@ fun Application.subscriptionRouting() {
 
                     // SECURITY: Direct activation via /subscribe is strictly restricted to 100% discount promo codes (finalPrice == 0L).
                     // Paid subscriptions MUST go through /direct-checkout (ZarinPal) or /verify-market-purchase (Cafe Bazaar / Myket).
-                    val basePrice = adminPromoService.getPlanPrice(request.planId) ?: 65_000L
+                    val basePrice = adminPromoService.getPlanPrice(request.planId) ?: 79_000L
                     val finalPrice = promoValidation?.finalPriceTomans ?: basePrice
 
                     if (finalPrice > 0L) {
@@ -639,12 +639,7 @@ fun Application.subscriptionRouting() {
                             developerPayload = request.developerPayload,
                             promoCode = normalizedPromo,
                             bonusDays = bonusDays,
-                            amountPaidTomans = when (request.planId) {
-                                "plan-1m" -> 65_000L
-                                "plan-3m" -> 115_000L
-                                "plan-6m" -> 200_000L
-                                else -> 115_000L
-                            }
+                            amountPaidTomans = adminPromoService.getPlanPrice(request.planId) ?: 195_000L
                         )
                     )
 
@@ -734,7 +729,7 @@ fun Application.subscriptionRouting() {
                         }
                     }
 
-                    val basePrice = adminPromoService.getPlanPrice(request.planId) ?: 65_000L
+                    val basePrice = adminPromoService.getPlanPrice(request.planId) ?: 79_000L
                     var finalPrice = basePrice
                     var bonusDays = 0
                     var promoValidation: AdminPromoService.PromoValidationResult? = null

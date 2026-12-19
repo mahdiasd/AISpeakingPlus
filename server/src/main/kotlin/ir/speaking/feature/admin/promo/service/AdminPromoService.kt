@@ -23,12 +23,12 @@ import kotlin.math.min
 class AdminPromoService {
 
     private val planPrices = mapOf(
-        "plan-1m" to 65_000L,
-        "plan-3m" to 115_000L,
-        "plan-6m" to 200_000L,
-        "1_MONTH" to 65_000L,
-        "3_MONTHS" to 115_000L,
-        "6_MONTHS" to 200_000L
+        "plan-1m" to 79_000L,
+        "plan-3m" to 195_000L,
+        "plan-6m" to 348_000L,
+        "1_MONTH" to 79_000L,
+        "3_MONTHS" to 195_000L,
+        "6_MONTHS" to 348_000L
     )
 
     fun normalizePlanId(id: String): String = when (id.uppercase().trim()) {

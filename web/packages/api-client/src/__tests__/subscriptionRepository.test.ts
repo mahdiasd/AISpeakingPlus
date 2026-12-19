@@ -20,9 +20,9 @@ describe('SubscriptionRepositoryImpl', () => {
             type: '1_MONTH',
             titleFa: 'اشتراک ۱ ماهه',
             durationDays: 30,
-            priceTomans: 65000,
-            discountPercent: 45,
-            originalPriceTomans: 119000,
+            priceTomans: 79000,
+            discountPercent: 39,
+            originalPriceTomans: 129000,
             badge: null,
           },
           {
@@ -30,9 +30,9 @@ describe('SubscriptionRepositoryImpl', () => {
             type: '3_MONTHS',
             titleFa: 'اشتراک ۳ ماهه ویژه',
             durationDays: 90,
-            priceTomans: 115000,
-            originalPriceTomans: 299000,
-            discountPercent: 62,
+            priceTomans: 195000,
+            originalPriceTomans: 387000,
+            discountPercent: 50,
             badge: 'محبوب‌ترین',
           },
         ],
@@ -56,9 +56,9 @@ describe('SubscriptionRepositoryImpl', () => {
         type: '1_MONTH',
         titleFa: 'اشتراک ۱ ماهه',
         durationDays: 30,
-        priceTomans: 65000,
-        discountPercent: 45,
-        originalPriceTomans: 119000,
+        priceTomans: 79000,
+        discountPercent: 39,
+        originalPriceTomans: 129000,
         badge: null,
       });
       expect(result.data[1]?.badge).toBe('محبوب‌ترین');
@@ -72,9 +72,9 @@ describe('SubscriptionRepositoryImpl', () => {
           promoCode: 'GOLD20',
           discountPercent: 20,
           discountType: 'PERCENTAGE',
-          discountAmountTomans: 23000,
-          originalPriceTomans: 115000,
-          finalPriceTomans: 92000,
+          discountAmountTomans: 39000,
+          originalPriceTomans: 195000,
+          finalPriceTomans: 156000,
           dynamicDiscountToken: null,
           bonusDays: 0,
           userMessage: null,
@@ -99,7 +99,7 @@ describe('SubscriptionRepositoryImpl', () => {
     expect(result.ok).toBe(true);
     if (result.ok) {
       expect(result.data.discountPercent).toBe(20);
-      expect(result.data.finalPriceTomans).toBe(92000);
+      expect(result.data.finalPriceTomans).toBe(156000);
     }
   });
 
@@ -109,7 +109,7 @@ describe('SubscriptionRepositoryImpl', () => {
         data: {
           paymentUrl: 'https://gateway.zarinpal.com/pg/StartPay/A000',
           transactionId: 'tx-42',
-          amountTomans: 115000,
+          amountTomans: 195000,
         },
       }),
     );
@@ -131,7 +131,7 @@ describe('SubscriptionRepositoryImpl', () => {
       data: {
         paymentUrl: 'https://gateway.zarinpal.com/pg/StartPay/A000',
         transactionId: 'tx-42',
-        amountTomans: 115000,
+        amountTomans: 195000,
       },
     });
   });

@@ -68,9 +68,9 @@ private val defaultFallbackPlans = listOf(
         type = "1_MONTH",
         titleFa = "اشتراک ۱ ماهه",
         durationDays = 30,
-        priceTomans = 65_000L,
-        originalPriceTomans = 119_000L,
-        discountPercent = 45,
+        priceTomans = 79_000L,
+        originalPriceTomans = 129_000L,
+        discountPercent = 39,
         badge = null
     ),
     SubscriptionPlan(
@@ -78,9 +78,9 @@ private val defaultFallbackPlans = listOf(
         type = "3_MONTHS",
         titleFa = "اشتراک ۳ ماهه ویژه",
         durationDays = 90,
-        priceTomans = 115_000L,
-        originalPriceTomans = 299_000L,
-        discountPercent = 62,
+        priceTomans = 195_000L,
+        originalPriceTomans = 387_000L,
+        discountPercent = 50,
         badge = "محبوب‌ترین"
     ),
     SubscriptionPlan(
@@ -88,9 +88,9 @@ private val defaultFallbackPlans = listOf(
         type = "6_MONTHS",
         titleFa = "اشتراک ۶ ماهه طلایی",
         durationDays = 180,
-        priceTomans = 200_000L,
-        originalPriceTomans = 499_000L,
-        discountPercent = 60,
+        priceTomans = 348_000L,
+        originalPriceTomans = 774_000L,
+        discountPercent = 55,
         badge = "بهترین ارزش"
     )
 )

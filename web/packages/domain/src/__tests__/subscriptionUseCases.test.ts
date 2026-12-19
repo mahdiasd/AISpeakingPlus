@@ -64,22 +64,22 @@ describe('subscription plan helpers', () => {
   });
 
   it('applies and guards the discount percent', () => {
-    expect(calculateDiscountedPrice(plan3m, 20)).toBe(Math.floor((115_000 * 80) / 100));
-    expect(calculateDiscountedPrice(plan3m, 0)).toBe(115_000);
+    expect(calculateDiscountedPrice(plan3m, 20)).toBe(Math.floor((195_000 * 80) / 100));
+    expect(calculateDiscountedPrice(plan3m, 0)).toBe(195_000);
     expect(calculateDiscountedPrice(plan3m, 100)).toBe(0);
   });
 
   it('computes monthly equivalents only for 60+ day plans', () => {
-    expect(calculateMonthlyEquivalent(plan1m, 65_000)).toBeNull();
-    expect(calculateMonthlyEquivalent(plan3m, 115_000)).toBe(Math.floor(115_000 / 3));
-    expect(calculateMonthlyEquivalent(plan6m, 200_000)).toBe(Math.floor(200_000 / 6));
+    expect(calculateMonthlyEquivalent(plan1m, 79_000)).toBeNull();
+    expect(calculateMonthlyEquivalent(plan3m, 195_000)).toBe(65_000);
+    expect(calculateMonthlyEquivalent(plan6m, 348_000)).toBe(58_000);
   });
 
   it('resolves the advertised discount percent (promo-aware)', () => {
-    expect(resolveDiscountPercent(plan3m, plan3m.priceTomans)).toBe(62);
+    expect(resolveDiscountPercent(plan3m, plan3m.priceTomans)).toBe(50);
     // A promo final price lower than the original shows the deeper discount
-    expect(resolveDiscountPercent(plan3m, 60_000)).toBe(
-      Math.round(((299_000 - 60_000) * 100) / 299_000),
+    expect(resolveDiscountPercent(plan3m, 156_000)).toBe(
+      Math.round(((387_000 - 156_000) * 100) / 387_000),
     );
   });
 
@@ -94,7 +94,7 @@ describe('subscription plan helpers', () => {
   });
 
   it('formats Tomans in grouped Persian digits and maps markets/statuses', () => {
-    expect(formatTomansFa(115_000)).toBe('۱۱۵,۰۰۰');
+    expect(formatTomansFa(195_000)).toBe('۱۹۵,۰۰۰');
     expect(formatTomansFa(1_250_000)).toBe('۱,۲۵۰,۰۰۰');
     expect(resolveMarketLabel('ZARINPAL')).toContain('زرین');
     expect(resolveMarketLabel('CAFE_BAZAAR')).toContain('کافه بازار');
@@ -136,9 +136,9 @@ describe('ValidatePromoCodeUseCase', () => {
       promoCode: 'GOLD20',
       discountPercent: 20,
       discountType: 'PERCENTAGE',
-      discountAmountTomans: 23_000,
-      originalPriceTomans: 115_000,
-      finalPriceTomans: 92_000,
+      discountAmountTomans: 39_000,
+      originalPriceTomans: 195_000,
+      finalPriceTomans: 156_000,
       dynamicDiscountToken: null,
       bonusDays: 0,
       userMessage: null,
@@ -165,7 +165,7 @@ describe('CreateDirectCheckoutUseCase', () => {
     const checkout: DirectCheckoutResult = {
       paymentUrl: 'https://staging.aispeaking.ir/app/payment-result?status=success',
       transactionId: 'tx-1',
-      amountTomans: 92_000,
+      amountTomans: 156_000,
     };
     const repo = createMockSubscriptionRepository({
       createDirectCheckout: vi.fn(async () => okResult(checkout)),
