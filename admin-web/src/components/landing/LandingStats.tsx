@@ -1,61 +1,54 @@
 import React from 'react';
-import { Compass, Mic, Layers, Globe } from 'lucide-react';
 import { Reveal } from './Reveal';
 
-const STATS = [
+const HIGHLIGHTS = [
   {
-    icon: Compass,
-    value: 'مراحل داستانی دنباله‌دار',
-    label: 'سفر و زندگی دانشجویی در لندن در ۶ فاز؛ از فرودگاه تا دانشگاه و کار.',
-    color: 'text-indigo-400',
+    title: '۶ فاز داستانی در لندن',
+    detail: 'از کنترل مرزی فرودگاه تا دانشگاه و مصاحبه کاری.',
   },
   {
-    icon: Mic,
-    value: 'مکالمه صوتی و متنی',
-    label: 'با میکروفون حرف بزنید یا تایپ کنید و پاسخ شخصیت داستان را با صدای طبیعی بشنوید.',
-    color: 'text-cyan-400',
+    title: 'مکالمه صوتی و متنی',
+    detail: 'با میکروفون حرف بزنید یا تایپ کنید و پاسخ صوتی بشنوید.',
   },
   {
-    icon: Layers,
-    value: 'جعبه لایتنر ۵ خانه‌ای',
-    label: 'کلمه‌های تازه را وسط مکالمه معنی کنید و با مرور زمان‌بندی‌شده در ذهن تثبیت کنید.',
-    color: 'text-amber-400',
+    title: 'جعبه لایتنر ۵ خانه‌ای',
+    detail: 'ذخیره کلمه‌ها از دل مکالمه و مرور زمان‌بندی‌شده.',
   },
   {
-    icon: Globe,
-    value: 'همیشه در دسترس',
-    label: 'مستقیم در مرورگر گوشی، تبلت یا کامپیوتر باز می‌شود؛ نسخه اندروید هم در کافه‌بازار هست.',
-    color: 'text-emerald-400',
+    title: 'نسخه وب و اندروید',
+    detail: 'مستقیم در مرورگر باز می‌شود؛ نسخه کافه‌بازار هم هست.',
   },
 ];
 
 export const LandingStats: React.FC = () => {
   return (
-    <section className="relative z-20 pt-14 sm:pt-20 pb-4 max-w-6xl mx-auto px-4" aria-label="ویژگی‌های کلیدی">
-      <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4 p-4 sm:p-5 rounded-3xl apple-glass shadow-2xl">
-        {STATS.map((item, idx) => {
-          const Icon = item.icon;
-          return (
-            <Reveal
-              key={item.value}
-              delayMs={idx * 60}
-              className="landing-card flex items-start gap-3.5 p-3.5 rounded-2xl bg-white/[0.03] border border-white/5 hover:border-white/15"
+    <section
+      className="border-y border-white/[0.08] bg-[#0D1118]"
+      aria-label="خلاصه ویژگی‌های برنامه"
+    >
+      <div className="max-w-7xl mx-auto px-5 sm:px-8">
+        <Reveal className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4">
+          {HIGHLIGHTS.map((item, idx) => (
+            <div
+              key={item.title}
+              className={`py-5 sm:py-6 border-white/[0.08] ${
+                idx > 0 ? 'border-t' : ''
+              } ${
+                idx === 1 ? 'sm:border-t-0' : ''
+              } ${
+                idx % 2 === 1 ? 'sm:border-r sm:pr-6' : 'sm:pl-6'
+              } lg:border-t-0 ${
+                idx > 0 ? 'lg:border-r lg:pr-6' : 'lg:pr-0'
+              } ${
+                idx < HIGHLIGHTS.length - 1 ? 'lg:pl-6' : 'lg:pl-0'
+              }`}
             >
-              <div className={`p-2.5 rounded-xl bg-white/5 border border-white/10 shrink-0 ${item.color}`}>
-                <Icon className="w-5 h-5" />
-              </div>
-              <div>
-                <div className="text-base sm:text-lg font-bold text-white mb-1">
-                  {item.value}
-                </div>
-                <div className="text-xs text-slate-400 leading-relaxed font-normal">
-                  {item.label}
-                </div>
-              </div>
-            </Reveal>
-          );
-        })}
-      </Reveal>
+              <div className="text-[15px] font-bold text-[#F3F5F8] mb-1">{item.title}</div>
+              <p className="text-[13px] text-[#94A3B8] leading-relaxed">{item.detail}</p>
+            </div>
+          ))}
+        </Reveal>
+      </div>
     </section>
   );
 };

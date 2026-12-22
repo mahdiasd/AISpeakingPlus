@@ -58,7 +58,7 @@ export const DEFAULT_PLANS: SubscriptionPlan[] = [
     priceTomans: 195000,
     originalPriceTomans: 387000,
     discountPercent: 50,
-    badge: 'محبوب‌ترین',
+    badge: 'پیشنهاد اقتصادی',
   },
   {
     id: 'plan-6m',
@@ -68,7 +68,7 @@ export const DEFAULT_PLANS: SubscriptionPlan[] = [
     priceTomans: 348000,
     originalPriceTomans: 774000,
     discountPercent: 55,
-    badge: 'بهترین ارزش',
+    badge: 'کمترین هزینه ماهانه',
   },
 ];
 
@@ -95,7 +95,7 @@ export const LANDING_FAQS: FaqItem[] = [
   },
   {
     q: 'چطور همین الان شروع کنم؟',
-    a: 'کافی است روی دکمه «شروع رایگان (مرحله ۱ و ۲)» کلیک کنید تا وارد نسخه وب شوید و اولین مکالمه انگلیسی با هوش مصنوعی را در پرواز به لندن شروع کنید.',
+    a: 'کافی است روی دکمه «شروع ۲ مرحله رایگان» کلیک کنید تا وارد نسخه وب شوید و اولین مکالمه انگلیسی با هوش مصنوعی را در پرواز به لندن شروع کنید.',
   },
 ];
 

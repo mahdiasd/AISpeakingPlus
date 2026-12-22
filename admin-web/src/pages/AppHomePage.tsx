@@ -20,9 +20,12 @@ export const AppHomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0B0F17] text-slate-100 flex flex-col selection:bg-cyan-500 selection:text-black relative overflow-x-hidden font-sans">
+    <div className="min-h-screen bg-[#0A0D12] text-[#F3F5F8] flex flex-col selection:bg-[#22B8D8]/30 selection:text-white relative [overflow-x:clip] font-sans">
+      <a href="#main-content" className="skip-link">
+        پرش به محتوای اصلی
+      </a>
       <LandingNavbar onLaunchApp={handleLaunchApp} />
-      <main className="flex-1">
+      <main id="main-content" className="flex-1">
         <LandingHero onLaunchApp={handleLaunchApp} />
         <LandingStats />
         <LandingFeatures />

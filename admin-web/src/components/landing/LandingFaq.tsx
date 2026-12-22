@@ -1,6 +1,6 @@
 import React, { useState } from 'react';
-import { ChevronDown, HelpCircle } from 'lucide-react';
-import { LANDING_FAQS } from './landingData';
+import { ChevronDown } from 'lucide-react';
+import { CONTACT_INFO, LANDING_FAQS } from './landingData';
 import { Reveal } from './Reveal';
 
 export const LandingFaq: React.FC = () => {
@@ -9,54 +9,66 @@ export const LandingFaq: React.FC = () => {
   return (
     <section
       id="faq"
-      className="scroll-mt-24 py-20 sm:py-24 max-w-4xl mx-auto px-5 sm:px-8 [content-visibility:auto] [contain-intrinsic-size:620px]"
+      className="scroll-mt-24 py-16 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8"
     >
-      <Reveal className="text-center mb-14">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full apple-pill text-indigo-300 text-xs font-semibold mb-3">
-          <HelpCircle className="w-3.5 h-3.5 text-indigo-400" />
-          <span>سؤال‌های پرتکرار</span>
-        </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold text-white mb-3">
-          پرسش‌های متداول
-        </h2>
-        <p className="text-slate-400 text-sm">
-          اگر قبل از شروع سؤالی در ذهنتان هست، احتمالاً جوابش همین‌جاست.
-        </p>
-      </Reveal>
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+        {/* Sticky Editorial Title Column */}
+        <Reveal className="lg:col-span-4 lg:sticky lg:top-28">
+          <h2 className="text-[clamp(1.6rem,3.4vw,2.3rem)] font-extrabold text-[#F3F5F8] mb-3 leading-tight">
+            پرسش‌های متداول
+          </h2>
+          <p className="text-[14px] text-[#A7B3C5] leading-relaxed mb-4">
+            اگر سؤال دیگری دارید، مستقیم با پشتیبانی در تماس باشید:
+          </p>
+          <a
+            href={CONTACT_INFO.telegramHref}
+            target="_blank"
+            rel="noopener noreferrer"
+            className="inline-flex items-center min-h-[44px] text-[14px] font-semibold text-[#38CBE8] hover:text-white underline underline-offset-8 decoration-[#38CBE8]/40 hover:decoration-white transition-colors"
+          >
+            پیام به پشتیبانی تلگرام
+          </a>
+        </Reveal>
 
-      <div className="space-y-3">
-        {LANDING_FAQS.map((faq, idx) => {
-          const isOpen = openIndex === idx;
-          const panelId = `faq-panel-${idx}`;
-          return (
-            <Reveal
-              key={faq.q}
-              delayMs={idx * 40}
-              className="rounded-2xl apple-glass overflow-hidden"
-            >
-              <button
-                onClick={() => setOpenIndex(isOpen ? null : idx)}
-                aria-expanded={isOpen}
-                aria-controls={panelId}
-                className="w-full px-5 py-4 flex items-center justify-between text-right gap-4 cursor-pointer hover:bg-white/[0.03] transition-colors"
-              >
-                <span className="text-sm sm:text-base font-semibold text-white">{faq.q}</span>
-                <ChevronDown
-                  className={`w-4 h-4 text-slate-400 shrink-0 transition-transform duration-200 ${
-                    isOpen ? 'rotate-180 text-cyan-400' : ''
-                  }`}
-                />
-              </button>
-              <div id={panelId} className="accordion-panel" data-open={isOpen ? 'true' : 'false'}>
-                <div className="accordion-inner">
-                  <div className="px-5 pb-4 text-xs sm:text-sm text-slate-300 leading-relaxed border-t border-white/5 pt-3">
-                    {faq.a}
+        {/* Clean Hairline Accordion List (no stacked glass cards) */}
+        <Reveal delayMs={60} className="lg:col-span-8 border-t border-white/[0.1] divide-y divide-white/[0.1]">
+          {LANDING_FAQS.map((faq, idx) => {
+            const isOpen = openIndex === idx;
+            const panelId = `faq-panel-${idx}`;
+            return (
+              <div key={faq.q}>
+                <button
+                  type="button"
+                  onClick={() => setOpenIndex(isOpen ? null : idx)}
+                  aria-expanded={isOpen}
+                  aria-controls={panelId}
+                  className="w-full py-5 min-h-[56px] flex items-center justify-between text-right gap-4 hover:text-[#38CBE8] transition-colors"
+                >
+                  <span className="text-[15px] sm:text-[16px] font-semibold text-[#F3F5F8]">
+                    {faq.q}
+                  </span>
+                  <ChevronDown
+                    aria-hidden="true"
+                    className={`w-4 h-4 text-[#94A3B8] shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#38CBE8]' : ''
+                    }`}
+                  />
+                </button>
+                <div
+                  id={panelId}
+                  className="accordion-panel"
+                  data-open={isOpen ? 'true' : 'false'}
+                >
+                  <div className="accordion-inner">
+                    <p className="pb-5 text-[14px] text-[#A7B3C5] leading-relaxed max-w-2xl">
+                      {faq.a}
+                    </p>
                   </div>
                 </div>
               </div>
-            </Reveal>
-          );
-        })}
+            );
+          })}
+        </Reveal>
       </div>
     </section>
   );

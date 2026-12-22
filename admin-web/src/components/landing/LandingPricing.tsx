@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from 'react';
-import { Check, Sparkles, Zap, ShieldCheck, Gift, ArrowLeft, CalendarCheck } from 'lucide-react';
+import { Check, ShieldCheck, CalendarCheck, Zap } from 'lucide-react';
 import { DEFAULT_PLANS, SubscriptionPlan } from './landingData';
 import { Reveal } from './Reveal';
 
@@ -7,14 +7,13 @@ interface LandingPricingProps {
   onLaunchApp: () => void;
 }
 
-const PLAN_FEATURES = [
-  'دسترسی کامل به همه مراحل داستانی',
-  'مکالمه صوتی و متنی با هوش مصنوعی و شخصیت‌های داستان',
-  'بررسی و اصلاح گرامر جملات همراه با توضیح فارسی',
-  'دیکشنری هوشمند داخل مکالمه و جعبه لایتنر ۵ خانه‌ای',
-  'ترجمه فارسی پیام‌ها و راهنمای جمله وسط گفتگو',
-  'آزمون تعیین سطح رایگان و ثبت ستاره‌ها و امتیازها',
-  'اجرا در مرورگر گوشی، تبلت، کامپیوتر و اپلیکیشن اندروید',
+const INCLUDED_FEATURES = [
+  'دسترسی به همه مراحل داستانی لندن',
+  'مکالمه صوتی و متنی با شخصیت‌های داستان',
+  'اصلاح گرامر جملات همراه با توضیح فارسی',
+  'دیکشنری داخل مکالمه و جعبه لایتنر ۵ خانه‌ای',
+  'ترجمه فارسی پیام‌ها و راهنمای جمله',
+  'آزمون تعیین سطح رایگان و ثبت امتیازها',
 ];
 
 const PLANS_CACHE_KEY = 'aispeaking_plans_cache_v1';
@@ -51,28 +50,41 @@ function writeCachedPlans(data: SubscriptionPlan[]): void {
   }
 }
 
+type FetchStatus = 'idle' | 'loading' | 'live' | 'fallback';
+
 export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) => {
   const [plans, setPlans] = useState<SubscriptionPlan[]>(DEFAULT_PLANS);
+  const [fetchStatus, setFetchStatus] = useState<FetchStatus>('idle');
 
   useEffect(() => {
     const cached = readCachedPlans();
     if (cached) {
       setPlans(cached);
+      setFetchStatus('live');
       return;
     }
 
     const controller = new AbortController();
+    setFetchStatus('loading');
     const fetchPlans = async () => {
       try {
         const res = await fetch('/api/v2/subscriptions/plans', { signal: controller.signal });
-        if (!res.ok) return;
+        if (!res.ok) {
+          setFetchStatus('fallback');
+          return;
+        }
         const json = await res.json();
         if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
           setPlans(json.data);
           writeCachedPlans(json.data);
+          setFetchStatus('live');
+        } else {
+          setFetchStatus('fallback');
         }
       } catch {
-        // Keep prerendered/default plans on network failure
+        if (!controller.signal.aborted) {
+          setFetchStatus('fallback');
+        }
       }
     };
 
@@ -83,183 +95,170 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
   return (
     <section
       id="pricing"
-      className="scroll-mt-24 py-20 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8 relative [content-visibility:auto] [contain-intrinsic-size:900px]"
+      className="scroll-mt-24 py-16 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8"
     >
-      {/* Background glow effect */}
-      <div className="ambient-float absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
-
-      {/* Section Header */}
-      <Reveal className="text-center max-w-3xl mx-auto mb-14 relative z-10">
-        <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full apple-pill text-indigo-300 text-xs font-semibold mb-4">
-          <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
-          <span>تعرفه‌ها و اشتراک</span>
-        </div>
-        <h2 className="text-2xl sm:text-4xl font-extrabold text-white mb-4">
+      {/* Header */}
+      <Reveal className="max-w-2xl mb-10 sm:mb-12">
+        <h2 className="text-[clamp(1.6rem,3.6vw,2.5rem)] font-extrabold text-[#F3F5F8] mb-3 leading-tight">
           تعرفه اشتراک، ساده و شفاف
         </h2>
-        <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-          ابتدا دو مرحله اول را رایگان امتحان کنید؛ هر زمان خواستید همه مراحل داستان را باز کنید، یکی از پلن‌ها را انتخاب کنید.
+        <p className="text-[#A7B3C5] text-[14px] sm:text-[15px] leading-relaxed">
+          دو مرحله اول داستان را رایگان امتحان کنید. هر زمان خواستید بقیه مراحل را باز کنید، یکی از دوره‌های مدت‌دار زیر را انتخاب کنید.
         </p>
       </Reveal>
 
-      {/* Prominent Free Stages Reassurance Card */}
-      <Reveal delayMs={60} className="relative z-10 max-w-4xl mx-auto mb-14 rounded-3xl apple-glass border border-emerald-500/30 p-6 sm:p-8 shadow-2xl">
-        <div className="flex flex-col md:flex-row items-center justify-between gap-6">
-          <div className="flex items-start gap-4">
-            <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
-              <Gift className="w-6 h-6" />
-            </div>
-            <div>
-              <div className="inline-flex items-center gap-2 px-2.5 py-0.5 rounded-full bg-emerald-500/15 text-emerald-300 text-xs font-semibold mb-2 border border-emerald-500/30">
-                <span>امتحان رایگان</span>
-              </div>
-              <h3 className="text-lg sm:text-xl font-bold text-white mb-1.5">
-                مرحله اول و دوم کاملاً رایگان است
-              </h3>
-              <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                برای شروع نیازی به پرداخت ندارید. همین حالا وارد شوید، دو مرحله اول را با مکالمه صوتی، اصلاح گرامر، دیکشنری و جعبه لایتنر رایگان تست کنید و اگر راضی بودید اشتراک بگیرید.
-              </p>
-            </div>
+      {/* Main Split: Free starter + Shared inclusions on Start | Plan rows on End */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-10 items-start">
+        {/* Free Trial & Shared Feature List (shown ONCE instead of repeating 3x) */}
+        <Reveal className="lg:col-span-5 surface-panel rounded-2xl p-6 sm:p-7 space-y-6">
+          <div className="pb-5 border-b border-white/[0.09]">
+            <span className="inline-block text-[11px] font-bold px-2.5 py-1 rounded-md bg-[#0F2922] text-[#6EE7B7] border border-[#34D399]/30 mb-3">
+              شروع رایگان
+            </span>
+            <h3 className="text-xl font-extrabold text-[#F3F5F8] mb-2">
+              مرحله ۱ و ۲ بدون پرداخت
+            </h3>
+            <p className="text-[13px] sm:text-[14px] text-[#A7B3C5] leading-relaxed mb-5">
+              کیفیت مکالمه صوتی، اصلاح گرامر و دیکشنری داخل مکالمه را پیش از خرید بسنجید.
+            </p>
+            <button
+              type="button"
+              onClick={onLaunchApp}
+              className="w-full min-h-[48px] px-6 rounded-xl btn-primary-landing font-bold text-[14px]"
+            >
+              شروع ۲ مرحله رایگان
+            </button>
           </div>
 
-          <button
-            onClick={onLaunchApp}
-            className="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-transform duration-150 active:scale-[0.97] cursor-pointer"
-          >
-            <span>شروع ۲ مرحله اول رایگان</span>
-            <ArrowLeft className="w-4 h-4" />
-          </button>
-        </div>
-      </Reveal>
+          <div>
+            <h4 className="text-[13px] font-bold text-[#F3F5F8] mb-3.5">
+              همه اشتراک‌ها شامل این امکانات هستند:
+            </h4>
+            <ul className="space-y-2.5 text-[13px] text-[#C7D0DC]">
+              {INCLUDED_FEATURES.map((feat) => (
+                <li key={feat} className="flex items-start gap-2.5">
+                  <Check className="w-4 h-4 text-[#38CBE8] shrink-0 mt-0.5" aria-hidden="true" />
+                  <span className="leading-relaxed">{feat}</span>
+                </li>
+              ))}
+            </ul>
+          </div>
+        </Reveal>
 
-      {/* Pricing Cards Grid */}
-      <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
-        {plans.map((plan, idx) => {
-          const isFeatured = Boolean(plan.discountPercent && plan.discountPercent > 0 && plan.durationDays === 90);
-          const isBestValue = plan.durationDays === 180;
-          const originalPrice =
-            plan.originalPriceTomans ||
-            (plan.discountPercent && plan.discountPercent > 0
-              ? Math.round(plan.priceTomans / (1 - plan.discountPercent / 100))
-              : null);
-          const monthlyPrice =
-            plan.durationDays >= 60 ? Math.round(plan.priceTomans / (plan.durationDays / 30)) : null;
+        {/* Paid Plan Rows (clean horizontal comparison instead of 3 identical floating columns) */}
+        <Reveal delayMs={70} className="lg:col-span-7 space-y-3.5">
+          {plans.length === 0 ? (
+            <div className="surface-panel rounded-2xl p-6 text-sm text-[#A7B3C5]">
+              در حال حاضر پلنی برای نمایش ثبت نشده است. برای بررسی جدیدترین تعرفه‌ها وارد نسخه وب شوید.
+            </div>
+          ) : (
+            plans.map((plan) => {
+              const isHighlighted = plan.durationDays === 90;
+              const originalPrice =
+                plan.originalPriceTomans ||
+                (plan.discountPercent && plan.discountPercent > 0
+                  ? Math.round(plan.priceTomans / (1 - plan.discountPercent / 100))
+                  : null);
+              const monthlyPrice =
+                plan.durationDays >= 60
+                  ? Math.round(plan.priceTomans / (plan.durationDays / 30))
+                  : null;
 
-          return (
-            <Reveal
-              key={plan.id}
-              delayMs={idx * 75}
-              className={`landing-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative apple-glass ${
-                isFeatured
-                  ? 'border-indigo-500/60 shadow-2xl shadow-indigo-600/20 md:-translate-y-2'
-                  : 'hover:border-slate-700'
-              }`}
-            >
-              {/* Badge on top if present */}
-              {plan.badge ? (
-                <div className="absolute -top-3.5 left-1/2 -translate-x-1/2">
-                  <span
-                    className={`inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-xs font-bold shadow-md ${
-                      isFeatured
-                        ? 'bg-indigo-600 text-white'
-                        : isBestValue
-                        ? 'bg-amber-500 text-slate-950'
-                        : 'bg-cyan-500 text-slate-950'
-                    }`}
-                  >
-                    <Zap className="w-3 h-3 fill-current" />
-                    <span>{plan.badge}</span>
-                  </span>
-                </div>
-              ) : null}
-
-              <div>
-                {/* Title & Duration */}
-                <div className="text-center pb-5 border-b border-white/10">
-                  <h3 className="text-lg sm:text-xl font-bold text-white mb-1">{plan.titleFa}</h3>
-                  <p className="text-xs text-slate-400">
-                    دسترسی نامحدود به مدت {toPersianDigits(plan.durationDays)} روز
-                  </p>
-                </div>
-
-                {/* Price Display */}
-                <div className="py-6 text-center">
-                  {originalPrice ? (
-                    <div className="text-xs sm:text-sm text-slate-500 line-through mb-1">
-                      {formatPrice(originalPrice)} تومان
+              return (
+                <div
+                  key={plan.id}
+                  className={`rounded-2xl p-5 sm:p-6 flex flex-col sm:flex-row sm:items-center justify-between gap-5 border transition-colors ${
+                    isHighlighted
+                      ? 'bg-[#121D28] border-[#22B8D8]/50'
+                      : 'surface-panel hover:border-white/20'
+                  }`}
+                >
+                  <div className="space-y-1.5">
+                    <div className="flex flex-wrap items-center gap-2.5">
+                      <h3 className="text-[17px] sm:text-lg font-extrabold text-[#F3F5F8]">
+                        {plan.titleFa}
+                      </h3>
+                      {plan.badge ? (
+                        <span
+                          className={`text-[11px] font-bold px-2 py-0.5 rounded-md ${
+                            isHighlighted
+                              ? 'bg-[#22B8D8]/20 text-[#38CBE8] border border-[#22B8D8]/40'
+                              : 'bg-white/[0.06] text-[#C7D0DC] border border-white/10'
+                          }`}
+                        >
+                          {plan.badge}
+                        </span>
+                      ) : null}
                     </div>
-                  ) : null}
-                  <div className="flex items-baseline justify-center gap-1.5">
-                    <span className="text-3xl sm:text-4xl font-extrabold text-white tracking-tight">
-                      {formatPrice(plan.priceTomans)}
-                    </span>
-                    <span className="text-xs text-slate-400 font-medium">تومان</span>
+                    <p className="text-[13px] text-[#94A3B8]">
+                      دسترسی کامل به مدت {toPersianDigits(plan.durationDays)} روز
+                      {monthlyPrice ? ` • معادل ماهی ${formatPrice(monthlyPrice)} تومان` : ''}
+                    </p>
                   </div>
 
-                  {monthlyPrice ? (
-                    <div
-                      className={`mt-1.5 text-xs font-semibold ${
-                        isFeatured ? 'text-amber-300' : 'text-slate-300'
+                  <div className="flex sm:flex-col md:flex-row items-center sm:items-end md:items-center justify-between sm:justify-end gap-4 sm:gap-5 shrink-0">
+                    <div className="text-right sm:text-left">
+                      {originalPrice ? (
+                        <div className="flex items-center sm:justify-end gap-2 text-xs mb-0.5">
+                          <span className="text-[#94A3B8] line-through">
+                            {formatPrice(originalPrice)}
+                          </span>
+                          {plan.discountPercent && plan.discountPercent > 0 ? (
+                            <span className="text-[#6EE7B7] font-semibold">
+                              {toPersianDigits(plan.discountPercent)}٪ تخفیف
+                            </span>
+                          ) : null}
+                        </div>
+                      ) : null}
+                      <div className="flex items-baseline gap-1">
+                        <span className="text-2xl font-extrabold text-[#F3F5F8] tabular-nums">
+                          {formatPrice(plan.priceTomans)}
+                        </span>
+                        <span className="text-xs text-[#A7B3C5]">تومان</span>
+                      </div>
+                    </div>
+
+                    <button
+                      type="button"
+                      onClick={onLaunchApp}
+                      className={`min-h-[44px] px-5 rounded-xl text-[13px] font-bold shrink-0 ${
+                        isHighlighted ? 'btn-accent-landing' : 'btn-outline-landing'
                       }`}
                     >
-                      معادل ماهی {formatPrice(monthlyPrice)} تومان
-                    </div>
-                  ) : null}
-
-                  {plan.discountPercent && plan.discountPercent > 0 ? (
-                    <div className="mt-2.5 inline-block">
-                      <span className="px-2.5 py-0.5 rounded-full text-[11px] font-semibold bg-emerald-500/15 text-emerald-400 border border-emerald-500/30">
-                        {toPersianDigits(plan.discountPercent)}٪ تخفیف ویژه
-                      </span>
-                    </div>
-                  ) : (
-                    <div className="mt-2.5 text-[11px] text-slate-500">تعرفه عادی ماهانه</div>
-                  )}
+                      انتخاب اشتراک
+                    </button>
+                  </div>
                 </div>
+              );
+            })
+          )}
 
-                {/* Features List */}
-                <div className="space-y-3 pt-2 pb-6 border-t border-white/10 text-right">
-                  {PLAN_FEATURES.map((feat) => (
-                    <div key={feat} className="flex items-start gap-2.5 text-xs sm:text-sm text-slate-300">
-                      <div className="w-4 h-4 rounded-full bg-indigo-500/20 text-indigo-400 flex items-center justify-center shrink-0 mt-0.5">
-                        <Check className="w-2.5 h-2.5 stroke-[3]" />
-                      </div>
-                      <span className="leading-relaxed">{feat}</span>
-                    </div>
-                  ))}
-                </div>
-              </div>
+          {/* Honest pricing sync status note (R-27) */}
+          <p className="text-[12px] text-[#94A3B8] pt-1" aria-live="polite">
+            {fetchStatus === 'loading'
+              ? 'در حال بررسی آخرین تعرفه‌ها از سرور...'
+              : fetchStatus === 'fallback'
+                ? 'تعرفه‌های پایه نمایش داده شده است؛ مبلغ نهایی پیش از پرداخت داخل برنامه نمایش داده می‌شود.'
+                : 'قیمت‌ها به تومان است و پیش از ورود به درگاه بانکی بدون هزینه پنهان نمایش داده می‌شود.'}
+          </p>
 
-              {/* Action Button */}
-              <button
-                onClick={onLaunchApp}
-                className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer ${
-                  isFeatured ? 'apple-btn-primary' : 'apple-btn-glass'
-                }`}
-              >
-                <span>انتخاب اشتراک</span>
-                <ArrowLeft className="w-4 h-4" />
-              </button>
-            </Reveal>
-          );
-        })}
+          {/* Compact Trust Facts */}
+          <div className="pt-5 mt-2 border-t border-white/[0.08] flex flex-wrap items-center gap-x-7 gap-y-3 text-[13px] text-[#A7B3C5]">
+            <span className="inline-flex items-center gap-2">
+              <ShieldCheck className="w-4 h-4 text-[#38CBE8] shrink-0" aria-hidden="true" />
+              پرداخت آنلاین با کارت‌های عضو شتاب
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <Zap className="w-4 h-4 text-[#38CBE8] shrink-0" aria-hidden="true" />
+              فعال‌سازی بلافاصله پس از پرداخت
+            </span>
+            <span className="inline-flex items-center gap-2">
+              <CalendarCheck className="w-4 h-4 text-[#38CBE8] shrink-0" aria-hidden="true" />
+              بدون تمدید یا کسر خودکار
+            </span>
+          </div>
+        </Reveal>
       </div>
-
-      {/* Trust Badges */}
-      <Reveal delayMs={100} className="relative z-10 mt-14 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs sm:text-sm text-slate-400">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>پرداخت آنلاین امن با همه کارت‌های عضو شتاب</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <Zap className="w-4 h-4 text-cyan-400" />
-          <span>فعال‌سازی فوری اشتراک بلافاصله بعد از پرداخت</span>
-        </div>
-        <div className="flex items-center gap-2">
-          <CalendarCheck className="w-4 h-4 text-indigo-400" />
-          <span>اشتراک مدت‌دار بدون تمدید یا کسر خودکار</span>
-        </div>
-      </Reveal>
     </section>
   );
 };

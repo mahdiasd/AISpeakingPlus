@@ -1,5 +1,5 @@
 import React from 'react';
-import { Play, MapPin, Phone, Mail, Send, MessageCircle } from 'lucide-react';
+import { MapPin, Phone, Mail } from 'lucide-react';
 import { Link } from 'react-router-dom';
 import { CONTACT_INFO, ENAMAD_INFO } from './landingData';
 import { Reveal } from './Reveal';
@@ -18,160 +18,141 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
   const hrefFor = (hash: string) => (isSubPage ? `/${hash}` : hash);
 
   return (
-    <footer className="relative bg-[#070A10] border-t border-slate-800/80 pt-16 pb-12 overflow-hidden">
+    <footer className="bg-[#070A0F] border-t border-white/[0.08]">
       <div className="max-w-7xl mx-auto px-5 sm:px-8">
-        {/* Final CTA Box */}
-        <Reveal className="relative rounded-3xl p-8 sm:p-12 mb-16 overflow-hidden apple-glass text-center shadow-2xl">
-          <div className="ambient-float absolute -top-24 -right-24 w-60 h-60 bg-indigo-500/20 rounded-full blur-3xl pointer-events-none" />
-          <div className="ambient-float-alt absolute -bottom-24 -left-24 w-60 h-60 bg-cyan-500/20 rounded-full blur-3xl pointer-events-none" />
-
-          <h3 className="text-2xl sm:text-4xl font-extrabold text-white mb-4">
-            آماده‌اید اولین مکالمه با هوش مصنوعی را شروع کنید؟
-          </h3>
-          <p className="text-slate-300 text-sm sm:text-base max-w-2xl mx-auto mb-8 leading-relaxed">
-            روزی چند دقیقه تمرین در مسیر داستانی لندن، کم‌کم ترس از حرف زدن را می‌ریزد و جمله‌سازی را برایتان عادی می‌کند.
-          </p>
-
+        {/* Closing Action Row (calm editorial strip, no giant glowing glass box) */}
+        <Reveal className="py-12 sm:py-14 border-b border-white/[0.08] flex flex-col md:flex-row md:items-center justify-between gap-6">
+          <div className="max-w-xl">
+            <h2 className="text-xl sm:text-3xl font-extrabold text-[#F3F5F8] mb-2 leading-snug">
+              آماده‌اید اولین مکالمه با هوش مصنوعی را شروع کنید؟
+            </h2>
+            <p className="text-[14px] text-[#A7B3C5] leading-relaxed">
+              دو مرحله اول داستان لندن بدون پرداخت باز است؛ مستقیم در مرورگر امتحان کنید.
+            </p>
+          </div>
           <button
+            type="button"
             onClick={onLaunchApp}
-            className="apple-btn-primary px-9 py-4 font-extrabold text-base rounded-full inline-flex items-center gap-2.5 cursor-pointer shadow-xl"
+            className="w-full md:w-auto shrink-0 px-8 min-h-[50px] btn-primary-landing font-extrabold text-[15px] rounded-xl"
           >
-            <Play className="w-4 h-4 fill-black text-black" />
-            <span>شروع رایگان (مرحله ۱ و ۲)</span>
+            شروع ۲ مرحله رایگان
           </button>
         </Reveal>
 
-        {/* Main Footer Grid: Brand + Links + eNamad */}
-        <div className="grid grid-cols-1 md:grid-cols-12 gap-8 pb-10 border-b border-white/10 items-start">
-          {/* Brand & Contact */}
+        {/* Footer Content: Brand & Contact | Links | eNamad */}
+        <div className="py-12 grid grid-cols-1 md:grid-cols-12 gap-10 items-start border-b border-white/[0.08]">
+          {/* Brand & Official Contact */}
           <div className="md:col-span-5 space-y-4">
-            <Link to="/" className="inline-flex items-center gap-3">
+            <Link to="/" className="inline-flex items-center gap-2.5 min-h-[44px]">
               <img
                 src="/logo-96.webp"
-                width={36}
-                height={36}
+                width={34}
+                height={34}
                 alt="لوگوی AISpeaking"
                 loading="lazy"
                 decoding="async"
-                className="w-9 h-9 rounded-xl object-contain shadow-sm"
+                className="w-[34px] h-[34px] object-contain"
               />
               <div>
-                <span className="font-inter font-extrabold text-lg text-white">AISpeaking</span>
-                <p className="text-[11px] text-slate-400">مکالمه با هوش مصنوعی برای تقویت اسپیکینگ انگلیسی</p>
+                <span className="block font-inter font-extrabold text-[17px] text-[#F3F5F8]">
+                  AISpeaking
+                </span>
+                <span className="block text-xs text-[#94A3B8]">
+                  تمرین مکالمه با هوش مصنوعی
+                </span>
               </div>
             </Link>
 
-            <address className="not-italic space-y-2.5 text-xs text-slate-400 leading-relaxed">
+            <address className="not-italic space-y-2.5 text-[13px] text-[#A7B3C5] leading-relaxed">
               <div className="flex items-start gap-2">
-                <MapPin className="w-4 h-4 text-cyan-400 shrink-0 mt-0.5" />
+                <MapPin className="w-4 h-4 text-[#38CBE8] shrink-0 mt-1" aria-hidden="true" />
                 <span>
-                  {CONTACT_INFO.addressFa}
-                  {' '}| کد پستی:{' '}
-                  <bdi className="bidi-ltr text-slate-300 font-medium">{CONTACT_INFO.postalCode}</bdi>
+                  {CONTACT_INFO.addressFa} | کد پستی:{' '}
+                  <bdi className="bidi-ltr text-[#DCE3EC] font-medium">
+                    {CONTACT_INFO.postalCode}
+                  </bdi>
                 </span>
               </div>
               <div className="flex flex-wrap items-center gap-x-5 gap-y-2">
                 <a
                   href={CONTACT_INFO.phoneHref}
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] hover:text-white transition-colors"
                 >
-                  <Phone className="w-3.5 h-3.5 text-emerald-400 shrink-0" />
+                  <Phone className="w-3.5 h-3.5 text-[#38CBE8] shrink-0" aria-hidden="true" />
                   <bdi className="bidi-ltr">{CONTACT_INFO.phoneDisplay}</bdi>
                 </a>
                 <a
                   href={CONTACT_INFO.emailHref}
-                  className="inline-flex items-center gap-1.5 hover:text-white transition-colors"
+                  className="inline-flex items-center gap-1.5 min-h-[36px] hover:text-white transition-colors"
                 >
-                  <Mail className="w-3.5 h-3.5 text-indigo-400 shrink-0" />
+                  <Mail className="w-3.5 h-3.5 text-[#38CBE8] shrink-0" aria-hidden="true" />
                   <bdi className="bidi-ltr">{CONTACT_INFO.email}</bdi>
                 </a>
               </div>
             </address>
 
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+            <div className="flex flex-wrap items-center gap-x-5 gap-y-1 text-[13px] text-[#C7D0DC]">
               <a
                 href={CONTACT_INFO.instagramHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 hover:text-white hover:border-pink-400/40 transition-colors"
+                className="inline-flex items-center min-h-[44px] hover:text-[#38CBE8] transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-[#38CBE8]"
               >
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="1.9"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="w-3.5 h-3.5 text-pink-400"
-                  aria-hidden="true"
-                >
-                  <rect x="2.5" y="2.5" width="19" height="19" rx="5.5" />
-                  <circle cx="12" cy="12" r="4.2" />
-                  <circle cx="17.5" cy="6.5" r="0.9" fill="currentColor" stroke="none" />
-                </svg>
-                <span>اینستاگرام</span>
+                اینستاگرام
               </a>
               <a
                 href={CONTACT_INFO.telegramHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 hover:text-white hover:border-sky-400/40 transition-colors"
+                className="inline-flex items-center min-h-[44px] hover:text-[#38CBE8] transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-[#38CBE8]"
               >
-                <Send className="w-3.5 h-3.5 text-sky-400" />
-                <span>تلگرام پشتیبانی</span>
+                تلگرام پشتیبانی
               </a>
               <a
                 href={CONTACT_INFO.whatsappHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-white/5 border border-white/10 text-xs text-slate-300 hover:text-white hover:border-emerald-400/40 transition-colors"
+                className="inline-flex items-center min-h-[44px] hover:text-[#38CBE8] transition-colors underline underline-offset-4 decoration-white/20 hover:decoration-[#38CBE8]"
               >
-                <MessageCircle className="w-3.5 h-3.5 text-emerald-400" />
-                <span>واتس‌اپ پشتیبانی</span>
+                واتس‌اپ پشتیبانی
               </a>
             </div>
           </div>
 
-          {/* Navigation Links */}
-          <div className="md:col-span-4 flex flex-col gap-3 text-xs sm:text-sm text-slate-400">
-            <h4 className="text-sm font-bold text-white mb-1">دسترسی سریع</h4>
-            <div className="grid grid-cols-2 gap-y-2.5 gap-x-4">
-              <a href={hrefFor('#features')} className="hover:text-white transition-colors">
+          {/* Site Links */}
+          <div className="md:col-span-4">
+            <h3 className="text-[14px] font-bold text-[#F3F5F8] mb-3">بخش‌های سایت</h3>
+            <nav aria-label="لینک‌های فوتر" className="grid grid-cols-2 gap-x-4 text-[13px] text-[#A7B3C5]">
+              <a href={hrefFor('#features')} className="inline-flex items-center min-h-[40px] hover:text-white transition-colors">
                 امکانات
               </a>
-              <a href={hrefFor('#leitner')} className="hover:text-white transition-colors">
+              <a href={hrefFor('#leitner')} className="inline-flex items-center min-h-[40px] hover:text-white transition-colors">
                 لایتنر و دیکشنری
               </a>
-              <a href={hrefFor('#pricing')} className="hover:text-white transition-colors">
+              <a href={hrefFor('#pricing')} className="inline-flex items-center min-h-[40px] hover:text-white transition-colors">
                 تعرفه‌ها
               </a>
-              <a href={hrefFor('#faq')} className="hover:text-white transition-colors">
-                سؤال‌های رایج
+              <a href={hrefFor('#faq')} className="inline-flex items-center min-h-[40px] hover:text-white transition-colors">
+                پرسش‌های متداول
               </a>
-              <Link to="/terms/" className="hover:text-white transition-colors">
+              <Link to="/terms/" className="inline-flex items-center min-h-[40px] hover:text-white transition-colors">
                 قوانین و مقررات
               </Link>
               <a
                 href={CONTACT_INFO.cafeBazaarHref}
                 target="_blank"
                 rel="noopener noreferrer"
-                className="hover:text-white transition-colors"
+                className="inline-flex items-center min-h-[40px] hover:text-white transition-colors"
               >
                 نسخه اندروید (کافه‌بازار)
               </a>
-            </div>
-            <button
-              onClick={onLaunchApp}
-              className="mt-2 self-start text-cyan-400 hover:text-cyan-300 transition-colors font-semibold cursor-pointer"
-            >
-              ورود به نسخه وب برنامه
-            </button>
+            </nav>
           </div>
 
           {/* eNamad Trust Seal */}
-          <div className="md:col-span-3 flex flex-col items-start md:items-end gap-2">
-            <h4 className="text-sm font-bold text-white mb-1">نماد اعتماد الکترونیکی</h4>
-            <div className="rounded-2xl bg-white p-2.5 shadow-lg inline-flex items-center justify-center transition-transform duration-200 hover:-translate-y-0.5">
+          <div className="md:col-span-3 flex flex-col items-start md:items-end gap-2.5">
+            <h3 className="text-[14px] font-bold text-[#F3F5F8]">نماد اعتماد الکترونیکی</h3>
+            <div className="rounded-xl bg-white p-2 inline-flex items-center justify-center">
               <a
                 referrerPolicy="origin"
                 target="_blank"
@@ -183,24 +164,23 @@ export const LandingFooter: React.FC<LandingFooterProps> = ({
                   referrerPolicy="origin"
                   src={ENAMAD_INFO.imgSrc}
                   alt="نماد اعتماد الکترونیکی اینماد"
-                  width={120}
-                  height={120}
+                  width={112}
+                  height={112}
                   loading="lazy"
-                  style={{ cursor: 'pointer' }}
                   {...({ code: ENAMAD_INFO.code } as React.ImgHTMLAttributes<HTMLImageElement>)}
-                  className="w-[112px] h-[112px] object-contain block"
+                  className="w-[108px] h-[108px] object-contain block"
                 />
               </a>
             </div>
           </div>
         </div>
 
-        {/* Bottom Copyright */}
-        <div className="pt-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-slate-500">
+        {/* Bottom Legal Line */}
+        <div className="py-6 flex flex-col sm:flex-row items-center justify-between gap-3 text-xs text-[#94A3B8]">
           <div>
-            &copy; <bdi className="bidi-ltr">{CURRENT_YEAR}</bdi> AISpeaking &bull; تمامی حقوق محفوظ است.
+            &copy; <bdi className="bidi-ltr">{CURRENT_YEAR}</bdi> AISpeaking. تمامی حقوق محفوظ است.
           </div>
-          <Link to="/terms/" className="hover:text-slate-300 transition-colors">
+          <Link to="/terms/" className="inline-flex items-center min-h-[36px] hover:text-white transition-colors">
             شرایط استفاده و قوانین تجارت الکترونیکی
           </Link>
         </div>

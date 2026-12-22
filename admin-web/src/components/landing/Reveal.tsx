@@ -8,7 +8,36 @@ interface RevealProps {
 }
 
 let revealObserver: IntersectionObserver | null = null;
-const listeners = new WeakMap<Element, () => void>();
+const listeners = new Map<Element, () => void>();
+let fallbackAttached = false;
+let rafId: number | null = null;
+
+function flushVisible() {
+  rafId = null;
+  if (typeof window === 'undefined') return;
+  const cutoff = window.innerHeight + 60;
+  for (const [el, cb] of Array.from(listeners.entries())) {
+    const rect = el.getBoundingClientRect();
+    if (rect.top < cutoff) {
+      cb();
+      listeners.delete(el);
+      revealObserver?.unobserve(el);
+    }
+  }
+}
+
+function scheduleFlush() {
+  if (rafId !== null || typeof window === 'undefined') return;
+  rafId = window.requestAnimationFrame(flushVisible);
+}
+
+function ensureFallbackListeners() {
+  if (fallbackAttached || typeof window === 'undefined') return;
+  fallbackAttached = true;
+  window.addEventListener('scroll', scheduleFlush, { passive: true });
+  window.addEventListener('resize', scheduleFlush, { passive: true });
+  window.addEventListener('hashchange', scheduleFlush, { passive: true });
+}
 
 function getObserver(): IntersectionObserver | null {
   if (typeof window === 'undefined' || !('IntersectionObserver' in window)) {
@@ -18,7 +47,7 @@ function getObserver(): IntersectionObserver | null {
     revealObserver = new IntersectionObserver(
       (entries) => {
         for (const entry of entries) {
-          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight) {
+          if (entry.isIntersecting || entry.boundingClientRect.top < window.innerHeight + 60) {
             const cb = listeners.get(entry.target);
             if (cb) {
               cb();
@@ -29,10 +58,11 @@ function getObserver(): IntersectionObserver | null {
         }
       },
       {
-        threshold: 0.12,
-        rootMargin: '0px 0px -48px 0px',
+        threshold: 0.01,
+        rootMargin: '0px 0px 80px 0px',
       }
     );
+    ensureFallbackListeners();
   }
   return revealObserver;
 }
@@ -63,7 +93,7 @@ export const Reveal: React.FC<RevealProps> = ({
     }
 
     const rect = el.getBoundingClientRect();
-    if (rect.top < window.innerHeight * 0.96) {
+    if (rect.top < window.innerHeight + 60) {
       setVisible(true);
       return;
     }
