@@ -68,7 +68,7 @@ export function getSeoMeta(url: string) {
       '@type': 'Organization',
       name: BRAND_NAME,
       url: `${SITE_URL}/`,
-      logo: `${SITE_URL}/logo.png`,
+      logo: `${SITE_URL}/logo.png?v=2`,
       email: CONTACT_INFO.email,
       telephone: '+989023125414',
       address: {

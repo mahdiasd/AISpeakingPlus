@@ -128,8 +128,8 @@ export async function fireLeitnerReminderNotification(dueCount?: number): Promis
 
   const options: NotificationOptions = {
     body,
-    icon: '/app/android-chrome-192x192.png',
-    badge: '/app/favicon-32x32.png',
+    icon: '/app/android-chrome-192x192.png?v=2',
+    badge: '/app/favicon-32x32.png?v=2',
     dir: 'rtl',
     lang: 'fa',
     tag: 'leitner-daily-reminder',

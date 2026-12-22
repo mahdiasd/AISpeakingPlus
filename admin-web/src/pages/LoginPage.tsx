@@ -3,7 +3,7 @@ import { useNavigate, Navigate } from 'react-router-dom';
 import { useAuth } from '../context/AuthContext';
 import { useToast } from '../context/ToastContext';
 import { useTheme } from '../context/ThemeContext';
-import { ShieldCheck, Mail, Lock, Eye, EyeOff, ArrowLeft, Sun, Moon } from 'lucide-react';
+import { Mail, Lock, Eye, EyeOff, ArrowLeft, Sun, Moon } from 'lucide-react';
 import { Button } from '../components/ui/Button';
 import { Input } from '../components/ui/Input';
 
@@ -77,8 +77,14 @@ export const LoginPage: React.FC = () => {
       <div className="relative w-full max-w-md bg-white dark:bg-[#202125]/95 backdrop-blur-xl border border-slate-200 dark:border-[#2d3037] rounded-3xl p-8 sm:p-10 shadow-xl dark:shadow-[0_24px_60px_rgba(0,0,0,0.8),inset_0_1px_0_0_rgba(255,255,255,0.06)]">
         {/* Header / Logo */}
         <div className="text-center mb-8">
-          <div className="inline-flex items-center justify-center w-14 h-14 rounded-2xl bg-indigo-50 dark:bg-indigo-500/15 border border-indigo-200 dark:border-indigo-500/30 shadow-xs mb-4 text-indigo-600 dark:text-indigo-400">
-            <ShieldCheck className="w-8 h-8" />
+          <div className="inline-flex items-center justify-center w-16 h-16 rounded-2xl bg-slate-50 dark:bg-[#2a2c32] border border-slate-200 dark:border-[#343740] shadow-xs mb-4 p-2">
+            <img
+              src="/logo-96.webp?v=2"
+              width={48}
+              height={48}
+              alt="AISpeaking"
+              className="w-full h-full object-contain"
+            />
           </div>
           <h1 className="text-2xl font-bold text-slate-900 dark:text-white tracking-tight">
             پنل مدیریت AISpeaking

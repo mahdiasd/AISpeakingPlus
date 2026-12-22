@@ -7,8 +7,8 @@
  * Keep route mapping in sync with src/notifications/pushDeepLink.ts.
  */
 const BASE = '/app';
-const DEFAULT_ICON = BASE + '/android-chrome-192x192.png';
-const DEFAULT_BADGE = BASE + '/favicon-32x32.png';
+const DEFAULT_ICON = BASE + '/android-chrome-192x192.png?v=2';
+const DEFAULT_BADGE = BASE + '/favicon-32x32.png?v=2';
 
 const SCREEN_ROUTES = {
   subscription: '/subscription',

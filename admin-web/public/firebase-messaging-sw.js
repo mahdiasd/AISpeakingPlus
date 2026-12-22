@@ -29,8 +29,8 @@ messaging.onBackgroundMessage((payload) => {
   const notificationTitle = payload.notification?.title || payload.data?.title || 'AISpeaking';
   const notificationOptions = {
     body: payload.notification?.body || payload.data?.body || payload.data?.message || '',
-    icon: payload.notification?.icon || payload.data?.icon || '/vite.svg',
-    badge: '/vite.svg',
+    icon: payload.notification?.icon || payload.data?.icon || '/logo.png?v=2',
+    badge: '/favicon-32x32.png?v=2',
     data: payload.data || {}
   };
 

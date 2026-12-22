@@ -208,8 +208,8 @@ class LeitnerReminderScheduler(
                         WebpushNotification.builder()
                             .setTitle(TITLE)
                             .setBody(BODY)
-                            .setIcon("/app/android-chrome-192x192.png")
-                            .setBadge("/app/favicon-32x32.png")
+                            .setIcon("/app/android-chrome-192x192.png?v=2")
+                            .setBadge("/app/favicon-32x32.png?v=2")
                             .setTag(TAG)
                             .setLanguage("fa")
                             .build(),

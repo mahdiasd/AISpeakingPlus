@@ -131,7 +131,7 @@ export function LoginScreen({
             <img
               src={appLogoSrc}
               alt="AI Speaking"
-              className="h-8 w-8 rounded-full border border-white/15 object-cover"
+              className="h-8 w-8 object-contain"
             />
           </div>
         </header>

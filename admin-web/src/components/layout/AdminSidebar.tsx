@@ -86,7 +86,7 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
         {/* Brand Header */}
         <div className="flex items-center justify-between h-16 px-5 border-b border-slate-200 dark:border-[#2b2d33]">
           <div className="flex items-center gap-3">
-            <img src="/logo-96.webp" width={36} height={36} alt="AISpeaking" className="w-9 h-9 rounded-xl object-contain shadow-2xs" />
+            <img src="/logo-96.webp?v=2" width={36} height={36} alt="AISpeaking" className="w-9 h-9 rounded-xl object-contain shadow-2xs" />
             <div>
               <div className="flex items-center gap-1.5">
                 <span className="font-bold text-slate-900 dark:text-slate-100 tracking-tight text-base">

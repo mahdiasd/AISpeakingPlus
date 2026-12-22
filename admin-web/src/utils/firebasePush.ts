@@ -110,7 +110,7 @@ export async function setupBrowserNotifications(onMessageReceived?: (payload: an
         const body = payload.notification?.body || payload.data?.body || '';
         new Notification(title, {
           body,
-          icon: payload.notification?.icon || payload.data?.icon || '/vite.svg',
+          icon: payload.notification?.icon || payload.data?.icon || '/logo.png?v=2',
           data: payload.data || {},
         });
       } catch (e) {
