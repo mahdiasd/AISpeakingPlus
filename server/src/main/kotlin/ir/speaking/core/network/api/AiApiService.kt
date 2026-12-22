@@ -50,6 +50,10 @@ open class AiApiService(
                 PrintHelper.warning("Primary model streaming failed after emitting chunks: ${e.message}")
                 throw e
             }
+            if (fallbackModel.isBlank() || fallbackModel == primaryModel) {
+                PrintHelper.warning("Primary model streaming failed before emitting: ${e.message}. No distinct fallback model configured.")
+                throw e
+            }
             PrintHelper.warning("Primary model streaming failed before emitting: ${e.message}. Trying fallback $fallbackModel")
             val openAi = aiClientManager.getOpenAiClient()
             val chatCompletionRequest = ChatCompletionRequest(
@@ -88,6 +92,10 @@ open class AiApiService(
             Result.success(response)
         } catch (e: Exception) {
             if (e is CancellationException) throw e
+            if (fallbackModel.isBlank() || fallbackModel == primaryModel) {
+                PrintHelper.warning("Primary model failed: ${e.message}. No distinct fallback model configured.")
+                return Result.failure(e)
+            }
             PrintHelper.warning("Primary model failed: ${e.message}. Trying fallback $fallbackModel")
             try {
                 val openAi = aiClientManager.getOpenAiClient()

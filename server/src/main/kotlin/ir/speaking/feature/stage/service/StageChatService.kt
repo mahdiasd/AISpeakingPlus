@@ -2,6 +2,7 @@ package ir.speaking.feature.stage.service
 
 import com.aallam.openai.api.chat.ChatMessage
 import com.aallam.openai.api.chat.ChatRole
+import io.ktor.client.plugins.HttpRequestTimeoutException
 import ir.speaking.core.exeptions.AppException
 import ir.speaking.core.network.api.AiApiService
 import ir.speaking.feature.stage.dto.HintMessageRequest
@@ -354,6 +355,17 @@ class StageChatService(
         }
     }
 
+    private fun isTimeoutException(error: Throwable): Boolean {
+        var current: Throwable? = error
+        while (current != null) {
+            if (current is HttpRequestTimeoutException || current is java.net.SocketTimeoutException) {
+                return true
+            }
+            current = current.cause
+        }
+        return false
+    }
+
     private fun cleanJsonResponse(raw: String): String {
         var text = raw.trim()
         if (text.startsWith("```json")) {
@@ -470,6 +482,10 @@ class StageChatService(
                 }
             } catch (e: Exception) {
                 if (e is AppException) throw e
+                if (isTimeoutException(e)) {
+                    logger.warn("Streaming AI starter timed out: ${e.message}")
+                    throw AppException.ExternalServiceError("پاسخ‌دهی هوش مصنوعی طولانی شد. لطفاً دوباره تلاش کنید.")
+                }
                 logger.warn("Streaming AI starter failed, attempting raw fallback: ${e.message}")
             }
 
@@ -563,6 +579,10 @@ class StageChatService(
                 }
             } catch (e: Exception) {
                 if (e is AppException) throw e
+                if (isTimeoutException(e)) {
+                    logger.warn("Streaming AI chat turn timed out: ${e.message}")
+                    throw AppException.ExternalServiceError("پاسخ‌دهی هوش مصنوعی طولانی شد. لطفاً دوباره تلاش کنید.")
+                }
                 logger.warn("Streaming AI chat turn failed, attempting raw fallback: ${e.message}")
             }
 
