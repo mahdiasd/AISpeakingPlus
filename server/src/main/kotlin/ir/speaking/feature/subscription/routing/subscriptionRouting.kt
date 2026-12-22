@@ -6,6 +6,7 @@ import io.ktor.server.application.*
 import io.ktor.server.auth.*
 import io.ktor.server.auth.jwt.*
 import io.ktor.server.request.*
+import io.ktor.server.response.respond
 import io.ktor.server.response.respondRedirect
 import io.ktor.server.routing.*
 import io.ktor.server.routing.openapi.*
@@ -172,7 +173,22 @@ fun Application.subscriptionRouting() {
                         badge = "بهترین ارزش"
                     )
                 )
-                call.successRespond(plans, message = "Subscription plans retrieved")
+                val payload = SuccessResponse(
+                    data = plans,
+                    message = "Subscription plans retrieved"
+                )
+                val eTag = "\"plans-${plans.hashCode().toUInt().toString(16)}\""
+                call.response.headers.append(
+                    HttpHeaders.CacheControl,
+                    "public, max-age=300, stale-while-revalidate=3600"
+                )
+                call.response.headers.append(HttpHeaders.ETag, eTag)
+                val ifNoneMatch = call.request.headers[HttpHeaders.IfNoneMatch]
+                if (ifNoneMatch != null && ifNoneMatch.split(',').any { it.trim() == eTag || it.trim() == "*" }) {
+                    call.respond(HttpStatusCode.NotModified)
+                    return@get
+                }
+                call.respond(HttpStatusCode.OK, payload)
             }.describe {
                 tag("Subscriptions")
                 summary = "List Plans"
