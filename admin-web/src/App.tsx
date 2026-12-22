@@ -1,11 +1,18 @@
 import React, { Suspense, lazy } from 'react';
-import { BrowserRouter, Routes, Route, Navigate } from 'react-router-dom';
-import { ThemeProvider } from './context/ThemeContext';
-import { AuthProvider } from './context/AuthContext';
-import { ToastProvider } from './context/ToastContext';
+import { Routes, Route, Navigate, Outlet } from 'react-router-dom';
 import { AppHomePage } from './pages/AppHomePage';
+import { TermsPage } from './pages/TermsPage';
 
-// Lazy-load admin routes so landing page visitors only download landing bundle
+// Lazy-load admin providers & routes so public landing/terms visitors only download public code
+const ThemeProvider = lazy(() =>
+  import('./context/ThemeContext').then((m) => ({ default: m.ThemeProvider }))
+);
+const AuthProvider = lazy(() =>
+  import('./context/AuthContext').then((m) => ({ default: m.AuthProvider }))
+);
+const ToastProvider = lazy(() =>
+  import('./context/ToastContext').then((m) => ({ default: m.ToastProvider }))
+);
 const AdminLayout = lazy(() =>
   import('./components/layout/AdminLayout').then((m) => ({ default: m.AdminLayout }))
 );
@@ -49,59 +56,64 @@ const PageFallback: React.FC = () => (
   </div>
 );
 
-export const App: React.FC = () => {
-  return (
+const AdminProvidersShell: React.FC = () => (
+  <Suspense fallback={<PageFallback />}>
     <ThemeProvider>
-      <BrowserRouter>
-        <ToastProvider>
-          <AuthProvider>
-            <Suspense fallback={<PageFallback />}>
-              <Routes>
-                {/* Main Application Route (Root) */}
-                <Route path="/" element={<AppHomePage />} />
-
-                {/* Admin Auth Route */}
-                <Route path="/admin/login" element={<LoginPage />} />
-
-                {/* Redirect /login to /admin/login */}
-                <Route path="/login" element={<Navigate to="/admin/login" replace />} />
-
-                {/* Protected Admin Routes Under /admin */}
-                <Route path="/admin" element={<AdminLayout />}>
-                  <Route index element={<Navigate to="/admin/dashboard" replace />} />
-                  <Route path="dashboard" element={<DashboardPage />} />
-                  <Route path="stages" element={<StagesListPage />} />
-                  <Route path="stages/new" element={<StageEditorPage />} />
-                  <Route path="stages/:id" element={<StageEditorPage />} />
-                  <Route path="voice-lab" element={<VoiceLabPage />} />
-                  <Route path="announcements" element={<AnnouncementsPage />} />
-                  <Route path="app-version" element={<AppVersionConfigPage />} />
-                  <Route path="notifications" element={<NotificationsPage />} />
-                  <Route path="users" element={<UsersPage />} />
-                  <Route path="promo-codes" element={<PromoCodesPage />} />
-                  <Route path="audit-logs" element={<AuditLogsPage />} />
-                </Route>
-
-                {/* Legacy redirect /dashboard -> /admin/dashboard */}
-                <Route path="/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
-                <Route path="/stages" element={<Navigate to="/admin/stages" replace />} />
-                <Route path="/voice-lab" element={<Navigate to="/admin/voice-lab" replace />} />
-                <Route path="/announcements" element={<Navigate to="/admin/announcements" replace />} />
-                <Route path="/app-version" element={<Navigate to="/admin/app-version" replace />} />
-                <Route path="/notifications" element={<Navigate to="/admin/notifications" replace />} />
-                <Route path="/users" element={<Navigate to="/admin/users" replace />} />
-                <Route path="/promo-codes" element={<Navigate to="/admin/promo-codes" replace />} />
-                <Route path="/audit-logs" element={<Navigate to="/admin/audit-logs" replace />} />
-
-                {/* Fallback */}
-                <Route path="*" element={<Navigate to="/" replace />} />
-              </Routes>
-            </Suspense>
-          </AuthProvider>
-        </ToastProvider>
-      </BrowserRouter>
+      <ToastProvider>
+        <AuthProvider>
+          <Outlet />
+        </AuthProvider>
+      </ToastProvider>
     </ThemeProvider>
+  </Suspense>
+);
+
+export const AppRoutes: React.FC = () => {
+  return (
+    <Routes>
+      {/* Public Landing & Legal Routes (no admin JS/context overhead) */}
+      <Route path="/" element={<AppHomePage />} />
+      <Route path="/terms" element={<TermsPage />} />
+      <Route path="/terms/" element={<TermsPage />} />
+
+      {/* Admin Routes isolated behind lazy providers */}
+      <Route element={<AdminProvidersShell />}>
+        <Route path="/admin/login" element={<LoginPage />} />
+        <Route path="/login" element={<Navigate to="/admin/login" replace />} />
+
+        <Route path="/admin" element={<AdminLayout />}>
+          <Route index element={<Navigate to="/admin/dashboard" replace />} />
+          <Route path="dashboard" element={<DashboardPage />} />
+          <Route path="stages" element={<StagesListPage />} />
+          <Route path="stages/new" element={<StageEditorPage />} />
+          <Route path="stages/:id" element={<StageEditorPage />} />
+          <Route path="voice-lab" element={<VoiceLabPage />} />
+          <Route path="announcements" element={<AnnouncementsPage />} />
+          <Route path="app-version" element={<AppVersionConfigPage />} />
+          <Route path="notifications" element={<NotificationsPage />} />
+          <Route path="users" element={<UsersPage />} />
+          <Route path="promo-codes" element={<PromoCodesPage />} />
+          <Route path="audit-logs" element={<AuditLogsPage />} />
+        </Route>
+
+        {/* Legacy redirects */}
+        <Route path="/dashboard" element={<Navigate to="/admin/dashboard" replace />} />
+        <Route path="/stages" element={<Navigate to="/admin/stages" replace />} />
+        <Route path="/voice-lab" element={<Navigate to="/admin/voice-lab" replace />} />
+        <Route path="/announcements" element={<Navigate to="/admin/announcements" replace />} />
+        <Route path="/app-version" element={<Navigate to="/admin/app-version" replace />} />
+        <Route path="/notifications" element={<Navigate to="/admin/notifications" replace />} />
+        <Route path="/users" element={<Navigate to="/admin/users" replace />} />
+        <Route path="/promo-codes" element={<Navigate to="/admin/promo-codes" replace />} />
+        <Route path="/audit-logs" element={<Navigate to="/admin/audit-logs" replace />} />
+      </Route>
+
+      {/* Fallback */}
+      <Route path="*" element={<Navigate to="/" replace />} />
+    </Routes>
   );
 };
+
+export const App: React.FC = () => <AppRoutes />;
 
 export default App;

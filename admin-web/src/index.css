@@ -2,6 +2,11 @@
 @tailwind components;
 @tailwind utilities;
 
+:root {
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+}
+
 @layer base {
   html {
     scroll-behavior: smooth;
@@ -19,6 +24,7 @@
     @apply bg-slate-50 text-slate-900 dark:bg-[#18191b] dark:text-[#f1f3f5] font-sans antialiased text-sm leading-normal;
     font-feature-settings: "ss01", "ss02", "cv01", "cv02", "tnum";
     font-variant-numeric: tabular-nums;
+    -webkit-tap-highlight-color: transparent;
   }
 
   /* Custom subtle scrollbar */
@@ -66,6 +72,11 @@
     scrollbar-width: none;
   }
 
+  .bidi-ltr {
+    direction: ltr;
+    unicode-bidi: isolate;
+  }
+
   /* Apple Liquid Glass Foundation */
   .apple-glass {
     position: relative;
@@ -73,10 +84,34 @@
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.12);
-    box-shadow: 
+    box-shadow:
       0 12px 32px 0 rgba(0, 0, 0, 0.25),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.25);
     transform: translateZ(0);
+  }
+
+  /* Compositor-only hover lift pseudo-element shadow for cards */
+  .landing-card {
+    position: relative;
+    transition: transform 240ms var(--ease-out), border-color 240ms ease;
+  }
+  .landing-card::after {
+    content: "";
+    position: absolute;
+    inset: 0;
+    border-radius: inherit;
+    box-shadow: 0 20px 44px -12px rgba(34, 211, 238, 0.18), 0 16px 36px -14px rgba(99, 102, 241, 0.28);
+    opacity: 0;
+    transition: opacity 260ms var(--ease-out);
+    pointer-events: none;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .landing-card:hover {
+      transform: translateY(-4px);
+    }
+    .landing-card:hover::after {
+      opacity: 1;
+    }
   }
 
   /* Apple Liquid Glass Button (Primary / Light) */
@@ -87,10 +122,16 @@
     backdrop-filter: blur(20px) saturate(180%);
     -webkit-backdrop-filter: blur(20px) saturate(180%);
     border: 1px solid rgba(255, 255, 255, 0.6);
-    box-shadow: 
+    box-shadow:
       0 8px 24px -4px rgba(0, 0, 0, 0.35),
       inset 0 1.5px 0 0 rgba(255, 255, 255, 0.9);
-    transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, background-color 150ms ease;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease;
+  }
+  @media (hover: hover) and (pointer: fine) {
+    .apple-btn-primary:hover {
+      transform: translateY(-1px);
+      background: #ffffff;
+    }
   }
   .apple-btn-primary:active {
     transform: scale(0.97);
@@ -104,14 +145,16 @@
     backdrop-filter: blur(24px) saturate(190%);
     -webkit-backdrop-filter: blur(24px) saturate(190%);
     border: 1px solid rgba(255, 255, 255, 0.22);
-    box-shadow: 
+    box-shadow:
       0 8px 24px -4px rgba(0, 0, 0, 0.3),
       inset 0 1px 0 0 rgba(255, 255, 255, 0.35);
-    transition: transform 120ms cubic-bezier(0.16, 1, 0.3, 1), box-shadow 150ms ease, background-color 150ms ease, border-color 150ms ease;
+    transition: transform 160ms var(--ease-out), background-color 160ms ease, border-color 160ms ease;
   }
-  .apple-btn-glass:hover {
-    background: rgba(255, 255, 255, 0.16);
-    border-color: rgba(255, 255, 255, 0.35);
+  @media (hover: hover) and (pointer: fine) {
+    .apple-btn-glass:hover {
+      background: rgba(255, 255, 255, 0.16);
+      border-color: rgba(255, 255, 255, 0.35);
+    }
   }
   .apple-btn-glass:active {
     transform: scale(0.97);
@@ -125,5 +168,172 @@
     border: 1px solid rgba(255, 255, 255, 0.15);
     box-shadow: inset 0 1px 0 0 rgba(255, 255, 255, 0.2);
   }
+
+  /* Hero Mount Entrance — CSS off-main-thread keyframes */
+  .hero-enter {
+    opacity: 0;
+    transform: translateY(14px) scale(0.985);
+    animation: heroEnter 620ms var(--ease-out) forwards;
+    animation-delay: var(--hero-delay, 0ms);
+  }
+
+  /* Scroll Reveal — Progressive enhancement: visible by default when JS/prerender hasn't armed it */
+  .reveal-ready .reveal-item:not([data-visible="true"]) {
+    opacity: 0;
+    transform: translateY(18px) scale(0.985);
+  }
+  .reveal-item {
+    transition:
+      opacity 520ms var(--ease-out),
+      transform 520ms var(--ease-out);
+    transition-delay: var(--reveal-delay, 0ms);
+  }
+  .reveal-item[data-visible="true"] {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+
+  /* Smooth Accordion via CSS Grid (no JS height measurement) */
+  .accordion-panel {
+    display: grid;
+    grid-template-rows: 0fr;
+    opacity: 0;
+    transition: grid-template-rows 260ms var(--ease-out), opacity 220ms ease;
+  }
+  .accordion-panel[data-open="true"] {
+    grid-template-rows: 1fr;
+    opacity: 1;
+  }
+  .accordion-panel > .accordion-inner {
+    overflow: hidden;
+    min-height: 0;
+  }
+
+  /* Subtle ambient glow drift on compositor only */
+  .ambient-float {
+    animation: ambientFloat 9s ease-in-out infinite;
+  }
+  .ambient-float-alt {
+    animation: ambientFloatAlt 11s ease-in-out infinite;
+  }
+
+  /* Subtle active box highlight inside Leitner showcase */
+  .leitner-pulse {
+    animation: leitnerPulse 3.6s ease-in-out infinite;
+  }
+
+  /* Scroll-indicator chevron */
+  .scroll-cue {
+    animation: scrollCue 2.4s ease-in-out infinite;
+  }
+
+  /* Mobile Drawer transition */
+  .drawer-reveal {
+    transform-origin: top center;
+    animation: drawerReveal 220ms var(--ease-out) forwards;
+  }
 }
 
+@keyframes heroEnter {
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@keyframes ambientFloat {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.75;
+  }
+  50% {
+    transform: translate3d(0, -14px, 0) scale(1.06);
+    opacity: 1;
+  }
+}
+
+@keyframes ambientFloatAlt {
+  0%, 100% {
+    transform: translate3d(0, 0, 0) scale(1);
+    opacity: 0.6;
+  }
+  50% {
+    transform: translate3d(10px, 12px, 0) scale(1.05);
+    opacity: 0.9;
+  }
+}
+
+@keyframes leitnerPulse {
+  0%, 100% {
+    opacity: 0.78;
+    transform: translateY(0);
+  }
+  50% {
+    opacity: 1;
+    transform: translateY(-2px);
+  }
+}
+
+@keyframes scrollCue {
+  0%, 100% {
+    transform: translateY(0);
+    opacity: 0.55;
+  }
+  50% {
+    transform: translateY(6px);
+    opacity: 0.95;
+  }
+}
+
+@keyframes drawerReveal {
+  from {
+    opacity: 0;
+    transform: translateY(-6px) scale(0.985);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  html {
+    scroll-behavior: auto;
+  }
+  .hero-enter {
+    transform: none;
+    animation: reducedFade 200ms ease forwards;
+    animation-delay: 0ms;
+  }
+  .reveal-ready .reveal-item:not([data-visible="true"]) {
+    transform: none;
+  }
+  .reveal-item {
+    transition: opacity 200ms ease;
+    transition-delay: 0ms;
+  }
+  .ambient-float,
+  .ambient-float-alt,
+  .leitner-pulse,
+  .scroll-cue {
+    animation: none;
+  }
+  .landing-card:hover {
+    transform: none;
+  }
+  .accordion-panel {
+    transition: opacity 150ms ease;
+  }
+  .drawer-reveal {
+    animation: reducedFade 160ms ease forwards;
+  }
+}
+
+@keyframes reducedFade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}

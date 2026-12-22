@@ -1,99 +1,78 @@
 import React, { useEffect, useState } from 'react';
 import { Check, Sparkles, Zap, ShieldCheck, Gift, ArrowLeft, CalendarCheck } from 'lucide-react';
-
-interface SubscriptionPlan {
-  id: string;
-  type: string;
-  titleFa: string;
-  durationDays: number;
-  priceTomans: number;
-  originalPriceTomans?: number | null;
-  discountPercent?: number;
-  badge?: string | null;
-}
+import { DEFAULT_PLANS, SubscriptionPlan } from './landingData';
+import { Reveal } from './Reveal';
 
 interface LandingPricingProps {
   onLaunchApp: () => void;
 }
 
-const DEFAULT_PLANS: SubscriptionPlan[] = [
-  {
-    id: 'plan-1m',
-    type: '1_MONTH',
-    titleFa: 'اشتراک ۱ ماهه',
-    durationDays: 30,
-    priceTomans: 79000,
-    originalPriceTomans: 129000,
-    discountPercent: 39,
-    badge: null,
-  },
-  {
-    id: 'plan-3m',
-    type: '3_MONTHS',
-    titleFa: 'اشتراک ۳ ماهه ویژه',
-    durationDays: 90,
-    priceTomans: 195000,
-    originalPriceTomans: 387000,
-    discountPercent: 50,
-    badge: 'محبوب‌ترین',
-  },
-  {
-    id: 'plan-6m',
-    type: '6_MONTHS',
-    titleFa: 'اشتراک ۶ ماهه طلایی',
-    durationDays: 180,
-    priceTomans: 348000,
-    originalPriceTomans: 774000,
-    discountPercent: 55,
-    badge: 'بهترین ارزش',
-  },
-];
-
 const PLAN_FEATURES = [
-  'دسترسی کامل به همهٔ مراحل داستانی',
-  'مکالمه صوتی و متنی با شخصیت‌های داستان',
+  'دسترسی کامل به همه مراحل داستانی',
+  'مکالمه صوتی و متنی با هوش مصنوعی و شخصیت‌های داستان',
   'بررسی و اصلاح گرامر جملات همراه با توضیح فارسی',
   'دیکشنری هوشمند داخل مکالمه و جعبه لایتنر ۵ خانه‌ای',
-  'ترجمهٔ فارسی پیام‌ها و راهنمای جمله وسط گفتگو',
+  'ترجمه فارسی پیام‌ها و راهنمای جمله وسط گفتگو',
   'آزمون تعیین سطح رایگان و ثبت ستاره‌ها و امتیازها',
-  'اجرا رو مرورگر گوشی، تبلت و کامپیوتر',
+  'اجرا در مرورگر گوشی، تبلت، کامپیوتر و اپلیکیشن اندروید',
 ];
+
+const PLANS_CACHE_KEY = 'aispeaking_plans_cache_v1';
+const PLANS_CACHE_TTL_MS = 5 * 60 * 1000;
 
 const FARSI_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'];
 
 const toPersianDigits = (value: number | string): string =>
-  value.toString().replace(/[0-9]/g, (d) => FARSI_DIGITS[parseInt(d, 10)]);
+  value.toString().replace(/[0-9]/g, (d) => FARSI_DIGITS[parseInt(d, 10)] ?? d);
 
 const formatPrice = (tomans: number): string => {
-  try {
-    return tomans.toLocaleString('fa-IR');
-  } catch {
-    const parts = tomans.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
-    return toPersianDigits(parts);
-  }
+  const parts = tomans.toString().replace(/\B(?=(\d{3})+(?!\d))/g, '٬');
+  return toPersianDigits(parts);
 };
+
+function readCachedPlans(): SubscriptionPlan[] | null {
+  try {
+    const raw = window.sessionStorage.getItem(PLANS_CACHE_KEY);
+    if (!raw) return null;
+    const parsed = JSON.parse(raw) as { ts?: number; data?: SubscriptionPlan[] };
+    if (!parsed.ts || !Array.isArray(parsed.data) || parsed.data.length === 0) return null;
+    if (Date.now() - parsed.ts > PLANS_CACHE_TTL_MS) return null;
+    return parsed.data;
+  } catch {
+    return null;
+  }
+}
+
+function writeCachedPlans(data: SubscriptionPlan[]): void {
+  try {
+    window.sessionStorage.setItem(PLANS_CACHE_KEY, JSON.stringify({ ts: Date.now(), data }));
+  } catch {
+    // Ignore quota/privacy errors
+  }
+}
 
 export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) => {
   const [plans, setPlans] = useState<SubscriptionPlan[]>(DEFAULT_PLANS);
-  const [isLoading, setIsLoading] = useState(false);
 
   useEffect(() => {
+    const cached = readCachedPlans();
+    if (cached) {
+      setPlans(cached);
+      return;
+    }
+
     const controller = new AbortController();
     const fetchPlans = async () => {
       try {
-        setIsLoading(true);
         const res = await fetch('/api/v2/subscriptions/plans', { signal: controller.signal });
-        if (!res.ok) throw new Error('Failed to fetch plans');
+        if (!res.ok) return;
         const json = await res.json();
         if (json?.data && Array.isArray(json.data) && json.data.length > 0) {
           setPlans(json.data);
+          writeCachedPlans(json.data);
         }
       } catch {
-        // Fallback to default plans already set
-      } finally {
-        if (!controller.signal.aborted) {
-          setIsLoading(false);
-        }
+        // Keep prerendered/default plans on network failure
       }
     };
 
@@ -106,25 +85,25 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
       id="pricing"
       className="scroll-mt-24 py-20 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8 relative [content-visibility:auto] [contain-intrinsic-size:900px]"
     >
-      {/* Background glow effects */}
-      <div className="absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
+      {/* Background glow effect */}
+      <div className="ambient-float absolute top-1/3 left-1/2 -translate-x-1/2 -translate-y-1/2 w-[500px] h-[300px] bg-indigo-600/10 rounded-full blur-[120px] pointer-events-none" />
 
       {/* Section Header */}
-      <div className="text-center max-w-3xl mx-auto mb-14 relative z-10">
+      <Reveal className="text-center max-w-3xl mx-auto mb-14 relative z-10">
         <div className="inline-flex items-center gap-2 px-3.5 py-1 rounded-full apple-pill text-indigo-300 text-xs font-semibold mb-4">
           <Sparkles className="w-3.5 h-3.5 text-indigo-400" />
           <span>تعرفه‌ها و اشتراک</span>
         </div>
         <h2 className="text-2xl sm:text-4xl font-extrabold text-white mb-4">
-          ساده، شفاف و به‌صرفه
+          تعرفه اشتراک، ساده و شفاف
         </h2>
         <p className="text-slate-400 text-sm sm:text-base leading-relaxed">
-          اول دو مرحلهٔ اول رو رایگان امتحان کن؛ هر وقت دوست داشتی همهٔ مراحل داستان رو باز کنی، یکی از پلن‌ها رو انتخاب کن.
+          ابتدا دو مرحله اول را رایگان امتحان کنید؛ هر زمان خواستید همه مراحل داستان را باز کنید، یکی از پلن‌ها را انتخاب کنید.
         </p>
-      </div>
+      </Reveal>
 
       {/* Prominent Free Stages Reassurance Card */}
-      <div className="relative z-10 max-w-4xl mx-auto mb-14 rounded-3xl apple-glass border border-emerald-500/30 p-6 sm:p-8 shadow-2xl">
+      <Reveal delayMs={60} className="relative z-10 max-w-4xl mx-auto mb-14 rounded-3xl apple-glass border border-emerald-500/30 p-6 sm:p-8 shadow-2xl">
         <div className="flex flex-col md:flex-row items-center justify-between gap-6">
           <div className="flex items-start gap-4">
             <div className="w-12 h-12 rounded-2xl bg-emerald-500/15 border border-emerald-500/30 flex items-center justify-center text-emerald-400 shrink-0 mt-0.5">
@@ -135,31 +114,27 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
                 <span>امتحان رایگان</span>
               </div>
               <h3 className="text-lg sm:text-xl font-bold text-white mb-1.5">
-                مرحله اول و دوم کاملاً رایگانه!
+                مرحله اول و دوم کاملاً رایگان است
               </h3>
               <p className="text-xs sm:text-sm text-slate-300 leading-relaxed font-normal">
-                برای شروع نیازی به پرداخت نداری. همین الان وارد شو، دو مرحلهٔ اول رو با گفتگوی صوتی، اصلاح گرامر، دیکشنری و جعبه لایتنر رایگان تست کن و بعد اگه راضی بودی اشتراک بگیر.
+                برای شروع نیازی به پرداخت ندارید. همین حالا وارد شوید، دو مرحله اول را با مکالمه صوتی، اصلاح گرامر، دیکشنری و جعبه لایتنر رایگان تست کنید و اگر راضی بودید اشتراک بگیرید.
               </p>
             </div>
           </div>
 
           <button
             onClick={onLaunchApp}
-            className="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-all active:scale-[0.97] cursor-pointer"
+            className="w-full md:w-auto shrink-0 inline-flex items-center justify-center gap-2 px-6 py-3 rounded-full bg-emerald-400 hover:bg-emerald-300 text-slate-950 font-extrabold text-sm shadow-lg shadow-emerald-500/25 transition-transform duration-150 active:scale-[0.97] cursor-pointer"
           >
             <span>شروع ۲ مرحله اول رایگان</span>
             <ArrowLeft className="w-4 h-4" />
           </button>
         </div>
-      </div>
+      </Reveal>
 
       {/* Pricing Cards Grid */}
-      <div
-        className={`relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto transition-opacity duration-300 ${
-          isLoading ? 'opacity-70' : 'opacity-100'
-        }`}
-      >
-        {plans.map((plan) => {
+      <div className="relative z-10 grid grid-cols-1 md:grid-cols-3 gap-6 lg:gap-8 max-w-6xl mx-auto">
+        {plans.map((plan, idx) => {
           const isFeatured = Boolean(plan.discountPercent && plan.discountPercent > 0 && plan.durationDays === 90);
           const isBestValue = plan.durationDays === 180;
           const originalPrice =
@@ -171,9 +146,10 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
             plan.durationDays >= 60 ? Math.round(plan.priceTomans / (plan.durationDays / 30)) : null;
 
           return (
-            <div
+            <Reveal
               key={plan.id}
-              className={`rounded-3xl p-6 sm:p-7 flex flex-col justify-between transition-all duration-300 relative apple-glass ${
+              delayMs={idx * 75}
+              className={`landing-card rounded-3xl p-6 sm:p-7 flex flex-col justify-between relative apple-glass ${
                 isFeatured
                   ? 'border-indigo-500/60 shadow-2xl shadow-indigo-600/20 md:-translate-y-2'
                   : 'hover:border-slate-700'
@@ -226,7 +202,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
                         isFeatured ? 'text-amber-300' : 'text-slate-300'
                       }`}
                     >
-                      معادل ماهی فقط {formatPrice(monthlyPrice)} تومان
+                      معادل ماهی {formatPrice(monthlyPrice)} تومان
                     </div>
                   ) : null}
 
@@ -257,23 +233,23 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
               {/* Action Button */}
               <button
                 onClick={onLaunchApp}
-                className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm transition-all duration-200 flex items-center justify-center gap-2 cursor-pointer ${
+                className={`w-full py-3.5 px-4 rounded-2xl font-bold text-sm flex items-center justify-center gap-2 cursor-pointer ${
                   isFeatured ? 'apple-btn-primary' : 'apple-btn-glass'
                 }`}
               >
                 <span>انتخاب اشتراک</span>
                 <ArrowLeft className="w-4 h-4" />
               </button>
-            </div>
+            </Reveal>
           );
         })}
       </div>
 
       {/* Trust Badges */}
-      <div className="relative z-10 mt-14 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs sm:text-sm text-slate-400">
+      <Reveal delayMs={100} className="relative z-10 mt-14 pt-8 border-t border-white/10 flex flex-wrap items-center justify-center gap-6 sm:gap-8 text-xs sm:text-sm text-slate-400">
         <div className="flex items-center gap-2">
           <ShieldCheck className="w-4 h-4 text-emerald-400" />
-          <span>پرداخت آنلاین امن با همهٔ کارت‌های عضو شتاب</span>
+          <span>پرداخت آنلاین امن با همه کارت‌های عضو شتاب</span>
         </div>
         <div className="flex items-center gap-2">
           <Zap className="w-4 h-4 text-cyan-400" />
@@ -283,7 +259,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
           <CalendarCheck className="w-4 h-4 text-indigo-400" />
           <span>اشتراک مدت‌دار بدون تمدید یا کسر خودکار</span>
         </div>
-      </div>
+      </Reveal>
     </section>
   );
 };

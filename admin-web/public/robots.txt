@@ -1,0 +1,7 @@
+User-agent: *
+Allow: /
+Allow: /terms/
+Disallow: /admin/
+Disallow: /api/
+
+Sitemap: https://aispeaking.ir/sitemap.xml
