@@ -145,20 +145,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
             <button
               type="button"
               onClick={onReconnectStt}
-              className="ai-pressable"
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '4px',
-                padding: '5px 10px',
-                borderRadius: '10px',
-                border: '0.8px solid color-mix(in srgb, #FF453A 60%, transparent)',
-                background: 'color-mix(in srgb, #FF453A 18%, transparent)',
-                color: '#FF453A',
-                fontSize: '11px',
-                fontWeight: 700,
-                cursor: 'pointer',
-              }}
+              className="chat-stt-retry-btn ai-pressable"
             >
               <RefreshIcon style={{ width: '13px', height: '13px' }} />
               تلاش مجدد

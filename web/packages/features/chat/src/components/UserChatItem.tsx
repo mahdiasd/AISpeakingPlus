@@ -1,6 +1,6 @@
 import { memo } from 'react';
 import type { ChatUserMessage } from '@aispeaking/domain';
-import { GameChip, GameText, RefreshIcon, SpellCheckIcon } from '@aispeaking/ui';
+import { GameText, RefreshIcon, SpellCheckIcon } from '@aispeaking/ui';
 
 export interface UserChatItemProps {
   readonly chat: ChatUserMessage;
@@ -70,16 +70,18 @@ export const UserChatItem = memo(function UserChatItem({ chat, onRetry = noopRet
       ) : null}
 
       {status.kind === 'failed' ? (
-        <div style={{ direction: 'rtl', paddingTop: '6px' }}>
-          <GameChip
-            text="ارسال نشد؛ دوباره تلاش کن"
-            icon={<RefreshIcon style={{ width: '14px', height: '14px' }} />}
-            accent="coral"
+        <div className="chat-msg-error" dir="rtl">
+          <button
+            type="button"
+            className="chat-msg-error__retry ai-pressable"
             onClick={() => onRetry(chat.uid)}
-          />
+          >
+            <RefreshIcon style={{ width: '13px', height: '13px' }} />
+            <span>ارسال نشد؛ دوباره تلاش کن</span>
+          </button>
           {status.reason ? (
-            <div role="alert" style={{ paddingTop: '4px' }}>
-              <GameText size={11.5} lineHeight={18} color="var(--game-coral, #FF453A)">
+            <div role="alert" className="chat-msg-error__reason">
+              <GameText size={11.5} lineHeight={18} color="var(--chat-error-note-fg, #FF6961)">
                 {status.reason}
               </GameText>
             </div>

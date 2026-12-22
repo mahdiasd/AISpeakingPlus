@@ -3,12 +3,12 @@ import type { ChatMessage } from '@aispeaking/domain';
 import {
   AppGuideHost,
   LoaderGooeyBlobs,
-  GameChip,
   GameAvatar,
   GameText,
   GlassCard,
   NoiseBg,
   DoneIcon,
+  RefreshIcon,
   useIsDesktop,
 } from '@aispeaking/ui';
 import { buildGuideSteps, deriveUserScrolledAway, type ChatUiState } from './ChatContract.js';
@@ -436,7 +436,7 @@ function findLastUserUid(messages: readonly ChatMessage[]): string | null {
 
 function WarningGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width={16} height={16} fill="none" aria-hidden="true" style={{ color: '#FF453A' }}>
+    <svg viewBox="0 0 24 24" width={22} height={22} fill="none" aria-hidden="true" style={{ color: 'currentColor' }}>
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
       <path d="M12 7.5v5.5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
       <circle cx="12" cy="16.4" r="1.05" fill="currentColor" />
@@ -516,21 +516,27 @@ function StageLoadErrorState({
   readonly onBack: () => void;
 }) {
   return (
-    <div style={{ display: 'flex', justifyContent: 'center', paddingTop: '32px' }} role="alert">
-      <GlassCard tone="ruby" borderRadius={24} style={{ maxWidth: '360px', padding: '22px' }}>
-        <div style={{ display: 'flex', flexDirection: 'column', alignItems: 'center', gap: '14px' }}>
-          <GameText size={16} bold color="var(--game-coral)" dir="rtl">
-            {title}
-          </GameText>
-          <GameText size={13} lineHeight={21} align="center" color="var(--game-text-secondary)" dir="rtl">
-            {message}
-          </GameText>
-          <div dir="rtl" style={{ display: 'flex', gap: '10px' }}>
-            <GameChip text="تلاش مجدد" accent="blue" onClick={onRetry} />
-            <GameChip text="بازگشت" accent="secondary" active={false} onClick={onBack} />
-          </div>
+    <div className="chat-error-center" dir="rtl" role="alert">
+      <div className="chat-error-card">
+        <div className="chat-error-card__icon" aria-hidden="true">
+          <WarningGlyph />
         </div>
-      </GlassCard>
+        <GameText size={16} bold color="var(--game-text-primary)" dir="rtl">
+          {title}
+        </GameText>
+        <GameText size={13} lineHeight={22} align="center" color="var(--game-text-secondary)" dir="rtl">
+          {message}
+        </GameText>
+        <div className="chat-error-card__actions" dir="rtl">
+          <button type="button" className="chat-error-btn chat-error-btn--primary ai-pressable" onClick={onRetry}>
+            <RefreshIcon style={{ width: '15px', height: '15px' }} />
+            <span>تلاش مجدد</span>
+          </button>
+          <button type="button" className="chat-error-btn chat-error-btn--secondary ai-pressable" onClick={onBack}>
+            <span>بازگشت</span>
+          </button>
+        </div>
+      </div>
     </div>
   );
 }

@@ -61,6 +61,19 @@
   --chat-stt-clear-bg: rgba(255, 69, 58, 0.14);
   --chat-stt-clear-border: rgba(255, 69, 58, 0.42);
 
+  --chat-error-card-bg: linear-gradient(180deg, rgba(30, 34, 52, 0.80) 0%, rgba(18, 21, 34, 0.82) 100%);
+  --chat-error-card-border: rgba(255, 255, 255, 0.16);
+  --chat-error-card-shadow: 0 18px 44px rgba(0, 0, 0, 0.34), inset 0 1px 0 rgba(255, 255, 255, 0.22);
+  --chat-error-icon-bg: rgba(255, 69, 58, 0.16);
+  --chat-error-icon-border: rgba(255, 69, 58, 0.36);
+  --chat-error-icon-fg: #FF6961;
+  --chat-error-note-bg: rgba(255, 69, 58, 0.12);
+  --chat-error-note-border: rgba(255, 69, 58, 0.30);
+  --chat-error-note-fg: #FCA5A5;
+  --chat-error-primary-bg: linear-gradient(145deg, rgba(10, 132, 255, 0.90) 0%, rgba(56, 98, 240, 0.88) 100%);
+  --chat-error-primary-border: rgba(147, 197, 253, 0.42);
+  --chat-error-primary-shadow: 0 8px 22px rgba(10, 132, 255, 0.30), inset 0 1px 0 rgba(255, 255, 255, 0.38);
+
   --chat-dock-btn-bg: linear-gradient(155deg, rgba(255, 255, 255, 0.16) 0%, rgba(255, 255, 255, 0.07) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
   --chat-dock-btn-bg-hover: linear-gradient(155deg, rgba(255, 255, 255, 0.23) 0%, rgba(255, 255, 255, 0.11) 100%), linear-gradient(rgba(22, 26, 42, 0.58), rgba(22, 26, 42, 0.58));
   --chat-dock-btn-border: rgba(255, 255, 255, 0.25);
@@ -118,6 +131,19 @@
   --chat-user-shadow: 0 8px 24px rgba(0, 122, 255, 0.22), inset 0 1px 0 rgba(255, 255, 255, 0.5);
 
   --chat-badge-loading-bg: rgba(255, 255, 255, 0.94);
+
+  --chat-error-card-bg: linear-gradient(180deg, rgba(255, 255, 255, 0.88) 0%, rgba(248, 250, 252, 0.82) 100%);
+  --chat-error-card-border: rgba(15, 23, 42, 0.10);
+  --chat-error-card-shadow: 0 14px 36px rgba(15, 23, 42, 0.12), inset 0 1px 0 rgba(255, 255, 255, 0.95);
+  --chat-error-icon-bg: rgba(239, 68, 68, 0.10);
+  --chat-error-icon-border: rgba(239, 68, 68, 0.28);
+  --chat-error-icon-fg: #DC2626;
+  --chat-error-note-bg: rgba(254, 242, 242, 0.92);
+  --chat-error-note-border: rgba(220, 38, 38, 0.24);
+  --chat-error-note-fg: #B91C1C;
+  --chat-error-primary-bg: linear-gradient(145deg, rgba(0, 122, 255, 0.95) 0%, rgba(56, 88, 235, 0.94) 100%);
+  --chat-error-primary-border: rgba(255, 255, 255, 0.42);
+  --chat-error-primary-shadow: 0 8px 20px rgba(0, 122, 255, 0.24), inset 0 1px 0 rgba(255, 255, 255, 0.48);
   --chat-badge-loading-border: rgba(0, 122, 255, 0.36);
   --chat-badge-loading-fg: #1D4ED8;
 
@@ -924,7 +950,11 @@
   .chat-dock-btn,
   .chat-text-field,
   .chat-screen__toast,
-  .chat-screen__glass-stage {
+  .chat-screen__glass-stage,
+  .chat-error-card,
+  .chat-error-btn--secondary,
+  .chat-msg-error__retry,
+  .chat-msg-error__reason {
     backdrop-filter: none !important;
     -webkit-backdrop-filter: none !important;
   }
@@ -948,12 +978,169 @@
   border-color: color-mix(in srgb, #ff453a 55%, transparent);
 }
 
+/* Centered Liquid Glass error & retry states */
+.chat-error-center {
+  flex: 1;
+  width: 100%;
+  min-height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  padding: 24px 8px;
+  box-sizing: border-box;
+  animation: chatBubbleEnter 240ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+
+.chat-error-card {
+  width: 100%;
+  max-width: 360px;
+  padding: 24px 22px 22px;
+  border-radius: 26px;
+  background: var(--chat-error-card-bg);
+  backdrop-filter: blur(22px) saturate(1.65);
+  -webkit-backdrop-filter: blur(22px) saturate(1.65);
+  border: 1px solid var(--chat-error-card-border);
+  box-shadow: var(--chat-error-card-shadow);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 12px;
+  text-align: center;
+  box-sizing: border-box;
+}
+
+.chat-error-card__icon {
+  width: 48px;
+  height: 48px;
+  border-radius: 9999px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  background: var(--chat-error-icon-bg);
+  border: 1px solid var(--chat-error-icon-border);
+  color: var(--chat-error-icon-fg);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.18);
+  margin-bottom: 2px;
+}
+
+.chat-error-card__actions {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+  width: 100%;
+  margin-top: 6px;
+}
+
+.chat-error-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 6px;
+  min-height: 40px;
+  padding: 0 18px;
+  border-radius: 9999px;
+  font-size: 13px;
+  font-weight: 700;
+  cursor: pointer;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, background 160ms ease, box-shadow 160ms ease, opacity 140ms ease;
+}
+
+.chat-error-btn--primary {
+  background: var(--chat-error-primary-bg);
+  border: 1px solid var(--chat-error-primary-border);
+  box-shadow: var(--chat-error-primary-shadow);
+  color: #FFFFFF;
+}
+
+.chat-error-btn--secondary {
+  background: var(--chat-chip-bg);
+  border: 1px solid var(--chat-chip-border);
+  box-shadow: inset 0 1px 0 var(--chat-hud-inset);
+  color: var(--game-text-primary);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.chat-msg-error {
+  display: flex;
+  flex-direction: column;
+  align-items: flex-end;
+  gap: 6px;
+  padding-top: 8px;
+}
+
+.chat-msg-error__retry {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  min-height: 34px;
+  padding: 5px 13px;
+  border-radius: 9999px;
+  background: var(--chat-error-note-bg);
+  border: 1px solid var(--chat-error-note-border);
+  color: var(--chat-error-note-fg);
+  font-size: 12px;
+  font-weight: 700;
+  cursor: pointer;
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.14);
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, background 160ms ease;
+}
+
+.chat-msg-error__reason {
+  max-width: min(340px, 78vw);
+  padding: 6px 11px;
+  border-radius: 12px;
+  background: var(--chat-ai-bg);
+  border: 1px solid var(--chat-error-note-border);
+  backdrop-filter: blur(14px) saturate(1.4);
+  -webkit-backdrop-filter: blur(14px) saturate(1.4);
+}
+
+.chat-stt-retry-btn {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  min-height: 30px;
+  padding: 4px 12px;
+  border-radius: 9999px;
+  border: 1px solid var(--chat-error-note-border);
+  background: var(--chat-error-note-bg);
+  color: var(--chat-error-note-fg);
+  font-size: 11px;
+  font-weight: 700;
+  cursor: pointer;
+  flex-shrink: 0;
+  -webkit-tap-highlight-color: transparent;
+  transition: transform 140ms ease, background 160ms ease;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .chat-error-btn--primary:hover {
+    transform: translateY(-1px);
+  }
+  .chat-error-btn--secondary:hover {
+    background: var(--chat-chip-bg-hover);
+  }
+  .chat-msg-error__retry:hover,
+  .chat-stt-retry-btn:hover {
+    background: color-mix(in srgb, #FF453A 20%, transparent);
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
   .chat-download-ring--indeterminate {
     animation: none;
   }
   .chat-screen__toast,
   .chat-bubble-row,
+  .chat-error-center,
   .chat-ai-translation,
   .chat-stt-shell,
   .chat-stt-capsule--live::after,
