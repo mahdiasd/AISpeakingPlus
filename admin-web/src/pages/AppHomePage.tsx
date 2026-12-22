@@ -5,6 +5,7 @@ import { LandingStats } from '../components/landing/LandingStats';
 import { LandingFeatures } from '../components/landing/LandingFeatures';
 import { LandingLeitner } from '../components/landing/LandingLeitner';
 import { LandingPricing } from '../components/landing/LandingPricing';
+import { LandingInstagram } from '../components/landing/LandingInstagram';
 import { LandingFaq } from '../components/landing/LandingFaq';
 import { LandingFooter } from '../components/landing/LandingFooter';
 import { LANDING_SEO } from '../components/landing/landingData';
@@ -27,6 +28,7 @@ export const AppHomePage: React.FC = () => {
         <LandingFeatures />
         <LandingLeitner />
         <LandingPricing onLaunchApp={handleLaunchApp} />
+        <LandingInstagram />
         <LandingFaq />
       </main>
       <LandingFooter onLaunchApp={handleLaunchApp} />

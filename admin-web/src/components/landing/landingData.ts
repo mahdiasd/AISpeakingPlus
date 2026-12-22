@@ -26,6 +26,8 @@ export const CONTACT_INFO = {
   email: 'mahdiasd96@yahoo.com',
   emailHref: 'mailto:mahdiasd96@yahoo.com',
   cafeBazaarHref: 'https://cafebazaar.ir/app/ir.aispeaking',
+  instagramHref: 'https://www.instagram.com/aispeaking.ir/',
+  instagramHandle: '@aispeaking.ir',
   postalCode: '9177969918',
   addressFa:
     'استان خراسان رضوی، شهرستان مشهد، بخش مرکزی، شهر مشهد، محله سرافرازان، بلوار پیروزی، خیابان پیروزی ۱۸ (شهید حق‌شناس ۳)، پلاک ۶۹۶، طبقه ۲، واحد ۳',

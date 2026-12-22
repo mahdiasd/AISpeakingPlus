@@ -80,7 +80,12 @@ export function getSeoMeta(url: string) {
         postalCode: CONTACT_INFO.postalCode,
         addressCountry: 'IR',
       },
-      sameAs: [CONTACT_INFO.telegramHref, CONTACT_INFO.whatsappHref, CONTACT_INFO.cafeBazaarHref],
+      sameAs: [
+        CONTACT_INFO.instagramHref,
+        CONTACT_INFO.telegramHref,
+        CONTACT_INFO.whatsappHref,
+        CONTACT_INFO.cafeBazaarHref,
+      ],
     },
     {
       '@context': 'https://schema.org',
