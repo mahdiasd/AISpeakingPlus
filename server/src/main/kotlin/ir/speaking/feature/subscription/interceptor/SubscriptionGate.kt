@@ -131,7 +131,7 @@ suspend fun ApplicationCall.enforceStageAccess(
         return false
     }
 
-    if (stage.lockStatus == "LOCKED_REGISTRATION" || (stage.orderIndex == 2 && userId == null)) {
+    if (stage.lockStatus == "LOCKED_REGISTRATION") {
         respond(
             HttpStatusCode.Unauthorized,
             StageErrorResponse(
@@ -143,7 +143,7 @@ suspend fun ApplicationCall.enforceStageAccess(
         return false
     }
 
-    if (stage.orderIndex >= 3 || stage.lockStatus == "LOCKED_SUBSCRIPTION") {
+    if (stage.lockStatus == "LOCKED_SUBSCRIPTION") {
         if (userId == null) {
             respond(
                 HttpStatusCode.Unauthorized,

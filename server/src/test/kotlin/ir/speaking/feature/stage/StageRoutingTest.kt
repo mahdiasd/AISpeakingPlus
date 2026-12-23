@@ -41,6 +41,7 @@ import org.jetbrains.exposed.sql.SortOrder
 import org.jetbrains.exposed.sql.insert
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
+import org.jetbrains.exposed.sql.update
 import java.util.UUID
 import com.aallam.openai.api.chat.ChatMessage
 import com.aallam.openai.api.chat.ChatResponseFormat
@@ -781,5 +782,46 @@ class StageRoutingTest {
         assertEquals(totalCount, allDoneData["completedStagesCount"]!!.jsonPrimitive.int)
         assertEquals(6 + (totalCount - 3) * 2, allDoneData["totalStarsEarned"]!!.jsonPrimitive.int)
         assertEquals(orderedStages.last().second, allDoneData["activeStageOrderIndex"]!!.jsonPrimitive.intOrNull)
+    }
+
+    @Test
+    fun `first published stage stays UNLOCKED for guests even when orderIndex is greater than 1`() = testApplication {
+        val jsonConfig = Json { ignoreUnknownKeys = true }
+        application {
+            configureStageCatalogTestApp(jsonConfig)
+        }
+        startApplication()
+
+        val firstStageId = transaction {
+            val stages = StageTable.selectAll()
+                .where { StageTable.status eq "PUBLISHED" }
+                .orderBy(StageTable.orderIndex to SortOrder.ASC)
+                .toList()
+            assertTrue(stages.size >= 2)
+            // Shift all orderIndex values up by +1 so the first published stage starts at orderIndex = 2
+            stages.reversed().forEach { row ->
+                val id = row[StageTable.id].value
+                val currentOrder = row[StageTable.orderIndex]
+                StageTable.update({ StageTable.id eq id }) {
+                    it[orderIndex] = currentOrder + 1
+                }
+            }
+            stages.first()[StageTable.id].value
+        }
+
+        val homeRes = client.get("/api/v2/stages/home?lookahead=2")
+        assertEquals(HttpStatusCode.OK, homeRes.status)
+        val homeData = jsonConfig.parseToJsonElement(homeRes.bodyAsText()).jsonObject["data"]!!.jsonObject
+        val homeStages = homeData["stages"]!!.jsonArray
+        assertTrue(homeStages.size >= 2)
+        assertEquals(firstStageId, homeStages[0].jsonObject["id"]!!.jsonPrimitive.content)
+        assertEquals(2, homeStages[0].jsonObject["orderIndex"]!!.jsonPrimitive.int)
+        assertEquals("UNLOCKED", homeStages[0].jsonObject["lockStatus"]!!.jsonPrimitive.content)
+        assertEquals("LOCKED_REGISTRATION", homeStages[1].jsonObject["lockStatus"]!!.jsonPrimitive.content)
+
+        val detailRes = client.get("/api/v2/stages/$firstStageId")
+        assertEquals(HttpStatusCode.OK, detailRes.status)
+        val detailData = jsonConfig.parseToJsonElement(detailRes.bodyAsText()).jsonObject["data"]!!.jsonObject
+        assertEquals("UNLOCKED", detailData["lockStatus"]!!.jsonPrimitive.content)
     }
 }

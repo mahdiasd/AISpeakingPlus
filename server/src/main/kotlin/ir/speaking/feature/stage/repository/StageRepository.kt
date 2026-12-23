@@ -265,10 +265,10 @@ class StageRepository {
         allStages: List<org.jetbrains.exposed.sql.ResultRow>,
         progressMap: Map<String, StageProgressResponse>
     ): String {
-        val isFirstStage = orderIndex == 1 || (index == 0 && orderIndex <= 1)
+        val isFirstStage = index == 0
         if (isFirstStage) return "UNLOCKED"
 
-        val isSecondStage = orderIndex == 2 || (index == 1 && orderIndex <= 2)
+        val isSecondStage = index == 1
         if (isSecondStage) {
             if (tier == "GUEST") return "LOCKED_REGISTRATION"
             val prevStageId = allStages.getOrNull(index - 1)?.get(StageTable.id)?.value
