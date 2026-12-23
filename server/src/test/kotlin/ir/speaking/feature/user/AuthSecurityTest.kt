@@ -342,14 +342,14 @@ class AuthSecurityTest {
         val mobile = "09125550003"
         val res = client.post("/api/v2/auth/otp/send") {
             contentType(ContentType.Application.Json)
-            header("X-Web-Otp-Domain", "staging.aispeaking.ir")
+            header("X-Web-Otp-Domain", "aispeaking.ir")
             setBody("""{"mobile": "$mobile"}""")
         }
         assertEquals(HttpStatusCode.OK, res.status)
         val storedOtp = authService.getStoredOtpForTesting(mobile)
         assertNotNull(storedOtp)
         assertEquals(1, recordingSms.calls.size)
-        assertEquals("@staging.aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
+        assertEquals("@aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
     }
 
     @Test
@@ -418,14 +418,24 @@ class AuthSecurityTest {
         val mobile = "09125550006"
         val res = client.post("/api/v2/auth/otp/send") {
             contentType(ContentType.Application.Json)
-            header("X-Web-Otp-Domain", "staging.aispeaking.ir")
+            header("X-Web-Otp-Domain", "aispeaking.ir")
             setBody("""{"mobile": "$mobile"}""")
         }
         assertEquals(HttpStatusCode.OK, res.status)
         val storedOtp = authService.getStoredOtpForTesting(mobile)
         assertNotNull(storedOtp)
         assertEquals(2, recordingSms.calls.size)
-        assertEquals("@staging.aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
+        assertEquals("@aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
         assertEquals("sEkR5IGvUNM", recordingSms.calls[1].hashCode)
+
+        val longDomainMobile = "09125550007"
+        val resLong = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            header("X-Web-Otp-Domain", "staging.aispeaking.ir")
+            setBody("""{"mobile": "$longDomainMobile"}""")
+        }
+        assertEquals(HttpStatusCode.OK, resLong.status)
+        assertEquals(3, recordingSms.calls.size)
+        assertEquals("sEkR5IGvUNM", recordingSms.calls[2].hashCode)
     }
 }

@@ -1,4 +1,4 @@
-import { type KeyboardEvent } from 'react';
+import { useEffect, useRef, type FormEvent, type KeyboardEvent } from 'react';
 import { OTPInput, type SlotProps } from 'input-otp';
 import { AnimatePresence, motion, useReducedMotion } from 'motion/react';
 import { filterNumericInput } from '@aispeaking/domain/utils/phoneUtils';
@@ -15,7 +15,7 @@ export interface AnimatedOtpInputProps {
 /**
  * 5-digit OTP input inspired by Animate UI (`input-otp` + `motion`),
  * with spring character pop-in, active focus highlight, fake caret,
- * Persian/Arabic digit normalization, and reduced-motion support.
+ * Persian/Arabic digit normalization, native SMS autofill capture, and reduced-motion support.
  */
 export function AnimatedOtpInput({
   code,
@@ -25,9 +25,55 @@ export function AnimatedOtpInput({
   onCodeChanged,
   onDone,
 }: AnimatedOtpInputProps) {
+  const inputRef = useRef<HTMLInputElement>(null);
+  const latestCodeRef = useRef(code);
+  latestCodeRef.current = code;
+  const onCodeChangedRef = useRef(onCodeChanged);
+  onCodeChangedRef.current = onCodeChanged;
+
+  const syncFromDomValue = (rawValue: string) => {
+    const normalized = filterNumericInput(rawValue, length);
+    if (normalized.length > 0 && normalized !== latestCodeRef.current) {
+      latestCodeRef.current = normalized;
+      onCodeChangedRef.current(normalized);
+    }
+  };
+
+  useEffect(() => {
+    const el = inputRef.current;
+    if (!el) return;
+
+    const handleNativeSync = () => {
+      syncFromDomValue(el.value);
+    };
+
+    const handleVisibilityChange = () => {
+      if (document.visibilityState === 'visible') {
+        syncFromDomValue(el.value);
+      }
+    };
+
+    el.addEventListener('input', handleNativeSync);
+    el.addEventListener('change', handleNativeSync);
+    el.addEventListener('focus', handleNativeSync);
+    document.addEventListener('visibilitychange', handleVisibilityChange);
+
+    return () => {
+      el.removeEventListener('input', handleNativeSync);
+      el.removeEventListener('change', handleNativeSync);
+      el.removeEventListener('focus', handleNativeSync);
+      document.removeEventListener('visibilitychange', handleVisibilityChange);
+    };
+  }, [length]);
+
   const handleChange = (rawValue: string) => {
     const normalized = filterNumericInput(rawValue, length);
+    latestCodeRef.current = normalized;
     onCodeChanged(normalized);
+  };
+
+  const handleInput = (event: FormEvent<HTMLInputElement>) => {
+    syncFromDomValue(event.currentTarget.value);
   };
 
   const handleKeyDown = (event: KeyboardEvent<HTMLInputElement>) => {
@@ -48,9 +94,14 @@ export function AnimatedOtpInput({
       }}
     >
       <OTPInput
+        ref={inputRef}
+        name="one-time-code"
+        type="text"
         value={code}
         onChange={handleChange}
+        onInput={handleInput}
         onKeyDown={handleKeyDown}
+        pasteTransformer={(pasted) => filterNumericInput(pasted, length)}
         maxLength={length}
         disabled={disabled}
         autoFocus

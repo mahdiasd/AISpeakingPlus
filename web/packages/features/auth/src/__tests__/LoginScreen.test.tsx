@@ -270,4 +270,45 @@ describe('LoginScreen & useLoginController', () => {
     });
     expect(phoneInput.value).toBe('09152413498');
   });
+
+  it('captures native DOM autofill input event and BiDi paste on AnimatedOtpInput', async () => {
+    const mocks = createMocks({
+      getPendingOtpPhone: vi.fn(() => '09152413498'),
+    });
+    const onEffect = vi.fn();
+    render(<TestHarness mocks={mocks} onEffect={onEffect} />);
+
+    const otpInput = screen.getByLabelText('کد تایید ۵ رقمی') as HTMLInputElement;
+    // Simulate Android OS SMS Autofill writing directly to input.value and firing native input event
+    Object.defineProperty(otpInput, 'value', {
+      configurable: true,
+      writable: true,
+      value: '87799',
+    });
+    await act(async () => {
+      otpInput.dispatchEvent(new Event('input', { bubbles: true }));
+    });
+
+    await waitFor(() => {
+      expect(mocks.authRepository.verifyOtp).toHaveBeenCalledWith('09152413498', '87799');
+    });
+  });
+
+  it('extracts 5 digits from pasted BiDi-wrapped OTP text', async () => {
+    const mocks = createMocks({
+      getPendingOtpPhone: vi.fn(() => '09152413498'),
+    });
+    render(<TestHarness mocks={mocks} />);
+
+    const otpInput = screen.getByLabelText('کد تایید ۵ رقمی') as HTMLInputElement;
+    fireEvent.paste(otpInput, {
+      clipboardData: {
+        getData: () => '\u200Eکد: ۸۷-۷۹۹\u200F',
+      },
+    });
+
+    await waitFor(() => {
+      expect(mocks.authRepository.verifyOtp).toHaveBeenCalledWith('09152413498', '87799');
+    });
+  });
 });

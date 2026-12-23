@@ -54,9 +54,12 @@ open class SmsApiService(
         return if (isAllowed) parsedHost else null
     }
 
+    internal val MAX_PARAMETER_LENGTH = 25
+
     fun buildHashCode(otpCode: String, webOtpDomain: String?): String {
-        val validHost = resolveWebOtpHost(webOtpDomain)
-        return if (validHost != null) "@$validHost #$otpCode" else defaultHashCode
+        val validHost = resolveWebOtpHost(webOtpDomain) ?: return defaultHashCode
+        val candidate = "@$validHost #$otpCode"
+        return if (candidate.length <= MAX_PARAMETER_LENGTH) candidate else defaultHashCode
     }
 
     open suspend fun sendMessage(

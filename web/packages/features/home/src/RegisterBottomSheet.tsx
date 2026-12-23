@@ -10,6 +10,7 @@ import {
   GameText,
   GameTextField,
   toFaDigits,
+  useWebOtp,
 } from '@aispeaking/ui';
 
 export interface RegisterBottomSheetProps {
@@ -46,6 +47,19 @@ export function RegisterBottomSheet({
       setLocalError(null);
     }
   }, [visible]);
+
+  useWebOtp({
+    enabled: visible && step === 2 && !isLoading,
+    length: 5,
+    onOtpReceived: (code) => {
+      const filtered = filterNumericInput(code, 5);
+      setOtpCode(filtered);
+      setLocalError(null);
+      if (filtered.length === 5 && !isLoading) {
+        onVerifyOtp(phoneNumber, filtered);
+      }
+    },
+  });
 
   const activeError = errorMessage ?? localError;
 

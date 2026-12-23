@@ -1,6 +1,6 @@
 import { useEffect, useState } from 'react';
 import { filterNumericInput, isValidIranianMobile } from '@aispeaking/domain/utils/phoneUtils';
-import { GameButton, GameSheet, GameText, GameTextField, toFaDigits } from '@aispeaking/ui';
+import { GameButton, GameSheet, GameText, GameTextField, toFaDigits, useWebOtp } from '@aispeaking/ui';
 import {
   SUBSCRIPTION_REGISTER_CONFIRM,
   SUBSCRIPTION_REGISTER_SUBTITLE,
@@ -43,6 +43,19 @@ export function SubscriptionRegisterSheet({
       setLocalError(null);
     }
   }, [visible]);
+
+  useWebOtp({
+    enabled: visible && step === 2 && !isLoading,
+    length: 5,
+    onOtpReceived: (code) => {
+      const filtered = filterNumericInput(code, 5);
+      setOtpCode(filtered);
+      setLocalError(null);
+      if (filtered.length === 5 && !isLoading) {
+        onVerifyOtp(phoneNumber, filtered);
+      }
+    },
+  });
 
   const activeError = errorMessage ?? localError;
 
