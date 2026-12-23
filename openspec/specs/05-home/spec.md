@@ -62,6 +62,10 @@ Home SHALL render a symmetrical top HUD (top-right profile avatar to `/profile` 
 - **WHEN** Home renders `JourneyLeitnerEdgePill` with `dueLeitnerCardsCount = 5`
 - **THEN** it shows the flashcard icon, a cyan `"۵"` badge, and `"جعبه لایتنر"` text that auto-collapses after 2 seconds, and navigates to `/leitner` on tap
 
+#### Scenario: Tapping the gold stars pill on Home
+- **WHEN** the user clicks the gold stars pill (`StarsBadgeButton`) in the Home Top HUD
+- **THEN** Home navigates directly to `/leaderboard` and does NOT open an in-page leaderboard sheet or dialog
+
 ### Requirement: Bottom Glass Stage Card and Lock-Status CTA Handling
 Home SHALL display a frosted `GlassPanel` card showing `"مرحله X از Y"` (`orderIndex` / `totalStages`), LTR-isolated `characterName`, `titleFa`, a lock-status-driven primary CTA button, and a secondary glass button (`"همه مرحله‌ها"`, without a completed count suffix) that navigates to StageList (`/stages`).
 
@@ -97,6 +101,28 @@ Stage artwork URLs (`backgroundUrl` and `characterAvatarUrl`) served under `/res
 #### Scenario: Serving updated stage artwork with versioned query string
 - **WHEN** stage background or avatar assets are updated and `STAGE_ASSET_VERSION` is bumped in `StageSeedData.kt`
 - **THEN** `/api/v2/stages/home` and `/api/v2/stages` return `/resources/.../*.webp?v=<version>`, causing browsers and ArvanCloud CDN to fetch the fresh image instead of the 30-day cached version
+
+### Requirement: Backend Home Lookahead Endpoint (`GET /api/v2/stages/home`)
+The Ktor server SHALL expose `GET /api/v2/stages/home` with optional JWT authentication, `enforceNotSuspended`, and `lookahead` query parameter (default `2`, clamped to `0..10`), returning `HomeStagesResponse` (`currentTier`, `totalStages`, `completedStagesCount`, `totalStarsEarned`, `hasMoreUpcoming`, and `stages` containing only the active stage plus up to `lookahead` subsequent stages) with OpenAPI 3.0.3 `.describe` metadata.
+
+#### Scenario: Fetching Home lookahead window on backend
+- **WHEN** a client requests `GET /api/v2/stages/home?lookahead=2`
+- **THEN** the server returns `200 OK` with `totalStages`, `completedStagesCount`, `totalStarsEarned`, `hasMoreUpcoming`, and `stages` slice starting at the first stage with `stars == 0` (or the final stage when all are completed) with length `<= 3`
+
+#### Scenario: End-of-curriculum flag when no upcoming stages remain
+- **WHEN** the active or final stage is within the final `lookahead` window of published stages
+- **THEN** the server sets `hasMoreUpcoming = false` so clients do not issue repeated refetch requests
+
+### Requirement: React Home Package (`@aispeaking/feature-home`) and `/home` Route Standardization
+The React web client SHALL implement `@aispeaking/feature-home` at `/home` matching `05-home` (`JourneyMapScreen.kt`), updating `SplashRoute`, `IntroRoute`, and `LoginRoute` to navigate to `/home` (with `/main` redirecting to `/home`), promoting stages locally from the 3-stage buffer, halting refetches when `hasMoreUpcoming == false` and all stages are complete, and rendering a responsive mobile/desktop single-image layout.
+
+#### Scenario: Responsive mobile and desktop rendering from single portrait artwork
+- **WHEN** `/home` is viewed on mobile (`390x844`) or desktop (`1280x900`)
+- **THEN** mobile displays full-bleed `100dvh` portrait artwork while desktop displays a two-layer ambient blurred backdrop plus framed portrait character composition from the same `backgroundUrl` without cropping faces or causing horizontal overflow
+
+#### Scenario: Preventing infinite loop when all stages are completed
+- **WHEN** `hasMoreUpcoming == false` and `completedStagesCount >= totalStages`
+- **THEN** `useHomeController` emits no further `/api/v2/stages/home` requests and `HomeScreen` displays a clear curriculum-completion banner allowing replay or navigation to `/stages`
 
 ### Requirement: Guest Next-Stage Registration Gate
 After a guest finishes the active stage locally, Home SHALL show the next stage with its background image and a CTA labeled "ثبت‌نام / ورود" (instead of the start button) that opens the registration sheet. If the server window contains no unfinished stage, the client SHALL load the next stages from the stage catalog.

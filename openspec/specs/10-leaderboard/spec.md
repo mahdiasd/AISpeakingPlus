@@ -19,3 +19,15 @@ The client SHALL navigate directly to and render the leaderboard in a dedicated 
 #### Scenario: Loading and refreshing the leaderboard
 - **WHEN** a user opens `LeaderboardScreen` or triggers `isRefresh = true`
 - **THEN** `LeaderboardViewModel` logs `EVENT_LEADERBOARD_OPENED`, fetches rankings via `GetJourneyLeaderboardUseCase`, and renders the ranked list
+
+#### Scenario: Navigating to the dedicated leaderboard screen from a stars badge
+- **WHEN** the user clicks the stars badge (`StarsBadgeButton`) on `/home` or `/stages`
+- **THEN** the client navigates directly to `/leaderboard` without opening a modal dialog or bottom sheet
+
+#### Scenario: Displaying network error and retrying
+- **WHEN** `GetJourneyLeaderboardUseCase` fails while no cached leaderboard is loaded
+- **THEN** the client displays the Persian error state with a retry button that re-invokes `GetJourneyLeaderboardUseCase`
+
+#### Scenario: Guest user viewing the leaderboard
+- **WHEN** an unauthenticated guest user navigates to `/leaderboard`
+- **THEN** the client fetches `GET /api/v2/leaderboard/journey` without triggering a `401` failure, hides the personal rank bar when `currentUserRank` is null, and renders the Top 3 podium and Rank 4+ list cleanly in RTL/BiDi layout

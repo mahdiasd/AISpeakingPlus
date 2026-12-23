@@ -38,12 +38,38 @@ The server SHALL return total, due, and per-box card counts on `GET /api/v2/leit
 - **THEN** the server stores `"20:30"` and returns `ReminderTimeResponse`
 
 ### Requirement: Web Leitner Display, Tabs, and Browser Reminder Notifications
-The web client SHALL render all numeric values on the Leitner screen (statistics, tab counts, box labels, due-day counts, review progress, and reminder time steppers) using English (Latin) digits (`0-9`), SHALL display filter tabs for `آماده مرور` (`due`, selected by default) and Boxes `1`–`5` without an `همه` (`all`) tab, and SHALL request browser notification permission and schedule a local browser/Service Worker notification at the configured daily reminder time when `enabled = true`.
+The web client SHALL render all numeric values on the Leitner screen (statistics, tab counts, box labels, due-day counts, review progress, and reminder time steppers/presets) using Persian digits (`۰-۹` via `toFaDigits`), SHALL display filter tabs for `آماده مرور` (`due`, selected by default) and Boxes `۱`–`۵` without an `همه` (`all`) tab, and SHALL support daily reminder configuration (including quick time presets and browser/FCM push notification setup).
 
-#### Scenario: Viewing Leitner deck with English digits and without All tab
+#### Scenario: Viewing Leitner deck with Persian digits and without All tab
 - **WHEN** an authenticated learner opens `/leitner`
-- **THEN** the filter tabs start with `آماده مرور` (active by default) followed by `جعبه 1` through `جعبه 5` with no `همه` tab, and all numbers across stats, cards, and modals use English digits (`0-9`)
+- **THEN** the filter tabs start with `آماده مرور` (active by default) followed by `جعبه ۱` through `جعبه ۵` with no `همه` tab, and numbers across stats, cards, and modals use Persian digits (`۰-۹`)
 
-#### Scenario: Scheduling and firing a browser study reminder notification
-- **WHEN** an authenticated learner enables the daily reminder in the Reminder sheet, grants browser notification permission, and saves a target `HH:mm` time
-- **THEN** the web client persists the setting to the server, schedules a local timer/check for `HH:mm`, and displays a browser notification via the active Service Worker (or `Notification` fallback) when that time arrives
+#### Scenario: Scheduling a daily study reminder
+- **WHEN** an authenticated learner enables the daily reminder in the Reminder sheet, selects a time via steppers or quick presets, and saves
+- **THEN** the web client persists the `HH:mm` setting and `enabled` flag to the server and coordinates notification permission/registration with the active push flow
+
+#### Scenario: Guest access on Leitner route
+- **WHEN** the session is a guest (no token)
+- **THEN** the client issues no Leitner API request, renders a guest prompt, and routes sign-in actions to `/login`
+
+### Requirement: Web Card Creation, Inspection and Deletion
+The web client SHALL allow adding custom flashcards (validated English headword + Persian meaning), inspecting a card via a 3D flip front/back view with box badge, next-review label and audio playback, and deleting a card.
+
+#### Scenario: Adding a custom flashcard
+- **WHEN** the learner submits a Latin headword and a Persian meaning in the add sheet
+- **THEN** the client posts to `POST /api/v2/leitner/cards`, appends the returned card to the grid, and increments the Box 1 and total counts
+
+#### Scenario: Deleting a card from the detail modal
+- **WHEN** the learner confirms delete inside the focused card modal
+- **THEN** the client calls `DELETE /api/v2/leitner/cards/{cardId}`, removes the tile, and closes the modal
+
+### Requirement: Web Coverflow Review Session
+The web client SHALL provide a full-screen 3D coverflow review session over the due cards with tap-to-flip and «بلدم» / «بلد نیستم» actions that record `POST /api/v2/leitner/review`, updating box counts and progress live, and ending on a completion summary.
+
+#### Scenario: Reviewing a due card
+- **WHEN** the learner taps «بلدم» for the current card
+- **THEN** the client posts `remembered = true`, advances the pager, and reflects the promoted box in the statistics
+
+#### Scenario: Completing the session
+- **WHEN** the last queued card is answered
+- **THEN** the client shows a celebratory summary with the promoted and demoted counts
