@@ -252,4 +252,22 @@ describe('LoginScreen & useLoginController', () => {
       });
     }
   });
+
+  it('renders 11 grouped 4-3-4 phone slots and normalizes +98 and Persian digits', () => {
+    const mocks = createMocks();
+    const { container } = render(<TestHarness mocks={mocks} />);
+
+    const slots = container.querySelectorAll('[data-slot="input-phone-slot"]');
+    const groups = container.querySelectorAll('[data-slot="input-phone-group"]');
+    expect(slots).toHaveLength(11);
+    expect(groups).toHaveLength(3);
+
+    const phoneInput = screen.getByLabelText('شماره موبایل') as HTMLInputElement;
+    fireEvent.paste(phoneInput, {
+      clipboardData: {
+        getData: () => '+۹۸ ۹۱۵-۲۴۱-۳۴۹۸',
+      },
+    });
+    expect(phoneInput.value).toBe('09152413498');
+  });
 });

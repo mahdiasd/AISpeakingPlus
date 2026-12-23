@@ -7,12 +7,12 @@ import {
   GameButton,
   GameChip,
   GameText,
-  GameTextField,
   loginDesktopHeroSrc,
   ProfileIcon,
   RefreshIcon,
 } from '@aispeaking/ui';
 import { AnimatedOtpInput } from './AnimatedOtpInput.js';
+import { AnimatedPhoneInput } from './AnimatedPhoneInput.js';
 import type { LoginIntent, LoginStep, LoginUiState } from './loginContract.js';
 
 export interface LoginScreenProps {
@@ -288,17 +288,11 @@ function PhoneInputStep({
         برای شروع یادگیری و گفتگو، شماره موبایلت رو وارد کن.
       </GameText>
 
-      <GameTextField
+      <AnimatedPhoneInput
         value={uiState.phoneNumber}
-        onChange={(phone) => onIntent({ type: 'ON_PHONE_CHANGED', phone })}
-        label="شماره موبایل"
-        placeholder="09123456789"
-        type="tel"
-        inputMode="numeric"
-        autoComplete="tel-national"
-        maxLength={11}
-        ltr
         isError={uiState.phoneError !== null}
+        disabled={uiState.isLoading}
+        onChange={(phone) => onIntent({ type: 'ON_PHONE_CHANGED', phone })}
         onSubmit={() => {
           if (canSubmit) {
             onIntent({ type: 'SEND_OTP_CLICKED' });
