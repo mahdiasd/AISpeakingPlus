@@ -101,7 +101,7 @@ export function SplashScreen({
       </div>
 
       {showMinimalSpinner ? (
-        <LoaderGooeyBlobs size={20} color="var(--game-blue)" />
+        <LoaderGooeyBlobs size={20} />
       ) : (
         <div
           style={{
@@ -225,7 +225,7 @@ export function SplashScreen({
 
           {uiState.isLoading && !showText ? (
             <div style={{ marginTop: '24px' }}>
-              <LoaderGooeyBlobs size={18} color="var(--game-blue)" />
+              <LoaderGooeyBlobs size={18} />
             </div>
           ) : null}
 

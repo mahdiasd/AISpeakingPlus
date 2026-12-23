@@ -167,7 +167,6 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
           <AppLoadingView
             className="subscription-center-state"
             testId="subscription-loading"
-            color={activeAccent}
             text="در حال آماده‌سازی تعرفه‌های اشتراک…"
           />
         ) : (

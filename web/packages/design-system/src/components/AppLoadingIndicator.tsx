@@ -86,7 +86,7 @@ export interface AppLoadingViewProps {
 export function AppLoadingView({
   text,
   indicatorSize = 20,
-  color = 'var(--game-blue)',
+  color,
   textSize = 14,
   textColor = 'var(--game-text-secondary)',
   className,

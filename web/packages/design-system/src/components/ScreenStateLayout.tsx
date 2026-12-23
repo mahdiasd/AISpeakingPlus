@@ -11,7 +11,7 @@ export interface ScreenLoadingStateProps {
 
 export function ScreenLoadingState({
   message,
-  color = 'var(--game-gold)',
+  color,
   indicatorSize = 20,
   className,
 }: ScreenLoadingStateProps) {

@@ -143,14 +143,11 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
 
   const stage = uiState.stage;
   const backgroundUrl = stage?.backgroundUrl ?? '';
-  const vignette = isDark
-    ? 'linear-gradient(0deg, rgba(7,8,16,0.78) 0%, rgba(9,12,24,0.34) 24%, rgba(9,12,24,0.30) 60%, rgba(7,8,16,0.74) 100%)'
-    : 'linear-gradient(0deg, rgba(241,245,249,0.58) 0%, rgba(248,250,252,0.22) 26%, rgba(248,250,252,0.24) 62%, rgba(241,245,249,0.58) 100%)';
-  // Soft veil for the artwork rendered inside the desktop glass column, so the
-  // frosted glass shell stays luminous while transcript and controls remain high-contrast.
-  const stageInnerScrim = isDark
-    ? 'linear-gradient(0deg, rgba(9,11,22,0.68) 0%, rgba(12,15,28,0.32) 26%, rgba(12,15,28,0.28) 64%, rgba(9,11,22,0.64) 100%)'
-    : 'linear-gradient(0deg, rgba(248,250,252,0.76) 0%, rgba(248,250,252,0.48) 28%, rgba(248,250,252,0.48) 64%, rgba(248,250,252,0.76) 100%)';
+  const vignette =
+    'linear-gradient(0deg, rgba(7,8,16,0.78) 0%, rgba(9,12,24,0.34) 24%, rgba(9,12,24,0.30) 60%, rgba(7,8,16,0.74) 100%)';
+  // Same dark veil in light and dark themes so the scene artwork stays rich and never washes out white.
+  const stageInnerScrim =
+    'linear-gradient(0deg, rgba(9,11,22,0.68) 0%, rgba(12,15,28,0.32) 26%, rgba(12,15,28,0.28) 64%, rgba(9,11,22,0.64) 100%)';
 
   const showEmptyState = !uiState.stageLoadError && stage != null && uiState.messages.length === 0 && stage.initialSpeaker !== 'Model';
   const showLoading = !uiState.stageLoadError && stage == null;
@@ -494,7 +491,7 @@ function LoadingState() {
       </div>
       <GlassCard tone="blue" borderRadius={22} style={{ width: 'auto', padding: '14px 22px' }}>
         <div style={{ display: 'inline-flex', alignItems: 'center', gap: '12px' }}>
-          <LoaderGooeyBlobs size={14} color="#0A84FF" />
+          <LoaderGooeyBlobs size={14} />
           <GameText size={14} color="var(--game-text-secondary)">
             در حال آماده‌سازی گفتگو…
           </GameText>
@@ -582,10 +579,8 @@ function TypingBubble({
 }) {
   return (
     <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-      <div className="chat-avatar-responding">
-        <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="rgba(56, 189, 248, 0.7)" />
-      </div>
-      <div className="chat-ai-bubble chat-ai-bubble--responding">
+      <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="var(--game-stroke)" />
+      <div className="chat-ai-bubble">
         <AiThinkingStatus characterName={characterName} />
       </div>
     </div>

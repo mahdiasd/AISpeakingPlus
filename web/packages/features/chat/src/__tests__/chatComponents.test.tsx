@@ -53,15 +53,11 @@ describe('UserChatItem', () => {
 });
 
 describe('AiChatItem', () => {
-  it('renders the conversational vocal-cadence wave while the AI message is empty', () => {
+  it('renders shimmer "Let me think..." status while the AI message is empty', () => {
     const chat = createAiMessage('a1', '');
     render(<AiChatItem chat={chat} characterName="Emily" characterAvatarUrl={null} />);
-    const indicator = screen.getByTestId('ai-typing-dots');
-    expect(indicator).toBeInTheDocument();
-    expect(indicator).toHaveAttribute('role', 'status');
-    expect(indicator).toHaveAttribute('aria-label', 'Emily is responding');
-    expect(screen.queryByText(/is typing/i)).toBeNull();
-    expect(screen.queryByText(/is thinking/i)).toBeNull();
+    expect(screen.getByTestId('ai-typing-dots')).toBeInTheDocument();
+    expect(screen.getByText('Let me think...')).toBeInTheDocument();
   });
 
   it('renders the 4-action row and wires dictionary + copy callbacks', async () => {

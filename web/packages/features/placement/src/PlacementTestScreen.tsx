@@ -77,7 +77,6 @@ export function PlacementTestScreen({ uiState, onIntent }: PlacementTestScreenPr
 
         {uiState.isLoading ? (
           <AppLoadingView
-            color="var(--pt-sky)"
             text="در حال بارگذاری سوالات آزمون…"
             textSize={13}
             textColor="var(--pt-text-secondary)"

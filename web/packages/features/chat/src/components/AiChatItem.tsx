@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChatAiMessage } from '@aispeaking/domain';
-import { GameAvatar, GameText, CopyIcon, PauseIcon, PlayIcon, SpellCheckIcon, TranslateIcon } from '@aispeaking/ui';
+import { GameAvatar, GameText, TextShimmer, CopyIcon, PauseIcon, PlayIcon, SpellCheckIcon, TranslateIcon } from '@aispeaking/ui';
 
 export interface AiChatItemProps {
   readonly chat: ChatAiMessage;
@@ -85,31 +85,21 @@ export const AiChatItem = memo(function AiChatItem({
 
   return (
     <div dir="ltr" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
-      <div className={visibleText.length === 0 ? 'chat-avatar-responding' : undefined}>
-        <GameAvatar
-          name={characterName}
-          imageUrl={characterAvatarUrl}
-          size={36}
-          ringColor={isPlaying ? '#38BDF8' : visibleText.length === 0 ? 'rgba(56, 189, 248, 0.7)' : 'var(--game-stroke)'}
-        />
-      </div>
+      <GameAvatar
+        name={characterName}
+        imageUrl={characterAvatarUrl}
+        size={36}
+        ringColor={isPlaying ? '#38BDF8' : 'var(--game-stroke)'}
+      />
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: 'min(520px, 82vw)' }}>
         {characterName.trim().length > 0 ? (
-          <GameText size={11.5} color="var(--game-text-secondary)" latin dir="ltr" style={{ paddingInlineStart: '4px' }}>
+          <GameText size={11.5} color="var(--chat-sender-name-fg, var(--game-text-secondary))" latin dir="ltr" style={{ paddingInlineStart: '4px' }}>
             {characterName}
           </GameText>
         ) : null}
 
-        <div
-          className={[
-            'chat-ai-bubble',
-            isPlaying && 'chat-ai-bubble--speaking',
-            visibleText.length === 0 && 'chat-ai-bubble--responding',
-          ]
-            .filter(Boolean)
-            .join(' ')}
-        >
+        <div className={isPlaying ? 'chat-ai-bubble chat-ai-bubble--speaking' : 'chat-ai-bubble'}>
           {visibleText.length === 0 ? (
             <AiThinkingStatus characterName={characterName} />
           ) : (
@@ -352,29 +342,12 @@ function Equalizer() {
   );
 }
 
-export function AiThinkingStatus({ characterName }: { readonly characterName: string }) {
-  const trimmedName = characterName.trim();
-  const ariaLabel = trimmedName.length > 0 ? `${trimmedName} is responding` : 'Responding';
-  const heights = [10, 18, 22, 16, 10];
-
+export function AiThinkingStatus({ characterName: _characterName }: { readonly characterName: string }) {
   return (
-    <div
-      role="status"
-      aria-label={ariaLabel}
-      className="chat-responding-wave"
-      data-testid="ai-typing-dots"
-    >
-      {heights.map((height, index) => (
-        <span
-          key={index}
-          aria-hidden="true"
-          className="chat-responding-bar"
-          style={{
-            height: `${height}px`,
-            animationDelay: `${index * 110}ms`,
-          }}
-        />
-      ))}
+    <div style={{ display: 'flex', alignItems: 'center', padding: '2px 0' }} data-testid="ai-typing-dots">
+      <TextShimmer dir="ltr" className="font-latin text-[14px] font-light tracking-tight">
+        Let me think...
+      </TextShimmer>
     </div>
   );
 }

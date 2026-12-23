@@ -13,7 +13,7 @@ export interface LoaderGooeyBlobsProps
 export function LoaderGooeyBlobs({
   className,
   size = 20,
-  color = 'var(--game-blue, currentColor)',
+  color = 'var(--game-loader-color, #B45309)',
   duration = 1.5,
   label = 'در حال بارگذاری',
   style,
