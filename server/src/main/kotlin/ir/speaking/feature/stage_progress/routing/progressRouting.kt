@@ -77,12 +77,13 @@ fun Application.progressRouting() {
                         isHighScore = saveResult.isHighScore
                     }
 
-                    val feedback = when {
-                        !objectiveCompleted -> "مکالمه قبل از تکمیل هدف ماموریت پایان یافت؛ بنابراین ۰ ستاره به این تلاش تعلق گرفت. برای کسب ستاره، ماموریت مرحله را کامل کنید."
-                        rubricResult.starsEarned == 3 -> "فوق‌العاده بود! ماموریت را بدون خطا و بدون راهنما به پایان رساندید و ۳ ستاره کامل کسب کردید."
-                        rubricResult.starsEarned > 0 -> "هدف ماموریت با موفقیت انجام شد! برای کسب ۳ ستاره تلاش کنید بدون راهنما و با اصلاح خطاهای گرامری مرحله را تکرار کنید."
-                        else -> "هدف ماموریت انجام شد اما به دلیل تعداد خطاها یا راهنماها ستاره‌ای کسب نشد. دوباره تلاش کنید!"
-                    }
+                    val hintsUsed = maxOf(0, request.hintsUsedCount)
+                    val feedback = buildFriendlyCoachFeedback(
+                        objectiveCompleted = objectiveCompleted,
+                        starsEarned = rubricResult.starsEarned,
+                        grammarErrorsCount = totalGrammarErrors,
+                        hintsUsedCount = hintsUsed
+                    )
 
                     val response = EvaluationResponse(
                         stageId = stageId,
@@ -190,4 +191,36 @@ fun Application.progressRouting() {
             }
         }
     }
+}
+
+private fun buildFriendlyCoachFeedback(
+    objectiveCompleted: Boolean,
+    starsEarned: Int,
+    grammarErrorsCount: Int,
+    hintsUsedCount: Int
+): String = when {
+    !objectiveCompleted && grammarErrorsCount == 0 && hintsUsedCount == 0 ->
+        "خوب شروع کردی! فقط هنوز به هدف مرحله نرسیدی. یه دور دیگه ادامه بده تا ماموریت کامل بشه و ستاره‌هات رو بگیری."
+    !objectiveCompleted ->
+        "هنوز ماموریت این مرحله تموم نشده، ولی خوب پیش رفتی! یه بار دیگه امتحان کن، این بار تا تکمیل هدف ادامه بده تا ستاره‌ها رو بگیری."
+    starsEarned == 3 ->
+        "دمت گرم! هم هدف رو کامل کردی، هم بدون حتی یه خطا و راهنما صحبت کردی. ۳ ستاره کامل نوش جونت!"
+    starsEarned == 2 && grammarErrorsCount == 1 && hintsUsedCount == 0 ->
+        "خیلی خوب بود! فقط یه کوچولو نکته گرامری داشتی و اصلاً هم از راهنما استفاده نکردی. یه دور دیگه بری حتماً ۳ ستاره می‌گیری!"
+    starsEarned == 2 && grammarErrorsCount == 0 && hintsUsedCount == 1 ->
+        "گرامر که عالی بود، فقط یه بار از راهنما کمک گرفتی. مطمئنم دفعه بعد بدون راهنما ۳ ستاره می‌گیری!"
+    starsEarned == 2 ->
+        "خیلی عالی بودی! فقط یه قدم تا ۳ ستاره فاصله داری."
+    starsEarned == 1 && grammarErrorsCount == 0 && hintsUsedCount == 2 ->
+        "گرامر بدون هیچ خطایی بود، ایول! فقط چون ۲ بار از راهنما کمک گرفتی شد ۱ ستاره. دفعه بعد به خودت بیشتر اعتماد کن!"
+    starsEarned == 1 && grammarErrorsCount == 2 && hintsUsedCount == 0 ->
+        "آفرین که بدون هیچ راهنمایی جلو رفتی! فقط اون ۲ تا نکته گرامری رو یه نگاهی بنداز، راحت می‌رسی به ۳ ستاره."
+    starsEarned == 1 ->
+        "خوب جمعش کردی! فقط ۱ نکته گرامری داشتی و ۱ بار هم راهنما گرفتی. یه مرور کوچیک کن و برای ستاره‌های بیشتر دوباره امتحان کن!"
+    grammarErrorsCount == 0 ->
+        "هدف رو کامل کردی و گرامر هم عالی بود! فقط چون زیاد از راهنما کمک گرفتی ستاره‌ای نگرفتی. یه بار خودت تنهایی امتحان کن، حتماً می‌ترکونی!"
+    hintsUsedCount == 0 ->
+        "ایول که اصلاً سراغ راهنما نرفتی و هدف رو کامل کردی! فقط نکات گرامری رو یه مرور کن تا دفعه بعد ستاره‌هات رو درو کنی."
+    else ->
+        "آفرین که تا آخرش رفتی و هدف رو کامل کردی! یه نگاهی به خطاها بنداز و با راهنمای کمتر دوباره بیا، حتماً نتیجه عالی می‌گیری!"
 }

@@ -1,3 +1,4 @@
+import { useState } from 'react';
 import {
   AppBackButton,
   AppLoadingView,
@@ -5,6 +6,7 @@ import {
   GameText,
   GlassPanel,
   NoiseBg,
+  ScoringGuideDialog,
   SignOutIcon,
   SupportDialog,
 } from '@aispeaking/ui';
@@ -17,6 +19,7 @@ import { LevelPickerBottomSheet } from './components/LevelPickerBottomSheet.js';
 import { PlacementTestCard } from './components/PlacementTestCard.js';
 import { PlacementTestIntroDialog } from './components/PlacementTestIntroDialog.js';
 import { ProfileHeaderCard } from './components/ProfileHeaderCard.js';
+import { ScoringGuideCard } from './components/ScoringGuideCard.js';
 import { SignOutConfirmDialog } from './components/SignOutConfirmDialog.js';
 import { StoryVideoCard } from './components/StoryVideoCard.js';
 import { SubscriptionCard } from './components/SubscriptionCard.js';
@@ -45,6 +48,7 @@ function SignOutActionButton({ onClick }: { readonly onClick: () => void }) {
 
 export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
   const { user } = uiState;
+  const [showScoringGuide, setShowScoringGuide] = useState(false);
 
   return (
     <main dir="rtl" className="profile-root">
@@ -106,6 +110,7 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
               profile={user}
               onClick={() => onIntent({ type: 'PLACEMENT_CARD_CLICKED' })}
             />
+            <ScoringGuideCard onClick={() => setShowScoringGuide(true)} />
           </section>
 
           <section className="profile-group" aria-labelledby="profile-settings-heading">
@@ -185,6 +190,11 @@ export function ProfileScreen({ uiState, onIntent }: ProfileScreenProps) {
       <SupportDialog
         visible={uiState.showSupportDialog}
         onDismiss={() => onIntent({ type: 'DISMISS_DIALOGS' })}
+      />
+
+      <ScoringGuideDialog
+        visible={showScoringGuide}
+        onDismiss={() => setShowScoringGuide(false)}
       />
 
       {uiState.errorMessage !== null && user !== null ? (

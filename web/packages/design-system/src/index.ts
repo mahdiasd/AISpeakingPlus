@@ -116,6 +116,9 @@ export {
   SupportDialog,
 } from './dialogs/SupportDialog.js';
 
+export type { ScoringGuideDialogProps } from './dialogs/ScoringGuideDialog.js';
+export { ScoringGuideDialog } from './dialogs/ScoringGuideDialog.js';
+
 export type { AnnouncementDialogProps } from './dialogs/AnnouncementDialog.js';
 export { AnnouncementDialog } from './dialogs/AnnouncementDialog.js';
 

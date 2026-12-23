@@ -9,6 +9,7 @@ import {
   GameStars,
   GameText,
   LampIcon,
+  ScoringGuideDialog,
   SpellCheckIcon,
   StarIcon,
   toFaDigits,
@@ -92,26 +93,34 @@ function FinishDialogBody({
   readonly isRetryingSave: boolean;
 }) {
   const [viewingErrors, setViewingErrors] = useState(false);
-  return viewingErrors ? (
-    <GrammarErrorsDetailView errors={evaluation.grammarErrors} onBack={() => setViewingErrors(false)} />
-  ) : (
-    <EvaluationSummaryView
-      evaluation={evaluation}
-      onViewGrammarErrors={() => setViewingErrors(true)}
-      onContinueChatting={onContinueChatting}
-      onReplayStage={onReplayStage}
-      onConfirmAndNext={onConfirmAndNext}
-      onDismiss={onDismiss}
-      onExitWithoutSave={onExitWithoutSave}
-      onRetrySave={onRetrySave}
-      isRetryingSave={isRetryingSave}
-    />
+  const [showScoringGuide, setShowScoringGuide] = useState(false);
+  return (
+    <>
+      {viewingErrors ? (
+        <GrammarErrorsDetailView errors={evaluation.grammarErrors} onBack={() => setViewingErrors(false)} />
+      ) : (
+        <EvaluationSummaryView
+          evaluation={evaluation}
+          onViewGrammarErrors={() => setViewingErrors(true)}
+          onOpenScoringGuide={() => setShowScoringGuide(true)}
+          onContinueChatting={onContinueChatting}
+          onReplayStage={onReplayStage}
+          onConfirmAndNext={onConfirmAndNext}
+          onDismiss={onDismiss}
+          onExitWithoutSave={onExitWithoutSave}
+          onRetrySave={onRetrySave}
+          isRetryingSave={isRetryingSave}
+        />
+      )}
+      <ScoringGuideDialog visible={showScoringGuide} onDismiss={() => setShowScoringGuide(false)} />
+    </>
   );
 }
 
 function EvaluationSummaryView({
   evaluation,
   onViewGrammarErrors,
+  onOpenScoringGuide,
   onContinueChatting,
   onReplayStage,
   onConfirmAndNext,
@@ -124,6 +133,7 @@ function EvaluationSummaryView({
   readonly onRetrySave?: () => void;
   readonly isRetryingSave: boolean;
   readonly onViewGrammarErrors: () => void;
+  readonly onOpenScoringGuide: () => void;
   readonly onContinueChatting: () => void;
   readonly onReplayStage: () => void;
   readonly onConfirmAndNext: () => void;
@@ -174,41 +184,63 @@ function EvaluationSummaryView({
           <CloseIcon style={{ width: '15px', height: '15px' }} />
         </button>
 
-        {evaluation.score > 0 ? (
-          <div
+        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
+          {evaluation.score > 0 ? (
+            <div
+              style={{
+                display: 'inline-flex',
+                alignItems: 'center',
+                gap: '5px',
+                padding: '4px 10px',
+                borderRadius: '9999px',
+                border: '1px solid color-mix(in srgb, #FFD60A 45%, transparent)',
+                background: 'color-mix(in srgb, #FFD60A 14%, transparent)',
+                color: '#B45309',
+              }}
+            >
+              <StarIcon style={{ width: '13px', height: '13px' }} />
+              <GameText size={12} bold color="#B45309">
+                +{toFaDigits(evaluation.score)} امتیاز
+              </GameText>
+              {evaluation.isHighScore ? (
+                <span
+                  style={{
+                    fontSize: '9.5px',
+                    fontWeight: 700,
+                    color: '#FF453A',
+                    background: 'color-mix(in srgb, #FF453A 20%, transparent)',
+                    borderRadius: '9999px',
+                    padding: '1px 6px',
+                  }}
+                >
+                  رکورد!
+                </span>
+              ) : null}
+            </div>
+          ) : null}
+
+          <button
+            type="button"
+            aria-label="راهنمای امتیازدهی و ستاره‌ها"
+            onClick={onOpenScoringGuide}
+            className="ai-pressable ai-pressable-hover"
             style={{
               display: 'inline-flex',
               alignItems: 'center',
-              gap: '5px',
-              padding: '4px 10px',
+              justifyContent: 'center',
+              height: '30px',
+              padding: '0 10px',
               borderRadius: '9999px',
-              border: '1px solid color-mix(in srgb, #FFD60A 45%, transparent)',
-              background: 'color-mix(in srgb, #FFD60A 14%, transparent)',
-              color: '#B45309',
+              border: '1px solid var(--game-surface-item-border)',
+              backgroundColor: 'var(--game-surface-item-bg)',
+              cursor: 'pointer',
             }}
           >
-            <StarIcon style={{ width: '13px', height: '13px' }} />
-            <GameText size={12} bold color="#B45309">
-              +{toFaDigits(evaluation.score)} امتیاز
+            <GameText size={11.5} bold color="var(--game-text-secondary)">
+              راهنمای امتیاز
             </GameText>
-            {evaluation.isHighScore ? (
-              <span
-                style={{
-                  fontSize: '9.5px',
-                  fontWeight: 700,
-                  color: '#FF453A',
-                  background: 'color-mix(in srgb, #FF453A 20%, transparent)',
-                  borderRadius: '9999px',
-                  padding: '1px 6px',
-                }}
-              >
-                رکورد!
-              </span>
-            ) : null}
-          </div>
-        ) : (
-          <div style={{ width: '34px' }} />
-        )}
+          </button>
+        </div>
       </div>
 
       <div
