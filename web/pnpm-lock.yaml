@@ -7,6 +7,10 @@ settings:
 importers:
 
   .:
+    dependencies:
+      playwright:
+        specifier: ^1.66.0
+        version: 1.66.0
     devDependencies:
       '@types/node':
         specifier: ^22.13.9
@@ -83,6 +87,9 @@ importers:
       '@capacitor/push-notifications':
         specifier: ^9.0.2
         version: 9.0.2(@capacitor/core@9.2.0)
+      '@tanstack/react-query':
+        specifier: ^5.71.0
+        version: 5.108.9(@types/react@19.3.3)(react@19.3.1)
       firebase:
         specifier: ^13.5.0
         version: 13.5.0(@types/react@19.3.3)(react-router-dom@7.18.7(@types/react@19.3.3)(react-dom@19.3.1(react@19.3.1))(react@19.3.1))(react@19.3.1)
@@ -237,6 +244,9 @@ importers:
         specifier: workspace:*
         version: link:../../design-system
     devDependencies:
+      '@tanstack/react-query':
+        specifier: ^5.71.0
+        version: 5.108.9(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: ^6.6.3
         version: 6.9.1
@@ -392,6 +402,9 @@ importers:
         specifier: workspace:*
         version: link:../../design-system
     devDependencies:
+      '@tanstack/react-query':
+        specifier: ^5.71.0
+        version: 5.108.9(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: ^6.6.3
         version: 6.9.1
@@ -454,6 +467,9 @@ importers:
         specifier: workspace:*
         version: link:../../design-system
     devDependencies:
+      '@tanstack/react-query':
+        specifier: ^5.71.0
+        version: 5.108.9(@types/react@19.3.3)(react@19.3.1)
       '@testing-library/jest-dom':
         specifier: ^6.6.3
         version: 6.9.1
@@ -1676,6 +1692,18 @@ packages:
     peerDependencies:
       vite: ^5.2.0 || ^6 || ^7 || ^8
 
+  '@tanstack/query-core@5.108.9':
+    resolution: {integrity: sha512-ymbA7PTXmWQPAxCnw6FyOzsQuUQih6RbA0SE3hUIVitjIbgR0uni2RBg/hmCs5TiPJlQTidtDfwK6DRUrb7zRw==}
+
+  '@tanstack/react-query@5.108.9':
+    resolution: {integrity: sha512-YXyY8FDAJhBCoHvvHjbNCHsjIOgUMNMMmzrV+SMGzkMrLtxFOgPP7C0bvtEOQhYFmNqWVQa07xf93IbaX8aiww==}
+    peerDependencies:
+      '@types/react': ^18 || ^19
+      react: ^18 || ^19
+    peerDependenciesMeta:
+      '@types/react':
+        optional: true
+
   '@testing-library/dom@10.4.2':
     resolution: {integrity: sha512-yzr2S9HyAIdhz2/6qHgbs665Q7PKVcDF05vsOlHPxG1mo36gKVesdYVeDLnXgfjJ03CrKRk08knc6+E/9m8v2Q==}
     engines: {node: '>=18'}
@@ -2350,6 +2378,16 @@ packages:
   picomatch@4.0.7:
     resolution: {integrity: sha512-qcJu88Q2IWqJsDD529JKMdwGm/dvInW4HvQnRwiH9JtihJvzGOscDtHE3x1pBKeUOTysQ8kVmLnJ2kJu7yhcGA==}
     engines: {node: '>=12'}
+
+  playwright-core@1.66.0:
+    resolution: {integrity: sha512-VjAtmvoI0E5oNYeas7l4sVNybr2Q0fW67YLQGdXQgYvG4YV2DivtSDRaKnVuJuRYhqE6lBs/Mbq7B0FELupSjA==}
+    engines: {node: '>=20'}
+    hasBin: true
+
+  playwright@1.66.0:
+    resolution: {integrity: sha512-GG19jftmeefQi14e+ovv4xQP+ZSZubqV7ZMcszvP27vE9Ke2SX/RlwmToHvq+IWCTZnidHuEWgdG3j8tqgwTfg==}
+    engines: {node: '>=20'}
+    hasBin: true
 
   plist@3.1.1:
     resolution: {integrity: sha512-ZIfcLJC+7E7FBFnDxm9MPmt7D+DidyQ26lewieO75AdhA2ayMtsJSES0iWzqJQbcVRSrTufQoy0DR94xHue0oA==}
@@ -3950,6 +3988,15 @@ snapshots:
       tailwindcss: 4.3.5
       vite: 6.4.6(@types/node@22.20.7)(jiti@2.7.0)(lightningcss@1.33.0)
 
+  '@tanstack/query-core@5.108.9': {}
+
+  '@tanstack/react-query@5.108.9(@types/react@19.3.3)(react@19.3.1)':
+    dependencies:
+      '@tanstack/query-core': 5.108.9
+      react: 19.3.1
+    optionalDependencies:
+      '@types/react': 19.3.3
+
   '@testing-library/dom@10.4.2':
     dependencies:
       '@babel/code-frame': 7.29.7
@@ -4637,6 +4684,12 @@ snapshots:
   picocolors@1.1.1: {}
 
   picomatch@4.0.7: {}
+
+  playwright-core@1.66.0: {}
+
+  playwright@1.66.0:
+    dependencies:
+      playwright-core: 1.66.0
 
   plist@3.1.1:
     dependencies:

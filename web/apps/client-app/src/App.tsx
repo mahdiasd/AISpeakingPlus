@@ -1,6 +1,8 @@
 import { Suspense, useEffect, useState } from 'react';
 import { BrowserRouter, Navigate, Route, Routes, useNavigate } from 'react-router-dom';
+import { QueryClientProvider } from '@tanstack/react-query';
 import { AppLoadingView } from '@aispeaking/ui';
+import { appQueryClient } from './query/queryClient.js';
 import SplashRoute from './routes/SplashRoute.js';
 import { AppErrorBoundary, lazyWithRetry } from './components/AppErrorBoundary.js';
 import {
@@ -167,36 +169,38 @@ export function App() {
   }, []);
 
   return (
-    <BrowserRouter basename={getRouterBasename()}>
-      <RouteTelemetryTracker />
-      <CapacitorBackHandler />
-      <LegacyPaymentHashNormalizer />
-      <VpnWarningBanner />
-      <LeitnerReminderBanner />
-      <SessionExpiredHandler />
-      <PushBridge />
-      <NotificationAccessDialog />
-      <AppErrorBoundary>
-        <Suspense fallback={<RouteFallback />}>
-          <Routes>
-            <Route path="/" element={<SplashRoute />} />
-            <Route path="/intro" element={<IntroRoute />} />
-            <Route path="/login" element={<LoginRoute />} />
-            <Route path="/home" element={<HomeRoute />} />
-            <Route path="/main" element={<Navigate to="/home" replace />} />
-            <Route path="/stages" element={<StageListRoute />} />
-            <Route path="/leaderboard" element={<LeaderboardRoute />} />
-            <Route path="/profile" element={<ProfileRoute />} />
-            <Route path="/subscription" element={<SubscriptionRoute />} />
-            <Route path="/payment-result" element={<PaymentResultRoute />} />
-            <Route path="/placement-test" element={<PlacementTestRoute />} />
-            <Route path="/leitner" element={<LeitnerRoute />} />
-            <Route path="/chat/:stageId" element={<ChatRoute />} />
-            <Route path="*" element={<Navigate to="/" replace />} />
-          </Routes>
-        </Suspense>
-      </AppErrorBoundary>
-    </BrowserRouter>
+    <QueryClientProvider client={appQueryClient}>
+      <BrowserRouter basename={getRouterBasename()}>
+        <RouteTelemetryTracker />
+        <CapacitorBackHandler />
+        <LegacyPaymentHashNormalizer />
+        <VpnWarningBanner />
+        <LeitnerReminderBanner />
+        <SessionExpiredHandler />
+        <PushBridge />
+        <NotificationAccessDialog />
+        <AppErrorBoundary>
+          <Suspense fallback={<RouteFallback />}>
+            <Routes>
+              <Route path="/" element={<SplashRoute />} />
+              <Route path="/intro" element={<IntroRoute />} />
+              <Route path="/login" element={<LoginRoute />} />
+              <Route path="/home" element={<HomeRoute />} />
+              <Route path="/main" element={<Navigate to="/home" replace />} />
+              <Route path="/stages" element={<StageListRoute />} />
+              <Route path="/leaderboard" element={<LeaderboardRoute />} />
+              <Route path="/profile" element={<ProfileRoute />} />
+              <Route path="/subscription" element={<SubscriptionRoute />} />
+              <Route path="/payment-result" element={<PaymentResultRoute />} />
+              <Route path="/placement-test" element={<PlacementTestRoute />} />
+              <Route path="/leitner" element={<LeitnerRoute />} />
+              <Route path="/chat/:stageId" element={<ChatRoute />} />
+              <Route path="*" element={<Navigate to="/" replace />} />
+            </Routes>
+          </Suspense>
+        </AppErrorBoundary>
+      </BrowserRouter>
+    </QueryClientProvider>
   );
 }
 

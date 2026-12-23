@@ -1,5 +1,6 @@
 import { cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
 import { afterEach, describe, expect, it, vi } from 'vitest';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { okResult } from '@aispeaking/domain/models/dataResult';
 import type { DetailedUserProfile, UpdateProfileInput } from '@aispeaking/domain/models/userProfile';
 import type {
@@ -112,7 +113,14 @@ function Harness({ deps }: { readonly deps: UseProfileControllerDeps }) {
 }
 
 async function renderLoaded(deps: UseProfileControllerDeps) {
-  render(<Harness deps={deps} />);
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+  });
+  render(
+    <QueryClientProvider client={queryClient}>
+      <Harness deps={deps} />
+    </QueryClientProvider>,
+  );
   await waitFor(() => {
     expect(screen.queryByText('در حال دریافت اطلاعات کاربر…')).not.toBeInTheDocument();
   });

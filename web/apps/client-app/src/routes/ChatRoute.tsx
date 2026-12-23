@@ -2,6 +2,11 @@ import { useCallback, useEffect, useRef } from 'react';
 import { useNavigate, useParams } from 'react-router-dom';
 import { ChatScreen, useChatController, type ChatEffect } from '@aispeaking/feature-chat';
 import { appContainer } from '../di/container.js';
+import {
+  appQueryClient,
+  invalidateAfterStageComplete,
+  invalidateLeitnerHud,
+} from '../query/queryClient.js';
 import { deriveChatGuardInit } from './chatHistoryGuard.js';
 
 /**
@@ -62,6 +67,21 @@ export function ChatRoute() {
   uiStateRef.current = uiState;
   const actionsRef = useRef(actions);
   actionsRef.current = actions;
+  const prevEvaluationRef = useRef(uiState.evaluationSession);
+
+  useEffect(() => {
+    if (prevEvaluationRef.current === null && uiState.evaluationSession !== null) {
+      void invalidateAfterStageComplete(appQueryClient);
+    }
+    prevEvaluationRef.current = uiState.evaluationSession;
+  }, [uiState.evaluationSession]);
+
+  useEffect(
+    () => () => {
+      void invalidateLeitnerHud(appQueryClient);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (!stageId) return undefined;

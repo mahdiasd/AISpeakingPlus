@@ -5,7 +5,9 @@ import {
   usePlacementTestController,
   type PlacementTestEffect,
 } from '@aispeaking/feature-placement';
+import { queryKeys } from '@aispeaking/domain';
 import { appContainer } from '../di/container.js';
+import { appQueryClient } from '../query/queryClient.js';
 
 export function PlacementTestRoute() {
   const navigate = useNavigate();
@@ -17,6 +19,11 @@ export function PlacementTestRoute() {
           navigate('/profile');
           break;
         case 'FINISHED':
+          void Promise.all([
+            appQueryClient.invalidateQueries({ queryKey: queryKeys.user.profile }),
+            appQueryClient.invalidateQueries({ queryKey: queryKeys.home.all }),
+            appQueryClient.invalidateQueries({ queryKey: queryKeys.stages.all }),
+          ]);
           // Result view is rendered automatically by PlacementTestScreen
           break;
       }

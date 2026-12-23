@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useQuery, useQueryClient } from '@tanstack/react-query';
+import { queryKeys } from '@aispeaking/domain';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
 import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepository';
-import type { AccessTier, Stage } from '@aispeaking/domain/models/stage';
+import type { HomeStagesWindow, Stage } from '@aispeaking/domain/models/stage';
 import type { SendOtpUseCase, VerifyOtpUseCase } from '@aispeaking/domain/usecases/authUseCases';
 import type { GetDueCardsCountUseCase } from '@aispeaking/domain/usecases/leitnerUseCases';
 import type { GetCurrentAccessTierUseCase } from '@aispeaking/domain';
@@ -14,6 +16,7 @@ import type { CheckSubscriptionStatusUseCase } from '@aispeaking/domain/usecases
 import type { HomeEffect, HomeIntent, HomeUiState } from './HomeContract.js';
 
 const GUIDE_KEY = 'journey_map';
+const DEFAULT_LOAD_ERROR = 'خطا در برقراری ارتباط با سرور';
 
 export interface UseHomeControllerDeps {
   readonly getHomeStagesUseCase: GetHomeStagesUseCase;
@@ -29,6 +32,36 @@ export interface UseHomeControllerDeps {
   readonly initialStageId?: string | null;
   readonly onEffect: (effect: HomeEffect) => void;
 }
+
+interface HomeHudData {
+  readonly remainingDays: number;
+  readonly dueLeitnerCardsCount: number;
+  readonly userAvatarUrl: string | null;
+}
+
+interface HomeLocalUiState {
+  readonly viewingStage: Stage | null;
+  readonly selectedStageForBriefing: Stage | null;
+  readonly selectedStageForRegister: Stage | null;
+  readonly isRegisterLoading: boolean;
+  readonly registerStep: 1 | 2;
+  readonly registerError: string | null;
+  readonly snackbarMessage: string | null;
+  readonly showGuide: boolean;
+  readonly guideStepIndex: number;
+}
+
+const INITIAL_LOCAL_STATE: HomeLocalUiState = {
+  viewingStage: null,
+  selectedStageForBriefing: null,
+  selectedStageForRegister: null,
+  isRegisterLoading: false,
+  registerStep: 1,
+  registerError: null,
+  snackbarMessage: null,
+  showGuide: false,
+  guideStepIndex: 0,
+};
 
 function deriveCurrentStage(
   stagesBuffer: readonly Stage[],
@@ -58,42 +91,15 @@ function deriveAllStagesCompleted(
   );
 }
 
-type HomeControllerState = Omit<
-  HomeUiState,
-  'currentStage' | 'isViewingPastStage' | 'isAllStagesCompleted'
->;
-
-const INITIAL_STATE: HomeControllerState = {
-  isLoading: true,
-  errorMessage: null,
-  stagesBuffer: [],
-  totalStages: 0,
-  completedStagesCount: 0,
-  totalStarsEarned: 0,
-  hasMoreUpcoming: false,
-  currentTier: 'GUEST',
-  remainingDays: 0,
-  userAvatarUrl: null,
-  dueLeitnerCardsCount: 0,
-  viewingStage: null,
-  selectedStageForBriefing: null,
-  selectedStageForRegister: null,
-  isRegisterLoading: false,
-  registerStep: 1,
-  registerError: null,
-  snackbarMessage: null,
-  showGuide: false,
-  guideStepIndex: 0,
-};
-
 export function useHomeController(deps: UseHomeControllerDeps) {
-  const [state, setState] = useState<HomeControllerState>(INITIAL_STATE);
-  const inFlightRef = useRef(false);
+  const queryClient = useQueryClient();
+  const [local, setLocal] = useState<HomeLocalUiState>(INITIAL_LOCAL_STATE);
   const isMountedRef = useRef(true);
   const depsRef = useRef(deps);
   depsRef.current = deps;
-  const stateRef = useRef(state);
-  stateRef.current = state;
+  const localRef = useRef(local);
+  localRef.current = local;
+  const handledInitialStageIdRef = useRef<string | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -102,215 +108,203 @@ export function useHomeController(deps: UseHomeControllerDeps) {
     };
   }, []);
 
+  const homeQuery = useQuery<HomeStagesWindow>({
+    queryKey: queryKeys.home.stages,
+    queryFn: async () => {
+      const { getCurrentAccessTierUseCase, getHomeStagesUseCase } = depsRef.current;
+      const tier = await getCurrentAccessTierUseCase.execute();
+      const result = await getHomeStagesUseCase.execute(tier, 2);
+      if (!result.ok) {
+        throw new Error(result.error.message || DEFAULT_LOAD_ERROR);
+      }
+      return result.data;
+    },
+  });
+
+  const homeData = homeQuery.data;
+  const currentTier = homeData?.currentTier ?? 'GUEST';
+
+  const hudQuery = useQuery<HomeHudData>({
+    queryKey: queryKeys.home.hud,
+    enabled: homeData != null && homeData.currentTier !== 'GUEST',
+    queryFn: async () => {
+      const tier = homeData?.currentTier ?? 'GUEST';
+      if (tier === 'GUEST') {
+        return { remainingDays: 0, dueLeitnerCardsCount: 0, userAvatarUrl: null };
+      }
+
+      try {
+        const { checkSubscriptionStatusUseCase, getDueCardsCountUseCase, authRepository } =
+          depsRef.current;
+
+        const cachedUser = await authRepository.getCurrentUser();
+        const [subRes, leitnerRes, remoteUserRes] = await Promise.all([
+          // REGISTERED_FREE already implies remainingDays === 0 from GetCurrentAccessTierUseCase.
+          tier === 'SUBSCRIBER' ? checkSubscriptionStatusUseCase.execute() : Promise.resolve(null),
+          getDueCardsCountUseCase.execute(),
+          cachedUser?.avatar
+            ? Promise.resolve(null)
+            : authRepository.fetchCurrentUserRemote(),
+        ]);
+
+        const resolvedAvatar =
+          (cachedUser?.avatar || null) ??
+          (remoteUserRes && remoteUserRes.ok ? remoteUserRes.data.avatar || null : null);
+
+        return {
+          remainingDays:
+            tier === 'SUBSCRIBER' ? (subRes && subRes.ok ? subRes.data.remainingDays : 0) : 0,
+          dueLeitnerCardsCount: leitnerRes.ok ? leitnerRes.data : 0,
+          userAvatarUrl: resolvedAvatar,
+        };
+      } catch {
+        // HUD enrichment is best-effort; keep stages usable even if secondary HUD requests fail.
+        return { remainingDays: 0, dueLeitnerCardsCount: 0, userAvatarUrl: null };
+      }
+    },
+  });
+
+  const stagesBuffer = useMemo(() => homeData?.stages ?? [], [homeData?.stages]);
+  const totalStages = homeData?.totalStages ?? 0;
+  const completedStagesCount = homeData?.completedStagesCount ?? 0;
+  const totalStarsEarned = homeData?.totalStarsEarned ?? 0;
+  const hasMoreUpcoming = homeData?.hasMoreUpcoming ?? false;
+  const isLoading = homeQuery.isPending;
+  const errorMessage =
+    homeQuery.isError && !homeData
+      ? homeQuery.error instanceof Error && homeQuery.error.message
+        ? homeQuery.error.message
+        : DEFAULT_LOAD_ERROR
+      : null;
+
   const currentStage = useMemo(
-    () => deriveCurrentStage(state.stagesBuffer, state.viewingStage),
-    [state.stagesBuffer, state.viewingStage],
+    () => deriveCurrentStage(stagesBuffer, local.viewingStage),
+    [stagesBuffer, local.viewingStage],
   );
   const currentStageRef = useRef(currentStage);
   currentStageRef.current = currentStage;
 
-  const isViewingPastStage = state.viewingStage !== null;
+  const isViewingPastStage = local.viewingStage !== null;
   const isAllStagesCompleted = useMemo(
     () =>
       deriveAllStagesCompleted(
-        state.isLoading,
-        state.totalStages,
-        state.completedStagesCount,
-        state.hasMoreUpcoming,
+        isLoading,
+        totalStages,
+        completedStagesCount,
+        hasMoreUpcoming,
         currentStage,
-        state.viewingStage,
+        local.viewingStage,
       ),
-    [
-      state.isLoading,
-      state.totalStages,
-      state.completedStagesCount,
-      state.hasMoreUpcoming,
-      currentStage,
-      state.viewingStage,
-    ],
+    [isLoading, totalStages, completedStagesCount, hasMoreUpcoming, currentStage, local.viewingStage],
   );
+
+  const remainingDays =
+    currentTier === 'SUBSCRIBER' ? (hudQuery.data?.remainingDays ?? 0) : 0;
+  const dueLeitnerCardsCount =
+    currentTier !== 'GUEST' ? (hudQuery.data?.dueLeitnerCardsCount ?? 0) : 0;
+  const userAvatarUrl =
+    currentTier !== 'GUEST' ? (hudQuery.data?.userAvatarUrl ?? null) : null;
 
   const uiState: HomeUiState = useMemo(
     () => ({
-      ...state,
+      isLoading,
+      errorMessage,
+      stagesBuffer,
+      totalStages,
+      completedStagesCount,
+      totalStarsEarned,
+      hasMoreUpcoming,
+      currentTier,
+      remainingDays,
+      userAvatarUrl,
+      dueLeitnerCardsCount,
+      viewingStage: local.viewingStage,
+      selectedStageForBriefing: local.selectedStageForBriefing,
+      selectedStageForRegister: local.selectedStageForRegister,
+      isRegisterLoading: local.isRegisterLoading,
+      registerStep: local.registerStep,
+      registerError: local.registerError,
+      snackbarMessage: local.snackbarMessage,
+      showGuide: local.showGuide,
+      guideStepIndex: local.guideStepIndex,
       currentStage,
       isViewingPastStage,
       isAllStagesCompleted,
     }),
-    [state, currentStage, isViewingPastStage, isAllStagesCompleted],
+    [
+      isLoading,
+      errorMessage,
+      stagesBuffer,
+      totalStages,
+      completedStagesCount,
+      totalStarsEarned,
+      hasMoreUpcoming,
+      currentTier,
+      remainingDays,
+      userAvatarUrl,
+      dueLeitnerCardsCount,
+      local,
+      currentStage,
+      isViewingPastStage,
+      isAllStagesCompleted,
+    ],
   );
 
-  const enrichAuthenticatedHud = useCallback(async (tier: AccessTier) => {
-    if (tier === 'GUEST') {
-      setState((prev) => ({
-        ...prev,
-        remainingDays: 0,
-        dueLeitnerCardsCount: 0,
-        userAvatarUrl: null,
-      }));
-      return;
+  useEffect(() => {
+    if (!homeData || homeData.stages.length === 0) return;
+    if (!depsRef.current.guideRepository.isGuideCompleted(GUIDE_KEY)) {
+      setLocal((prev) => (prev.showGuide ? prev : { ...prev, showGuide: true }));
     }
+  }, [homeData]);
 
-    try {
-      const { checkSubscriptionStatusUseCase, getDueCardsCountUseCase, authRepository } =
-        depsRef.current;
-
-      const cachedUser = await authRepository.getCurrentUser();
-      const [subRes, leitnerRes, remoteUserRes] = await Promise.all([
-        // REGISTERED_FREE already implies remainingDays === 0 from GetCurrentAccessTierUseCase.
-        tier === 'SUBSCRIBER' ? checkSubscriptionStatusUseCase.execute() : Promise.resolve(null),
-        getDueCardsCountUseCase.execute(),
-        cachedUser?.avatar
-          ? Promise.resolve(null)
-          : authRepository.fetchCurrentUserRemote(),
-      ]);
-
-      if (!isMountedRef.current) return;
-
-      const resolvedAvatar =
-        (cachedUser?.avatar || null) ??
-        (remoteUserRes && remoteUserRes.ok ? remoteUserRes.data.avatar || null : null);
-
-      setState((prev) => ({
-        ...prev,
-        remainingDays:
-          tier === 'SUBSCRIBER' ? (subRes && subRes.ok ? subRes.data.remainingDays : prev.remainingDays) : 0,
-        dueLeitnerCardsCount: leitnerRes.ok ? leitnerRes.data : prev.dueLeitnerCardsCount,
-        userAvatarUrl: resolvedAvatar,
-      }));
-    } catch {
-      // HUD enrichment is best-effort; keep stages usable even if secondary HUD requests fail.
-    }
-  }, []);
-
-  const loadHome = useCallback(
-    async (options?: { readonly forceRefresh?: boolean }) => {
-      const current = stateRef.current;
-      const force = options?.forceRefresh ?? false;
-
-      if (!force && current.stagesBuffer.length > 0) {
-        const hasUncompletedInBuffer = current.stagesBuffer.some(
-          (stage) => (stage.userProgress?.stars ?? 0) === 0,
-        );
-        if (hasUncompletedInBuffer) {
-          return;
-        }
-        if (!current.hasMoreUpcoming && current.completedStagesCount >= current.totalStages) {
-          return;
-        }
+  const previewPastStage = useCallback(
+    async (stageId: string) => {
+      const cached = queryClient.getQueryData<HomeStagesWindow>(queryKeys.home.stages);
+      const existing = cached?.stages.find((s) => s.id === stageId);
+      if (existing) {
+        setLocal((prev) => ({
+          ...prev,
+          viewingStage: existing,
+        }));
+        return;
       }
 
-      if (inFlightRef.current) return;
-      inFlightRef.current = true;
-
-      setState((prev) => ({
-        ...prev,
-        isLoading: prev.stagesBuffer.length === 0,
-        errorMessage: null,
-      }));
-
-      try {
-        const { getCurrentAccessTierUseCase, getHomeStagesUseCase, guideRepository } =
-          depsRef.current;
-        const tier = await getCurrentAccessTierUseCase.execute();
-        if (!isMountedRef.current) return;
-
-        const [result] = await Promise.all([
-          getHomeStagesUseCase.execute(tier, 2),
-          enrichAuthenticatedHud(tier),
-        ]);
-
-        if (!isMountedRef.current) return;
-
-        if (!result.ok) {
-          setState((prev) => ({
-            ...prev,
-            isLoading: false,
-            errorMessage: result.error.message,
-          }));
-          return;
-        }
-
-        const win = result.data;
-        const shouldShowGuide =
-          win.stages.length > 0 && !guideRepository.isGuideCompleted(GUIDE_KEY);
-
-        setState((prev) => ({
+      const tier = cached?.currentTier ?? 'GUEST';
+      const res = await depsRef.current.getStageDetailUseCase.execute(stageId, tier);
+      if (!isMountedRef.current) return;
+      if (res.ok) {
+        setLocal((prev) => ({
           ...prev,
-          isLoading: false,
-          errorMessage: null,
-          stagesBuffer: win.stages,
-          totalStages: win.totalStages,
-          completedStagesCount: win.completedStagesCount,
-          totalStarsEarned: win.totalStarsEarned,
-          hasMoreUpcoming: win.hasMoreUpcoming,
-          currentTier: win.currentTier,
-          showGuide: prev.showGuide || shouldShowGuide,
+          viewingStage: res.data,
         }));
-      } catch (error: unknown) {
-        if (!isMountedRef.current) return;
-        const message =
-          error instanceof Error && error.message
-            ? error.message
-            : 'خطا در برقراری ارتباط با سرور';
-        setState((prev) => ({
-          ...prev,
-          isLoading: false,
-          errorMessage: prev.stagesBuffer.length === 0 ? message : prev.errorMessage,
-        }));
-      } finally {
-        inFlightRef.current = false;
       }
     },
-    [enrichAuthenticatedHud],
+    [queryClient],
   );
 
-  const previewPastStage = useCallback(async (stageId: string) => {
-    const existing = stateRef.current.stagesBuffer.find((s) => s.id === stageId);
-    if (existing) {
-      setState((prev) => ({
-        ...prev,
-        viewingStage: existing,
-      }));
-      return;
-    }
-
-    const res = await depsRef.current.getStageDetailUseCase.execute(
-      stageId,
-      stateRef.current.currentTier,
-    );
-    if (!isMountedRef.current) return;
-    if (res.ok) {
-      setState((prev) => ({
-        ...prev,
-        viewingStage: res.data,
-      }));
-    }
-  }, []);
+  const initialStageId = deps.initialStageId ?? null;
+  useEffect(() => {
+    if (!homeData || !initialStageId) return;
+    if (handledInitialStageIdRef.current === initialStageId) return;
+    handledInitialStageIdRef.current = initialStageId;
+    void previewPastStage(initialStageId);
+  }, [homeData, initialStageId, previewPastStage]);
 
   useEffect(() => {
-    void loadHome({ forceRefresh: true }).then(() => {
-      if (isMountedRef.current && depsRef.current.initialStageId) {
-        void previewPastStage(depsRef.current.initialStageId);
-      }
-    });
-  }, [loadHome, previewPastStage]);
-
-  useEffect(() => {
-    if (!state.snackbarMessage) return;
+    if (!local.snackbarMessage) return;
     const timer = setTimeout(() => {
-      setState((prev) => ({ ...prev, snackbarMessage: null }));
+      setLocal((prev) => ({ ...prev, snackbarMessage: null }));
     }, 3500);
     return () => clearTimeout(timer);
-  }, [state.snackbarMessage]);
+  }, [local.snackbarMessage]);
 
   const handleStageClick = useCallback((stage: Stage) => {
     switch (stage.lockStatus) {
       case 'UNLOCKED':
-        setState((prev) => ({ ...prev, selectedStageForBriefing: stage }));
+        setLocal((prev) => ({ ...prev, selectedStageForBriefing: stage }));
         break;
       case 'LOCKED_REGISTRATION':
-        setState((prev) => ({
+        setLocal((prev) => ({
           ...prev,
           selectedStageForRegister: stage,
           registerStep: 1,
@@ -321,7 +315,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         depsRef.current.onEffect({ type: 'NAVIGATE_TO_SUBSCRIPTION' });
         break;
       case 'LOCKED_PREVIOUS_STAGE':
-        setState((prev) => ({
+        setLocal((prev) => ({
           ...prev,
           snackbarMessage: 'برای باز شدن این مرحله، مرحله قبل را تکمیل کنید.',
         }));
@@ -333,7 +327,8 @@ export function useHomeController(deps: UseHomeControllerDeps) {
     (intent: HomeIntent) => {
       switch (intent.type) {
         case 'REFRESH_HOME':
-          void loadHome({ forceRefresh: true });
+          void queryClient.invalidateQueries({ queryKey: queryKeys.home.all });
+          void homeQuery.refetch();
           break;
         case 'START_CURRENT_STAGE': {
           const active = currentStageRef.current;
@@ -359,14 +354,14 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEADERBOARD' });
           break;
         case 'DISMISS_BRIEFING':
-          setState((prev) => ({ ...prev, selectedStageForBriefing: null }));
+          setLocal((prev) => ({ ...prev, selectedStageForBriefing: null }));
           break;
         case 'START_MISSION':
-          setState((prev) => ({ ...prev, selectedStageForBriefing: null }));
+          setLocal((prev) => ({ ...prev, selectedStageForBriefing: null }));
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_CHAT', stageId: intent.stageId });
           break;
         case 'DISMISS_REGISTER':
-          setState((prev) => ({
+          setLocal((prev) => ({
             ...prev,
             selectedStageForRegister: null,
             registerStep: 1,
@@ -374,13 +369,13 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           }));
           break;
         case 'RESET_REGISTER_STEP':
-          setState((prev) => ({ ...prev, registerStep: 1, registerError: null }));
+          setLocal((prev) => ({ ...prev, registerStep: 1, registerError: null }));
           break;
         case 'SEND_REGISTER_OTP':
-          setState((prev) => ({ ...prev, isRegisterLoading: true, registerError: null }));
+          setLocal((prev) => ({ ...prev, isRegisterLoading: true, registerError: null }));
           void depsRef.current.sendOtpUseCase.execute(intent.phone).then((res) => {
             if (!isMountedRef.current) return;
-            setState((prev) => ({
+            setLocal((prev) => ({
               ...prev,
               isRegisterLoading: false,
               registerStep: res.ok ? 2 : prev.registerStep,
@@ -389,13 +384,13 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           });
           break;
         case 'VERIFY_REGISTER_OTP':
-          setState((prev) => ({ ...prev, isRegisterLoading: true, registerError: null }));
+          setLocal((prev) => ({ ...prev, isRegisterLoading: true, registerError: null }));
           void depsRef.current.verifyOtpUseCase
             .execute(intent.phone, intent.otp)
             .then(async (verifyRes) => {
               if (!isMountedRef.current) return;
               if (!verifyRes.ok) {
-                setState((prev) => ({
+                setLocal((prev) => ({
                   ...prev,
                   isRegisterLoading: false,
                   registerError: verifyRes.error.message,
@@ -404,7 +399,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
               }
               await depsRef.current.syncGuestProgressUseCase.execute();
               if (!isMountedRef.current) return;
-              setState((prev) => ({
+              setLocal((prev) => ({
                 ...prev,
                 isRegisterLoading: false,
                 selectedStageForRegister: null,
@@ -412,11 +407,11 @@ export function useHomeController(deps: UseHomeControllerDeps) {
                 registerError: null,
                 snackbarMessage: 'ثبت‌نام با موفقیت انجام شد و مرحله ۲ باز شد!',
               }));
-              await loadHome({ forceRefresh: true });
+              await queryClient.resetQueries();
             });
           break;
         case 'RESET_TO_ACTIVE_STAGE':
-          setState((prev) => ({
+          setLocal((prev) => ({
             ...prev,
             viewingStage: null,
           }));
@@ -425,73 +420,74 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           void previewPastStage(intent.stageId);
           break;
         case 'COMPLETE_STAGE_LOCALLY': {
-          const prev = stateRef.current;
-          let addedCompleted = 0;
-          let addedStars = 0;
-          const nowIso = new Date().toISOString();
-          const nextBuffer: readonly Stage[] = prev.stagesBuffer.map((stage): Stage => {
-            if (stage.id !== intent.stageId) return stage;
-            const prevStars = stage.userProgress?.stars ?? 0;
-            if (prevStars === 0 && intent.stars > 0) addedCompleted = 1;
-            if (intent.stars > prevStars) addedStars = intent.stars - prevStars;
+          let shouldRefetch = false;
+          queryClient.setQueryData<HomeStagesWindow>(queryKeys.home.stages, (prev) => {
+            if (!prev) return prev;
+            let addedCompleted = 0;
+            let addedStars = 0;
+            const nowIso = new Date().toISOString();
+            const nextBuffer: readonly Stage[] = prev.stages.map((stage): Stage => {
+              if (stage.id !== intent.stageId) return stage;
+              const prevStars = stage.userProgress?.stars ?? 0;
+              if (prevStars === 0 && intent.stars > 0) addedCompleted = 1;
+              if (intent.stars > prevStars) addedStars = intent.stars - prevStars;
+              return {
+                ...stage,
+                userProgress: {
+                  id: stage.userProgress?.id ?? stage.id,
+                  userId: stage.userProgress?.userId ?? 'local',
+                  stageId: stage.id,
+                  stars: Math.max(prevStars, intent.stars),
+                  bestScore: stage.userProgress?.bestScore ?? 100,
+                  repeatCount: (stage.userProgress?.repeatCount ?? 0) + 1,
+                  completedAt: nowIso,
+                  updatedAt: nowIso,
+                },
+              };
+            });
+
+            const hasUncompletedInBuffer = nextBuffer.some(
+              (stage) => (stage.userProgress?.stars ?? 0) === 0,
+            );
+            shouldRefetch = !hasUncompletedInBuffer && prev.hasMoreUpcoming;
+
             return {
-              ...stage,
-              userProgress: {
-                id: stage.userProgress?.id ?? stage.id,
-                userId: stage.userProgress?.userId ?? 'local',
-                stageId: stage.id,
-                stars: Math.max(prevStars, intent.stars),
-                bestScore: stage.userProgress?.bestScore ?? 100,
-                repeatCount: (stage.userProgress?.repeatCount ?? 0) + 1,
-                completedAt: nowIso,
-                updatedAt: nowIso,
-              },
+              ...prev,
+              stages: nextBuffer,
+              completedStagesCount: prev.completedStagesCount + addedCompleted,
+              totalStarsEarned: prev.totalStarsEarned + addedStars,
             };
           });
 
-          const nextCompleted = prev.completedStagesCount + addedCompleted;
-          const nextStars = prev.totalStarsEarned + addedStars;
-          const hasUncompletedInBuffer = nextBuffer.some(
-            (stage) => (stage.userProgress?.stars ?? 0) === 0,
-          );
-          const shouldRefetch = !hasUncompletedInBuffer && prev.hasMoreUpcoming;
-
-          setState((curr) => ({
-            ...curr,
-            stagesBuffer: nextBuffer,
-            completedStagesCount: nextCompleted,
-            totalStarsEarned: nextStars,
-          }));
-
           if (shouldRefetch) {
-            void loadHome({ forceRefresh: true });
+            void queryClient.invalidateQueries({ queryKey: queryKeys.home.stages });
           }
           break;
         }
         case 'DISMISS_SNACKBAR':
-          setState((prev) => ({ ...prev, snackbarMessage: null }));
+          setLocal((prev) => ({ ...prev, snackbarMessage: null }));
           break;
         case 'NEXT_GUIDE_STEP':
-          if (stateRef.current.guideStepIndex >= 1) {
+          if (localRef.current.guideStepIndex >= 1) {
             depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
-            setState((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
+            setLocal((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
           } else {
-            setState((prev) => ({ ...prev, guideStepIndex: prev.guideStepIndex + 1 }));
+            setLocal((prev) => ({ ...prev, guideStepIndex: prev.guideStepIndex + 1 }));
           }
           break;
         case 'PREV_GUIDE_STEP':
-          setState((prev) => ({
+          setLocal((prev) => ({
             ...prev,
             guideStepIndex: Math.max(0, prev.guideStepIndex - 1),
           }));
           break;
         case 'MARK_GUIDE_COMPLETED':
           depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
-          setState((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
+          setLocal((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
           break;
       }
     },
-    [handleStageClick, loadHome, previewPastStage],
+    [handleStageClick, homeQuery, previewPastStage, queryClient],
   );
 
   return { uiState, processIntent };

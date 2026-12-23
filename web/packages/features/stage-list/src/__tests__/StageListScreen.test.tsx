@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { createAppError } from '@aispeaking/domain/models/error';
 import { errResult, okResult } from '@aispeaking/domain/models/dataResult';
 import type { Stage, StageCatalogPage } from '@aispeaking/domain/models/stage';
@@ -99,9 +100,20 @@ function createControllerDeps(
   return { deps, onEffect, onAnalyticsEvent };
 }
 
-function Harness({ deps }: { readonly deps: UseStageListControllerDeps }) {
+function HarnessInner({ deps }: { readonly deps: UseStageListControllerDeps }) {
   const { uiState, processIntent } = useStageListController(deps);
   return <StageListScreen uiState={uiState} onIntent={processIntent} />;
+}
+
+function Harness({ deps }: { readonly deps: UseStageListControllerDeps }) {
+  const queryClient = new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+  });
+  return (
+    <QueryClientProvider client={queryClient}>
+      <HarnessInner deps={deps} />
+    </QueryClientProvider>
+  );
 }
 
 describe('StageListScreen & useStageListController', () => {
@@ -260,9 +272,11 @@ describe('StageListScreen & useStageListController', () => {
     triggerSentinelIntersect(true);
     triggerSentinelIntersect(true);
 
-    expect(getStagesPageExecute).toHaveBeenCalledTimes(2);
+    await waitFor(() => {
+      expect(getStagesPageExecute).toHaveBeenCalledTimes(2);
+    });
     expect(getStagesPageExecute).toHaveBeenLastCalledWith('REGISTERED_FREE', 2, 40);
-    expect(screen.getByText('در حال بارگذاری مرحله‌های بیشتر…')).toBeInTheDocument();
+    expect(await screen.findByText('در حال بارگذاری مرحله‌های بیشتر…')).toBeInTheDocument();
 
     await act(async () => {
       resolvePage2(

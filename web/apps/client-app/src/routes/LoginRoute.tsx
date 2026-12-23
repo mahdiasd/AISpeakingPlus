@@ -6,6 +6,7 @@ import {
   type LoginEffect,
 } from '@aispeaking/feature-auth';
 import { appContainer } from '../di/container.js';
+import { appQueryClient, invalidateAfterAuthChange } from '../query/queryClient.js';
 
 export function LoginRoute() {
   const navigate = useNavigate();
@@ -14,6 +15,7 @@ export function LoginRoute() {
     (effect: LoginEffect) => {
       switch (effect.type) {
         case 'LOGIN_SUCCESS':
+          void invalidateAfterAuthChange(appQueryClient);
           break;
         case 'NAVIGATE_TO_MAIN':
           navigate('/home', { replace: true });

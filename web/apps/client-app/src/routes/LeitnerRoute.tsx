@@ -6,6 +6,7 @@ import {
   type LeitnerEffect,
 } from '@aispeaking/feature-leitner';
 import { appContainer } from '../di/container.js';
+import { appQueryClient, invalidateLeitnerHud } from '../query/queryClient.js';
 import { syncLeitnerReminderSchedule } from '../notifications/leitnerReminderScheduler.js';
 import { registerPushForCurrentUser } from '../notifications/pushRegistration.js';
 import { requestNotificationAccess } from '../notifications/requestNotificationAccess.js';
@@ -41,6 +42,13 @@ export function LeitnerRoute() {
     authRepository: appContainer.authRepository,
     onEffect: handleEffect,
   });
+
+  useEffect(
+    () => () => {
+      void invalidateLeitnerHud(appQueryClient);
+    },
+    [],
+  );
 
   useEffect(() => {
     if (uiState.isGuest || !uiState.reminder) return;

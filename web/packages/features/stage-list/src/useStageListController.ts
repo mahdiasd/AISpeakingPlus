@@ -1,6 +1,11 @@
-import { useCallback, useEffect, useRef, useState } from 'react';
-import type { GetCurrentAccessTierUseCase, GetStagesPageUseCase } from '@aispeaking/domain';
-import type { Stage } from '@aispeaking/domain/models/stage';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
+import { useInfiniteQuery } from '@tanstack/react-query';
+import {
+  queryKeys,
+  type GetCurrentAccessTierUseCase,
+  type GetStagesPageUseCase,
+} from '@aispeaking/domain';
+import type { Stage, StageCatalogPage } from '@aispeaking/domain/models/stage';
 import {
   STAGE_LIST_PAGE_SIZE,
   type StageListEffect,
@@ -35,149 +40,130 @@ function mergeAndSortStages(existing: readonly Stage[], incoming: readonly Stage
   return Array.from(byId.values()).sort((a, b) => a.orderIndex - b.orderIndex);
 }
 
-const INITIAL_STATE: StageListUiState = {
-  isLoading: true,
-  isLoadingMore: false,
-  stages: [],
-  currentTier: 'GUEST',
-  totalStages: 0,
-  completedStagesCount: 0,
-  totalStarsEarned: 0,
-  activeStageOrderIndex: null,
-  page: 0,
-  totalPages: 1,
-  hasMore: false,
-  errorMessage: null,
-  loadMoreError: null,
-  toastMessage: null,
-};
-
 export function useStageListController(deps: UseStageListControllerDeps) {
-  const [state, setState] = useState<StageListUiState>(INITIAL_STATE);
-  const isFetchingRef = useRef(false);
+  const [toastMessage, setToastMessage] = useState<string | null>(null);
+  const [loadMoreError, setLoadMoreError] = useState<string | null>(null);
   const depsRef = useRef(deps);
   depsRef.current = deps;
-  const stateRef = useRef(state);
-  stateRef.current = state;
 
-  const loadInitial = useCallback(async () => {
-    if (isFetchingRef.current) return;
-    isFetchingRef.current = true;
-
-    setState((prev) => ({
-      ...prev,
-      isLoading: prev.stages.length === 0,
-      isLoadingMore: false,
-      errorMessage: null,
-      loadMoreError: null,
-    }));
-
-    try {
+  const stagesQuery = useInfiniteQuery<StageCatalogPage>({
+    queryKey: queryKeys.stages.list,
+    initialPageParam: 1,
+    queryFn: async ({ pageParam }) => {
+      const pageNum = typeof pageParam === 'number' ? pageParam : 1;
       const { getCurrentAccessTierUseCase, getStagesPageUseCase } = depsRef.current;
       const tier = await getCurrentAccessTierUseCase.execute();
-      const result = await getStagesPageUseCase.execute(tier, 1, STAGE_LIST_PAGE_SIZE);
-
+      const result = await getStagesPageUseCase.execute(tier, pageNum, STAGE_LIST_PAGE_SIZE);
       if (!result.ok) {
-        const message = result.error.message || INITIAL_LOAD_ERROR;
-        setState((prev) => ({
-          ...prev,
-          isLoading: false,
-          errorMessage: prev.stages.length === 0 ? message : null,
-          toastMessage: prev.stages.length > 0 ? message : prev.toastMessage,
-        }));
-        return;
+        const fallback = pageNum === 1 ? INITIAL_LOAD_ERROR : LOAD_MORE_ERROR;
+        throw new Error(result.error.message || fallback);
       }
+      return result.data;
+    },
+    getNextPageParam: (lastPage) =>
+      lastPage.hasMore && lastPage.page < lastPage.totalPages ? lastPage.page + 1 : undefined,
+  });
 
-      const pageData = result.data;
-      const sorted = mergeAndSortStages([], pageData.stages);
+  const pages = stagesQuery.data?.pages;
 
-      setState((prev) => ({
-        ...prev,
-        isLoading: false,
-        isLoadingMore: false,
-        stages: sorted,
-        currentTier: pageData.currentTier,
-        totalStages: pageData.totalStages,
-        completedStagesCount: pageData.completedStagesCount,
-        totalStarsEarned: pageData.totalStarsEarned,
-        activeStageOrderIndex: pageData.activeStageOrderIndex,
-        page: pageData.page,
-        totalPages: pageData.totalPages,
-        hasMore: pageData.hasMore && pageData.page < pageData.totalPages,
-        errorMessage: null,
-        loadMoreError: null,
-      }));
-    } finally {
-      isFetchingRef.current = false;
+  const derived = useMemo(() => {
+    if (!pages || pages.length === 0) {
+      return {
+        stages: [] as Stage[],
+        currentTier: 'GUEST' as const,
+        totalStages: 0,
+        completedStagesCount: 0,
+        totalStarsEarned: 0,
+        activeStageOrderIndex: null as number | null,
+        page: 0,
+        totalPages: 1,
+        hasMore: false,
+      };
     }
-  }, []);
 
-  const loadMore = useCallback(async (isRetry: boolean) => {
-    const current = stateRef.current;
-    if (isFetchingRef.current) return;
-    if (current.isLoading || current.isLoadingMore) return;
-    if (!current.hasMore || current.page >= current.totalPages) return;
-    if (!isRetry && current.loadMoreError !== null) return;
-
-    isFetchingRef.current = true;
-    const nextPage = current.page + 1;
-
-    setState((prev) => ({
-      ...prev,
-      isLoadingMore: true,
-      loadMoreError: null,
-    }));
-
-    try {
-      const result = await depsRef.current.getStagesPageUseCase.execute(
-        current.currentTier,
-        nextPage,
-        STAGE_LIST_PAGE_SIZE,
-      );
-
-      if (!result.ok) {
-        const message = result.error.message || LOAD_MORE_ERROR;
-        setState((prev) => ({
-          ...prev,
-          isLoadingMore: false,
-          loadMoreError: message,
-          toastMessage: message,
-        }));
-        return;
-      }
-
-      const pageData = result.data;
-      setState((prev) => ({
-        ...prev,
-        isLoadingMore: false,
-        stages: mergeAndSortStages(prev.stages, pageData.stages),
-        currentTier: pageData.currentTier,
-        totalStages: Math.max(prev.totalStages, pageData.totalStages),
-        completedStagesCount: Math.max(prev.completedStagesCount, pageData.completedStagesCount),
-        totalStarsEarned: Math.max(prev.totalStarsEarned, pageData.totalStarsEarned),
-        activeStageOrderIndex:
-          pageData.activeStageOrderIndex ?? prev.activeStageOrderIndex,
-        page: pageData.page,
-        totalPages: pageData.totalPages,
-        hasMore: pageData.hasMore && pageData.page < pageData.totalPages,
-        loadMoreError: null,
-      }));
-    } finally {
-      isFetchingRef.current = false;
+    let merged: Stage[] = [];
+    let totalStages = 0;
+    let completedStagesCount = 0;
+    let totalStarsEarned = 0;
+    let activeStageOrderIndex: number | null = null;
+    for (const p of pages) {
+      merged = mergeAndSortStages(merged, p.stages);
+      totalStages = Math.max(totalStages, p.totalStages);
+      completedStagesCount = Math.max(completedStagesCount, p.completedStagesCount);
+      totalStarsEarned = Math.max(totalStarsEarned, p.totalStarsEarned);
+      activeStageOrderIndex = p.activeStageOrderIndex ?? activeStageOrderIndex;
     }
-  }, []);
+
+    const lastPage = pages[pages.length - 1]!;
+    return {
+      stages: merged,
+      currentTier: lastPage.currentTier,
+      totalStages,
+      completedStagesCount,
+      totalStarsEarned,
+      activeStageOrderIndex,
+      page: lastPage.page,
+      totalPages: lastPage.totalPages,
+      hasMore: lastPage.hasMore && lastPage.page < lastPage.totalPages,
+    };
+  }, [pages]);
+
+  const errorMessage =
+    stagesQuery.isError && derived.stages.length === 0
+      ? stagesQuery.error instanceof Error && stagesQuery.error.message
+        ? stagesQuery.error.message
+        : INITIAL_LOAD_ERROR
+      : null;
+
+  const uiState: StageListUiState = useMemo(
+    () => ({
+      isLoading: stagesQuery.isPending,
+      isLoadingMore: stagesQuery.isFetchingNextPage,
+      stages: derived.stages,
+      currentTier: derived.currentTier,
+      totalStages: derived.totalStages,
+      completedStagesCount: derived.completedStagesCount,
+      totalStarsEarned: derived.totalStarsEarned,
+      activeStageOrderIndex: derived.activeStageOrderIndex,
+      page: derived.page,
+      totalPages: derived.totalPages,
+      hasMore: derived.hasMore,
+      errorMessage,
+      loadMoreError,
+      toastMessage,
+    }),
+    [stagesQuery.isPending, stagesQuery.isFetchingNextPage, derived, errorMessage, loadMoreError, toastMessage],
+  );
+
+  const uiStateRef = useRef(uiState);
+  uiStateRef.current = uiState;
 
   useEffect(() => {
-    void loadInitial();
-  }, [loadInitial]);
-
-  useEffect(() => {
-    if (!state.toastMessage) return;
+    if (!toastMessage) return;
     const timer = setTimeout(() => {
-      setState((prev) => ({ ...prev, toastMessage: null }));
+      setToastMessage(null);
     }, 3500);
     return () => clearTimeout(timer);
-  }, [state.toastMessage]);
+  }, [toastMessage]);
+
+  const triggerLoadMore = useCallback(
+    async (isRetry: boolean) => {
+      const current = uiStateRef.current;
+      if (current.isLoading || current.isLoadingMore) return;
+      if (!current.hasMore || current.page >= current.totalPages) return;
+      if (!isRetry && current.loadMoreError !== null) return;
+
+      setLoadMoreError(null);
+      const res = await stagesQuery.fetchNextPage();
+      if (res.isError) {
+        const message =
+          res.error instanceof Error && res.error.message ? res.error.message : LOAD_MORE_ERROR;
+        setLoadMoreError(message);
+        setToastMessage(message);
+      }
+    },
+    [stagesQuery],
+  );
 
   const handleStageClick = useCallback((stage: Stage) => {
     const { onAnalyticsEvent, onEffect } = depsRef.current;
@@ -207,10 +193,7 @@ export function useStageListController(deps: UseStageListControllerDeps) {
         onEffect({ type: 'NAVIGATE_TO_LOGIN' });
         break;
       case 'LOCKED_PREVIOUS_STAGE':
-        setState((prev) => ({
-          ...prev,
-          toastMessage: LOCKED_PREVIOUS_TOAST,
-        }));
+        setToastMessage(LOCKED_PREVIOUS_TOAST);
         break;
     }
   }, []);
@@ -220,13 +203,22 @@ export function useStageListController(deps: UseStageListControllerDeps) {
       switch (intent.type) {
         case 'LOAD_INITIAL':
         case 'REFRESH':
-          void loadInitial();
+          setLoadMoreError(null);
+          void stagesQuery.refetch().then((res) => {
+            if (res.isError && uiStateRef.current.stages.length > 0) {
+              const message =
+                res.error instanceof Error && res.error.message
+                  ? res.error.message
+                  : INITIAL_LOAD_ERROR;
+              setToastMessage(message);
+            }
+          });
           break;
         case 'LOAD_MORE':
-          void loadMore(false);
+          void triggerLoadMore(false);
           break;
         case 'RETRY_LOAD_MORE':
-          void loadMore(true);
+          void triggerLoadMore(true);
           break;
         case 'STAGE_CLICKED':
           handleStageClick(intent.stage);
@@ -238,12 +230,12 @@ export function useStageListController(deps: UseStageListControllerDeps) {
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEADERBOARD' });
           break;
         case 'DISMISS_TOAST':
-          setState((prev) => ({ ...prev, toastMessage: null }));
+          setToastMessage(null);
           break;
       }
     },
-    [handleStageClick, loadInitial, loadMore],
+    [handleStageClick, stagesQuery, triggerLoadMore],
   );
 
-  return { uiState: state, processIntent };
+  return { uiState, processIntent };
 }

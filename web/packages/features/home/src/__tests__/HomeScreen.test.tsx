@@ -1,5 +1,6 @@
 import { describe, expect, it, vi } from 'vitest';
 import { act, cleanup, fireEvent, render, screen, waitFor } from '@testing-library/react';
+import { QueryClient, QueryClientProvider } from '@tanstack/react-query';
 import { okResult } from '@aispeaking/domain/models/dataResult';
 import type { HomeStagesWindow, Stage } from '@aispeaking/domain/models/stage';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
@@ -109,7 +110,28 @@ function createDeps(
   return { deps, onEffect, getHomeExecute, subExecute, leitnerExecute, syncExecute };
 }
 
-function Harness({ deps }: { readonly deps: UseHomeControllerDeps }) {
+function createTestQueryClient() {
+  return new QueryClient({
+    defaultOptions: { queries: { retry: false, staleTime: 60_000 } },
+  });
+}
+
+function Harness({
+  deps,
+  queryClient,
+}: {
+  readonly deps: UseHomeControllerDeps;
+  readonly queryClient?: QueryClient;
+}) {
+  const client = queryClient ?? createTestQueryClient();
+  return (
+    <QueryClientProvider client={client}>
+      <HarnessInner deps={deps} />
+    </QueryClientProvider>
+  );
+}
+
+function HarnessInner({ deps }: { readonly deps: UseHomeControllerDeps }) {
   const { uiState, processIntent } = useHomeController(deps);
   return (
     <>
@@ -214,7 +236,7 @@ describe('HomeScreen & useHomeController', () => {
       expect(screen.getByText('آفرین! تمام مراحل فعلی رو کامل کردی 🎉')).toBeInTheDocument();
     });
     expect(getHomeExecute).toHaveBeenCalledTimes(1);
-    expect(screen.getByText('۴۰ روز اشتراک')).toBeInTheDocument();
+    expect(await screen.findByText('۴۰ روز اشتراک')).toBeInTheDocument();
   });
 
   it('opens StageBriefingDialog on UNLOCKED stage and navigates to chat on start', async () => {
@@ -383,5 +405,30 @@ describe('HomeScreen & useHomeController', () => {
 
     fireEvent.click(screen.getByText('۱۷').closest('button')!);
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_LEADERBOARD' });
+  });
+
+  it('renders cached home stages immediately on remount without showing loading state', async () => {
+    const queryClient = createTestQueryClient();
+    const { deps, getHomeExecute } = createDeps({
+      currentTier: 'GUEST',
+      totalStages: 15,
+      completedStagesCount: 0,
+      totalStarsEarned: 0,
+      hasMoreUpcoming: true,
+      stages: [makeStage({ id: 'stage-1', orderIndex: 1, titleFa: 'مرحله کش‌شده' })],
+    });
+
+    const firstRender = render(<Harness deps={deps} queryClient={queryClient} />);
+    await waitFor(() => {
+      expect(screen.getByText('مرحله کش‌شده')).toBeInTheDocument();
+    });
+    expect(getHomeExecute).toHaveBeenCalledTimes(1);
+
+    firstRender.unmount();
+
+    render(<Harness deps={deps} queryClient={queryClient} />);
+    expect(screen.getByText('مرحله کش‌شده')).toBeInTheDocument();
+    expect(screen.queryByText('در حال آماده‌سازی ماجراجویی تو…')).not.toBeInTheDocument();
+    expect(getHomeExecute).toHaveBeenCalledTimes(1);
   });
 });

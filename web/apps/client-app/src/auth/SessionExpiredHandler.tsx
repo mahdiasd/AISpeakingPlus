@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { useLocation, useNavigate } from 'react-router-dom';
 import { SESSION_EXPIRED_EVENT, shouldRedirectToLogin } from './sessionExpiry.js';
+import { appQueryClient, clearAllQueriesOnLogout } from '../query/queryClient.js';
 
 const MESSAGE = 'نشست تو منقضی شده؛ برای ادامه دوباره وارد شو.';
 const AUTO_HIDE_MS = 10_000;
@@ -18,6 +19,7 @@ export function SessionExpiredHandler() {
 
   useEffect(() => {
     const onExpired = () => {
+      clearAllQueriesOnLogout(appQueryClient);
       setVisible(true);
       if (shouldRedirectToLogin(pathnameRef.current)) {
         navigate('/login', { replace: true });
