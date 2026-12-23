@@ -41,6 +41,7 @@ poolakey = "2.2.0"
 google-services = "4.4.2"
 google-firebase-crashlytics = "3.0.3"
 firebase-bom = "33.10.0"
+play-services-auth-api-phone = "18.1.0"
 
 
 
@@ -142,6 +143,7 @@ firebase-bom = { module = "com.google.firebase:firebase-bom", version.ref = "fir
 firebase-analytics = { module = "com.google.firebase:firebase-analytics" }
 firebase-crashlytics = { module = "com.google.firebase:firebase-crashlytics" }
 firebase-messaging = { module = "com.google.firebase:firebase-messaging" }
+play-services-auth-api-phone = { module = "com.google.android.gms:play-services-auth-api-phone", version.ref = "play-services-auth-api-phone" }
 
 [plugins]
 

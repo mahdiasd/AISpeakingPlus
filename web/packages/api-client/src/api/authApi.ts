@@ -16,10 +16,21 @@ export class AuthApi {
   }
 
   sendOtp(body: SendOtpRequestDto): Promise<DataResult<SendOtpResponseDto>> {
+    const webOtpDomain =
+      typeof window !== 'undefined' &&
+      window.location?.protocol === 'https:' &&
+      window.location.hostname &&
+      window.location.hostname !== 'localhost'
+        ? window.location.hostname
+        : undefined;
+
     return this.client.post<SendOtpResponseDto, SendOtpRequestDto>(
       '/api/v2/auth/otp/send',
       body,
-      { skipAuth: true },
+      {
+        skipAuth: true,
+        ...(webOtpDomain ? { headers: { 'X-Web-Otp-Domain': webOtpDomain } } : {}),
+      },
     );
   }
 

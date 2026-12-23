@@ -10,6 +10,7 @@ import io.ktor.server.testing.*
 import ir.speaking.core.configureTestDatabases
 import ir.speaking.core.configureTestSecurity
 import ir.speaking.core.network.api.SmsApiService
+import ir.speaking.core.network.api.SmsResponse
 import ir.speaking.feature.user.repository.UserRepo
 import ir.speaking.feature.user.routing.authRouting
 import ir.speaking.feature.user.service.AuthService
@@ -24,6 +25,26 @@ import kotlin.test.assertNotNull
 import kotlin.test.assertTrue
 
 class AuthSecurityTest {
+
+    private class RecordingSmsApiService(
+        private val failFirstDynamicCall: Boolean = false
+    ) : SmsApiService(httpClient = io.ktor.client.HttpClient()) {
+        data class Call(val mobile: String, val otpCode: String, val hashCode: String, val templateId: Int)
+        val calls = mutableListOf<Call>()
+
+        override suspend fun sendMessage(
+            mobile: String,
+            otpCode: String,
+            hashCode: String,
+            templateId: Int
+        ): SmsResponse {
+            calls.add(Call(mobile, otpCode, hashCode, templateId))
+            if (failFirstDynamicCall && calls.size == 1 && hashCode != defaultHashCode) {
+                throw RuntimeException("sms.ir rejected dynamic hash")
+            }
+            return SmsResponse(status = 1, message = "ok")
+        }
+    }
 
     @Test
     fun `test OTP send cooldown rejects duplicate requests within 60 seconds`() = testApplication {
@@ -227,5 +248,184 @@ class AuthSecurityTest {
             header(HttpHeaders.Authorization, "Bearer $token")
         }
         assertEquals(HttpStatusCode.Unauthorized, meRes2.status)
+    }
+
+    @Test
+    fun `test OTP send uses default Android hash when no web domain header or origin is provided`() = testApplication {
+        val recordingSms = RecordingSmsApiService()
+        val authService = AuthService(UserRepo(), recordingSms)
+        authService.resetCachesForTesting()
+
+        application {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+            install(Koin) {
+                modules(module {
+                    single { UserRepo() }
+                    single<SmsApiService> { recordingSms }
+                    single { authService }
+                })
+            }
+            authRouting()
+        }
+
+        val mobile = "09125550001"
+        val res = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            setBody("""{"mobile": "$mobile"}""")
+        }
+        assertEquals(HttpStatusCode.OK, res.status)
+        assertEquals(1, recordingSms.calls.size)
+        assertEquals("sEkR5IGvUNM", recordingSms.calls[0].hashCode)
+    }
+
+    @Test
+    fun `test OTP send uses Web OTP hash format for trusted Origin header`() = testApplication {
+        val recordingSms = RecordingSmsApiService()
+        val authService = AuthService(UserRepo(), recordingSms)
+        authService.resetCachesForTesting()
+
+        application {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+            install(Koin) {
+                modules(module {
+                    single { UserRepo() }
+                    single<SmsApiService> { recordingSms }
+                    single { authService }
+                })
+            }
+            authRouting()
+        }
+
+        val mobile = "09125550002"
+        val res = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            header(HttpHeaders.Origin, "https://aispeaking.ir")
+            setBody("""{"mobile": "$mobile"}""")
+        }
+        assertEquals(HttpStatusCode.OK, res.status)
+        val storedOtp = authService.getStoredOtpForTesting(mobile)
+        assertNotNull(storedOtp)
+        assertEquals(1, recordingSms.calls.size)
+        assertEquals("@aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
+    }
+
+    @Test
+    fun `test OTP send uses Web OTP hash format for X-Web-Otp-Domain header`() = testApplication {
+        val recordingSms = RecordingSmsApiService()
+        val authService = AuthService(UserRepo(), recordingSms)
+        authService.resetCachesForTesting()
+
+        application {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+            install(Koin) {
+                modules(module {
+                    single { UserRepo() }
+                    single<SmsApiService> { recordingSms }
+                    single { authService }
+                })
+            }
+            authRouting()
+        }
+
+        val mobile = "09125550003"
+        val res = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            header("X-Web-Otp-Domain", "staging.aispeaking.ir")
+            setBody("""{"mobile": "$mobile"}""")
+        }
+        assertEquals(HttpStatusCode.OK, res.status)
+        val storedOtp = authService.getStoredOtpForTesting(mobile)
+        assertNotNull(storedOtp)
+        assertEquals(1, recordingSms.calls.size)
+        assertEquals("@staging.aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
+    }
+
+    @Test
+    fun `test OTP send falls back to default Android hash for localhost and untrusted origins`() = testApplication {
+        val recordingSms = RecordingSmsApiService()
+        val authService = AuthService(UserRepo(), recordingSms)
+        authService.resetCachesForTesting()
+
+        application {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+            install(Koin) {
+                modules(module {
+                    single { UserRepo() }
+                    single<SmsApiService> { recordingSms }
+                    single { authService }
+                })
+            }
+            authRouting()
+        }
+
+        val resLocal = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            header(HttpHeaders.Origin, "https://localhost")
+            setBody("""{"mobile": "09125550004"}""")
+        }
+        assertEquals(HttpStatusCode.OK, resLocal.status)
+
+        val resEvil = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            header(HttpHeaders.Origin, "https://evil.example")
+            setBody("""{"mobile": "09125550005"}""")
+        }
+        assertEquals(HttpStatusCode.OK, resEvil.status)
+
+        assertEquals(2, recordingSms.calls.size)
+        assertEquals("sEkR5IGvUNM", recordingSms.calls[0].hashCode)
+        assertEquals("sEkR5IGvUNM", recordingSms.calls[1].hashCode)
+    }
+
+    @Test
+    fun `test OTP send retries with default Android hash when dynamic Web OTP hash fails`() = testApplication {
+        val recordingSms = RecordingSmsApiService(failFirstDynamicCall = true)
+        val authService = AuthService(UserRepo(), recordingSms)
+        authService.resetCachesForTesting()
+
+        application {
+            install(ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+            configureTestSecurity()
+            configureTestDatabases()
+            install(Koin) {
+                modules(module {
+                    single { UserRepo() }
+                    single<SmsApiService> { recordingSms }
+                    single { authService }
+                })
+            }
+            authRouting()
+        }
+
+        val mobile = "09125550006"
+        val res = client.post("/api/v2/auth/otp/send") {
+            contentType(ContentType.Application.Json)
+            header("X-Web-Otp-Domain", "staging.aispeaking.ir")
+            setBody("""{"mobile": "$mobile"}""")
+        }
+        assertEquals(HttpStatusCode.OK, res.status)
+        val storedOtp = authService.getStoredOtpForTesting(mobile)
+        assertNotNull(storedOtp)
+        assertEquals(2, recordingSms.calls.size)
+        assertEquals("@staging.aispeaking.ir #$storedOtp", recordingSms.calls[0].hashCode)
+        assertEquals("sEkR5IGvUNM", recordingSms.calls[1].hashCode)
     }
 }

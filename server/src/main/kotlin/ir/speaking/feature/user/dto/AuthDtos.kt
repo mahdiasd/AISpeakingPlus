@@ -10,7 +10,8 @@ data class SendOtpRequest(
     val phoneNumber: String? = null,
     val phone: String? = null,
     val mobileNumber: String? = null,
-    val mobile_number: String? = null
+    val mobile_number: String? = null,
+    val webOtpDomain: String? = null
 ) {
     fun getNormalizedMobile(): String? {
         val raw = mobile ?: phoneNumber ?: phone ?: mobileNumber ?: mobile_number

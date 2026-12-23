@@ -47,6 +47,7 @@ kotlin {
 
         androidMain.dependencies {
             implementation(libs.kotlinx.coroutines.android)
+            implementation(libs.play.services.auth.api.phone)
         }
 
         jvmMain.dependencies {

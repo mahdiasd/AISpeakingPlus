@@ -78,7 +78,7 @@ class AuthService(
     private val blockedCache = ConcurrentHashMap<String, Long>()
     private val tokenBlacklistCache = ConcurrentHashMap<String, Long>()
 
-    suspend fun sendOtp(mobile: String): SendOtpResponse {
+    suspend fun sendOtp(mobile: String, webOtpDomain: String? = null): SendOtpResponse {
         val cleanMobile = mobile.trim()
 
         if (cleanMobile == BYPASS_MOBILE) {
@@ -101,10 +101,23 @@ class AuthService(
         setMobileCooldown(cleanMobile, OTP_COOLDOWN_SECONDS)
         logger.info("OTP generated for {} (valid for {}s)", cleanMobile, OTP_TTL_SECONDS)
 
+        val resolvedHashCode = smsApiService.buildHashCode(otpCode, webOtpDomain)
         try {
-            smsApiService.sendMessage(cleanMobile, otpCode)
+            smsApiService.sendMessage(cleanMobile, otpCode, hashCode = resolvedHashCode)
         } catch (e: Exception) {
-            logger.warn("SMS sending failed or skipped for {}: {}", cleanMobile, e.message)
+            if (resolvedHashCode != smsApiService.defaultHashCode) {
+                logger.warn(
+                    "SMS sending with dynamic Web OTP hash failed for {} ({}); retrying with default Android hash",
+                    cleanMobile, e.message
+                )
+                try {
+                    smsApiService.sendMessage(cleanMobile, otpCode, hashCode = smsApiService.defaultHashCode)
+                } catch (fallbackEx: Exception) {
+                    logger.warn("Fallback SMS sending failed for {}: {}", cleanMobile, fallbackEx.message)
+                }
+            } else {
+                logger.warn("SMS sending failed or skipped for {}: {}", cleanMobile, e.message)
+            }
         }
 
         return SendOtpResponse(mobile = cleanMobile, expiresInSeconds = OTP_TTL_SECONDS.toInt())

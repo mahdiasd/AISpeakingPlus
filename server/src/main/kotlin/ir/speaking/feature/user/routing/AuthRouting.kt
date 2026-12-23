@@ -40,12 +40,14 @@ fun Application.authRouting() {
                 }
 
                 var mobileNumber: String? = null
+                var bodyWebOtpDomain: String? = null
 
                 if (bodyText.isNotBlank()) {
                     if (bodyText.startsWith("{") && bodyText.endsWith("}")) {
                         try {
                             val req = Json { isLenient = true; ignoreUnknownKeys = true }.decodeFromString<SendOtpRequest>(bodyText)
                             mobileNumber = req.getNormalizedMobile()
+                            bodyWebOtpDomain = req.webOtpDomain
                         } catch (_: Exception) {
                             try {
                                 val jsonElem = Json.parseToJsonElement(bodyText).jsonObject
@@ -55,6 +57,7 @@ fun Application.authRouting() {
                                     ?: jsonElem["mobileNumber"]?.jsonPrimitive?.contentOrNull
                                     ?: jsonElem["mobile_number"]?.jsonPrimitive?.contentOrNull
                                 mobileNumber = extracted?.let { AppUtils.normalizeMobileNumber(it) }
+                                bodyWebOtpDomain = jsonElem["webOtpDomain"]?.jsonPrimitive?.contentOrNull
                             } catch (_: Exception) {
                                 // Fallthrough
                             }
@@ -100,8 +103,13 @@ fun Application.authRouting() {
                     return@post
                 }
 
+                val webOtpDomain = call.request.header("X-Web-Otp-Domain")
+                    ?: bodyWebOtpDomain
+                    ?: call.request.header(HttpHeaders.Origin)
+                    ?: call.request.header(HttpHeaders.Referrer)
+
                 val response = try {
-                    authService.sendOtp(mobileNumber)
+                    authService.sendOtp(mobileNumber, webOtpDomain = webOtpDomain)
                 } catch (e: ir.speaking.feature.user.service.AccountBlockedException) {
                     call.failureRespond(
                         HttpStatusCode.TooManyRequests,

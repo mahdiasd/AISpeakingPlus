@@ -4,11 +4,12 @@ import io.ktor.client.*
 import io.ktor.client.call.*
 import io.ktor.client.plugins.*
 import io.ktor.client.request.*
+import java.net.URI
 import kotlinx.serialization.Serializable
 import org.koin.core.annotation.Single
 
 @Single
-class SmsApiService(
+open class SmsApiService(
     private val httpClient: HttpClient,
 ) {
 
@@ -18,10 +19,47 @@ class SmsApiService(
     private val defaultTemplateId: Int = System.getenv("SMS_TEMPLATE_ID")
         ?.toIntOrNull() ?: 715365
 
-    private val defaultHashCode: String = System.getenv("SMS_HASH_CODE")
+    internal val defaultHashCode: String = System.getenv("SMS_HASH_CODE")
         ?.takeIf { it.isNotBlank() } ?: "sEkR5IGvUNM" // release hash matching AiSpeakingKtor
 
-    suspend fun sendMessage(
+    private val configuredAllowedDomainsEnv: String? = System.getenv("SMS_WEB_OTP_ALLOWED_DOMAINS")
+        ?.takeIf { it.isNotBlank() }
+
+    private val allowedWebOtpDomains: Set<String> = configuredAllowedDomainsEnv
+        ?.split(",")
+        ?.map { it.trim().lowercase() }
+        ?.filter { it.isNotBlank() }
+        ?.toSet()
+        ?: setOf("aispeaking.ir", "staging.aispeaking.ir", "www.aispeaking.ir")
+
+    private val usingDefaultAllowedDomains: Boolean = configuredAllowedDomainsEnv == null
+
+    private val hostRegex = Regex("^[a-z0-9.-]+$")
+
+    fun resolveWebOtpHost(rawHostOrUrl: String?): String? {
+        if (rawHostOrUrl.isNullOrBlank()) return null
+        val trimmed = rawHostOrUrl.trim()
+        val parsedHost = try {
+            if (trimmed.contains("://")) {
+                URI(trimmed).host
+            } else {
+                trimmed.substringBefore('/').substringBefore(':')
+            }
+        } catch (_: Exception) {
+            null
+        }?.lowercase()?.takeIf { it.isNotBlank() && hostRegex.matches(it) } ?: return null
+
+        val isAllowed = parsedHost in allowedWebOtpDomains ||
+            (usingDefaultAllowedDomains && parsedHost.endsWith(".aispeaking.ir"))
+        return if (isAllowed) parsedHost else null
+    }
+
+    fun buildHashCode(otpCode: String, webOtpDomain: String?): String {
+        val validHost = resolveWebOtpHost(webOtpDomain)
+        return if (validHost != null) "@$validHost #$otpCode" else defaultHashCode
+    }
+
+    open suspend fun sendMessage(
         mobile: String,
         otpCode: String,
         hashCode: String = defaultHashCode,

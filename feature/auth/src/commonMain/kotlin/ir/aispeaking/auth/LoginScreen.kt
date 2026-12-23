@@ -448,6 +448,18 @@ private fun OtpInputStep(
     onResendOtp: () -> Unit
 ) {
     val canSubmit = !uiState.isLoading && uiState.otpCode.isNotBlank()
+
+    SmsOtpAutoFillEffect(
+        enabled = !uiState.isLoading,
+        otpLength = 5,
+        onOtpReceived = { code ->
+            onOtpChanged(code)
+            if (code.length == 5) {
+                onVerifyOtp()
+            }
+        }
+    )
+
     Column(
         modifier = Modifier.fillMaxWidth(),
         horizontalAlignment = Alignment.CenterHorizontally,
