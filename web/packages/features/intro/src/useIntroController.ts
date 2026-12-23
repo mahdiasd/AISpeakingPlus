@@ -18,6 +18,7 @@ export interface IntroControllerDeps {
 export function useIntroController(deps: IntroControllerDeps) {
   const depsRef = useRef(deps);
   depsRef.current = deps;
+  const hasExitedRef = useRef(false);
 
   const [uiState, setUiState] = useState<IntroUiState>({
     source: deps.source,
@@ -37,6 +38,7 @@ export function useIntroController(deps: IntroControllerDeps) {
 
       switch (intent.type) {
         case 'START_PLAYBACK':
+          hasExitedRef.current = false;
           // Persist immediately so closing or refreshing mid-playback does not replay intro on next launch
           depsRef.current.setHasSeenIntroVideoUseCase.execute(true);
           setUiState((prev) => ({ ...prev, isPlayingVideo: true }));
@@ -44,20 +46,22 @@ export function useIntroController(deps: IntroControllerDeps) {
 
         case 'VIDEO_ENDED':
         case 'VIDEO_ERROR':
-          setUiState((prev) => ({ ...prev, isPlayingVideo: false }));
+          if (hasExitedRef.current) return;
+          hasExitedRef.current = true;
+          depsRef.current.setHasSeenIntroVideoUseCase.execute(true);
           emitCompletionEffect(currentSource);
           break;
 
         case 'SKIP':
-          if (currentSource !== 'splash') return;
+          if (currentSource !== 'splash' || hasExitedRef.current) return;
+          hasExitedRef.current = true;
           depsRef.current.setHasSeenIntroVideoUseCase.execute(true);
-          setUiState((prev) => ({ ...prev, isPlayingVideo: false }));
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_MAIN' });
           break;
 
         case 'BACK':
-          if (currentSource !== 'profile') return;
-          setUiState((prev) => ({ ...prev, isPlayingVideo: false }));
+          if (currentSource !== 'profile' || hasExitedRef.current) return;
+          hasExitedRef.current = true;
           depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
           break;
       }

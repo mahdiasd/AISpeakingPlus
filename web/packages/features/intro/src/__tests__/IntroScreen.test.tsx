@@ -135,7 +135,7 @@ describe('IntroScreen & useIntroController', () => {
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_BACK' });
   });
 
-  it('navigates to main when clicking skip during video playback', () => {
+  it('navigates to main when clicking skip during video playback without reverting to briefing', () => {
     const setSeen = { execute: vi.fn() } as unknown as SetHasSeenIntroVideoUseCase;
     const onEffect = vi.fn();
     vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
@@ -151,8 +151,37 @@ describe('IntroScreen & useIntroController', () => {
 
     fireEvent.click(screen.getByText('تماشای داستان بازی'));
     fireEvent.click(screen.getByText('رد کردن ›'));
+    fireEvent.click(screen.getByText('رد کردن ›'));
 
     expect(setSeen.execute).toHaveBeenCalledWith(true);
+    expect(onEffect).toHaveBeenCalledTimes(1);
     expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_MAIN' });
+    expect(screen.queryByText('تماشای داستان بازی')).not.toBeInTheDocument();
+  });
+
+  it('navigates to main once when video ends without reverting to briefing', () => {
+    const setSeen = { execute: vi.fn() } as unknown as SetHasSeenIntroVideoUseCase;
+    const onEffect = vi.fn();
+    vi.spyOn(HTMLMediaElement.prototype, 'play').mockResolvedValue(undefined);
+    vi.spyOn(HTMLMediaElement.prototype, 'pause').mockImplementation(() => {});
+
+    const { container } = render(
+      <TestIntroHarness
+        source="splash"
+        setHasSeenIntroVideoUseCase={setSeen}
+        onEffect={onEffect}
+      />,
+    );
+
+    fireEvent.click(screen.getByText('تماشای داستان بازی'));
+    const video = container.querySelector('video');
+    expect(video).not.toBeNull();
+    fireEvent.ended(video!);
+    fireEvent.error(video!);
+
+    expect(setSeen.execute).toHaveBeenCalledWith(true);
+    expect(onEffect).toHaveBeenCalledTimes(1);
+    expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_MAIN' });
+    expect(screen.queryByText('تماشای داستان بازی')).not.toBeInTheDocument();
   });
 });

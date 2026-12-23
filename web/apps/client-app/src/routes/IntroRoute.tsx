@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useLocation, useNavigate, useSearchParams } from 'react-router-dom';
 import {
   DEFAULT_INTRO_VIDEO_URL,
@@ -23,6 +23,12 @@ export function IntroRoute() {
   const querySource = searchParams.get('source');
   const source: IntroEntrySource =
     stateSource === 'profile' || querySource === 'profile' ? 'profile' : 'splash';
+
+  useEffect(() => {
+    if (source === 'splash') {
+      void import('./HomeRoute.js');
+    }
+  }, [source]);
 
   const handleEffect = useCallback(
     (effect: IntroEffect) => {
