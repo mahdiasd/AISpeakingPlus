@@ -581,9 +581,11 @@ function TypingBubble({
   readonly avatarUrl: string | null;
 }) {
   return (
-    <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '8px' }}>
-      <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="var(--game-stroke)" />
-      <div className="chat-ai-bubble">
+    <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+      <div className="chat-avatar-responding">
+        <GameAvatar name={characterName} imageUrl={avatarUrl} size={36} ringColor="rgba(56, 189, 248, 0.7)" />
+      </div>
+      <div className="chat-ai-bubble chat-ai-bubble--responding">
         <AiThinkingStatus characterName={characterName} />
       </div>
     </div>

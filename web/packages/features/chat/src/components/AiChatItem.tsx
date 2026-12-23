@@ -1,6 +1,6 @@
 import { memo, useEffect, useRef, useState, type ReactNode } from 'react';
 import type { ChatAiMessage } from '@aispeaking/domain';
-import { GameAvatar, GameText, TextShimmer, CopyIcon, PauseIcon, PlayIcon, SpellCheckIcon, TranslateIcon } from '@aispeaking/ui';
+import { GameAvatar, GameText, CopyIcon, PauseIcon, PlayIcon, SpellCheckIcon, TranslateIcon } from '@aispeaking/ui';
 
 export interface AiChatItemProps {
   readonly chat: ChatAiMessage;
@@ -68,6 +68,9 @@ export const AiChatItem = memo(function AiChatItem({
 
   const visibleText = displayedLength >= chat.message.length ? chat.message : chat.message.slice(0, displayedLength);
   const accentColor = 'var(--chat-chip-accent, #0A84FF)';
+  const activeFg = 'var(--chat-chip-active-fg, #E0F5FF)';
+  const loadingFg = 'var(--chat-chip-loading-fg, #BAE6FD)';
+  const errorFg = 'var(--chat-chip-error-fg, #FECACA)';
 
   const handleCopy = async () => {
     const copiedOk = await copyTextToClipboard(chat.message);
@@ -82,12 +85,14 @@ export const AiChatItem = memo(function AiChatItem({
 
   return (
     <div dir="ltr" style={{ display: 'flex', alignItems: 'flex-start', gap: '10px', width: '100%' }}>
-      <GameAvatar
-        name={characterName}
-        imageUrl={characterAvatarUrl}
-        size={36}
-        ringColor={isPlaying ? '#38BDF8' : 'var(--game-stroke)'}
-      />
+      <div className={visibleText.length === 0 ? 'chat-avatar-responding' : undefined}>
+        <GameAvatar
+          name={characterName}
+          imageUrl={characterAvatarUrl}
+          size={36}
+          ringColor={isPlaying ? '#38BDF8' : visibleText.length === 0 ? 'rgba(56, 189, 248, 0.7)' : 'var(--game-stroke)'}
+        />
+      </div>
 
       <div style={{ display: 'flex', flexDirection: 'column', gap: '6px', maxWidth: 'min(520px, 82vw)' }}>
         {characterName.trim().length > 0 ? (
@@ -96,7 +101,15 @@ export const AiChatItem = memo(function AiChatItem({
           </GameText>
         ) : null}
 
-        <div className={isPlaying ? 'chat-ai-bubble chat-ai-bubble--speaking' : 'chat-ai-bubble'}>
+        <div
+          className={[
+            'chat-ai-bubble',
+            isPlaying && 'chat-ai-bubble--speaking',
+            visibleText.length === 0 && 'chat-ai-bubble--responding',
+          ]
+            .filter(Boolean)
+            .join(' ')}
+        >
           {visibleText.length === 0 ? (
             <AiThinkingStatus characterName={characterName} />
           ) : (
@@ -140,20 +153,20 @@ export const AiChatItem = memo(function AiChatItem({
             >
               {isPlaying ? (
                 <>
-                  <PauseIcon style={{ width: '13px', height: '13px', color: accentColor }} />
+                  <PauseIcon style={{ width: '13px', height: '13px', color: activeFg }} />
                   <Equalizer />
                 </>
               ) : isAudioLoading ? (
                 <>
                   <AudioLoadingSpinner />
-                  <GameText size={12} color={accentColor}>
+                  <GameText size={12} bold color={loadingFg}>
                     آماده‌سازی صدا
                   </GameText>
                 </>
               ) : isAudioFailed ? (
                 <>
                   <AudioFailedGlyph />
-                  <GameText size={12} color="#FF453A">
+                  <GameText size={12} bold color={errorFg}>
                     صدا نرسید
                   </GameText>
                 </>
@@ -176,7 +189,12 @@ export const AiChatItem = memo(function AiChatItem({
                 style={{
                   width: '13px',
                   height: '13px',
-                  color: hasTranslation ? accentColor : 'var(--game-text-muted)',
+                  color:
+                    showTranslation && hasTranslation
+                      ? activeFg
+                      : hasTranslation
+                        ? accentColor
+                        : 'var(--game-text-muted)',
                 }}
               />
               <GameText
@@ -184,7 +202,7 @@ export const AiChatItem = memo(function AiChatItem({
                 bold={showTranslation && hasTranslation}
                 color={
                   showTranslation && hasTranslation
-                    ? accentColor
+                    ? activeFg
                     : hasTranslation
                       ? 'var(--game-text-primary)'
                       : 'var(--game-text-muted)'
@@ -305,7 +323,7 @@ function AudioLoadingSpinner() {
 
 function AudioFailedGlyph() {
   return (
-    <svg viewBox="0 0 24 24" width={13} height={13} fill="none" aria-hidden="true" style={{ color: '#FF453A' }}>
+    <svg viewBox="0 0 24 24" width={13} height={13} fill="none" aria-hidden="true" style={{ color: 'var(--chat-chip-error-fg, #FECACA)' }}>
       <circle cx="12" cy="12" r="9" stroke="currentColor" strokeWidth="1.8" />
       <path d="M12 8v5" stroke="currentColor" strokeWidth="1.9" strokeLinecap="round" />
       <circle cx="12" cy="16.2" r="1" fill="currentColor" />
@@ -325,7 +343,7 @@ function Equalizer() {
             width: '2px',
             height: '13px',
             borderRadius: '1px',
-            background: 'linear-gradient(180deg, #38BDF8, #0A84FF)',
+            background: 'var(--chat-chip-eq-bg, linear-gradient(180deg, #E0F5FF, #7DD3FC))',
             animationDelay: `${phase * 110}ms`,
           }}
         />
@@ -336,13 +354,27 @@ function Equalizer() {
 
 export function AiThinkingStatus({ characterName }: { readonly characterName: string }) {
   const trimmedName = characterName.trim();
-  const label = trimmedName.length > 0 ? `${trimmedName} is typing...` : 'Typing...';
+  const ariaLabel = trimmedName.length > 0 ? `${trimmedName} is responding` : 'Responding';
+  const heights = [10, 18, 22, 16, 10];
 
   return (
-    <div style={{ display: 'flex', alignItems: 'center', padding: '2px 0' }} data-testid="ai-typing-dots">
-      <TextShimmer dir="ltr" className="font-latin text-[14px] font-light tracking-tight">
-        {label}
-      </TextShimmer>
+    <div
+      role="status"
+      aria-label={ariaLabel}
+      className="chat-responding-wave"
+      data-testid="ai-typing-dots"
+    >
+      {heights.map((height, index) => (
+        <span
+          key={index}
+          aria-hidden="true"
+          className="chat-responding-bar"
+          style={{
+            height: `${height}px`,
+            animationDelay: `${index * 110}ms`,
+          }}
+        />
+      ))}
     </div>
   );
 }

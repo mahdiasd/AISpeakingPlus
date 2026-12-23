@@ -1,4 +1,4 @@
-import { useEffect, useRef, type ReactNode } from 'react';
+import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
 import { EditIcon, GameText, KeyboardIcon, LampIcon, MicrophoneIcon, RefreshIcon, SendIcon, TrashIcon } from '@aispeaking/ui';
 import type { ChatInputMode } from '../ChatContract.js';
@@ -71,10 +71,27 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
     !isModelSpeaking &&
     (Boolean(sttError) ||
       (isSttModelReady && (sttConnectionStatus === 'DISCONNECTED' || sttConnectionStatus === 'ERROR')));
-  const showTranscript = text.trim().length > 0 && inputMode === 'VOICE' && !isModelSpeaking;
+
+  const [isEditingTranscript, setIsEditingTranscript] = useState(false);
+  const [focusTranscriptToken, setFocusTranscriptToken] = useState(0);
+  const prevIsRecordingRef = useRef(isRecording);
+
+  useEffect(() => {
+    const startedRecording = isRecording && !prevIsRecordingRef.current;
+    prevIsRecordingRef.current = isRecording;
+    if (inputMode !== 'VOICE' || isModelSpeaking || startedRecording) {
+      setIsEditingTranscript(false);
+    }
+  }, [inputMode, isModelSpeaking, isRecording]);
+
+  const showTranscript =
+    inputMode === 'VOICE' && !isModelSpeaking && (text.trim().length > 0 || isEditingTranscript);
   const isClustered = inputMode === 'VOICE' && (!isRecording || isRecordingPreparing);
+  const hideHint = inputMode === 'TEXT' && text.trim().length > 0 && !isGuideActive;
 
   const dockRef = useRef<HTMLDivElement>(null);
+  const hintSlotRef = useRef<HTMLDivElement>(null);
+
   // A hidden (translated off-screen) dock must not stay reachable by keyboard / screen readers.
   // Skipped while a field inside still has focus: `inert` would blur it and close the mobile keyboard.
   useEffect(() => {
@@ -83,6 +100,29 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
     const hasFocusInside = node.contains(document.activeElement);
     node.inert = !visible && !hasFocusInside;
   }, [visible]);
+
+  useEffect(() => {
+    const node = hintSlotRef.current;
+    if (!node) return;
+    node.inert = hideHint;
+  }, [hideHint]);
+
+  const handleStartTranscriptEdit = useCallback(() => {
+    if (!isInteractive) return;
+    if (isRecording) onVoiceToggle(false);
+    setIsEditingTranscript(true);
+    setFocusTranscriptToken((prev) => prev + 1);
+  }, [isInteractive, isRecording, onVoiceToggle]);
+
+  const handleClearTranscript = useCallback(() => {
+    setIsEditingTranscript(false);
+    onClearText();
+  }, [onClearText]);
+
+  const handleSend = useCallback(() => {
+    setIsEditingTranscript(false);
+    onSendClick();
+  }, [onSendClick]);
 
   const actionTarget: 'SEND' | 'KEYBOARD' | 'VOICE' =
     inputMode === 'VOICE' ? (text.trim().length > 0 ? 'SEND' : 'KEYBOARD') : text.trim().length > 0 ? 'SEND' : 'VOICE';
@@ -160,8 +200,14 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
             text={text}
             isLive={isLiveRecordingActive}
             enabled={isInteractive}
-            onEdit={() => onInputModeChange('TEXT')}
-            onClear={onClearText}
+            canSend={canSend}
+            isEditing={isEditingTranscript}
+            focusToken={focusTranscriptToken}
+            onStartEdit={handleStartTranscriptEdit}
+            onEditingChange={setIsEditingTranscript}
+            onTextChange={onTextChange}
+            onSendClick={handleSend}
+            onClear={handleClearTranscript}
           />
         </div>
       ) : null}
@@ -170,16 +216,32 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
         {isLiveRecordingActive ? <RecordingAura /> : null}
 
         <div className="chat-dock-row">
-          {/* Hint lamp */}
-          <div className={isClustered ? 'chat-dock-side chat-dock-side--start-clustered' : 'chat-dock-side'}>
+          {/* Hint lamp — smoothly slides out & collapses in TEXT mode once the user starts typing */}
+          <div
+            ref={hintSlotRef}
+            aria-hidden={hideHint}
+            className={[
+              'chat-dock-side',
+              'chat-dock-side--hint',
+              isClustered && 'chat-dock-side--start-clustered',
+              hideHint && 'chat-dock-side--hint-hidden',
+            ]
+              .filter(Boolean)
+              .join(' ')}
+          >
             <button
               type="button"
               data-guide-target="chat_hint"
               aria-label="راهنما"
-              disabled={!isInteractive || isRequestingHint}
+              tabIndex={hideHint ? -1 : undefined}
+              disabled={!isInteractive || isRequestingHint || hideHint}
               aria-busy={isRequestingHint}
-              onClick={() => isInteractive && !isRequestingHint && onHintClick()}
-              className={isInteractive && !isRequestingHint ? 'chat-dock-btn chat-dock-btn--mic ai-pressable' : 'chat-dock-btn chat-dock-btn--mic'}
+              onClick={() => isInteractive && !isRequestingHint && !hideHint && onHintClick()}
+              className={
+                isInteractive && !isRequestingHint && !hideHint
+                  ? 'chat-dock-btn chat-dock-btn--mic ai-pressable'
+                  : 'chat-dock-btn chat-dock-btn--mic'
+              }
               style={{
                 width: '48px',
                 height: '48px',
@@ -192,7 +254,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                       : undefined,
                 color: isRequestingHint ? '#FF7A45' : hintsUsedCount > 0 ? '#FFB236' : 'var(--game-text-secondary)',
                 opacity: enabled ? 1 : 0.38,
-                cursor: isInteractive && !isRequestingHint ? 'pointer' : 'default',
+                cursor: isInteractive && !isRequestingHint && !hideHint ? 'pointer' : 'default',
               }}
             >
               {isRequestingHint ? (
@@ -249,7 +311,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                 canSend={canSend}
                 isModelSpeaking={isModelSpeaking}
                 onTextChange={onTextChange}
-                onSendClick={onSendClick}
+                onSendClick={handleSend}
               />
             )}
           </div>
@@ -261,7 +323,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                 type="button"
                 aria-label="ارسال پیام"
                 disabled={!canSend || text.trim().length === 0}
-                onClick={() => canSend && text.trim().length > 0 && onSendClick()}
+                onClick={() => canSend && text.trim().length > 0 && handleSend()}
                 className="chat-dock-btn ai-pressable"
                 style={{
                   width: '48px',
@@ -275,7 +337,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
                 }}
               >
                 <span key={actionTarget} className="chat-dock-icon-enter">
-                  <SendIcon style={{ width: '21px', height: '21px' }} />
+                  <SendIcon style={{ width: '20px', height: '20px', transform: 'translate(-1px, 1px)' }} />
                 </span>
               </button>
             ) : actionTarget === 'KEYBOARD' ? (
@@ -474,15 +536,52 @@ function CompactTranscriptCapsule({
   text,
   isLive,
   enabled,
-  onEdit,
+  canSend,
+  isEditing,
+  focusToken,
+  onStartEdit,
+  onEditingChange,
+  onTextChange,
+  onSendClick,
   onClear,
 }: {
   readonly text: string;
   readonly isLive: boolean;
   readonly enabled: boolean;
-  readonly onEdit: () => void;
+  readonly canSend: boolean;
+  readonly isEditing: boolean;
+  readonly focusToken: number;
+  readonly onStartEdit: () => void;
+  readonly onEditingChange: (editing: boolean) => void;
+  readonly onTextChange: (text: string) => void;
+  readonly onSendClick: () => void;
   readonly onClear: () => void;
 }) {
+  const inputRef = useRef<HTMLTextAreaElement>(null);
+
+  // Auto-fit height so inline transcript grows naturally up to ~4 lines without shifting the page.
+  useLayoutEffect(() => {
+    const node = inputRef.current;
+    if (!node || isLive) return;
+    node.style.height = 'auto';
+    node.style.height = `${Math.min(node.scrollHeight, 112)}px`;
+  }, [text, isLive]);
+
+  // Focus and place caret at the end when the edit icon or live transcript text is tapped.
+  useEffect(() => {
+    if (focusToken === 0 || isLive) return;
+    const frame = requestAnimationFrame(() => {
+      const node = inputRef.current;
+      if (!node) return;
+      node.focus({ preventScroll: true });
+      const end = node.value.length;
+      node.setSelectionRange(end, end);
+    });
+    return () => cancelAnimationFrame(frame);
+  }, [focusToken, isLive]);
+
+  const showLiveCursor = isLive && !isEditing;
+
   return (
     <div className="chat-stt-stack">
       <div dir="rtl" className="chat-stt-actions">
@@ -491,7 +590,8 @@ function CompactTranscriptCapsule({
           aria-label="ویرایش متن"
           title="ویرایش متن"
           disabled={!enabled}
-          onClick={() => enabled && onEdit()}
+          onMouseDown={(event) => event.preventDefault()}
+          onClick={() => enabled && onStartEdit()}
           className={
             enabled
               ? 'chat-stt-action-btn chat-stt-action-btn--edit ai-pressable'
@@ -505,6 +605,7 @@ function CompactTranscriptCapsule({
           aria-label="پاک کردن"
           title="پاک کردن"
           disabled={!enabled}
+          onMouseDown={(event) => event.preventDefault()}
           onClick={() => enabled && onClear()}
           className={
             enabled
@@ -515,23 +616,70 @@ function CompactTranscriptCapsule({
           <TrashIcon style={{ width: '15px', height: '15px' }} />
         </button>
       </div>
-      <div className={isLive ? 'chat-stt-capsule chat-stt-capsule--live' : 'chat-stt-capsule'}>
-        <div dir="ltr" style={{ display: 'flex', alignItems: 'center', gap: '4px' }}>
-          <GameText size={14.5} lineHeight={22} latin dir="ltr" maxLines={3}>
-            {text}
-          </GameText>
-          <span
-            className="ai-cursor-pulse"
-            style={{
-              display: 'inline-block',
-              width: '2.5px',
-              height: '16px',
-              borderRadius: '1.5px',
-              background: 'var(--chat-stt-edit-fg, #64D2FF)',
-              flexShrink: 0,
+      <div
+        className={[
+          'chat-stt-capsule',
+          isLive && 'chat-stt-capsule--live',
+          isEditing && !isLive && 'chat-stt-capsule--editing',
+        ]
+          .filter(Boolean)
+          .join(' ')}
+      >
+        {isLive ? (
+          <button
+            type="button"
+            disabled={!enabled}
+            aria-label="ویرایش متن رونویسی‌شده"
+            onClick={() => enabled && onStartEdit()}
+            className="chat-stt-live-trigger"
+            dir="ltr"
+          >
+            <GameText size={16} lineHeight={23} latin dir="ltr">
+              {text}
+            </GameText>
+            {showLiveCursor ? (
+              <span
+                aria-hidden="true"
+                className="ai-cursor-pulse"
+                style={{
+                  display: 'inline-block',
+                  width: '2.5px',
+                  height: '17px',
+                  borderRadius: '1.5px',
+                  background: 'var(--chat-stt-edit-fg, #64D2FF)',
+                  flexShrink: 0,
+                  marginInlineStart: '2px',
+                  verticalAlign: 'text-bottom',
+                }}
+              />
+            ) : null}
+          </button>
+        ) : (
+          <textarea
+            ref={inputRef}
+            value={text}
+            dir="ltr"
+            rows={1}
+            readOnly={!enabled}
+            aria-disabled={!enabled}
+            aria-label="ویرایش متن رونویسی‌شده"
+            placeholder="Type in English…"
+            className="chat-stt-inline-input"
+            onFocus={() => enabled && onEditingChange(true)}
+            onBlur={() => onEditingChange(false)}
+            onChange={(event) => enabled && onTextChange(event.target.value)}
+            onKeyDown={(event) => {
+              if (event.key === 'Escape') {
+                event.currentTarget.blur();
+                return;
+              }
+              if (event.key === 'Enter' && !event.shiftKey) {
+                event.preventDefault();
+                if (canSend && text.trim().length > 0) onSendClick();
+              }
             }}
           />
-        </div>
+        )}
       </div>
     </div>
   );

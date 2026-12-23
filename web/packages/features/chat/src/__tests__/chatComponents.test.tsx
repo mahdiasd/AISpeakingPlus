@@ -53,11 +53,15 @@ describe('UserChatItem', () => {
 });
 
 describe('AiChatItem', () => {
-  it('renders shimmer typing status while the message is empty', () => {
+  it('renders the conversational vocal-cadence wave while the AI message is empty', () => {
     const chat = createAiMessage('a1', '');
     render(<AiChatItem chat={chat} characterName="Emily" characterAvatarUrl={null} />);
-    expect(screen.getByTestId('ai-typing-dots')).toBeInTheDocument();
-    expect(screen.getByText('Emily is typing...')).toBeInTheDocument();
+    const indicator = screen.getByTestId('ai-typing-dots');
+    expect(indicator).toBeInTheDocument();
+    expect(indicator).toHaveAttribute('role', 'status');
+    expect(indicator).toHaveAttribute('aria-label', 'Emily is responding');
+    expect(screen.queryByText(/is typing/i)).toBeNull();
+    expect(screen.queryByText(/is thinking/i)).toBeNull();
   });
 
   it('renders the 4-action row and wires dictionary + copy callbacks', async () => {
@@ -137,17 +141,19 @@ describe('ChatBottomBar', () => {
     expect(screen.getByPlaceholderText('Type in English…')).toBeInTheDocument();
   });
 
-  it('shows the transcript capsule with circular edit/clear icon actions above it and no live label', () => {
+  it('edits transcribed text inline without switching to TEXT mode and stops active recording', () => {
     const onInputModeChange = vi.fn();
+    const onVoiceToggle = vi.fn();
     const onTextChange = vi.fn();
     const onClearText = vi.fn();
-    const { container } = render(
+    const { container, rerender } = render(
       <ChatBottomBar
         {...baseProps}
         inputMode="VOICE"
         isRecording
         text="hello world"
         onInputModeChange={onInputModeChange}
+        onVoiceToggle={onVoiceToggle}
         onTextChange={onTextChange}
         onClearText={onClearText}
       />,
@@ -159,13 +165,65 @@ describe('ChatBottomBar', () => {
     expect(capsule).not.toBeNull();
     expect(actionsRow?.nextElementSibling).toBe(capsule);
 
+    // Tapping the live transcript text stops recording and stays in VOICE mode.
+    fireEvent.click(screen.getByLabelText('ویرایش متن رونویسی‌شده'));
+    expect(onVoiceToggle).toHaveBeenCalledWith(false);
+    expect(onInputModeChange).not.toHaveBeenCalled();
+
+    // Tapping the edit icon also stops recording without switching to TEXT mode.
     fireEvent.click(screen.getByLabelText('ویرایش متن'));
-    expect(onInputModeChange).toHaveBeenCalledWith('TEXT');
+    expect(onVoiceToggle).toHaveBeenCalledTimes(2);
+    expect(onInputModeChange).not.toHaveBeenCalled();
+
+    // Once recording stops, the text inside the capsule is directly editable inline.
+    const onSendClick = vi.fn();
+    rerender(
+      <ChatBottomBar
+        {...baseProps}
+        inputMode="VOICE"
+        isRecording={false}
+        text="hello world"
+        onInputModeChange={onInputModeChange}
+        onVoiceToggle={onVoiceToggle}
+        onTextChange={onTextChange}
+        onClearText={onClearText}
+        onSendClick={onSendClick}
+      />,
+    );
+    const inlineInput = screen.getByLabelText('ویرایش متن رونویسی‌شده') as HTMLTextAreaElement;
+    expect(inlineInput.tagName).toBe('TEXTAREA');
+    fireEvent.change(inlineInput, { target: { value: 'hello there' } });
+    expect(onTextChange).toHaveBeenCalledWith('hello there');
+    expect(onInputModeChange).not.toHaveBeenCalled();
+
+    fireEvent.keyDown(inlineInput, { key: 'Enter' });
+    expect(onSendClick).toHaveBeenCalledTimes(1);
 
     // Clearing goes through the dedicated action (it also resets the dictation state).
     fireEvent.click(screen.getByLabelText('پاک کردن'));
     expect(onClearText).toHaveBeenCalledTimes(1);
-    expect(onTextChange).not.toHaveBeenCalled();
+  });
+
+  it('animates the suggest button away once the user starts typing in TEXT mode', () => {
+    const { container, rerender } = render(<ChatBottomBar {...baseProps} inputMode="TEXT" text="" />);
+    const hintSlot = container.querySelector('.chat-dock-side--hint') as HTMLElement & { inert: boolean };
+    expect(hintSlot).not.toHaveClass('chat-dock-side--hint-hidden');
+    expect(hintSlot.inert).toBe(false);
+
+    rerender(<ChatBottomBar {...baseProps} inputMode="TEXT" text="H" />);
+    expect(hintSlot).toHaveClass('chat-dock-side--hint-hidden');
+    expect(hintSlot.inert).toBe(true);
+    expect(hintSlot.getAttribute('aria-hidden')).toBe('true');
+
+    rerender(<ChatBottomBar {...baseProps} inputMode="TEXT" text="" />);
+    expect(hintSlot).not.toHaveClass('chat-dock-side--hint-hidden');
+    expect(hintSlot.inert).toBe(false);
+  });
+
+  it('renders the custom lightbulb suggest icon and paper-plane send icon', () => {
+    const { container } = render(<ChatBottomBar {...baseProps} inputMode="VOICE" text="Hi" />);
+    expect(container.querySelector('button[aria-label="راهنما"] svg')?.getAttribute('viewBox')).toBe('0 0 32 32');
+    expect(container.querySelector('button[aria-label="ارسال پیام"] svg')?.getAttribute('viewBox')).toBe('0 0 512 512');
   });
 });
 
