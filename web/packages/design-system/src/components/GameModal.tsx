@@ -1,4 +1,5 @@
 import { useRef, type ReactNode } from 'react';
+import { createPortal } from 'react-dom';
 import { useDialogA11y } from '../hooks/useDialogA11y.js';
 
 export interface GameModalProps {
@@ -21,7 +22,7 @@ export function GameModal({
 
   if (!visible) return null;
 
-  return (
+  const modalContent = (
     <div
       ref={dialogRef}
       role="dialog"
@@ -71,4 +72,6 @@ export function GameModal({
       </div>
     </div>
   );
+
+  return typeof document !== 'undefined' ? createPortal(modalContent, document.body) : modalContent;
 }

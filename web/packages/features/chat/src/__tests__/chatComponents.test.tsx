@@ -338,6 +338,16 @@ describe('dialogs and sheets render required copy', () => {
     expect(screen.getByText('آفرین! خیلی خوب صحبت کردی')).toBeInTheDocument();
     expect(screen.getByText('+۸۵ امتیاز')).toBeInTheDocument();
 
+    fireEvent.click(screen.getByRole('button', { name: 'راهنمای امتیازدهی و ستاره‌ها' }));
+    const finishDialog = screen.getByRole('dialog', { name: 'کارنامه مرحله' });
+    const scoringDialog = screen.getByRole('dialog', { name: 'راهنمای امتیازدهی و ستاره‌ها' });
+    expect(scoringDialog.parentElement).toBe(document.body);
+    expect(finishDialog.contains(scoringDialog)).toBe(false);
+
+    fireEvent.keyDown(window, { key: 'Escape' });
+    expect(screen.queryByRole('dialog', { name: 'راهنمای امتیازدهی و ستاره‌ها' })).not.toBeInTheDocument();
+    expect(screen.getByRole('dialog', { name: 'کارنامه مرحله' })).toBeInTheDocument();
+
     fireEvent.click(screen.getByText('مشاهده خطاها'));
     expect(screen.getByText('بررسی خطاهای گرامری (۱)')).toBeInTheDocument();
     expect(screen.getByText('I go')).toBeInTheDocument();
@@ -371,6 +381,7 @@ describe('dialogs and sheets render required copy', () => {
       />,
     );
 
+    expect(screen.getByText('۰ امتیاز')).toBeInTheDocument();
     expect(screen.queryByText('ادامه گفتگو برای تکمیل هدف')).not.toBeInTheDocument();
     fireEvent.click(screen.getByLabelText('بستن'));
     expect(onDismissRequest).toHaveBeenCalledTimes(1);

@@ -43,6 +43,8 @@ export function FinishConversationDialog({
   onRetrySave,
   isRetryingSave = false,
 }: FinishConversationDialogProps) {
+  const [showScoringGuide, setShowScoringGuide] = useState(false);
+
   if (!visible) return null;
 
   // A new evaluation result remounts the body (via `key`), which resets the errors sub-view
@@ -56,25 +58,35 @@ export function FinishConversationDialog({
     evaluation.isPersisted === false ? 'local' : 'saved',
   ].join(':');
 
+  const handleDismiss = () => {
+    setShowScoringGuide(false);
+    onDismissRequest();
+  };
+
   return (
-    <GameModal visible={visible} onDismiss={onDismissRequest} ariaLabel="کارنامه مرحله">
-      <FinishDialogBody
-        key={evaluationKey}
-        evaluation={evaluation}
-        onContinueChatting={onContinueChatting}
-        onReplayStage={onReplayStage}
-        onConfirmAndNext={onConfirmAndNext}
-        onDismiss={onDismissRequest}
-        onExitWithoutSave={onExitWithoutSave ?? onDismissRequest}
-        onRetrySave={onRetrySave}
-        isRetryingSave={isRetryingSave}
-      />
-    </GameModal>
+    <>
+      <GameModal visible={visible} onDismiss={handleDismiss} ariaLabel="کارنامه مرحله">
+        <FinishDialogBody
+          key={evaluationKey}
+          evaluation={evaluation}
+          onOpenScoringGuide={() => setShowScoringGuide(true)}
+          onContinueChatting={onContinueChatting}
+          onReplayStage={onReplayStage}
+          onConfirmAndNext={onConfirmAndNext}
+          onDismiss={handleDismiss}
+          onExitWithoutSave={onExitWithoutSave ?? handleDismiss}
+          onRetrySave={onRetrySave}
+          isRetryingSave={isRetryingSave}
+        />
+      </GameModal>
+      <ScoringGuideDialog visible={showScoringGuide} onDismiss={() => setShowScoringGuide(false)} />
+    </>
   );
 }
 
 function FinishDialogBody({
   evaluation,
+  onOpenScoringGuide,
   onContinueChatting,
   onReplayStage,
   onConfirmAndNext,
@@ -84,6 +96,7 @@ function FinishDialogBody({
   isRetryingSave,
 }: {
   readonly evaluation: EvaluationSession;
+  readonly onOpenScoringGuide: () => void;
   readonly onContinueChatting: () => void;
   readonly onReplayStage: () => void;
   readonly onConfirmAndNext: () => void;
@@ -93,27 +106,21 @@ function FinishDialogBody({
   readonly isRetryingSave: boolean;
 }) {
   const [viewingErrors, setViewingErrors] = useState(false);
-  const [showScoringGuide, setShowScoringGuide] = useState(false);
-  return (
-    <>
-      {viewingErrors ? (
-        <GrammarErrorsDetailView errors={evaluation.grammarErrors} onBack={() => setViewingErrors(false)} />
-      ) : (
-        <EvaluationSummaryView
-          evaluation={evaluation}
-          onViewGrammarErrors={() => setViewingErrors(true)}
-          onOpenScoringGuide={() => setShowScoringGuide(true)}
-          onContinueChatting={onContinueChatting}
-          onReplayStage={onReplayStage}
-          onConfirmAndNext={onConfirmAndNext}
-          onDismiss={onDismiss}
-          onExitWithoutSave={onExitWithoutSave}
-          onRetrySave={onRetrySave}
-          isRetryingSave={isRetryingSave}
-        />
-      )}
-      <ScoringGuideDialog visible={showScoringGuide} onDismiss={() => setShowScoringGuide(false)} />
-    </>
+  return viewingErrors ? (
+    <GrammarErrorsDetailView errors={evaluation.grammarErrors} onBack={() => setViewingErrors(false)} />
+  ) : (
+    <EvaluationSummaryView
+      evaluation={evaluation}
+      onViewGrammarErrors={() => setViewingErrors(true)}
+      onOpenScoringGuide={onOpenScoringGuide}
+      onContinueChatting={onContinueChatting}
+      onReplayStage={onReplayStage}
+      onConfirmAndNext={onConfirmAndNext}
+      onDismiss={onDismiss}
+      onExitWithoutSave={onExitWithoutSave}
+      onRetrySave={onRetrySave}
+      isRetryingSave={isRetryingSave}
+    />
   );
 }
 
@@ -184,63 +191,27 @@ function EvaluationSummaryView({
           <CloseIcon style={{ width: '15px', height: '15px' }} />
         </button>
 
-        <div style={{ display: 'flex', alignItems: 'center', gap: '6px' }}>
-          {evaluation.score > 0 ? (
-            <div
-              style={{
-                display: 'inline-flex',
-                alignItems: 'center',
-                gap: '5px',
-                padding: '4px 10px',
-                borderRadius: '9999px',
-                border: '1px solid color-mix(in srgb, #FFD60A 45%, transparent)',
-                background: 'color-mix(in srgb, #FFD60A 14%, transparent)',
-                color: '#B45309',
-              }}
-            >
-              <StarIcon style={{ width: '13px', height: '13px' }} />
-              <GameText size={12} bold color="#B45309">
-                +{toFaDigits(evaluation.score)} امتیاز
-              </GameText>
-              {evaluation.isHighScore ? (
-                <span
-                  style={{
-                    fontSize: '9.5px',
-                    fontWeight: 700,
-                    color: '#FF453A',
-                    background: 'color-mix(in srgb, #FF453A 20%, transparent)',
-                    borderRadius: '9999px',
-                    padding: '1px 6px',
-                  }}
-                >
-                  رکورد!
-                </span>
-              ) : null}
-            </div>
-          ) : null}
-
-          <button
-            type="button"
-            aria-label="راهنمای امتیازدهی و ستاره‌ها"
-            onClick={onOpenScoringGuide}
-            className="ai-pressable ai-pressable-hover"
-            style={{
-              display: 'inline-flex',
-              alignItems: 'center',
-              justifyContent: 'center',
-              height: '30px',
-              padding: '0 10px',
-              borderRadius: '9999px',
-              border: '1px solid var(--game-surface-item-border)',
-              backgroundColor: 'var(--game-surface-item-bg)',
-              cursor: 'pointer',
-            }}
-          >
-            <GameText size={11.5} bold color="var(--game-text-secondary)">
-              راهنمای امتیاز
-            </GameText>
-          </button>
-        </div>
+        <button
+          type="button"
+          aria-label="راهنمای امتیازدهی و ستاره‌ها"
+          onClick={onOpenScoringGuide}
+          className="ai-pressable ai-pressable-hover"
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            justifyContent: 'center',
+            height: '30px',
+            padding: '0 10px',
+            borderRadius: '9999px',
+            border: '1px solid var(--game-surface-item-border)',
+            backgroundColor: 'var(--game-surface-item-bg)',
+            cursor: 'pointer',
+          }}
+        >
+          <GameText size={11.5} bold color="var(--game-text-secondary)">
+            راهنمای امتیاز
+          </GameText>
+        </button>
       </div>
 
       <div
@@ -248,7 +219,7 @@ function EvaluationSummaryView({
           display: 'flex',
           flexDirection: 'column',
           alignItems: 'center',
-          gap: '4px',
+          gap: '8px',
           padding: '4px 16px 10px',
         }}
       >
@@ -269,6 +240,54 @@ function EvaluationSummaryView({
             </GameText>
           </>
         )}
+
+        <div
+          style={{
+            display: 'inline-flex',
+            alignItems: 'center',
+            gap: '6px',
+            padding: '6px 14px',
+            borderRadius: '9999px',
+            border:
+              evaluation.score > 0
+                ? '1px solid color-mix(in srgb, var(--game-gold) 45%, transparent)'
+                : '1px solid var(--game-surface-item-border)',
+            background:
+              evaluation.score > 0
+                ? 'color-mix(in srgb, var(--game-gold) 14%, transparent)'
+                : 'var(--game-surface-item-bg)',
+            color: evaluation.score > 0 ? 'var(--game-gold)' : 'var(--game-text-secondary)',
+          }}
+        >
+          <StarIcon
+            style={{
+              width: '15px',
+              height: '15px',
+              color: evaluation.score > 0 ? 'var(--game-gold)' : 'var(--game-text-secondary)',
+            }}
+          />
+          <GameText
+            size={13.5}
+            bold
+            color={evaluation.score > 0 ? 'var(--game-gold)' : 'var(--game-text-secondary)'}
+          >
+            {evaluation.score > 0 ? `+${toFaDigits(evaluation.score)} امتیاز` : `${toFaDigits(0)} امتیاز`}
+          </GameText>
+          {evaluation.isHighScore ? (
+            <span
+              style={{
+                fontSize: '9.5px',
+                fontWeight: 700,
+                color: '#FF453A',
+                background: 'color-mix(in srgb, #FF453A 20%, transparent)',
+                borderRadius: '9999px',
+                padding: '1px 6px',
+              }}
+            >
+              رکورد!
+            </span>
+          ) : null}
+        </div>
       </div>
 
       <div style={{ display: 'flex', gap: '10px', padding: '4px 16px 10px' }}>
