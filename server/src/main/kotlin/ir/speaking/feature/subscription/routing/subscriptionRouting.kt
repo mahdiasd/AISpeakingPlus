@@ -25,6 +25,7 @@ import ir.speaking.feature.subscription.service.ZarinPalService
 import ir.speaking.feature.user.db.UserTable
 import kotlinx.datetime.Clock
 import kotlinx.serialization.Serializable
+import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.insertAndGetId
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.update
@@ -125,10 +126,17 @@ data class VerifyMarketPurchaseResponseData(
  * (`1_MONTH`). Shared by the ZarinPal `/payment/callback` and `/direct-checkout` flows.
  */
 private fun planTitleFor(skuOrType: String?): String = when (skuOrType?.trim()?.lowercase()) {
-    "plan-1m", "1_month" -> "اشتراک ۱ ماهه"
-    "plan-3m", "3_months" -> "اشتراک ۳ ماهه ویژه"
-    "plan-6m", "6_months" -> "اشتراک ۶ ماهه طلایی"
+    "plan-1m", "1_month", "30_day", "sub_1m_v2" -> "اشتراک ۱ ماهه"
+    "plan-3m", "3_months", "90_day", "sub_3m_v2" -> "اشتراک ۳ ماهه ویژه"
+    "plan-6m", "6_months", "180_day", "sub_6m_v2" -> "اشتراک ۶ ماهه طلایی"
     else -> "اشتراک ویژه"
+}
+
+private fun marketSkuFor(planId: String?): String = when (planId?.trim()?.lowercase()) {
+    "plan-1m", "1_month", "30_day", "sub_1m_v2" -> "sub_1m_v2"
+    "plan-3m", "3_months", "90_day", "sub_3m_v2" -> "sub_3m_v2"
+    "plan-6m", "6_months", "180_day", "sub_6m_v2" -> "sub_6m_v2"
+    else -> "sub_1m_v2"
 }
 
 @OptIn(ExperimentalKtorApi::class)
@@ -221,9 +229,9 @@ fun Application.subscriptionRouting() {
 
                 if (result.isValid) {
                     val baseDays = when (request.planId?.lowercase()?.trim()) {
-                        "plan-1m", "1_month" -> 30
-                        "plan-3m", "3_months" -> 90
-                        "plan-6m", "6_months" -> 180
+                        "plan-1m", "1_month", "30_day", "sub_1m_v2" -> 30
+                        "plan-3m", "3_months", "90_day", "sub_3m_v2" -> 90
+                        "plan-6m", "6_months", "180_day", "sub_6m_v2" -> 180
                         else -> 30
                     }
 
@@ -236,7 +244,7 @@ fun Application.subscriptionRouting() {
 
                     val dynamicDiscountToken = if (isBazaar) {
                         dynamicDiscountService.generateDiscountToken(
-                            sku = request.planId ?: "plan-1m",
+                            sku = marketSkuFor(request.planId),
                             discountedPriceTomans = if (result.finalPriceTomans > 0) result.finalPriceTomans else result.originalPriceTomans
                         )
                     } else null
@@ -373,8 +381,10 @@ fun Application.subscriptionRouting() {
 
                 if (verifyResult.isSuccess) {
                     val refId = verifyResult.refId?.toString() ?: "REF_${Clock.System.now().toEpochMilliseconds()}"
-                    suspendTransaction {
-                        MarketPaymentTable.update({ MarketPaymentTable.purchaseToken eq authority }) {
+                    val updatedRows = suspendTransaction {
+                        MarketPaymentTable.update({
+                            (MarketPaymentTable.purchaseToken eq authority) and (MarketPaymentTable.status eq "PENDING")
+                        }) {
                             it[MarketPaymentTable.status] = "VERIFIED"
                             it[orderId] = refId
                             it[rawResponse] = verifyResult.rawResponse
@@ -382,37 +392,39 @@ fun Application.subscriptionRouting() {
                         }
                     }
 
-                    val (planType, baseDays) = when (sku.trim()) {
-                        "plan-1m", "1_MONTH" -> "1_MONTH" to 30
-                        "plan-3m", "3_MONTHS" -> "3_MONTHS" to 90
-                        "plan-6m", "6_MONTHS" -> "6_MONTHS" to 180
-                        else -> "3_MONTHS" to 90
-                    }
+                    if (updatedRows > 0) {
+                        val (planType, baseDays) = when (sku.trim()) {
+                            "plan-1m", "1_MONTH" -> "1_MONTH" to 30
+                            "plan-3m", "3_MONTHS" -> "3_MONTHS" to 90
+                            "plan-6m", "6_MONTHS" -> "6_MONTHS" to 180
+                            else -> "3_MONTHS" to 90
+                        }
 
-                    subscriptionRepo.activateSubscription(
-                        userId = txUserId,
-                        planType = planType,
-                        durationDays = baseDays + bonusDays,
-                        grantSource = "DIRECT_ZARINPAL",
-                        reason = "Direct ZarinPal purchase (ref: $refId)"
-                    )
-
-                    if (!promoCode.isNullOrBlank()) {
-                        val promoValidation = adminPromoService.validateForUserAndPlan(
-                            code = promoCode,
+                        subscriptionRepo.activateSubscription(
                             userId = txUserId,
-                            planId = sku
+                            planType = planType,
+                            durationDays = baseDays + bonusDays,
+                            grantSource = "DIRECT_ZARINPAL",
+                            reason = "Direct ZarinPal purchase (ref: $refId)"
                         )
-                        if (promoValidation.promoCodeId != null) {
-                            adminPromoService.recordRedemption(
-                                promoCodeId = promoValidation.promoCodeId,
+
+                        if (!promoCode.isNullOrBlank()) {
+                            val promoValidation = adminPromoService.validateForUserAndPlan(
+                                code = promoCode,
                                 userId = txUserId,
-                                subscriptionId = null,
-                                planId = sku,
-                                originalPrice = promoValidation.originalPriceTomans,
-                                discountAmount = promoValidation.discountAmountTomans,
-                                finalPrice = amountTomans
+                                planId = sku
                             )
+                            if (promoValidation.promoCodeId != null) {
+                                adminPromoService.recordRedemption(
+                                    promoCodeId = promoValidation.promoCodeId,
+                                    userId = txUserId,
+                                    subscriptionId = null,
+                                    planId = sku,
+                                    originalPrice = promoValidation.originalPriceTomans,
+                                    discountAmount = promoValidation.discountAmountTomans,
+                                    finalPrice = amountTomans
+                                )
+                            }
                         }
                     }
 
@@ -497,10 +509,10 @@ fun Application.subscriptionRouting() {
                         return@post
                     }
 
-                    val (planType, durationDays) = when (request.planId.trim()) {
-                        "plan-1m", "1_MONTH" -> "1_MONTH" to 30
-                        "plan-3m", "3_MONTHS" -> "3_MONTHS" to 90
-                        "plan-6m", "6_MONTHS" -> "6_MONTHS" to 180
+                    val (planType, durationDays) = when (request.planId.trim().lowercase()) {
+                        "plan-1m", "1_month", "30_day", "sub_1m_v2" -> "1_MONTH" to 30
+                        "plan-3m", "3_months", "90_day", "sub_3m_v2" -> "3_MONTHS" to 90
+                        "plan-6m", "6_months", "180_day", "sub_6m_v2" -> "6_MONTHS" to 180
                         else -> {
                             call.failureRespond(HttpStatusCode.BadRequest, "شناسه پلن انتخابی نامعتبر است")
                             return@post
@@ -619,11 +631,19 @@ fun Application.subscriptionRouting() {
                         return@post
                     }
 
-                    val (planType, baseDays) = when (request.planId.trim()) {
-                        "plan-1m", "1_MONTH" -> "1_MONTH" to 30
-                        "plan-3m", "3_MONTHS" -> "3_MONTHS" to 90
-                        "plan-6m", "6_MONTHS" -> "6_MONTHS" to 180
-                        else -> "3_MONTHS" to 90
+                    val (allowedSkus, planType, baseDays) = when (request.planId.trim().lowercase()) {
+                        "plan-1m", "1_month", "30_day", "sub_1m_v2" -> Triple(setOf("30_day", "sub_1m_v2"), "1_MONTH", 30)
+                        "plan-3m", "3_months", "90_day", "sub_3m_v2" -> Triple(setOf("90_day", "sub_3m_v2"), "3_MONTHS", 90)
+                        "plan-6m", "6_months", "180_day", "sub_6m_v2" -> Triple(setOf("180_day", "sub_6m_v2"), "6_MONTHS", 180)
+                        else -> {
+                            call.failureRespond(HttpStatusCode.BadRequest, "شناسه پلن انتخابی نامعتبر است")
+                            return@post
+                        }
+                    }
+
+                    if (request.sku.trim().lowercase() !in allowedSkus) {
+                        call.failureRespond(HttpStatusCode.BadRequest, "عدم تطابق پلن انتخابی با شناسه محصول مارکت")
+                        return@post
                     }
 
                     val normalizedPromo = request.promoCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
@@ -735,10 +755,10 @@ fun Application.subscriptionRouting() {
                         return@post
                     }
 
-                    val (planType, durationDays) = when (request.planId.trim()) {
-                        "plan-1m", "1_MONTH" -> "1_MONTH" to 30
-                        "plan-3m", "3_MONTHS" -> "3_MONTHS" to 90
-                        "plan-6m", "6_MONTHS" -> "6_MONTHS" to 180
+                    val (planType, durationDays) = when (request.planId.trim().lowercase()) {
+                        "plan-1m", "1_month", "30_day", "sub_1m_v2" -> "1_MONTH" to 30
+                        "plan-3m", "3_months", "90_day", "sub_3m_v2" -> "3_MONTHS" to 90
+                        "plan-6m", "6_months", "180_day", "sub_6m_v2" -> "6_MONTHS" to 180
                         else -> {
                             call.failureRespond(HttpStatusCode.BadRequest, "شناسه پلن انتخابی نامعتبر است")
                             return@post

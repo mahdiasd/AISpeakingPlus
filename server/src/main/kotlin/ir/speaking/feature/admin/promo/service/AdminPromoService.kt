@@ -28,13 +28,19 @@ class AdminPromoService {
         "plan-6m" to 348_000L,
         "1_MONTH" to 79_000L,
         "3_MONTHS" to 195_000L,
-        "6_MONTHS" to 348_000L
+        "6_MONTHS" to 348_000L,
+        "30_day" to 79_000L,
+        "90_day" to 195_000L,
+        "180_day" to 348_000L,
+        "sub_1m_v2" to 79_000L,
+        "sub_3m_v2" to 195_000L,
+        "sub_6m_v2" to 348_000L
     )
 
     fun normalizePlanId(id: String): String = when (id.uppercase().trim()) {
-        "1_MONTH", "PLAN-1M" -> "plan-1m"
-        "3_MONTHS", "PLAN-3M" -> "plan-3m"
-        "6_MONTHS", "PLAN-6M" -> "plan-6m"
+        "1_MONTH", "PLAN-1M", "30_DAY", "SUB_1M_V2" -> "plan-1m"
+        "3_MONTHS", "PLAN-3M", "90_DAY", "SUB_3M_V2" -> "plan-3m"
+        "6_MONTHS", "PLAN-6M", "180_DAY", "SUB_6M_V2" -> "plan-6m"
         else -> id.lowercase().trim()
     }
 

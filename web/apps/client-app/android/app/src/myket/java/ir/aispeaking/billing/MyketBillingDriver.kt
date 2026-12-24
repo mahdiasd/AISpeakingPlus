@@ -186,6 +186,25 @@ class MyketBillingDriver(context: Context) : MarketBillingDriver {
         }
     }
 
+    override suspend fun consume(purchaseToken: String): Boolean {
+        if (!isConnected || billingService == null) {
+            val connected = startConnection()
+            if (!connected) return false
+        }
+
+        return withContext(Dispatchers.IO) {
+            try {
+                billingService?.consumePurchase(
+                    apiVersion = 3,
+                    packageName = appContext.packageName,
+                    purchaseToken = purchaseToken,
+                ) == 0
+            } catch (_: Exception) {
+                false
+            }
+        }
+    }
+
     override fun disconnect() {
         try {
             val conn = activeConnection

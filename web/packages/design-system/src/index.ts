@@ -113,6 +113,7 @@ export { GameStars } from './components/GameStars.js';
 
 export type { SupportDialogProps } from './dialogs/SupportDialog.js';
 export {
+  DEFAULT_SUPPORT_INSTAGRAM_URL,
   DEFAULT_SUPPORT_RUBIKA_URL,
   DEFAULT_SUPPORT_TELEGRAM_URL,
   SupportDialog,
@@ -145,6 +146,7 @@ export {
   GemIcon,
   HistoryIcon,
   homeDesktopBgSrc,
+  InstagramIcon,
   LockIcon,
   loginDesktopHeroSrc,
   MinusIcon,

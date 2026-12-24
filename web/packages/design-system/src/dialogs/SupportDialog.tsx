@@ -2,16 +2,18 @@ import type { ReactNode } from 'react';
 import { GameButton } from '../components/GameButton.js';
 import { GameModal } from '../components/GameModal.js';
 import { GameText } from '../components/GameText.js';
-import { ArrowLeftIcon, RubikaIcon, SupportIcon, TelegramIcon } from '../icons/Icons.js';
+import { ArrowLeftIcon, InstagramIcon, RubikaIcon, SupportIcon, TelegramIcon } from '../icons/Icons.js';
 
 export const DEFAULT_SUPPORT_TELEGRAM_URL = 'https://t.me/ai_speaking_support';
 export const DEFAULT_SUPPORT_RUBIKA_URL = 'https://rubika.ir/ai_speaking_support';
+export const DEFAULT_SUPPORT_INSTAGRAM_URL = 'https://instagram.com/aispeaking.ir';
 
 export interface SupportDialogProps {
   readonly visible: boolean;
   readonly onDismiss: () => void;
   readonly telegramUrl?: string;
   readonly rubikaUrl?: string;
+  readonly instagramUrl?: string;
   readonly onOpenUrl?: (url: string) => void;
 }
 
@@ -57,7 +59,7 @@ function SupportChannelItem({
           width: '44px',
           height: '44px',
           borderRadius: '50%',
-          backgroundColor: badgeBackground,
+          background: badgeBackground,
           flexShrink: 0,
         }}
       >
@@ -98,6 +100,7 @@ export function SupportDialog({
   onDismiss,
   telegramUrl = DEFAULT_SUPPORT_TELEGRAM_URL,
   rubikaUrl = DEFAULT_SUPPORT_RUBIKA_URL,
+  instagramUrl = DEFAULT_SUPPORT_INSTAGRAM_URL,
   onOpenUrl,
 }: SupportDialogProps) {
   const openExternal = (url: string) => {
@@ -180,6 +183,13 @@ export function SupportDialog({
             icon={<RubikaIcon style={{ width: '28px', height: '28px' }} />}
             badgeBackground="var(--game-rubika-badge-bg)"
             onClick={() => openExternal(rubikaUrl)}
+          />
+          <SupportChannelItem
+            title="اینستاگرام (Instagram)"
+            subtitle="@aispeaking.ir"
+            icon={<InstagramIcon style={{ width: '24px', height: '24px', color: '#FFFFFF' }} />}
+            badgeBackground="linear-gradient(135deg, #F58529 0%, #DD2A7B 50%, #8134AF 100%)"
+            onClick={() => openExternal(instagramUrl)}
           />
         </div>
 

@@ -222,8 +222,7 @@ class ZarinPalService(
     ): ZarinPalVerificationResult {
         val isTestEnv = System.getenv("APP_ENV") == "test" ||
                 System.getenv("ZARINPAL_MOCK")?.toBoolean() == true ||
-                merchantId == "zarinpal_merchant_id" ||
-                authority.startsWith("test_mock_")
+                merchantId == "zarinpal_merchant_id"
         if (isTestEnv) {
             PrintHelper.info("ZarinPalService: Simulated verification for authority: $authority")
             val mockRefId = Clock.System.now().toEpochMilliseconds()
@@ -285,8 +284,7 @@ class ZarinPalService(
 
     suspend fun inquiryPayment(authority: String): Pair<Boolean, String?> {
         val isTestEnv = System.getenv("APP_ENV") == "test" ||
-                System.getenv("ZARINPAL_MOCK")?.toBoolean() == true ||
-                authority.startsWith("test_mock_")
+                System.getenv("ZARINPAL_MOCK")?.toBoolean() == true
         if (isTestEnv) {
             return Pair(true, "PAID")
         }

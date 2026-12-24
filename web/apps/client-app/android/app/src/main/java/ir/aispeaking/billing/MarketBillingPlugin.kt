@@ -105,6 +105,34 @@ class MarketBillingPlugin : Plugin() {
         }
     }
 
+    @PluginMethod
+    fun consume(call: PluginCall) {
+        val purchaseToken = call.getString("purchaseToken")?.trim().orEmpty()
+        if (purchaseToken.isEmpty()) {
+            call.resolve(
+                JSObject().apply {
+                    put("consumed", false)
+                    put("message", "توکن خرید ارسال نشده است.")
+                },
+            )
+            return
+        }
+
+        val currentDriver = getOrCreateDriver()
+        scope.launch {
+            val consumed = try {
+                currentDriver.consume(purchaseToken)
+            } catch (_: Exception) {
+                false
+            }
+            call.resolve(
+                JSObject().apply {
+                    put("consumed", consumed)
+                },
+            )
+        }
+    }
+
     override fun handleOnDestroy() {
         driver?.disconnect()
         driver = null

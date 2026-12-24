@@ -120,7 +120,7 @@ fun SupportCard(
                     color = Game.TextPrimary
                 )
                 GameText(
-                    text = "ارتباط سریع در تلگرام و روبیکا",
+                    text = "ارتباط سریع در تلگرام، روبیکا و اینستاگرام",
                     size = 12.sp,
                     color = Game.TextSecondary
                 )

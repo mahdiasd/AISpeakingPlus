@@ -65,9 +65,13 @@ private fun Route.registerTtsEndpoints(ttsService: () -> TtsService, tag: String
             call.failureRespond(HttpStatusCode.BadRequest, "Text cannot be blank")
             return@post
         }
+        if (request.text.length > 1000) {
+            call.failureRespond(HttpStatusCode.BadRequest, "Text exceeds maximum length of 1000 characters")
+            return@post
+        }
 
         val voiceId = request.voiceId ?: 0
-        val speed = request.speed ?: 1.0f
+        val speed = (request.speed ?: 1.0f).coerceIn(0.5f, 2.0f)
 
         val result = ttsService().synthesize(
             text = request.text,
@@ -124,9 +128,13 @@ private fun Route.registerTtsEndpoints(ttsService: () -> TtsService, tag: String
             call.respond(HttpStatusCode.BadRequest, "Missing 'text' query parameter")
             return@get
         }
+        if (text.length > 1000) {
+            call.respond(HttpStatusCode.BadRequest, "Text exceeds maximum length of 1000 characters")
+            return@get
+        }
 
         val voiceId = call.request.queryParameters["voiceId"]?.toIntOrNull() ?: 0
-        val speed = call.request.queryParameters["speed"]?.toFloatOrNull() ?: 1.0f
+        val speed = (call.request.queryParameters["speed"]?.toFloatOrNull() ?: 1.0f).coerceIn(0.5f, 2.0f)
 
         val result = ttsService().synthesize(text = text, sid = voiceId, speed = speed)
         if (result != null) {

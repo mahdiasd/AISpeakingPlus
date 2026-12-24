@@ -71,3 +71,8 @@ generated_scenes/
 # Load testing & benchmark artifacts
 scripts/benchmark_results/
 
+# Marketing Studio generated media & Remotion renders
+marketing-studio/scenarios/*/raw/
+marketing-studio/scenarios/*/ready/
+marketing-studio/remotion-studio/out/
+

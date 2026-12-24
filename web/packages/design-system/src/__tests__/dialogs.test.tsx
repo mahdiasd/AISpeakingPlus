@@ -26,7 +26,7 @@ function makeAnnouncement(overrides: Partial<Announcement> = {}): Announcement {
 }
 
 describe('SupportDialog', () => {
-  it('renders Telegram and Rubika channels and calls onOpenUrl', () => {
+  it('renders Telegram, Rubika, and Instagram channels and calls onOpenUrl', () => {
     const onDismiss = vi.fn();
     const onOpenUrl = vi.fn();
     render(<SupportDialog visible onDismiss={onDismiss} onOpenUrl={onOpenUrl} />);
@@ -34,10 +34,16 @@ describe('SupportDialog', () => {
     expect(screen.getByText('ارتباط با پشتیبانی')).toBeInTheDocument();
     expect(screen.getByText('تلگرام (Telegram)')).toBeInTheDocument();
     expect(screen.getByText('روبیکا (Rubika)')).toBeInTheDocument();
+    expect(screen.getByText('اینستاگرام (Instagram)')).toBeInTheDocument();
+    expect(screen.getByText('@aispeaking.ir')).toBeInTheDocument();
 
     fireEvent.click(screen.getByText('تلگرام (Telegram)'));
     expect(onOpenUrl).toHaveBeenCalledWith('https://t.me/ai_speaking_support');
     expect(onDismiss).toHaveBeenCalledTimes(1);
+
+    fireEvent.click(screen.getByText('اینستاگرام (Instagram)'));
+    expect(onOpenUrl).toHaveBeenCalledWith('https://instagram.com/aispeaking.ir');
+    expect(onDismiss).toHaveBeenCalledTimes(2);
   });
 });
 

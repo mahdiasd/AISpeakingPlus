@@ -36,6 +36,9 @@ private fun resolveJwtSecret(config: io.ktor.server.config.ApplicationConfig?): 
 fun Application.configureSecurity() {
     val jwtSecret = resolveJwtSecret(environment.config)
     if (jwtSecret == "secret") {
+        if (System.getenv("APP_ENV")?.equals("production", ignoreCase = true) == true) {
+            throw IllegalStateException("JWT_SECRET must be configured in production")
+        }
         PrintHelper.warning("SECURITY WARNING: JWT_SECRET is not configured and is using the default fallback secret.")
     }
     val issuer = environment.config.property("jwt.issuer").getString()

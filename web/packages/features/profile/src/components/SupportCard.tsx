@@ -17,7 +17,7 @@ export function SupportCard({ onClick }: SupportCardProps) {
           پشتیبانی و ارتباط با ما
         </GameText>
         <GameText size={13} lineHeight={20} color="var(--profile-text-secondary)">
-          ارتباط سریع در تلگرام و روبیکا
+          ارتباط سریع در تلگرام، روبیکا و اینستاگرام
         </GameText>
       </div>
     </ProfileCard>

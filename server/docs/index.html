@@ -2,7 +2,7 @@
 <html>
 <head>
   <meta http-equiv="X-UA-Compatible" content="IE=edge" />
-  <title>AI Speaking Plus API</title>
+  <title>AISpeaking API</title>
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
   <meta charset="UTF-8" />
@@ -1085,7 +1085,8 @@
         "$ref" : "#/components/schemas/WelcomeMessageResponseDto"
       }, { } ]
     },
-    "tokenAlive" : { }
+    "tokenAlive" : { },
+    "isNonIranIp" : { }
   }
 };
             defs["CurrentUserRank"] = {
@@ -1413,7 +1414,8 @@
     "phoneNumber" : { },
     "phone" : { },
     "mobileNumber" : { },
-    "mobile_number" : { }
+    "mobile_number" : { },
+    "webOtpDomain" : { }
   }
 };
             defs["SendOtpResponse"] = {
@@ -1430,7 +1432,8 @@
     "reminderTime" : { },
     "hour" : { },
     "minute" : { },
-    "enabled" : { }
+    "enabled" : { },
+    "timezone" : { }
   }
 };
             defs["StageCatalogResponse"] = {
@@ -1559,14 +1562,6 @@
         "$ref" : "#/components/schemas/StageProgressResponse"
       }, { } ]
     }
-  }
-};
-            defs["SttTranscribeResponse"] = {
-  "title" : "SttTranscribeResponse",
-  "required" : [ "durationMs", "text" ],
-  "properties" : {
-    "text" : { },
-    "durationMs" : { }
   }
 };
             defs["SubscribeRequestDto"] = {
@@ -1885,6 +1880,9 @@
                     <li data-group="AdminAuth" data-name="apiAdminAuthLoginPost" class="">
                       <a href="#api-AdminAuth-apiAdminAuthLoginPost">apiAdminAuthLoginPost</a>
                     </li>
+                    <li data-group="AdminAuth" data-name="apiAdminAuthLogoutPost" class="">
+                      <a href="#api-AdminAuth-apiAdminAuthLogoutPost">apiAdminAuthLogoutPost</a>
+                    </li>
                     <li data-group="AdminAuth" data-name="apiAdminAuthMeGet" class="">
                       <a href="#api-AdminAuth-apiAdminAuthMeGet">apiAdminAuthMeGet</a>
                     </li>
@@ -1993,12 +1991,6 @@
                       <a href="#api-ClientNotifications-apiV1NotificationsRegisterTokenPost">apiV1NotificationsRegisterTokenPost</a>
                     </li>
                   <li class="nav-header" data-group="Default"><a href="#api-Default">API Methods - Default</a></li>
-                    <li data-group="Default" data-name="apiAdminSttLiveGet" class="">
-                      <a href="#api-Default-apiAdminSttLiveGet">apiAdminSttLiveGet</a>
-                    </li>
-                    <li data-group="Default" data-name="apiAdminSttTranscribePost" class="">
-                      <a href="#api-Default-apiAdminSttTranscribePost">apiAdminSttTranscribePost</a>
-                    </li>
                     <li data-group="Default" data-name="apiDictionaryAudioFilenameGet" class="">
                       <a href="#api-Default-apiDictionaryAudioFilenameGet">apiDictionaryAudioFilenameGet</a>
                     </li>
@@ -2125,13 +2117,6 @@
                     <li data-group="Progress" data-name="apiV2StagesStageIdEvaluatePost" class="">
                       <a href="#api-Progress-apiV2StagesStageIdEvaluatePost">apiV2StagesStageIdEvaluatePost</a>
                     </li>
-                  <li class="nav-header" data-group="STT"><a href="#api-STT">API Methods - STT</a></li>
-                    <li data-group="STT" data-name="apiV2SttLiveGet" class="">
-                      <a href="#api-STT-apiV2SttLiveGet">apiV2SttLiveGet</a>
-                    </li>
-                    <li data-group="STT" data-name="apiV2SttTranscribePost" class="">
-                      <a href="#api-STT-apiV2SttTranscribePost">apiV2SttTranscribePost</a>
-                    </li>
                   <li class="nav-header" data-group="Stages"><a href="#api-Stages">API Methods - Stages</a></li>
                     <li data-group="Stages" data-name="apiV2StagesGet" class="">
                       <a href="#api-Stages-apiV2StagesGet">apiV2StagesGet</a>
@@ -2209,7 +2194,7 @@
       <div id="content">
         <div id="project">
           <div class="pull-left">
-            <h1>AI Speaking Plus API</h1>
+            <h1>AISpeaking API</h1>
           </div>
           <div class="clearfix"></div>
         </div>
@@ -2328,11 +2313,11 @@ AdminAnnouncementsApi *apiInstance = [[AdminAnnouncementsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAnnouncements-apiAdminAnnouncementsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAnnouncementsApi()
+var api = new AiSpeakingApi.AdminAnnouncementsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -2612,11 +2597,11 @@ AdminAnnouncementsApi *apiInstance = [[AdminAnnouncementsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAnnouncements-apiAdminAnnouncementsIdDelete-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAnnouncementsApi()
+var api = new AiSpeakingApi.AdminAnnouncementsApi()
 var id = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -2931,11 +2916,11 @@ AdminAnnouncementsApi *apiInstance = [[AdminAnnouncementsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAnnouncements-apiAdminAnnouncementsIdPut-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAnnouncementsApi()
+var api = new AiSpeakingApi.AdminAnnouncementsApi()
 var id = ; // {{}} 
 var opts = { 
   'body':  // {{AnnouncementUpsertRequest}} Announcement update payload
@@ -3296,11 +3281,11 @@ AdminAnnouncementsApi *apiInstance = [[AdminAnnouncementsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAnnouncements-apiAdminAnnouncementsIdToggleActivePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAnnouncementsApi()
+var api = new AiSpeakingApi.AdminAnnouncementsApi()
 var id = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -3613,11 +3598,11 @@ AdminAnnouncementsApi *apiInstance = [[AdminAnnouncementsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAnnouncements-apiAdminAnnouncementsPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAnnouncementsApi()
+var api = new AiSpeakingApi.AdminAnnouncementsApi()
 var opts = { 
   'body':  // {{AnnouncementUpsertRequest}} Announcement creation payload
 };
@@ -3947,11 +3932,11 @@ AdminAppConfigApi *apiInstance = [[AdminAppConfigApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAppConfigApi()
+var api = new AiSpeakingApi.AdminAppConfigApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -4280,11 +4265,11 @@ AdminAppConfigApi *apiInstance = [[AdminAppConfigApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAppConfig-apiAdminConfigAppVersionPut-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAppConfigApi()
+var api = new AiSpeakingApi.AdminAppConfigApi()
 var body = ; // {{UpdateAppVersionConfigRequest}} App version configuration update payload
 
 var callback = function(error, data, response) {
@@ -4710,9 +4695,9 @@ AdminAuthApi *apiInstance = [[AdminAuthApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLoginPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AdminAuthApi()
+var api = new AiSpeakingApi.AdminAuthApi()
 var body = ; // {{AdminLoginRequest}} Admin login credentials
 
 var callback = function(error, data, response) {
@@ -4979,6 +4964,333 @@ except ApiException as e:
                         </article>
                       </div>
                       <hr>
+                    <div id="api-AdminAuth-apiAdminAuthLogoutPost">
+                      <article id="api-AdminAuth-apiAdminAuthLogoutPost-0" data-group="User" data-name="apiAdminAuthLogoutPost" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminAuthLogoutPost</h1>
+                          <p>Admin Logout</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Revoke current admin JWT token</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="post"><code><span class="pln">/api/admin/auth/logout</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminAuth-apiAdminAuthLogoutPost-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X POST\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+"//api/admin/auth/logout"</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminAuthApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminAuthApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminAuthApi apiInstance = new AdminAuthApi();
+        try {
+            Object result = apiInstance.apiAdminAuthLogoutPost();
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminAuthApi#apiAdminAuthLogoutPost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminAuthApi;
+
+public class AdminAuthApiExample {
+
+    public static void main(String[] args) {
+        AdminAuthApi apiInstance = new AdminAuthApi();
+        try {
+            Object result = apiInstance.apiAdminAuthLogoutPost();
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminAuthApi#apiAdminAuthLogoutPost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+
+AdminAuthApi *apiInstance = [[AdminAuthApi alloc] init];
+
+// Admin Logout
+[apiInstance apiAdminAuthLogoutPostWithCompletionHandler: 
+              ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
+
+
+var api = new AiSpeakingApi.AdminAuthApi()
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminAuthLogoutPost(callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminAuthLogoutPostExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminAuthApi();
+
+            try
+            {
+                // Admin Logout
+                Object result = apiInstance.apiAdminAuthLogoutPost();
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminAuthApi.apiAdminAuthLogoutPost: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminAuthApi();
+
+try {
+    $result = $api_instance->apiAdminAuthLogoutPost();
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminAuthApi->apiAdminAuthLogoutPost: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminAuthApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminAuthApi->new();
+
+eval { 
+    my $result = $api_instance->apiAdminAuthLogoutPost();
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminAuthApi->apiAdminAuthLogoutPost: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthLogoutPost-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminAuthApi()
+
+try: 
+    # Admin Logout
+    api_response = api_instance.api_admin_auth_logout_post()
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminAuthApi->apiAdminAuthLogoutPost: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+
+
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Logout successful </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminAuthLogoutPost-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminAuthLogoutPost-200-schema">
+                                  <div id='responses-apiAdminAuthLogoutPost-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Logout successful",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "additionalProperties" : { }
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminAuthLogoutPost-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminAuthLogoutPost-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminAuthLogoutPost-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Unauthorized </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminAuthLogoutPost-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminAuthLogoutPost-401-schema">
+                                  <div id='responses-apiAdminAuthLogoutPost-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Unauthorized",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminAuthLogoutPost-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminAuthLogoutPost-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminAuthLogoutPost-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
                     <div id="api-AdminAuth-apiAdminAuthMeGet">
                       <article id="api-AdminAuth-apiAdminAuthMeGet-0" data-group="User" data-name="apiAdminAuthMeGet" data-version="0">
                         <div class="pull-left">
@@ -5083,11 +5395,11 @@ AdminAuthApi *apiInstance = [[AdminAuthApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminAuth-apiAdminAuthMeGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminAuthApi()
+var api = new AiSpeakingApi.AdminAuthApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -5418,11 +5730,11 @@ AdminDashboardApi *apiInstance = [[AdminDashboardApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminDashboard-apiAdminAuditLogsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminDashboardApi()
+var api = new AiSpeakingApi.AdminDashboardApi()
 var opts = { 
   'limit':  // {{}} Maximum number of audit logs to retrieve
 };
@@ -5732,11 +6044,11 @@ AdminDashboardApi *apiInstance = [[AdminDashboardApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminDashboard-apiAdminDashboardStatsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminDashboardApi()
+var api = new AiSpeakingApi.AdminDashboardApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -6016,11 +6328,11 @@ AdminMediaApi *apiInstance = [[AdminMediaApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminMedia-apiAdminMediaUploadPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminMediaApi()
+var api = new AiSpeakingApi.AdminMediaApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -6300,11 +6612,11 @@ AdminNotificationsApi *apiInstance = [[AdminNotificationsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminNotifications-apiAdminNotificationsSendPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminNotificationsApi()
+var api = new AiSpeakingApi.AdminNotificationsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -6584,11 +6896,11 @@ AdminPromoCodesApi *apiInstance = [[AdminPromoCodesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminPromoCodes-apiAdminPromoCodesGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminPromoCodesApi()
+var api = new AiSpeakingApi.AdminPromoCodesApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -6868,11 +7180,11 @@ AdminPromoCodesApi *apiInstance = [[AdminPromoCodesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminPromoCodes-apiAdminPromoCodesIdDelete-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminPromoCodesApi()
+var api = new AiSpeakingApi.AdminPromoCodesApi()
 var id = ; // {{}} Promo Code UUID
 
 var callback = function(error, data, response) {
@@ -7190,11 +7502,11 @@ AdminPromoCodesApi *apiInstance = [[AdminPromoCodesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminPromoCodes-apiAdminPromoCodesIdPut-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminPromoCodesApi()
+var api = new AiSpeakingApi.AdminPromoCodesApi()
 var id = ; // {{}} Promo Code UUID
 var opts = { 
   'body':  // {{AdminPromoCodeUpsertRequest}} Updated promo code payload
@@ -7558,11 +7870,11 @@ AdminPromoCodesApi *apiInstance = [[AdminPromoCodesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminPromoCodes-apiAdminPromoCodesIdRedemptionsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminPromoCodesApi()
+var api = new AiSpeakingApi.AdminPromoCodesApi()
 var id = ; // {{}} Promo Code UUID
 
 var callback = function(error, data, response) {
@@ -7882,11 +8194,11 @@ AdminPromoCodesApi *apiInstance = [[AdminPromoCodesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminPromoCodes-apiAdminPromoCodesIdStatusPatch-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminPromoCodesApi()
+var api = new AiSpeakingApi.AdminPromoCodesApi()
 var id = ; // {{}} Promo Code UUID
 var opts = { 
   'body':  // {{AdminPromoStatusToggleRequest}} Active toggle payload
@@ -8251,11 +8563,11 @@ AdminPromoCodesApi *apiInstance = [[AdminPromoCodesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminPromoCodes-apiAdminPromoCodesPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminPromoCodesApi()
+var api = new AiSpeakingApi.AdminPromoCodesApi()
 var opts = { 
   'body':  // {{AdminPromoCodeUpsertRequest}} Promo code configuration
 };
@@ -8588,11 +8900,11 @@ AdminStagesApi *apiInstance = [[AdminStagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminStages-apiAdminStagesGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminStagesApi()
+var api = new AiSpeakingApi.AdminStagesApi()
 var opts = { 
   'status':  // {{}} Filter by status: ALL, DRAFT, PUBLISHED, ARCHIVED
 };
@@ -8953,11 +9265,11 @@ AdminStagesApi *apiInstance = [[AdminStagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminStages-apiAdminStagesIdDelete-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminStagesApi()
+var api = new AiSpeakingApi.AdminStagesApi()
 var id = ; // {{}} Unique stage identifier
 
 var callback = function(error, data, response) {
@@ -9270,11 +9582,11 @@ AdminStagesApi *apiInstance = [[AdminStagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminStages-apiAdminStagesIdGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminStagesApi()
+var api = new AiSpeakingApi.AdminStagesApi()
 var id = ; // {{}} Unique stage identifier
 
 var callback = function(error, data, response) {
@@ -9642,11 +9954,11 @@ AdminStagesApi *apiInstance = [[AdminStagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminStages-apiAdminStagesIdReorderPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminStagesApi()
+var api = new AiSpeakingApi.AdminStagesApi()
 var body = ; // {{AdminStageReorderRequest}} Target order index
 var id = ; // {{}} Unique stage identifier
 
@@ -10011,11 +10323,11 @@ AdminStagesApi *apiInstance = [[AdminStagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminStages-apiAdminStagesPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminStagesApi()
+var api = new AiSpeakingApi.AdminStagesApi()
 var body = ; // {{AdminStageUpsertRequest}} Stage payload
 
 var callback = function(error, data, response) {
@@ -10396,11 +10708,11 @@ AdminSubscriptionsApi *apiInstance = [[AdminSubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminSubscriptions-apiAdminSubscriptionsIdCancelPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminSubscriptionsApi()
+var api = new AiSpeakingApi.AdminSubscriptionsApi()
 var id = ; // {{}} Subscription UUID
 
 var callback = function(error, data, response) {
@@ -10713,11 +11025,11 @@ AdminSubscriptionsApi *apiInstance = [[AdminSubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminSubscriptions-apiAdminUsersUserIdSubscriptionsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminSubscriptionsApi()
+var api = new AiSpeakingApi.AdminSubscriptionsApi()
 var userId = ; // {{}} User UUID
 
 var callback = function(error, data, response) {
@@ -11037,11 +11349,11 @@ AdminSubscriptionsApi *apiInstance = [[AdminSubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminSubscriptions-apiAdminUsersUserIdSubscriptionsGrantPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminSubscriptionsApi()
+var api = new AiSpeakingApi.AdminSubscriptionsApi()
 var userId = ; // {{}} User UUID
 var opts = { 
   'body':  // {{AdminSubscriptionGrantRequest}} Subscription grant details
@@ -11428,11 +11740,11 @@ AdminUsersApi *apiInstance = [[AdminUsersApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminUsers-apiAdminUsersGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminUsersApi()
+var api = new AiSpeakingApi.AdminUsersApi()
 var opts = { 
   'page': , // {{}} Page number (1-indexed)
   'limit': , // {{}} Page size (1-100)
@@ -11865,11 +12177,11 @@ AdminUsersApi *apiInstance = [[AdminUsersApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminUsers-apiAdminUsersUserIdGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminUsersApi()
+var api = new AiSpeakingApi.AdminUsersApi()
 var userId = ; // {{}} User UUID
 
 var callback = function(error, data, response) {
@@ -12237,11 +12549,11 @@ AdminUsersApi *apiInstance = [[AdminUsersApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AdminUsers-apiAdminUsersUserIdStatusPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AdminUsersApi()
+var api = new AiSpeakingApi.AdminUsersApi()
 var userId = ; // {{}} User UUID
 var opts = { 
   'body':  // {{AdminUserStatusUpdateRequest}} Status update payload
@@ -12599,9 +12911,9 @@ AnnouncementsApi *apiInstance = [[AnnouncementsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Announcements-apiAnnouncementsActiveGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AnnouncementsApi()
+var api = new AiSpeakingApi.AnnouncementsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -12873,9 +13185,9 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AppConfig-apiV1ConfigGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AppConfigApi()
+var api = new AiSpeakingApi.AppConfigApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -13148,9 +13460,9 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AppConfig-apiV1ConfigPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AppConfigApi()
+var api = new AiSpeakingApi.AppConfigApi()
 var opts = { 
   'body':  // {{ConfigRequestDto}} Optional device info and push token
 };
@@ -13469,9 +13781,9 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AppConfig-apiV2ConfigGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AppConfigApi()
+var api = new AiSpeakingApi.AppConfigApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -13744,9 +14056,9 @@ AppConfigApi *apiInstance = [[AppConfigApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-AppConfig-apiV2ConfigPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AppConfigApi()
+var api = new AiSpeakingApi.AppConfigApi()
 var opts = { 
   'body':  // {{ConfigRequestDto}} Optional device info and push token
 };
@@ -14072,11 +14384,11 @@ AuthApi *apiInstance = [[AuthApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Auth-apiV2AuthLogoutPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AuthApi()
+var api = new AiSpeakingApi.AuthApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -14399,11 +14711,11 @@ AuthApi *apiInstance = [[AuthApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Auth-apiV2AuthMeGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.AuthApi()
+var api = new AiSpeakingApi.AuthApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -14776,9 +15088,9 @@ AuthApi *apiInstance = [[AuthApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Auth-apiV2AuthOtpSendPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AuthApi()
+var api = new AiSpeakingApi.AuthApi()
 var body = ; // {{SendOtpRequest}} Mobile number payload (e.g. {"mobile": "09152413498"})
 
 var callback = function(error, data, response) {
@@ -15197,9 +15509,9 @@ AuthApi *apiInstance = [[AuthApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Auth-apiV2AuthOtpVerifyPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.AuthApi()
+var api = new AiSpeakingApi.AuthApi()
 var body = ; // {{VerifyOtpRequest}} Mobile and OTP code payload (e.g. {"mobile": "09152413498", "otpCode": "87799"})
 
 var callback = function(error, data, response) {
@@ -15598,6 +15910,7 @@ except ApiException as e:
                         <div class="tab-content">
                           <div class="tab-pane active" id="examples-ClientNotifications-apiV1NotificationsRegisterTokenPost-0-curl">
                            <pre class="prettyprint"><code class="language-bsh">curl -X POST\
+ -H "Authorization: Bearer [[accessToken]]"\
 "//api/v1/notifications/register-token"</code></pre>
                           </div>
                           <div class="tab-pane" id="examples-ClientNotifications-apiV1NotificationsRegisterTokenPost-0-java">
@@ -15612,7 +15925,9 @@ import java.util.*;
 public class ClientNotificationsApiExample {
 
     public static void main(String[] args) {
-        
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
         ClientNotificationsApi apiInstance = new ClientNotificationsApi();
         try {
             apiInstance.apiV1NotificationsRegisterTokenPost();
@@ -15645,7 +15960,8 @@ public class ClientNotificationsApiExample {
   <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
   </div> -->
                             <div class="tab-pane" id="examples-ClientNotifications-apiV1NotificationsRegisterTokenPost-0-objc">
-                              <pre class="prettyprint"><code class="language-cpp">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+
 ClientNotificationsApi *apiInstance = [[ClientNotificationsApi alloc] init];
 
 // Register FCM token
@@ -15659,9 +15975,11 @@ ClientNotificationsApi *apiInstance = [[ClientNotificationsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-ClientNotifications-apiV1NotificationsRegisterTokenPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
-var api = new AiSpeakingPlusApi.ClientNotificationsApi()
+
+var api = new AiSpeakingApi.ClientNotificationsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -15690,6 +16008,7 @@ namespace Example
         public void main()
         {
 
+
             var apiInstance = new ClientNotificationsApi();
 
             try
@@ -15711,6 +16030,7 @@ namespace Example
                               <pre class="prettyprint"><code class="language-php"><&#63;php
 require_once(__DIR__ . '/vendor/autoload.php');
 
+
 $api_instance = new Swagger\Client\ApiClientNotificationsApi();
 
 try {
@@ -15725,6 +16045,7 @@ try {
                               <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
 use WWW::SwaggerClient::Configuration;
 use WWW::SwaggerClient::ClientNotificationsApi;
+
 
 my $api_instance = WWW::SwaggerClient::ClientNotificationsApi->new();
 
@@ -15742,6 +16063,7 @@ import time
 import swagger_client
 from swagger_client.rest import ApiException
 from pprint import pprint
+
 
 # create an instance of the API class
 api_instance = swagger_client.ClientNotificationsApi()
@@ -15768,478 +16090,6 @@ except ApiException as e:
                   </section>
                 <section id="api-Default">
                   <h1>Default</h1>
-                    <div id="api-Default-apiAdminSttLiveGet">
-                      <article id="api-Default-apiAdminSttLiveGet-0" data-group="User" data-name="apiAdminSttLiveGet" data-version="0">
-                        <div class="pull-left">
-                          <h1>apiAdminSttLiveGet</h1>
-                          <p></p>
-                        </div>
-                        <div class="pull-right"></div>
-                        <div class="clearfix"></div>
-                        <p></p>
-                        <p class="marked"></p>
-                        <p></p>
-                        <br />
-                        <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/admin/stt/live</span></code></pre>
-                        <p>
-                          <h3>Usage and SDK Samples</h3>
-                        </p>
-                        <ul class="nav nav-tabs nav-tabs-examples">
-                          <li class="active"><a href="#examples-Default-apiAdminSttLiveGet-0-curl">Curl</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-java">Java</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-android">Android</a></li>
-                          <!--<li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-groovy">Groovy</a></li>-->
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-objc">Obj-C</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-javascript">JavaScript</a></li>
-                          <!--<li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-angular">Angular</a></li>-->
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-csharp">C#</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-php">PHP</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-perl">Perl</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttLiveGet-0-python">Python</a></li>
-                        </ul>
-
-                        <div class="tab-content">
-                          <div class="tab-pane active" id="examples-Default-apiAdminSttLiveGet-0-curl">
-                           <pre class="prettyprint"><code class="language-bsh">curl -X GET\
- -H "Authorization: Bearer [[accessToken]]"\
-"//api/admin/stt/live"</code></pre>
-                          </div>
-                          <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-java">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
-import io.swagger.client.auth.*;
-import io.swagger.client.model.*;
-import io.swagger.client.api.DefaultApi;
-
-import java.io.File;
-import java.util.*;
-
-public class DefaultApiExample {
-
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-
-
-        DefaultApi apiInstance = new DefaultApi();
-         connection = ; //  | 
-         upgrade = ; //  | 
-        try {
-            apiInstance.apiAdminSttLiveGet(connection, upgrade);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling DefaultApi#apiAdminSttLiveGet");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-
-                          <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-android">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.DefaultApi;
-
-public class DefaultApiExample {
-
-    public static void main(String[] args) {
-        DefaultApi apiInstance = new DefaultApi();
-         connection = ; //  | 
-         upgrade = ; //  | 
-        try {
-            apiInstance.apiAdminSttLiveGet(connection, upgrade);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling DefaultApi#apiAdminSttLiveGet");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-  <!--
-  <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-groovy">
-  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-  </div> -->
-                            <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-objc">
-                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
- *connection = ; //  (optional)
- *upgrade = ; //  (optional)
-
-DefaultApi *apiInstance = [[DefaultApi alloc] init];
-
-[apiInstance apiAdminSttLiveGetWith:connection
-    upgrade:upgrade
-              completionHandler: ^(NSError* error) {
-                            if (error) {
-                                NSLog(@"Error: %@", error);
-                            }
-                        }];
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
-
-
-var api = new AiSpeakingPlusApi.DefaultApi()
-var opts = { 
-  'connection': , // {{}} 
-  'upgrade':  // {{}} 
-};
-var callback = function(error, data, response) {
-  if (error) {
-    console.error(error);
-  } else {
-    console.log('API called successfully.');
-  }
-};
-api.apiAdminSttLiveGet(opts, callback);
-</code></pre>
-                            </div>
-
-                            <!--<div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-angular">
-              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-            </div>-->
-                            <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-csharp">
-                              <pre class="prettyprint"><code class="language-cs">using System;
-using System.Diagnostics;
-using IO.Swagger.Api;
-using IO.Swagger.Client;
-using IO.Swagger.Model;
-
-namespace Example
-{
-    public class apiAdminSttLiveGetExample
-    {
-        public void main()
-        {
-
-
-            var apiInstance = new DefaultApi();
-            var connection = new (); //  |  (optional) 
-            var upgrade = new (); //  |  (optional) 
-
-            try
-            {
-                apiInstance.apiAdminSttLiveGet(connection, upgrade);
-            }
-            catch (Exception e)
-            {
-                Debug.Print("Exception when calling DefaultApi.apiAdminSttLiveGet: " + e.Message );
-            }
-        }
-    }
-}
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-php">
-                              <pre class="prettyprint"><code class="language-php"><&#63;php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-$api_instance = new Swagger\Client\ApiDefaultApi();
-$connection = ; //  | 
-$upgrade = ; //  | 
-
-try {
-    $api_instance->apiAdminSttLiveGet($connection, $upgrade);
-} catch (Exception $e) {
-    echo 'Exception when calling DefaultApi->apiAdminSttLiveGet: ', $e->getMessage(), PHP_EOL;
-}
-?></code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-perl">
-                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
-use WWW::SwaggerClient::Configuration;
-use WWW::SwaggerClient::DefaultApi;
-
-
-my $api_instance = WWW::SwaggerClient::DefaultApi->new();
-my $connection = ; #  | 
-my $upgrade = ; #  | 
-
-eval { 
-    $api_instance->apiAdminSttLiveGet(connection => $connection, upgrade => $upgrade);
-};
-if ($@) {
-    warn "Exception when calling DefaultApi->apiAdminSttLiveGet: $@\n";
-}</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttLiveGet-0-python">
-                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
-import time
-import swagger_client
-from swagger_client.rest import ApiException
-from pprint import pprint
-
-
-# create an instance of the API class
-api_instance = swagger_client.DefaultApi()
-connection =  #  |  (optional)
-upgrade =  #  |  (optional)
-
-try: 
-    api_instance.api_admin_stt_live_get(connection=connection, upgrade=upgrade)
-except ApiException as e:
-    print("Exception when calling DefaultApi->apiAdminSttLiveGet: %s\n" % e)</code></pre>
-                            </div>
-                          </div>
-
-                          <h2>Parameters</h2>
-
-
-                            <div class="methodsubtabletitle">Header parameters</div>
-                            <table id="methodsubtable">
-                              <tr>
-                                <th width="150px">Name</th>
-                                <th>Description</th>
-                              </tr>
-                                  <tr><td style="width:150px;">Connection</td>
-                                  <td>
-                                  
-                                  
-                                      <div id="d2e199_apiAdminSttLiveGet_connection">
-                                          <div class="json-schema-view">
-                                              <div class="primitive">
-                                                  <span class="type">
-                                                      
-                                                  </span>
-                                  
-                                              </div>
-                                          </div>
-                                      </div>
-                                  </td>
-                                  </tr>
-                                  <tr><td style="width:150px;">Upgrade</td>
-                                  <td>
-                                  
-                                  
-                                      <div id="d2e199_apiAdminSttLiveGet_upgrade">
-                                          <div class="json-schema-view">
-                                              <div class="primitive">
-                                                  <span class="type">
-                                                      
-                                                  </span>
-                                  
-                                              </div>
-                                          </div>
-                                      </div>
-                                  </td>
-                                  </tr>
-                            </table>
-
-
-
-
-                          <h2>Responses</h2>
-                        </article>
-                      </div>
-                      <hr>
-                    <div id="api-Default-apiAdminSttTranscribePost">
-                      <article id="api-Default-apiAdminSttTranscribePost-0" data-group="User" data-name="apiAdminSttTranscribePost" data-version="0">
-                        <div class="pull-left">
-                          <h1>apiAdminSttTranscribePost</h1>
-                          <p></p>
-                        </div>
-                        <div class="pull-right"></div>
-                        <div class="clearfix"></div>
-                        <p></p>
-                        <p class="marked"></p>
-                        <p></p>
-                        <br />
-                        <pre class="prettyprint language-html prettyprinted" data-type="post"><code><span class="pln">/api/admin/stt/transcribe</span></code></pre>
-                        <p>
-                          <h3>Usage and SDK Samples</h3>
-                        </p>
-                        <ul class="nav nav-tabs nav-tabs-examples">
-                          <li class="active"><a href="#examples-Default-apiAdminSttTranscribePost-0-curl">Curl</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-java">Java</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-android">Android</a></li>
-                          <!--<li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-groovy">Groovy</a></li>-->
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-objc">Obj-C</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-javascript">JavaScript</a></li>
-                          <!--<li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-angular">Angular</a></li>-->
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-csharp">C#</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-php">PHP</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-perl">Perl</a></li>
-                          <li class=""><a href="#examples-Default-apiAdminSttTranscribePost-0-python">Python</a></li>
-                        </ul>
-
-                        <div class="tab-content">
-                          <div class="tab-pane active" id="examples-Default-apiAdminSttTranscribePost-0-curl">
-                           <pre class="prettyprint"><code class="language-bsh">curl -X POST\
- -H "Authorization: Bearer [[accessToken]]"\
-"//api/admin/stt/transcribe"</code></pre>
-                          </div>
-                          <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-java">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
-import io.swagger.client.auth.*;
-import io.swagger.client.model.*;
-import io.swagger.client.api.DefaultApi;
-
-import java.io.File;
-import java.util.*;
-
-public class DefaultApiExample {
-
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-
-
-        DefaultApi apiInstance = new DefaultApi();
-        try {
-            apiInstance.apiAdminSttTranscribePost();
-        } catch (ApiException e) {
-            System.err.println("Exception when calling DefaultApi#apiAdminSttTranscribePost");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-
-                          <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-android">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.DefaultApi;
-
-public class DefaultApiExample {
-
-    public static void main(String[] args) {
-        DefaultApi apiInstance = new DefaultApi();
-        try {
-            apiInstance.apiAdminSttTranscribePost();
-        } catch (ApiException e) {
-            System.err.println("Exception when calling DefaultApi#apiAdminSttTranscribePost");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-  <!--
-  <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-groovy">
-  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-  </div> -->
-                            <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-objc">
-                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
-
-DefaultApi *apiInstance = [[DefaultApi alloc] init];
-
-[apiInstance apiAdminSttTranscribePostWithCompletionHandler: 
-              ^(NSError* error) {
-                            if (error) {
-                                NSLog(@"Error: %@", error);
-                            }
-                        }];
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
-
-
-var api = new AiSpeakingPlusApi.DefaultApi()
-var callback = function(error, data, response) {
-  if (error) {
-    console.error(error);
-  } else {
-    console.log('API called successfully.');
-  }
-};
-api.apiAdminSttTranscribePost(callback);
-</code></pre>
-                            </div>
-
-                            <!--<div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-angular">
-              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-            </div>-->
-                            <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-csharp">
-                              <pre class="prettyprint"><code class="language-cs">using System;
-using System.Diagnostics;
-using IO.Swagger.Api;
-using IO.Swagger.Client;
-using IO.Swagger.Model;
-
-namespace Example
-{
-    public class apiAdminSttTranscribePostExample
-    {
-        public void main()
-        {
-
-
-            var apiInstance = new DefaultApi();
-
-            try
-            {
-                apiInstance.apiAdminSttTranscribePost();
-            }
-            catch (Exception e)
-            {
-                Debug.Print("Exception when calling DefaultApi.apiAdminSttTranscribePost: " + e.Message );
-            }
-        }
-    }
-}
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-php">
-                              <pre class="prettyprint"><code class="language-php"><&#63;php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-$api_instance = new Swagger\Client\ApiDefaultApi();
-
-try {
-    $api_instance->apiAdminSttTranscribePost();
-} catch (Exception $e) {
-    echo 'Exception when calling DefaultApi->apiAdminSttTranscribePost: ', $e->getMessage(), PHP_EOL;
-}
-?></code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-perl">
-                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
-use WWW::SwaggerClient::Configuration;
-use WWW::SwaggerClient::DefaultApi;
-
-
-my $api_instance = WWW::SwaggerClient::DefaultApi->new();
-
-eval { 
-    $api_instance->apiAdminSttTranscribePost();
-};
-if ($@) {
-    warn "Exception when calling DefaultApi->apiAdminSttTranscribePost: $@\n";
-}</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-Default-apiAdminSttTranscribePost-0-python">
-                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
-import time
-import swagger_client
-from swagger_client.rest import ApiException
-from pprint import pprint
-
-
-# create an instance of the API class
-api_instance = swagger_client.DefaultApi()
-
-try: 
-    api_instance.api_admin_stt_transcribe_post()
-except ApiException as e:
-    print("Exception when calling DefaultApi->apiAdminSttTranscribePost: %s\n" % e)</code></pre>
-                            </div>
-                          </div>
-
-                          <h2>Parameters</h2>
-
-
-
-
-
-
-                          <h2>Responses</h2>
-                        </article>
-                      </div>
-                      <hr>
                     <div id="api-Default-apiDictionaryAudioFilenameGet">
                       <article id="api-Default-apiDictionaryAudioFilenameGet-0" data-group="User" data-name="apiDictionaryAudioFilenameGet" data-version="0">
                         <div class="pull-left">
@@ -16336,9 +16186,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiDictionaryAudioFilenameGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -16568,9 +16418,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiDictionaryAudioFilenameHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -16800,9 +16650,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV1TtsAudioFilenameHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -17029,9 +16879,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV1TtsSpeakHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -17229,9 +17079,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV2DictionaryAudioFilenameGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -17461,9 +17311,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV2DictionaryAudioFilenameHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -17697,11 +17547,11 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV2StagesStageIdChatStreamPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var stageId = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -17935,9 +17785,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV2TtsAudioFilenameHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -18164,9 +18014,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-apiV2TtsSpeakHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -18364,9 +18214,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-audioCacheWordsFilenameHead-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var filename = ; // {{}} 
 
 var callback = function(error, data, response) {
@@ -18593,9 +18443,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-privacyGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -18790,9 +18640,9 @@ DefaultApi *apiInstance = [[DefaultApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Default-privacyHtmlGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DefaultApi()
+var api = new AiSpeakingApi.DefaultApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -19005,11 +18855,11 @@ DictionaryApi *apiInstance = [[DictionaryApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Dictionary-apiDictionaryLookupPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.DictionaryApi()
+var api = new AiSpeakingApi.DictionaryApi()
 var body = ; // {{DictionaryLookupRequest}} Lookup request containing word and optional context sentence
 
 var callback = function(error, data, response) {
@@ -19436,11 +19286,11 @@ DictionaryApi *apiInstance = [[DictionaryApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Dictionary-apiV2DictionaryLookupPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.DictionaryApi()
+var api = new AiSpeakingApi.DictionaryApi()
 var body = ; // {{DictionaryLookupRequest}} Lookup request containing word and optional context sentence
 
 var callback = function(error, data, response) {
@@ -19857,9 +19707,9 @@ DictionaryApi *apiInstance = [[DictionaryApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Dictionary-audioCacheWordsFilenameGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.DictionaryApi()
+var api = new AiSpeakingApi.DictionaryApi()
 var filename = ; // {{}} Audio filename ending with .mp3 or .wav
 
 var callback = function(error, data, response) {
@@ -20216,11 +20066,11 @@ LeaderboardApi *apiInstance = [[LeaderboardApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leaderboard-apiV2LeaderboardJourneyGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeaderboardApi()
+var api = new AiSpeakingApi.LeaderboardApi()
 var opts = { 
   'page': , // {{}} Page number (default 1)
   'pageSize':  // {{}} Items per page (default 20)
@@ -20647,9 +20497,9 @@ LegacyV1Api *apiInstance = [[LegacyV1Api alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-LegacyV1-apiV1TtsAudioFilenameGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.LegacyV1Api()
+var api = new AiSpeakingApi.LegacyV1Api()
 var filename = ; // {{}} Audio filename ending with .wav
 
 var callback = function(error, data, response) {
@@ -20998,9 +20848,9 @@ LegacyV1Api *apiInstance = [[LegacyV1Api alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-LegacyV1-apiV1TtsSpeakGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.LegacyV1Api()
+var api = new AiSpeakingApi.LegacyV1Api()
 var text = ; // {{}} English text to synthesize
 var opts = { 
   'voiceId': , // {{}} Kokoro voice ID (default 0)
@@ -21396,9 +21246,9 @@ LegacyV1Api *apiInstance = [[LegacyV1Api alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-LegacyV1-apiV1TtsSynthesizePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.LegacyV1Api()
+var api = new AiSpeakingApi.LegacyV1Api()
 var body = ; // {{SynthesizeRequest}} Synthesis payload including text, optional voiceId, and speed
 
 var callback = function(error, data, response) {
@@ -21813,9 +21663,9 @@ LegacyV1Api *apiInstance = [[LegacyV1Api alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-LegacyV1-apiV1TtsVoicesGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.LegacyV1Api()
+var api = new AiSpeakingApi.LegacyV1Api()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -22139,11 +21989,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerBoxCountsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -22469,11 +22319,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerCardsCardIdDelete-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var cardId = ; // {{}} Flashcard UUID
 
 var callback = function(error, data, response) {
@@ -22884,11 +22734,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerCardsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var opts = { 
   'box': , // {{}} Optional Leitner box number (1 to 5)
   'dueOnly':  // {{}} Filter cards due for review today (true/false)
@@ -23322,11 +23172,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerCardsPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var body = ; // {{AddFlashcardRequest}} Flashcard details with lexiconId or custom word/meaning
 
 var callback = function(error, data, response) {
@@ -23749,11 +23599,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerReminderTimeGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -24082,11 +23932,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerReminderTimePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var body = ; // {{SetReminderTimeRequest}} Reminder settings (reminderTime string e.g. '20:00' or hour/minute ints)
 
 var callback = function(error, data, response) {
@@ -24513,11 +24363,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerReviewPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var body = ; // {{ReviewCardRequest}} Card review result with cardId and remembered boolean
 
 var callback = function(error, data, response) {
@@ -24988,11 +24838,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiLeitnerStatsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -25317,11 +25167,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerBoxCountsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -25647,11 +25497,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerCardsCardIdDelete-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var cardId = ; // {{}} Flashcard UUID
 
 var callback = function(error, data, response) {
@@ -26062,11 +25912,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerCardsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var opts = { 
   'box': , // {{}} Optional Leitner box number (1 to 5)
   'dueOnly':  // {{}} Filter cards due for review today (true/false)
@@ -26500,11 +26350,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerCardsPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var body = ; // {{AddFlashcardRequest}} Flashcard details with lexiconId or custom word/meaning
 
 var callback = function(error, data, response) {
@@ -26927,11 +26777,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerReminderTimeGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -27260,11 +27110,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerReminderTimePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var body = ; // {{SetReminderTimeRequest}} Reminder settings (reminderTime string e.g. '20:00' or hour/minute ints)
 
 var callback = function(error, data, response) {
@@ -27691,11 +27541,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerReviewPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var body = ; // {{ReviewCardRequest}} Card review result with cardId and remembered boolean
 
 var callback = function(error, data, response) {
@@ -28166,11 +28016,11 @@ LeitnerApi *apiInstance = [[LeitnerApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Leitner-apiV2LeitnerStatsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.LeitnerApi()
+var api = new AiSpeakingApi.LeitnerApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -28502,11 +28352,11 @@ PlacementApi *apiInstance = [[PlacementApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Placement-apiV2PlacementEvaluatePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.PlacementApi()
+var api = new AiSpeakingApi.PlacementApi()
 var body = ; // {{PlacementSubmitRequestServerDto}} Answers payload with session ID and question-to-option mappings
 
 var callback = function(error, data, response) {
@@ -28929,11 +28779,11 @@ PlacementApi *apiInstance = [[PlacementApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Placement-apiV2PlacementQuestionsGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.PlacementApi()
+var api = new AiSpeakingApi.PlacementApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -29265,11 +29115,11 @@ ProgressApi *apiInstance = [[ProgressApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Progress-apiV2ProgressSyncPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.ProgressApi()
+var api = new AiSpeakingApi.ProgressApi()
 var body = ; // {{SyncProgressRequest}} List of offline progress records to sync
 
 var callback = function(error, data, response) {
@@ -29748,11 +29598,11 @@ ProgressApi *apiInstance = [[ProgressApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Progress-apiV2StagesStageIdEvaluatePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.ProgressApi()
+var api = new AiSpeakingApi.ProgressApi()
 var body = ; // {{EvaluationRequest}} User performance including hints used, transcript, and turns
 var stageId = ; // {{}} Unique stage identifier
 
@@ -30154,677 +30004,6 @@ except ApiException as e:
                       </div>
                       <hr>
                   </section>
-                <section id="api-STT">
-                  <h1>STT</h1>
-                    <div id="api-STT-apiV2SttLiveGet">
-                      <article id="api-STT-apiV2SttLiveGet-0" data-group="User" data-name="apiV2SttLiveGet" data-version="0">
-                        <div class="pull-left">
-                          <h1>apiV2SttLiveGet</h1>
-                          <p>Live STT Stream</p>
-                        </div>
-                        <div class="pull-right"></div>
-                        <div class="clearfix"></div>
-                        <p></p>
-                        <p class="marked">Bidirectional WebSocket connection for real-time streaming speech-to-text (mono 16kHz PCM16)</p>
-                        <p></p>
-                        <br />
-                        <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/v2/stt/live</span></code></pre>
-                        <p>
-                          <h3>Usage and SDK Samples</h3>
-                        </p>
-                        <ul class="nav nav-tabs nav-tabs-examples">
-                          <li class="active"><a href="#examples-STT-apiV2SttLiveGet-0-curl">Curl</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-java">Java</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-android">Android</a></li>
-                          <!--<li class=""><a href="#examples-STT-apiV2SttLiveGet-0-groovy">Groovy</a></li>-->
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-objc">Obj-C</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-javascript">JavaScript</a></li>
-                          <!--<li class=""><a href="#examples-STT-apiV2SttLiveGet-0-angular">Angular</a></li>-->
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-csharp">C#</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-php">PHP</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-perl">Perl</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttLiveGet-0-python">Python</a></li>
-                        </ul>
-
-                        <div class="tab-content">
-                          <div class="tab-pane active" id="examples-STT-apiV2SttLiveGet-0-curl">
-                           <pre class="prettyprint"><code class="language-bsh">curl -X GET\
- -H "Authorization: Bearer [[accessToken]]"\
- -H "Authorization: Bearer [[accessToken]]"\
--H "Accept: application/json"\
-"//api/v2/stt/live"</code></pre>
-                          </div>
-                          <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-java">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
-import io.swagger.client.auth.*;
-import io.swagger.client.model.*;
-import io.swagger.client.api.STTApi;
-
-import java.io.File;
-import java.util.*;
-
-public class STTApiExample {
-
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-
-
-
-        STTApi apiInstance = new STTApi();
-         connection = ; //  | 
-         upgrade = ; //  | 
-        try {
-            apiInstance.apiV2SttLiveGet(connection, upgrade);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling STTApi#apiV2SttLiveGet");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-
-                          <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-android">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.STTApi;
-
-public class STTApiExample {
-
-    public static void main(String[] args) {
-        STTApi apiInstance = new STTApi();
-         connection = ; //  | 
-         upgrade = ; //  | 
-        try {
-            apiInstance.apiV2SttLiveGet(connection, upgrade);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling STTApi#apiV2SttLiveGet");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-  <!--
-  <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-groovy">
-  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-  </div> -->
-                            <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-objc">
-                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
- *connection = ; //  (optional)
- *upgrade = ; //  (optional)
-
-STTApi *apiInstance = [[STTApi alloc] init];
-
-// Live STT Stream
-[apiInstance apiV2SttLiveGetWith:connection
-    upgrade:upgrade
-              completionHandler: ^(NSError* error) {
-                            if (error) {
-                                NSLog(@"Error: %@", error);
-                            }
-                        }];
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
-
-
-
-var api = new AiSpeakingPlusApi.STTApi()
-var opts = { 
-  'connection': , // {{}} 
-  'upgrade':  // {{}} 
-};
-var callback = function(error, data, response) {
-  if (error) {
-    console.error(error);
-  } else {
-    console.log('API called successfully.');
-  }
-};
-api.apiV2SttLiveGet(opts, callback);
-</code></pre>
-                            </div>
-
-                            <!--<div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-angular">
-              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-            </div>-->
-                            <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-csharp">
-                              <pre class="prettyprint"><code class="language-cs">using System;
-using System.Diagnostics;
-using IO.Swagger.Api;
-using IO.Swagger.Client;
-using IO.Swagger.Model;
-
-namespace Example
-{
-    public class apiV2SttLiveGetExample
-    {
-        public void main()
-        {
-
-
-            var apiInstance = new STTApi();
-            var connection = new (); //  |  (optional) 
-            var upgrade = new (); //  |  (optional) 
-
-            try
-            {
-                // Live STT Stream
-                apiInstance.apiV2SttLiveGet(connection, upgrade);
-            }
-            catch (Exception e)
-            {
-                Debug.Print("Exception when calling STTApi.apiV2SttLiveGet: " + e.Message );
-            }
-        }
-    }
-}
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-php">
-                              <pre class="prettyprint"><code class="language-php"><&#63;php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-$api_instance = new Swagger\Client\ApiSTTApi();
-$connection = ; //  | 
-$upgrade = ; //  | 
-
-try {
-    $api_instance->apiV2SttLiveGet($connection, $upgrade);
-} catch (Exception $e) {
-    echo 'Exception when calling STTApi->apiV2SttLiveGet: ', $e->getMessage(), PHP_EOL;
-}
-?></code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-perl">
-                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
-use WWW::SwaggerClient::Configuration;
-use WWW::SwaggerClient::STTApi;
-
-
-my $api_instance = WWW::SwaggerClient::STTApi->new();
-my $connection = ; #  | 
-my $upgrade = ; #  | 
-
-eval { 
-    $api_instance->apiV2SttLiveGet(connection => $connection, upgrade => $upgrade);
-};
-if ($@) {
-    warn "Exception when calling STTApi->apiV2SttLiveGet: $@\n";
-}</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttLiveGet-0-python">
-                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
-import time
-import swagger_client
-from swagger_client.rest import ApiException
-from pprint import pprint
-
-
-# create an instance of the API class
-api_instance = swagger_client.STTApi()
-connection =  #  |  (optional)
-upgrade =  #  |  (optional)
-
-try: 
-    # Live STT Stream
-    api_instance.api_v2_stt_live_get(connection=connection, upgrade=upgrade)
-except ApiException as e:
-    print("Exception when calling STTApi->apiV2SttLiveGet: %s\n" % e)</code></pre>
-                            </div>
-                          </div>
-
-                          <h2>Parameters</h2>
-
-
-                            <div class="methodsubtabletitle">Header parameters</div>
-                            <table id="methodsubtable">
-                              <tr>
-                                <th width="150px">Name</th>
-                                <th>Description</th>
-                              </tr>
-                                  <tr><td style="width:150px;">Connection</td>
-                                  <td>
-                                  
-                                  
-                                      <div id="d2e199_apiV2SttLiveGet_connection">
-                                          <div class="json-schema-view">
-                                              <div class="primitive">
-                                                  <span class="type">
-                                                      
-                                                  </span>
-                                  
-                                              </div>
-                                          </div>
-                                      </div>
-                                  </td>
-                                  </tr>
-                                  <tr><td style="width:150px;">Upgrade</td>
-                                  <td>
-                                  
-                                  
-                                      <div id="d2e199_apiV2SttLiveGet_upgrade">
-                                          <div class="json-schema-view">
-                                              <div class="primitive">
-                                                  <span class="type">
-                                                      
-                                                  </span>
-                                  
-                                              </div>
-                                          </div>
-                                      </div>
-                                  </td>
-                                  </tr>
-                            </table>
-
-
-
-
-                          <h2>Responses</h2>
-                            <h3> Status: 101 - برقراری موفقیت‌آمیز اتصال وب‌سوکت استریم صوت </h3>
-
-                            <ul class="nav nav-tabs nav-tabs-examples" >
-                            </ul>
-
-                            <div class="tab-content" style='margin-bottom: 10px;'>
-                            </div>
-
-                            <h3> Status: 401 - توکن کاربر نامعتبر یا منقضی است </h3>
-
-                            <ul class="nav nav-tabs nav-tabs-examples" >
-                                <li class="active">
-                                  <a data-toggle="tab" href="#responses-apiV2SttLiveGet-401-schema">Schema</a>
-                                </li>
-
-                            </ul>
-
-                            <div class="tab-content" style='margin-bottom: 10px;'>
-                                <div class="tab-pane active" id="responses-apiV2SttLiveGet-401-schema">
-                                  <div id='responses-apiV2SttLiveGet-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
-                                    <script>
-                                      $(document).ready(function() {
-                                        var schemaWrapper = {
-  "description" : "توکن کاربر نامعتبر یا منقضی است",
-  "content" : {
-    "application/json" : {
-      "schema" : {
-        "$ref" : "#/components/schemas/FailureResponse"
-      }
-    }
-  }
-};
-                                        var schema = schemaWrapper.content["application/json"].schema;
-                                        if (schema.$ref != null) {
-                                          schema = defsParser.$refs.get(schema.$ref);
-                                        } else {
-                                          schemaWrapper.components = {};
-                                          schemaWrapper.components.schemas = Object.assign({}, defs);
-                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
-                                            console.log(err);
-                                          });
-                                        }
-
-                                        //console.log(JSON.stringify(schema));
-                                        var view = new JSONSchemaView(schema, 3);
-                                        $('#responses-apiV2SttLiveGet-401-schema-data').val(stringify(schema));
-                                        var result = $('#responses-apiV2SttLiveGet-401-schema-401');
-                                        result.empty();
-                                        result.append(view.render());
-                                      });
-                                    </script>
-                                  </div>
-                                  <input id='responses-apiV2SttLiveGet-401-schema-data' type='hidden' value=''></input>
-                                </div>
-                            </div>
-
-                            <h3> Status: 503 - ظرفیت پردازش همزمان صوت تکمیل است (server_busy) </h3>
-
-                            <ul class="nav nav-tabs nav-tabs-examples" >
-                            </ul>
-
-                            <div class="tab-content" style='margin-bottom: 10px;'>
-                            </div>
-
-                        </article>
-                      </div>
-                      <hr>
-                    <div id="api-STT-apiV2SttTranscribePost">
-                      <article id="api-STT-apiV2SttTranscribePost-0" data-group="User" data-name="apiV2SttTranscribePost" data-version="0">
-                        <div class="pull-left">
-                          <h1>apiV2SttTranscribePost</h1>
-                          <p>Transcribe Audio</p>
-                        </div>
-                        <div class="pull-right"></div>
-                        <div class="clearfix"></div>
-                        <p></p>
-                        <p class="marked">Transcribe audio file or raw PCM/WAV 16kHz to text</p>
-                        <p></p>
-                        <br />
-                        <pre class="prettyprint language-html prettyprinted" data-type="post"><code><span class="pln">/api/v2/stt/transcribe</span></code></pre>
-                        <p>
-                          <h3>Usage and SDK Samples</h3>
-                        </p>
-                        <ul class="nav nav-tabs nav-tabs-examples">
-                          <li class="active"><a href="#examples-STT-apiV2SttTranscribePost-0-curl">Curl</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-java">Java</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-android">Android</a></li>
-                          <!--<li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-groovy">Groovy</a></li>-->
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-objc">Obj-C</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-javascript">JavaScript</a></li>
-                          <!--<li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-angular">Angular</a></li>-->
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-csharp">C#</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-php">PHP</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-perl">Perl</a></li>
-                          <li class=""><a href="#examples-STT-apiV2SttTranscribePost-0-python">Python</a></li>
-                        </ul>
-
-                        <div class="tab-content">
-                          <div class="tab-pane active" id="examples-STT-apiV2SttTranscribePost-0-curl">
-                           <pre class="prettyprint"><code class="language-bsh">curl -X POST\
- -H "Authorization: Bearer [[accessToken]]"\
- -H "Authorization: Bearer [[accessToken]]"\
--H "Accept: application/json"\
-"//api/v2/stt/transcribe"</code></pre>
-                          </div>
-                          <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-java">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
-import io.swagger.client.auth.*;
-import io.swagger.client.model.*;
-import io.swagger.client.api.STTApi;
-
-import java.io.File;
-import java.util.*;
-
-public class STTApiExample {
-
-    public static void main(String[] args) {
-        ApiClient defaultClient = Configuration.getDefaultApiClient();
-
-
-
-        STTApi apiInstance = new STTApi();
-        try {
-            Object result = apiInstance.apiV2SttTranscribePost();
-            System.out.println(result);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling STTApi#apiV2SttTranscribePost");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-
-                          <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-android">
-                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.STTApi;
-
-public class STTApiExample {
-
-    public static void main(String[] args) {
-        STTApi apiInstance = new STTApi();
-        try {
-            Object result = apiInstance.apiV2SttTranscribePost();
-            System.out.println(result);
-        } catch (ApiException e) {
-            System.err.println("Exception when calling STTApi#apiV2SttTranscribePost");
-            e.printStackTrace();
-        }
-    }
-}</code></pre>
-                          </div>
-  <!--
-  <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-groovy">
-  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-  </div> -->
-                            <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-objc">
-                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
-
-STTApi *apiInstance = [[STTApi alloc] init];
-
-// Transcribe Audio
-[apiInstance apiV2SttTranscribePostWithCompletionHandler: 
-              ^(Object output, NSError* error) {
-                            if (output) {
-                                NSLog(@"%@", output);
-                            }
-                            if (error) {
-                                NSLog(@"Error: %@", error);
-                            }
-                        }];
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
-
-
-
-var api = new AiSpeakingPlusApi.STTApi()
-var callback = function(error, data, response) {
-  if (error) {
-    console.error(error);
-  } else {
-    console.log('API called successfully. Returned data: ' + data);
-  }
-};
-api.apiV2SttTranscribePost(callback);
-</code></pre>
-                            </div>
-
-                            <!--<div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-angular">
-              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
-            </div>-->
-                            <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-csharp">
-                              <pre class="prettyprint"><code class="language-cs">using System;
-using System.Diagnostics;
-using IO.Swagger.Api;
-using IO.Swagger.Client;
-using IO.Swagger.Model;
-
-namespace Example
-{
-    public class apiV2SttTranscribePostExample
-    {
-        public void main()
-        {
-
-
-            var apiInstance = new STTApi();
-
-            try
-            {
-                // Transcribe Audio
-                Object result = apiInstance.apiV2SttTranscribePost();
-                Debug.WriteLine(result);
-            }
-            catch (Exception e)
-            {
-                Debug.Print("Exception when calling STTApi.apiV2SttTranscribePost: " + e.Message );
-            }
-        }
-    }
-}
-</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-php">
-                              <pre class="prettyprint"><code class="language-php"><&#63;php
-require_once(__DIR__ . '/vendor/autoload.php');
-
-
-$api_instance = new Swagger\Client\ApiSTTApi();
-
-try {
-    $result = $api_instance->apiV2SttTranscribePost();
-    print_r($result);
-} catch (Exception $e) {
-    echo 'Exception when calling STTApi->apiV2SttTranscribePost: ', $e->getMessage(), PHP_EOL;
-}
-?></code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-perl">
-                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
-use WWW::SwaggerClient::Configuration;
-use WWW::SwaggerClient::STTApi;
-
-
-my $api_instance = WWW::SwaggerClient::STTApi->new();
-
-eval { 
-    my $result = $api_instance->apiV2SttTranscribePost();
-    print Dumper($result);
-};
-if ($@) {
-    warn "Exception when calling STTApi->apiV2SttTranscribePost: $@\n";
-}</code></pre>
-                            </div>
-
-                            <div class="tab-pane" id="examples-STT-apiV2SttTranscribePost-0-python">
-                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
-import time
-import swagger_client
-from swagger_client.rest import ApiException
-from pprint import pprint
-
-
-# create an instance of the API class
-api_instance = swagger_client.STTApi()
-
-try: 
-    # Transcribe Audio
-    api_response = api_instance.api_v2_stt_transcribe_post()
-    pprint(api_response)
-except ApiException as e:
-    print("Exception when calling STTApi->apiV2SttTranscribePost: %s\n" % e)</code></pre>
-                            </div>
-                          </div>
-
-                          <h2>Parameters</h2>
-
-
-
-
-
-
-                          <h2>Responses</h2>
-                            <h3> Status: 200 - متن پیاده‌سازی شده با موفقیت دریافت شد </h3>
-
-                            <ul class="nav nav-tabs nav-tabs-examples" >
-                                <li class="active">
-                                  <a data-toggle="tab" href="#responses-apiV2SttTranscribePost-200-schema">Schema</a>
-                                </li>
-
-                            </ul>
-
-                            <div class="tab-content" style='margin-bottom: 10px;'>
-                                <div class="tab-pane active" id="responses-apiV2SttTranscribePost-200-schema">
-                                  <div id='responses-apiV2SttTranscribePost-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
-                                    <script>
-                                      $(document).ready(function() {
-                                        var schemaWrapper = {
-  "description" : "متن پیاده‌سازی شده با موفقیت دریافت شد",
-  "content" : {
-    "application/json" : {
-      "schema" : {
-        "properties" : {
-          "data" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/SttTranscribeResponse"
-            }, { } ]
-          },
-          "message" : { },
-          "pagingMeta" : {
-            "oneOf" : [ {
-              "$ref" : "#/components/schemas/PagingMeta"
-            }, { } ]
-          }
-        },
-        "x-content-type" : "application/json"
-      }
-    }
-  }
-};
-                                        var schema = schemaWrapper.content["application/json"].schema;
-                                        if (schema.$ref != null) {
-                                          schema = defsParser.$refs.get(schema.$ref);
-                                        } else {
-                                          schemaWrapper.components = {};
-                                          schemaWrapper.components.schemas = Object.assign({}, defs);
-                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
-                                            console.log(err);
-                                          });
-                                        }
-
-                                        //console.log(JSON.stringify(schema));
-                                        var view = new JSONSchemaView(schema, 3);
-                                        $('#responses-apiV2SttTranscribePost-200-schema-data').val(stringify(schema));
-                                        var result = $('#responses-apiV2SttTranscribePost-200-schema-200');
-                                        result.empty();
-                                        result.append(view.render());
-                                      });
-                                    </script>
-                                  </div>
-                                  <input id='responses-apiV2SttTranscribePost-200-schema-data' type='hidden' value=''></input>
-                                </div>
-                            </div>
-
-                            <h3> Status: 400 - داده صوتی نامعتبر است </h3>
-
-                            <ul class="nav nav-tabs nav-tabs-examples" >
-                                <li class="active">
-                                  <a data-toggle="tab" href="#responses-apiV2SttTranscribePost-400-schema">Schema</a>
-                                </li>
-
-                            </ul>
-
-                            <div class="tab-content" style='margin-bottom: 10px;'>
-                                <div class="tab-pane active" id="responses-apiV2SttTranscribePost-400-schema">
-                                  <div id='responses-apiV2SttTranscribePost-400-schema-400' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
-                                    <script>
-                                      $(document).ready(function() {
-                                        var schemaWrapper = {
-  "description" : "داده صوتی نامعتبر است",
-  "content" : {
-    "application/json" : {
-      "schema" : {
-        "$ref" : "#/components/schemas/FailureResponse"
-      }
-    }
-  }
-};
-                                        var schema = schemaWrapper.content["application/json"].schema;
-                                        if (schema.$ref != null) {
-                                          schema = defsParser.$refs.get(schema.$ref);
-                                        } else {
-                                          schemaWrapper.components = {};
-                                          schemaWrapper.components.schemas = Object.assign({}, defs);
-                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
-                                            console.log(err);
-                                          });
-                                        }
-
-                                        //console.log(JSON.stringify(schema));
-                                        var view = new JSONSchemaView(schema, 3);
-                                        $('#responses-apiV2SttTranscribePost-400-schema-data').val(stringify(schema));
-                                        var result = $('#responses-apiV2SttTranscribePost-400-schema-400');
-                                        result.empty();
-                                        result.append(view.render());
-                                      });
-                                    </script>
-                                  </div>
-                                  <input id='responses-apiV2SttTranscribePost-400-schema-data' type='hidden' value=''></input>
-                                </div>
-                            </div>
-
-                        </article>
-                      </div>
-                      <hr>
-                  </section>
                 <section id="api-Stages">
                   <h1>Stages</h1>
                     <div id="api-Stages-apiV2StagesGet">
@@ -30938,11 +30117,11 @@ StagesApi *apiInstance = [[StagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Stages-apiV2StagesGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.StagesApi()
+var api = new AiSpeakingApi.StagesApi()
 var opts = { 
   'page': , // {{}} Page number (default 1, min 1)
   'pageSize':  // {{}} Stages per page (default 40, clamped 1..100)
@@ -31423,11 +30602,11 @@ StagesApi *apiInstance = [[StagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Stages-apiV2StagesHomeGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.StagesApi()
+var api = new AiSpeakingApi.StagesApi()
 var opts = { 
   'lookahead':  // {{}} Number of upcoming stages to include after the active stage (default 2, clamped 0..10)
 };
@@ -31841,11 +31020,11 @@ StagesApi *apiInstance = [[StagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Stages-apiV2StagesStageIdChatPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.StagesApi()
+var api = new AiSpeakingApi.StagesApi()
 var stageId = ; // {{}} Unique stage identifier
 var opts = { 
   'body':  // {{StageChatRequest}} Chat payload with optional user message and dialogue history
@@ -32209,11 +31388,11 @@ StagesApi *apiInstance = [[StagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Stages-apiV2StagesStageIdGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.StagesApi()
+var api = new AiSpeakingApi.StagesApi()
 var stageId = ; // {{}} Unique stage identifier (e.g. stage-01-tehran-departure)
 
 var callback = function(error, data, response) {
@@ -32773,11 +31952,11 @@ StagesApi *apiInstance = [[StagesApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Stages-apiV2StagesStageIdHintPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.StagesApi()
+var api = new AiSpeakingApi.StagesApi()
 var stageId = ; // {{}} Unique stage identifier
 var opts = { 
   'body':  // {{HintRequest}} Conversation message history (optional)
@@ -33337,11 +32516,11 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsDirectCheckoutPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var body = ; // {{DirectCheckoutRequest}} Direct checkout request payload
 
 var callback = function(error, data, response) {
@@ -33754,9 +32933,9 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsPaymentCallbackGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -33968,9 +33147,9 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsPlansGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -34291,9 +33470,9 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsPromoValidatePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var body = ; // {{ValidatePromoRequestDto}} Promo code payload
 
 var callback = function(error, data, response) {
@@ -34664,11 +33843,11 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsStatusGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -35045,11 +34224,11 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsSubscribePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var opts = { 
   'body':  // {{SubscribeRequestDto}} Plan selection and optional promo code
 };
@@ -35520,9 +34699,9 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsValidatePromoPost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var body = ; // {{ValidatePromoRequestDto}} Promo code payload with optional market identifier
 
 var callback = function(error, data, response) {
@@ -35897,11 +35076,11 @@ SubscriptionsApi *apiInstance = [[SubscriptionsApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-Subscriptions-apiV2SubscriptionsVerifyMarketPurchasePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.SubscriptionsApi()
+var api = new AiSpeakingApi.SubscriptionsApi()
 var opts = { 
   'body':  // {{VerifyMarketPurchaseRequest}} Market purchase token and details
 };
@@ -36365,9 +35544,9 @@ SystemApi *apiInstance = [[SystemApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-System-healthGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SystemApi()
+var api = new AiSpeakingApi.SystemApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -36573,9 +35752,9 @@ SystemApi *apiInstance = [[SystemApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-System-openapiGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SystemApi()
+var api = new AiSpeakingApi.SystemApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -36781,9 +35960,9 @@ SystemApi *apiInstance = [[SystemApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-System-openapiJsonGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.SystemApi()
+var api = new AiSpeakingApi.SystemApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -36996,9 +36175,9 @@ TTSApi *apiInstance = [[TTSApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-TTS-apiV2TtsAudioFilenameGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.TTSApi()
+var api = new AiSpeakingApi.TTSApi()
 var filename = ; // {{}} Audio filename ending with .wav
 
 var callback = function(error, data, response) {
@@ -37347,9 +36526,9 @@ TTSApi *apiInstance = [[TTSApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-TTS-apiV2TtsSpeakGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.TTSApi()
+var api = new AiSpeakingApi.TTSApi()
 var text = ; // {{}} English text to synthesize
 var opts = { 
   'voiceId': , // {{}} Kokoro voice ID (default 0)
@@ -37745,9 +36924,9 @@ TTSApi *apiInstance = [[TTSApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-TTS-apiV2TtsSynthesizePost-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.TTSApi()
+var api = new AiSpeakingApi.TTSApi()
 var body = ; // {{SynthesizeRequest}} Synthesis payload including text, optional voiceId, and speed
 
 var callback = function(error, data, response) {
@@ -38162,9 +37341,9 @@ TTSApi *apiInstance = [[TTSApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-TTS-apiV2TtsVoicesGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
 
-var api = new AiSpeakingPlusApi.TTSApi()
+var api = new AiSpeakingApi.TTSApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -38488,11 +37667,11 @@ UserProfileApi *apiInstance = [[UserProfileApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-UserProfile-apiV2UserProfileGet-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.UserProfileApi()
+var api = new AiSpeakingApi.UserProfileApi()
 var callback = function(error, data, response) {
   if (error) {
     console.error(error);
@@ -38869,11 +38048,11 @@ UserProfileApi *apiInstance = [[UserProfileApi alloc] init];
                             </div>
 
                             <div class="tab-pane" id="examples-UserProfile-apiV2UserProfilePut-0-javascript">
-                              <pre class="prettyprint"><code class="language-js">var AiSpeakingPlusApi = require('ai_speaking_plus_api');
-var defaultClient = AiSpeakingPlusApi.ApiClient.instance;
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
 
 
-var api = new AiSpeakingPlusApi.UserProfileApi()
+var api = new AiSpeakingApi.UserProfileApi()
 var body = ; // {{UpdateProfileRequest}} Profile update payload (e.g. {"nickName": "Reza", "avatar": "avatar_g5"})
 
 var callback = function(error, data, response) {

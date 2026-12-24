@@ -13,11 +13,21 @@ The server SHALL expose available plans on `GET /api/v2/subscriptions/plans` and
 - **THEN** the server returns `ValidatePromoResponseDto` with the discounted final price and bonus days
 
 ### Requirement: ZarinPal Checkout and Market IAP Verification
-The server SHALL initiate ZarinPal transactions on `POST /api/v2/subscriptions/direct-checkout`, verify gateway callbacks on `GET /api/v2/subscriptions/payment/callback` (redirecting to `PaymentResultRoute`), and verify market purchases on `POST /api/v2/subscriptions/verify-market-purchase`.
+The server SHALL initiate ZarinPal transactions on `POST /api/v2/subscriptions/direct-checkout`, verify gateway callbacks on `GET /api/v2/subscriptions/payment/callback` (redirecting to `PaymentResultRoute`), and verify market purchases on `POST /api/v2/subscriptions/verify-market-purchase`:
+- **CafeBazaar (`CAFE_BAZAAR`)**: Plans (`30_day`, `90_day`, `180_day`) are native **Subscriptions (`subs`)**. The Android client MUST use Poolakey `subscribeProduct` and MUST NOT call `consume`. The server MUST verify via `GET /devapi/v2/api/applications/{packageName}/subscriptions/{sku}/purchases/{purchaseToken}/` and accept only when `validUntilTimestampMsec > now`.
+- **Myket (`MYKET`)**: Myket officially does not support native `subs` / auto-renewing subscriptions. Renewable plans (`30_day`, `90_day`, `180_day`) MUST be configured as consumable `inapp` products, verified via `GET /api/partners/applications/{packageName}/purchases/products/{sku}/tokens/{purchaseToken}`, and consumed immediately after server verification so users can renew, with expiration managed by the server.
 
 #### Scenario: Completing a ZarinPal payment callback
 - **WHEN** ZarinPal redirects back to `/api/v2/subscriptions/payment/callback` with valid authority and status
 - **THEN** the server verifies the payment, activates the subscription, and redirects to the app payment-result route
+
+#### Scenario: Verifying a CafeBazaar subscription purchase
+- **WHEN** a CafeBazaar client completes `subscribeProduct` for `30_day`, `90_day`, or `180_day`
+- **THEN** the server verifies the token against the CafeBazaar subscriptions endpoint (`validUntilTimestampMsec > now`), activates the subscription, and the client does not call `consume`
+
+#### Scenario: Verifying and renewing a Myket consumable subscription plan
+- **WHEN** a Myket client completes an `inapp` purchase for `30_day`, `90_day`, or `180_day`
+- **THEN** the server verifies the token against the Myket products endpoint, activates/extends the subscription expiration in the backend, and the client calls `consume` so future renewals are allowed
 
 ### Requirement: Server-Side Subscription Gating
 The server SHALL enforce active subscription status via `SubscriptionGate` (`requireSubscription` / `enforceStageAccess`), returning `401` for unauthenticated users on protected stages, `402 PaymentRequired` when no active subscription exists, and `403` for suspended accounts.

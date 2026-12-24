@@ -64,6 +64,8 @@
 - **مسیر (Path)**: `POST /api/v2/subscriptions/verify-market-purchase`
 - **احراز هویت**: الزامی (`Bearer JWT`)
 - **توضیحات**: توکن خرید دریافتی از کلاینت را از سرور رسمی بازار یا مایکت استعلام کرده، ثبت می‌نماید و روزهای اشتراک را به حساب کاربر اضافه می‌کند.
+  - **کافه‌بازار (`CAFE_BAZAAR`)**: استعلام از اندپوینت اشتراک‌ها (`GET /devapi/v2/api/applications/{package}/subscriptions/{sku}/purchases/{purchaseToken}/`) و بررسی `validUntilTimestampMsec > now`؛ محصول اشتراکی است و **نباید `consume` شود**.
+  - **مایکت (`MYKET`)**: مایکت از `subs` بومی پشتیبانی نمی‌کند؛ استعلام از اندپوینت محصولات (`GET /api/partners/applications/{package}/purchases/products/{sku}/tokens/{purchaseToken}`) و بررسی `purchaseState == 0`؛ پس از تایید، کلاینت محصول را `consume` می‌کند تا تمدید بعدی مجاز باشد.
 
 ### بدنه درخواست (Request Body)
 ```json

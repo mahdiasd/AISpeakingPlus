@@ -28,5 +28,7 @@ interface MarketBillingDriver {
         dynamicPriceToken: String?,
     ): BillingOutcome
 
+    suspend fun consume(purchaseToken: String): Boolean
+
     fun disconnect()
 }

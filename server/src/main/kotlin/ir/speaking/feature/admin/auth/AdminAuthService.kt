@@ -14,6 +14,7 @@ class AdminAuthService {
 
     companion object {
         private const val MAX_FAILED_PER_ACCOUNT = 5
+        private const val MAX_FAILED_PER_USERNAME = 10
         private const val MAX_FAILED_PER_IP = 15
         private const val WINDOW_MILLIS = 15L * 60L * 1000L
     }
@@ -22,20 +23,27 @@ class AdminAuthService {
 
     fun isRateLimited(clientIp: String, username: String): Boolean {
         val now = System.currentTimeMillis()
-        val accountKey = "acc:$clientIp:${username.trim().lowercase()}"
+        val normalizedUser = username.trim().lowercase()
+        val accountKey = "acc:$clientIp:$normalizedUser"
+        val userKey = "user:$normalizedUser"
         val ipKey = "ip:$clientIp"
         return countRecent(accountKey, now) >= MAX_FAILED_PER_ACCOUNT ||
+            countRecent(userKey, now) >= MAX_FAILED_PER_USERNAME ||
             countRecent(ipKey, now) >= MAX_FAILED_PER_IP
     }
 
     fun recordFailedAttempt(clientIp: String, username: String) {
         val now = System.currentTimeMillis()
-        addAttempt("acc:$clientIp:${username.trim().lowercase()}", now)
+        val normalizedUser = username.trim().lowercase()
+        addAttempt("acc:$clientIp:$normalizedUser", now)
+        addAttempt("user:$normalizedUser", now)
         addAttempt("ip:$clientIp", now)
     }
 
     fun clearFailedAttempts(clientIp: String, username: String) {
-        failedAttempts.remove("acc:$clientIp:${username.trim().lowercase()}")
+        val normalizedUser = username.trim().lowercase()
+        failedAttempts.remove("acc:$clientIp:$normalizedUser")
+        failedAttempts.remove("user:$normalizedUser")
     }
 
     private fun countRecent(key: String, now: Long): Int {

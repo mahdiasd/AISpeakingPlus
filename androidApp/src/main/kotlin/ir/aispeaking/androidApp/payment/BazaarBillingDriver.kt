@@ -90,7 +90,7 @@ class BazaarBillingDriver(
                 dynamicPriceToken = dynamicPriceToken
             )
 
-            payment.purchaseProduct(
+            payment.subscribeProduct(
                 registry = activity.activityResultRegistry,
                 request = purchaseRequest
             ) {
@@ -140,17 +140,8 @@ class BazaarBillingDriver(
     }
 
     override suspend fun consumePurchase(purchaseToken: String): Boolean {
-        if (!isConnected) startConnection()
-        return suspendCancellableCoroutine { continuation ->
-            payment.consumeProduct(purchaseToken) {
-                consumeSucceed {
-                    if (continuation.isActive) continuation.resume(true)
-                }
-                consumeFailed {
-                    if (continuation.isActive) continuation.resume(false)
-                }
-            }
-        }
+        // CafeBazaar plans (sub_1m_v2, sub_3m_v2, sub_6m_v2 and legacy 30_day, 90_day, 180_day) are native subscriptions and must not be consumed.
+        return true
     }
 
     override suspend fun queryUnconsumedPurchases(): List<MarketPurchaseResult.Success> {
@@ -160,7 +151,7 @@ class BazaarBillingDriver(
         }
 
         return suspendCancellableCoroutine { continuation ->
-            payment.getPurchasedProducts {
+            payment.getSubscribedProducts {
                 querySucceed { purchases ->
                     val results = purchases.map { p ->
                         MarketPurchaseResult.Success(

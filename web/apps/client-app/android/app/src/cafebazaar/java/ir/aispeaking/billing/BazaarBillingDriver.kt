@@ -74,7 +74,7 @@ class BazaarBillingDriver(
                 dynamicPriceToken = dynamicPriceToken,
             )
 
-            payment.purchaseProduct(
+            payment.subscribeProduct(
                 registry = activity.activityResultRegistry,
                 request = request,
             ) {
@@ -121,6 +121,11 @@ class BazaarBillingDriver(
                 }
             }
         }
+    }
+
+    override suspend fun consume(purchaseToken: String): Boolean {
+        // CafeBazaar plans (30_day, 90_day, 180_day) are native subscriptions and must not be consumed.
+        return true
     }
 
     override fun disconnect() {

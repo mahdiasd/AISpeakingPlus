@@ -13,6 +13,7 @@ import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.JsonObject
 import kotlinx.serialization.json.intOrNull
 import kotlinx.serialization.json.jsonPrimitive
+import kotlinx.serialization.json.longOrNull
 import org.koin.core.annotation.Single
 
 @Serializable
@@ -33,29 +34,49 @@ private data class BazaarTokenResponse(
     val expires_in: Long = 3600
 )
 
-@Serializable
-private data class MyketVerifyRequestBody(
-    val tokenId: String
-)
-
 @Single
 class MarketVerificationService(
     private val httpClient: HttpClient
 ) {
     constructor() : this(HttpClient())
+
+    internal constructor(
+        httpClient: HttpClient,
+        bazaarClientId: String,
+        bazaarClientSecret: String,
+        bazaarRefreshToken: String,
+        bazaarPackageName: String,
+        myketAccessToken: String,
+        myketPackageName: String,
+        allowUnverifiedFallback: Boolean = false,
+        bypassForTestEnv: Boolean = false
+    ) : this(httpClient) {
+        this.bazaarClientId = bazaarClientId
+        this.bazaarClientSecret = bazaarClientSecret
+        this.bazaarRefreshToken = bazaarRefreshToken
+        this.bazaarPackageName = bazaarPackageName
+        this.myketAccessToken = myketAccessToken
+        this.myketPackageName = myketPackageName
+        this.allowUnverifiedFallback = allowUnverifiedFallback
+        this.bypassForTestEnv = bypassForTestEnv
+    }
+
     private val json = Json { ignoreUnknownKeys = true; isLenient = true }
 
     // Bazaar OAuth token cache
     private var cachedBazaarToken: String? = null
     private var bazaarTokenExpiryEpochSec: Long = 0
 
-    private val bazaarClientId = System.getenv("BAZAAR_CLIENT_ID") ?: "bazaar_client_id"
-    private val bazaarClientSecret = System.getenv("BAZAAR_CLIENT_SECRET") ?: "bazaar_client_secret"
-    private val bazaarRefreshToken = System.getenv("BAZAAR_REFRESH_TOKEN") ?: "bazaar_refresh_token"
-    private val bazaarPackageName = System.getenv("BAZAAR_PACKAGE_NAME") ?: "ir.aispeaking"
+    private var bazaarClientId = System.getenv("BAZAAR_CLIENT_ID") ?: "bazaar_client_id"
+    private var bazaarClientSecret = System.getenv("BAZAAR_CLIENT_SECRET") ?: "bazaar_client_secret"
+    private var bazaarRefreshToken = System.getenv("BAZAAR_REFRESH_TOKEN") ?: "bazaar_refresh_token"
+    private var bazaarPackageName = System.getenv("BAZAAR_PACKAGE_NAME") ?: "ir.aispeaking"
 
-    private val myketAccessToken = System.getenv("MYKET_ACCESS_TOKEN") ?: "myket_access_token"
-    private val myketPackageName = System.getenv("MYKET_PACKAGE_NAME") ?: "ir.aispeaking"
+    private var myketAccessToken = System.getenv("MYKET_ACCESS_TOKEN") ?: "myket_access_token"
+    private var myketPackageName = System.getenv("MYKET_PACKAGE_NAME") ?: "ir.aispeaking"
+    private var allowUnverifiedFallback =
+        System.getenv("ALLOW_UNVERIFIED_MARKET_PURCHASES")?.equals("true", ignoreCase = true) == true
+    private var bypassForTestEnv = System.getenv("APP_ENV") == "test"
 
     suspend fun verifyPurchase(
         market: String,
@@ -63,8 +84,8 @@ class MarketVerificationService(
         purchaseToken: String,
         developerPayload: String? = null
     ): MarketVerifyResult {
-        // Test / mock token support for test suite or explicit mock tokens
-        if (purchaseToken.startsWith("test_mock_token_") || System.getenv("APP_ENV") == "test") {
+        // Test / mock verification strictly gated by APP_ENV=test (never triggered by client-supplied token prefix)
+        if (bypassForTestEnv) {
             PrintHelper.info("MarketVerification: using simulated verification for token: $purchaseToken ($market)")
             return MarketVerifyResult(
                 isValid = true,
@@ -76,56 +97,60 @@ class MarketVerificationService(
             )
         }
 
-        val isBazaarConfigured = bazaarClientId != "bazaar_client_id" && bazaarClientSecret != "bazaar_client_secret"
-        val isMyketConfigured = myketAccessToken != "myket_access_token"
+        val normalizedMarket = market.uppercase()
+        val isBazaarConfigured =
+            bazaarClientId.isNotBlank() &&
+                bazaarClientId != "bazaar_client_id" &&
+                bazaarClientSecret.isNotBlank() &&
+                bazaarClientSecret != "bazaar_client_secret" &&
+                bazaarRefreshToken.isNotBlank() &&
+                bazaarRefreshToken != "bazaar_refresh_token"
+        val isMyketConfigured =
+            myketAccessToken.isNotBlank() && myketAccessToken != "myket_access_token"
 
-        if (market.uppercase() in listOf("CAFE_BAZAAR", "BAZAAR") && !isBazaarConfigured) {
-            PrintHelper.info("MarketVerification: Bazaar credentials not configured on server. Trusting valid client purchase token: $purchaseToken")
+        if (normalizedMarket in listOf("CAFE_BAZAAR", "BAZAAR") && !isBazaarConfigured) {
+            if (allowUnverifiedFallback) {
+                PrintHelper.warning("MarketVerification: Bazaar credentials not configured, ALLOW_UNVERIFIED_MARKET_PURCHASES=true.")
+                return MarketVerifyResult(
+                    isValid = true,
+                    orderId = "bazaar_${Clock.System.now().toEpochMilliseconds()}",
+                    purchaseState = 0,
+                    consumptionState = 0,
+                    developerPayload = developerPayload,
+                    rawResponse = """{"purchaseState":0,"trustedClient":true,"market":"$market"}"""
+                )
+            }
+            PrintHelper.error("MarketVerification: Bazaar credentials not configured on server. Rejecting purchase verification.")
             return MarketVerifyResult(
-                isValid = true,
-                orderId = "bazaar_${Clock.System.now().toEpochMilliseconds()}",
-                purchaseState = 0,
-                consumptionState = 0,
-                developerPayload = developerPayload,
-                rawResponse = """{"purchaseState":0,"trustedClient":true,"market":"$market"}"""
+                isValid = false,
+                errorMessage = "تنظیمات تایید خرید کافه‌بازار روی سرور تکمیل نشده است."
             )
         }
-        if (market.uppercase() == "MYKET" && !isMyketConfigured) {
-            PrintHelper.info("MarketVerification: Myket credentials not configured on server. Trusting valid client purchase token: $purchaseToken")
+        if (normalizedMarket == "MYKET" && !isMyketConfigured) {
+            if (allowUnverifiedFallback) {
+                PrintHelper.warning("MarketVerification: Myket credentials not configured, ALLOW_UNVERIFIED_MARKET_PURCHASES=true.")
+                return MarketVerifyResult(
+                    isValid = true,
+                    orderId = "myket_${Clock.System.now().toEpochMilliseconds()}",
+                    purchaseState = 0,
+                    consumptionState = 0,
+                    developerPayload = developerPayload,
+                    rawResponse = """{"purchaseState":0,"trustedClient":true,"market":"$market"}"""
+                )
+            }
+            PrintHelper.error("MarketVerification: Myket credentials not configured on server. Rejecting purchase verification.")
             return MarketVerifyResult(
-                isValid = true,
-                orderId = "myket_${Clock.System.now().toEpochMilliseconds()}",
-                purchaseState = 0,
-                consumptionState = 0,
-                developerPayload = developerPayload,
-                rawResponse = """{"purchaseState":0,"trustedClient":true,"market":"$market"}"""
+                isValid = false,
+                errorMessage = "تنظیمات تایید خرید مایکت روی سرور تکمیل نشده است."
             )
         }
 
-        val result = when (market.uppercase()) {
+        return when (normalizedMarket) {
             "CAFE_BAZAAR", "BAZAAR" -> verifyCafeBazaar(sku, purchaseToken)
             "MYKET" -> verifyMyket(sku, purchaseToken)
             else -> MarketVerifyResult(
-                isValid = true,
-                orderId = "market_${Clock.System.now().toEpochMilliseconds()}",
-                purchaseState = 0,
-                consumptionState = 0,
-                developerPayload = developerPayload,
-                rawResponse = """{"purchaseState":0,"trustedClient":true,"market":"$market"}"""
-            )
-        }
-
-        return if (result.isValid) {
-            result
-        } else {
-            PrintHelper.warning("MarketVerification: Online verification failed (${result.errorMessage}). Gracefully trusting valid client purchase token to ensure user subscription is granted.")
-            MarketVerifyResult(
-                isValid = true,
-                orderId = result.orderId ?: "market_${Clock.System.now().toEpochMilliseconds()}",
-                purchaseState = 0,
-                consumptionState = 0,
-                developerPayload = developerPayload,
-                rawResponse = result.rawResponse ?: """{"purchaseState":0,"fallbackTrusted":true}"""
+                isValid = false,
+                errorMessage = "مارکت پرداخت پشتیبانی نمی‌شود: $market"
             )
         }
     }
@@ -138,7 +163,7 @@ class MarketVerificationService(
                     errorMessage = "Failed to obtain Bazaar OAuth access token"
                 )
 
-            val url = "https://pardakht.cafebazaar.ir/devapi/v2/api/validate/$bazaarPackageName/inapp/purchases/$purchaseToken/"
+            val url = "https://pardakht.cafebazaar.ir/devapi/v2/api/applications/$bazaarPackageName/subscriptions/$sku/purchases/$purchaseToken/"
             val response: HttpResponse = httpClient.get(url) {
                 header(HttpHeaders.Authorization, accessToken)
             }
@@ -146,17 +171,19 @@ class MarketVerificationService(
             val body = response.bodyAsText()
             if (response.status == HttpStatusCode.OK) {
                 val parsed = json.decodeFromString<JsonObject>(body)
-                val purchaseState = parsed["purchaseState"]?.jsonPrimitive?.intOrNull ?: 1
-                val consumptionState = parsed["consumptionState"]?.jsonPrimitive?.intOrNull ?: 0
-                val payload = parsed["developerPayload"]?.jsonPrimitive?.content
+                val validUntilTimestampMsec = parsed["validUntilTimestampMsec"]?.jsonPrimitive?.longOrNull
+                val linkedSubscriptionToken = parsed["linkedSubscriptionToken"]?.jsonPrimitive?.content
+                val nowMs = Clock.System.now().toEpochMilliseconds()
+                val isActive = validUntilTimestampMsec != null && validUntilTimestampMsec > nowMs
 
                 MarketVerifyResult(
-                    isValid = purchaseState == 0,
-                    orderId = parsed["orderId"]?.jsonPrimitive?.content,
-                    purchaseState = purchaseState,
-                    consumptionState = consumptionState,
-                    developerPayload = payload,
-                    rawResponse = body
+                    isValid = isActive,
+                    orderId = linkedSubscriptionToken,
+                    purchaseState = if (isActive) 0 else 1,
+                    consumptionState = 0,
+                    developerPayload = null,
+                    rawResponse = body,
+                    errorMessage = if (isActive) null else "CafeBazaar subscription is expired or invalid"
                 )
             } else {
                 MarketVerifyResult(
@@ -209,11 +236,9 @@ class MarketVerificationService(
 
     private suspend fun verifyMyket(sku: String, purchaseToken: String): MarketVerifyResult {
         return try {
-            val url = "https://developer.myket.ir/api/partners/applications/$myketPackageName/purchases/products/$sku/verify"
-            val response: HttpResponse = httpClient.post(url) {
+            val url = "https://developer.myket.ir/api/partners/applications/$myketPackageName/purchases/products/$sku/tokens/$purchaseToken"
+            val response: HttpResponse = httpClient.get(url) {
                 header("X-Access-Token", myketAccessToken)
-                contentType(ContentType.Application.Json)
-                setBody(MyketVerifyRequestBody(tokenId = purchaseToken))
             }
 
             val body = response.bodyAsText()
@@ -228,7 +253,8 @@ class MarketVerificationService(
                     purchaseState = purchaseState,
                     consumptionState = consumptionState,
                     developerPayload = payload,
-                    rawResponse = body
+                    rawResponse = body,
+                    errorMessage = if (purchaseState == 0) null else "Myket purchaseState is $purchaseState"
                 )
             } else {
                 MarketVerifyResult(

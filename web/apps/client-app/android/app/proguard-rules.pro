@@ -19,3 +19,17 @@
 # If you keep the line number information, uncomment this to
 # hide the original source file name.
 -renamesourcefileattribute SourceFile
+
+# Keep Capacitor plugins and their JS-callable methods
+-keep @com.getcapacitor.annotation.CapacitorPlugin public class * {
+    @com.getcapacitor.PluginMethod <methods>;
+}
+-keepclassmembers class * extends com.getcapacitor.Plugin {
+    @com.getcapacitor.PluginMethod <methods>;
+}
+
+# Keep native billing and telemetry bridges
+-keep class ir.aispeaking.billing.** { *; }
+-keep class ir.aispeaking.telemetry.** { *; }
+-keep class ir.cafebazaar.poolakey.** { *; }
+-keep class com.android.vending.billing.** { *; }

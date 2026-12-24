@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import ir.aispeaking.sharedui.Res
 import ir.aispeaking.sharedui.ic_arrow_left
+import ir.aispeaking.sharedui.ic_instagram
 import ir.aispeaking.sharedui.ic_rubika
 import ir.aispeaking.sharedui.ic_support
 import ir.aispeaking.sharedui.ic_telegram
@@ -52,10 +53,11 @@ import org.jetbrains.compose.resources.painterResource
 
 const val DEFAULT_SUPPORT_TELEGRAM_URL = "https://t.me/ai_speaking_support"
 const val DEFAULT_SUPPORT_RUBIKA_URL = "https://rubika.ir/ai_speaking_support"
+const val DEFAULT_SUPPORT_INSTAGRAM_URL = "https://instagram.com/aispeaking.ir"
 
 /**
  * Support channel selection dialog allowing users to contact support
- * via Telegram or Rubika.
+ * via Telegram, Rubika, or Instagram.
  */
 @Composable
 fun SupportDialog(
@@ -63,6 +65,7 @@ fun SupportDialog(
     onDismiss: () -> Unit,
     telegramUrl: String = DEFAULT_SUPPORT_TELEGRAM_URL,
     rubikaUrl: String = DEFAULT_SUPPORT_RUBIKA_URL,
+    instagramUrl: String = DEFAULT_SUPPORT_INSTAGRAM_URL,
     modifier: Modifier = Modifier
 ) {
     val uriHandler = LocalUriHandler.current
@@ -148,6 +151,19 @@ fun SupportDialog(
                     onClick = {
                         try {
                             uriHandler.openUri(rubikaUrl)
+                        } catch (_: Exception) {}
+                        onDismiss()
+                    }
+                )
+
+                SupportChannelItem(
+                    title = "اینستاگرام (Instagram)",
+                    subtitle = "@aispeaking.ir",
+                    icon = Res.drawable.ic_instagram,
+                    badgeBackground = Color(0xFFE1306C),
+                    onClick = {
+                        try {
+                            uriHandler.openUri(instagramUrl)
                         } catch (_: Exception) {}
                         onDismiss()
                     }

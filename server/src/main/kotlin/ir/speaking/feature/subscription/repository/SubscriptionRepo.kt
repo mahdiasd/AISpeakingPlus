@@ -197,13 +197,28 @@ class SubscriptionRepo(
         )
 
         if (verifyResult.isValid) {
-            // Determine duration based on planId + bonusDays
-            val (planType, baseDays) = when (params.planId.trim()) {
-                "plan-1m", "1_MONTH" -> "1_MONTH" to 30
-                "plan-3m", "3_MONTHS" -> "3_MONTHS" to 90
-                "plan-6m", "6_MONTHS" -> "6_MONTHS" to 180
-                else -> "3_MONTHS" to 90
+            // Determine duration strictly from verified market SKU (never fallback to a higher-tier plan)
+            val planPair = when (params.sku.trim().lowercase()) {
+                "30_day", "sub_1m_v2" -> "1_MONTH" to 30
+                "90_day", "sub_3m_v2" -> "3_MONTHS" to 90
+                "180_day", "sub_6m_v2" -> "6_MONTHS" to 180
+                else -> null
             }
+            if (planPair == null) {
+                suspendTransaction {
+                    MarketPaymentTable.update({ MarketPaymentTable.id eq txId }) {
+                        it[status] = "FAILED"
+                        it[rawResponse] = verifyResult.rawResponse ?: "Unrecognized SKU: ${params.sku}"
+                        it[updatedAt] = Clock.System.now()
+                    }
+                }
+                return VerifyMarketPurchaseResult(
+                    isSuccess = false,
+                    errorCode = "INVALID_SKU",
+                    errorMessage = "شناسه محصول نامعتبر است"
+                )
+            }
+            val (planType, baseDays) = planPair
             val totalDays = baseDays + params.bonusDays
 
             // Activate / extend subscription

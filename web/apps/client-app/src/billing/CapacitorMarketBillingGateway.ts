@@ -7,6 +7,35 @@ import type {
 } from '@aispeaking/domain';
 import { MarketBilling, type MarketBillingPluginContract } from '../native/marketBillingPlugin.js';
 
+export function resolveMarketSku(planId: string): string {
+  const normalized = planId.trim().toLowerCase();
+  if (
+    normalized === 'plan-1m' ||
+    normalized === '1_month' ||
+    normalized === '30_day' ||
+    normalized === 'sub_1m_v2'
+  ) {
+    return 'sub_1m_v2';
+  }
+  if (
+    normalized === 'plan-3m' ||
+    normalized === '3_months' ||
+    normalized === '90_day' ||
+    normalized === 'sub_3m_v2'
+  ) {
+    return 'sub_3m_v2';
+  }
+  if (
+    normalized === 'plan-6m' ||
+    normalized === '6_months' ||
+    normalized === '180_day' ||
+    normalized === 'sub_6m_v2'
+  ) {
+    return 'sub_6m_v2';
+  }
+  return planId.trim();
+}
+
 export class CapacitorMarketBillingGateway implements BillingGateway {
   constructor(
     readonly market: Exclude<MarketType, 'DIRECT_WEB'>,
@@ -15,10 +44,11 @@ export class CapacitorMarketBillingGateway implements BillingGateway {
   ) {}
 
   async purchase(request: BillingPurchaseRequest): Promise<BillingPurchaseOutcome> {
+    const marketSku = resolveMarketSku(request.plan.id);
     let nativeResult;
     try {
       nativeResult = await this.plugin.purchase({
-        sku: request.plan.id,
+        sku: marketSku,
         payload: request.promoCode,
         dynamicPriceToken: request.dynamicDiscountToken ?? undefined,
       });
@@ -49,7 +79,7 @@ export class CapacitorMarketBillingGateway implements BillingGateway {
     const verifyResult = await this.verifyMarketPurchaseUseCase.execute({
       market: this.market,
       planId: request.plan.id,
-      sku: nativeResult.sku || request.plan.id,
+      sku: nativeResult.sku || marketSku,
       purchaseToken: nativeResult.purchaseToken,
       orderId: nativeResult.orderId ?? null,
       developerPayload: nativeResult.developerPayload ?? null,
@@ -57,6 +87,15 @@ export class CapacitorMarketBillingGateway implements BillingGateway {
     });
 
     if (verifyResult.ok) {
+      // Only Myket uses consumable inapp products for renewable plans;
+      // CafeBazaar uses native subscriptions and must not be consumed.
+      if (this.market === 'MYKET') {
+        try {
+          await this.plugin.consume({ purchaseToken: nativeResult.purchaseToken });
+        } catch {
+          // Best-effort consume; purchase is already verified and granted on server.
+        }
+      }
       return {
         status: 'verified',
         transactionId: verifyResult.data.transactionId,
