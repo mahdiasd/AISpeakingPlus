@@ -1,6 +1,6 @@
 export type IntroEntrySource = 'splash' | 'profile';
 
-export const DEFAULT_INTRO_VIDEO_URL = '/resources/video/intro.mp4?v=3';
+export const DEFAULT_INTRO_VIDEO_URL = '/resources/video/intro.mp4?v=4';
 
 export interface IntroUiState {
   readonly source: IntroEntrySource;

@@ -59,7 +59,7 @@ fun IntroVideoScreen(
     onFinished: () -> Unit,
     onSkip: () -> Unit,
     modifier: Modifier = Modifier,
-    videoUrl: String = "/resources/video/intro.mp4?v=3"
+    videoUrl: String = "/resources/video/intro.mp4?v=4"
 ) {
     var isPlayingVideo by remember { mutableStateOf(false) }
 
