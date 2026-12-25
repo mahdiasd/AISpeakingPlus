@@ -23,6 +23,7 @@ import ir.speaking.feature.leitner.db.UserFlashcardTable
 import ir.speaking.feature.leitner.db.UserLeitnerSettingsTable
 import ir.speaking.feature.config.db.AppVersionConfigTable
 import ir.speaking.feature.config.service.AppConfigService
+import ir.speaking.feature.ota.db.OtaReleasesTable
 import org.jetbrains.exposed.sql.Database
 import org.jetbrains.exposed.sql.SchemaUtils
 import org.jetbrains.exposed.sql.Table
@@ -51,7 +52,8 @@ private val allTables = arrayOf<Table>(
     LexiconTable,
     UserFlashcardTable,
     UserLeitnerSettingsTable,
-    AppVersionConfigTable
+    AppVersionConfigTable,
+    OtaReleasesTable
 )
 
 fun createHikariDataSource(): HikariDataSource {

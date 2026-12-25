@@ -8,6 +8,7 @@ import ir.speaking.feature.dictionary.db.LexiconTable
 import ir.speaking.feature.leitner.db.UserFlashcardTable
 import ir.speaking.feature.leitner.db.UserLeitnerSettingsTable
 import ir.speaking.feature.config.db.AppVersionConfigTable
+import ir.speaking.feature.ota.db.OtaReleasesTable
 import ir.speaking.feature.stage.db.StageSeedData
 import ir.speaking.feature.stage.db.StageTable
 import ir.speaking.feature.stage_progress.db.StageProgressTable
@@ -49,7 +50,8 @@ internal fun Application.configureTestDatabases(dropTables: Boolean = false) {
                         ir.speaking.feature.subscription.db.PromoCodeTable,
                         ir.speaking.feature.subscription.db.MarketPaymentTable,
                         ir.speaking.feature.announcement.db.AnnouncementTable,
-                        AppVersionConfigTable
+                        AppVersionConfigTable,
+                        OtaReleasesTable
                     )
                 }
                 SchemaUtils.create(
@@ -68,7 +70,8 @@ internal fun Application.configureTestDatabases(dropTables: Boolean = false) {
                     LexiconTable,
                     UserFlashcardTable,
                     UserLeitnerSettingsTable,
-                    AppVersionConfigTable
+                    AppVersionConfigTable,
+                    OtaReleasesTable
                 )
                 if (ir.speaking.feature.admin.db.AdminUserTable.selectAll().empty()) {
                     val hash = at.favre.lib.crypto.bcrypt.BCrypt.withDefaults().hashToString(12, "Admin@123456!".toCharArray())

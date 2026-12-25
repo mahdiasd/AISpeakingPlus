@@ -1,7 +1,6 @@
 import React, { useState, useEffect, useRef } from 'react';
 import { Menu, X } from 'lucide-react';
 import { Link } from 'react-router-dom';
-import { SparkleShimmerButton } from './SparkleShimmerButton';
 
 interface LandingNavbarProps {
   onLaunchApp: () => void;
@@ -95,11 +94,13 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({
 
         {/* CTA + Mobile Menu Button */}
         <div className="flex items-center gap-3 shrink-0">
-          <div className="hidden sm:inline-flex">
-            <SparkleShimmerButton onClick={onLaunchApp} variant="compact">
-              ورود به برنامه
-            </SparkleShimmerButton>
-          </div>
+          <button
+            type="button"
+            onClick={onLaunchApp}
+            className="hidden sm:inline-flex items-center justify-center btn-home-primary rounded-2xl px-5 min-h-[44px] text-[13px] font-bold"
+          >
+            ورود به برنامه
+          </button>
 
           <button
             ref={menuBtnRef}
@@ -146,19 +147,16 @@ export const LandingNavbar: React.FC<LandingNavbarProps> = ({
             </Link>
           </nav>
 
-          <div className="mt-5">
-            <SparkleShimmerButton
-              onClick={() => {
-                setMobileMenuOpen(false);
-                onLaunchApp();
-              }}
-              variant="compact"
-              fullWidth
-              className="min-h-[48px] text-[14px] font-bold"
-            >
-              شروع ۲ مرحله رایگان
-            </SparkleShimmerButton>
-          </div>
+          <button
+            type="button"
+            onClick={() => {
+              setMobileMenuOpen(false);
+              onLaunchApp();
+            }}
+            className="w-full mt-5 inline-flex items-center justify-center btn-home-primary rounded-2xl min-h-[48px] text-[14px] font-bold"
+          >
+            شروع ۲ مرحله رایگان
+          </button>
         </div>
       ) : null}
     </header>

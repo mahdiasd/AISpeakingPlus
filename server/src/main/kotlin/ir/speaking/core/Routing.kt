@@ -13,6 +13,7 @@ import io.ktor.utils.io.*
 import ir.speaking.feature.admin.routing.adminRouting
 import ir.speaking.feature.announcement.routing.announcementRouting
 import ir.speaking.feature.config.routing.configRouting
+import ir.speaking.feature.ota.routing.otaRouting
 import ir.speaking.feature.leaderboard.routing.leaderboardRouting
 import ir.speaking.feature.placement.routing.placementRouting
 import ir.speaking.feature.stage.routing.stageRouting
@@ -28,6 +29,7 @@ import ir.speaking.feature.user.routing.userRouting
 fun Application.configureRouting() {
     // Feature routings registered first so OpenApiDocSource.Routing discovers all endpoints
     configRouting()
+    otaRouting()
     authRouting()
     userRouting()
     ttsRouting()

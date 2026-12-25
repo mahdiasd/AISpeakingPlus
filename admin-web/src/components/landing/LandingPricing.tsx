@@ -2,7 +2,6 @@ import React, { useEffect, useState } from 'react';
 import { Check, ShieldCheck, CalendarCheck, Zap, Play } from 'lucide-react';
 import { DEFAULT_PLANS, SubscriptionPlan } from './landingData';
 import { Reveal } from './Reveal';
-import { SparkleShimmerButton } from './SparkleShimmerButton';
 
 interface LandingPricingProps {
   onLaunchApp: () => void;
@@ -102,7 +101,7 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
       <Reveal className="max-w-2xl mb-12 sm:mb-14">
         <p className="text-[13px] font-bold text-[#38CBE8] mb-3">تعرفه‌های اشتراک</p>
         <h2 className="text-[clamp(1.65rem,3.6vw,2.5rem)] font-extrabold text-[#F8FAFC] mb-4 leading-[1.42]">
-          تعرفه اشتراک، ساده و شفاف
+          تعرفه اشتراک مکالمه با هوش مصنوعی، ساده و شفاف
         </h2>
         <p className="text-[#A7B4C9] text-[14px] sm:text-[15px] leading-[1.95]">
           دو مرحله اول داستان را رایگان امتحان کنید. هر زمان خواستید بقیه مراحل را باز کنید، یکی از دوره‌های مدت‌دار زیر را انتخاب کنید.
@@ -123,10 +122,14 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
             <p className="text-[13.5px] sm:text-[14.5px] text-[#A7B4C9] leading-[1.9] mb-6">
               کیفیت مکالمه صوتی، اصلاح گرامر و دیکشنری داخل مکالمه را پیش از خرید بسنجید.
             </p>
-            <SparkleShimmerButton onClick={onLaunchApp} variant="primary" fullWidth>
-              <Play className="w-4 h-4 fill-current text-[#38CBE8]" aria-hidden="true" />
+            <button
+              type="button"
+              onClick={onLaunchApp}
+              className="w-full min-h-[50px] px-6 rounded-2xl btn-home-primary font-extrabold text-[14.5px] inline-flex items-center justify-center gap-2"
+            >
+              <Play className="w-4 h-4 fill-current" aria-hidden="true" />
               <span>شروع ۲ مرحله رایگان</span>
-            </SparkleShimmerButton>
+            </button>
           </div>
 
           <div>
@@ -221,19 +224,15 @@ export const LandingPricing: React.FC<LandingPricingProps> = ({ onLaunchApp }) =
                       </div>
                     </div>
 
-                    {isHighlighted ? (
-                      <SparkleShimmerButton onClick={onLaunchApp} variant="compact">
-                        انتخاب اشتراک
-                      </SparkleShimmerButton>
-                    ) : (
-                      <button
-                        type="button"
-                        onClick={onLaunchApp}
-                        className="min-h-[44px] px-5 rounded-full text-[13px] font-bold shrink-0 btn-outline-landing"
-                      >
-                        انتخاب اشتراک
-                      </button>
-                    )}
+                    <button
+                      type="button"
+                      onClick={onLaunchApp}
+                      className={`min-h-[44px] px-5 rounded-2xl text-[13px] font-bold shrink-0 ${
+                        isHighlighted ? 'btn-home-violet' : 'btn-home-glass'
+                      }`}
+                    >
+                      انتخاب اشتراک
+                    </button>
                   </div>
                 </div>
               );

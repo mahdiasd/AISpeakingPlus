@@ -15,6 +15,7 @@ import { SessionExpiredHandler } from './auth/SessionExpiredHandler.js';
 import { useThemeSync } from './theme/useThemeMode.js';
 import { PushBridge } from './notifications/PushBridge.js';
 import { NotificationAccessDialog } from './components/NotificationAccessDialog.js';
+import { OtaUpdateManager } from './components/MandatoryOtaDialog.js';
 import { VpnWarningBanner } from './components/VpnWarningBanner.js';
 import { getRouterBasename, isCapacitorDistribution } from './config/distribution.js';
 import { CapacitorBackHandler } from './native/CapacitorBackHandler.js';
@@ -179,6 +180,7 @@ export function App() {
         <SessionExpiredHandler />
         <PushBridge />
         <NotificationAccessDialog />
+        <OtaUpdateManager />
         <AppErrorBoundary>
           <Suspense fallback={<RouteFallback />}>
             <Routes>

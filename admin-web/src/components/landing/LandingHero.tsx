@@ -8,14 +8,6 @@ interface LandingHeroProps {
 
 const MOBILE_BREAKPOINT = '(max-width: 767px)';
 
-const WAVE_BARS = [
-  { height: 10, delay: '0ms' },
-  { height: 18, delay: '140ms' },
-  { height: 24, delay: '280ms' },
-  { height: 16, delay: '420ms' },
-  { height: 11, delay: '560ms' },
-];
-
 export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
   const [videoReady, setVideoReady] = useState(false);
@@ -129,26 +121,8 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
       {/* Minimal, Airy Content Docked in Lower Clearing */}
       <div className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8">
         <div className="max-w-2xl text-right">
-          {/* Animated 5-Bar Audio Identity Motif */}
-          <div
-            aria-hidden="true"
-            className="hero-enter inline-flex items-center gap-1.5 h-6 mb-4 sm:mb-5"
-            style={{ '--hero-delay': '40ms' } as React.CSSProperties}
-          >
-            {WAVE_BARS.map((bar, idx) => (
-              <span
-                key={idx}
-                className="wave-bar w-1 rounded-full bg-gradient-to-b from-[#38CBE8] to-[#818CF8]"
-                style={{
-                  height: `${bar.height}px`,
-                  animationDelay: bar.delay,
-                }}
-              />
-            ))}
-          </div>
-
           <h1
-            style={{ '--hero-delay': '100ms' } as React.CSSProperties}
+            style={{ '--hero-delay': '60ms' } as React.CSSProperties}
             className="hero-enter text-[clamp(1.85rem,4.4vw,3.45rem)] font-black leading-[1.42] sm:leading-[1.35] text-[#F8FAFC] tracking-tight mb-4 sm:mb-5 text-balance"
           >
             مکالمه با هوش مصنوعی
@@ -158,27 +132,20 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
           </h1>
 
           <p
-            style={{ '--hero-delay': '170ms' } as React.CSSProperties}
+            style={{ '--hero-delay': '130ms' } as React.CSSProperties}
             className="hero-enter text-[14px] sm:text-[16px] text-[#DCE4F0] max-w-lg leading-[1.9] mb-7 sm:mb-9 font-normal text-pretty"
           >
-            در لندن داستان بسازید، با صدای طبیعی حرف بزنید و هم‌زمان گرامر و لغت یاد بگیرید.
+            تمرین روزانه مکالمه با هوش مصنوعی در داستان لندن؛ با صدای طبیعی حرف بزنید و هم‌زمان گرامر و لغت یاد بگیرید.
           </p>
 
           <div
-            style={{ '--hero-delay': '240ms' } as React.CSSProperties}
-            className="hero-enter flex flex-wrap items-center gap-5 sm:gap-6"
+            style={{ '--hero-delay': '200ms' } as React.CSSProperties}
+            className="hero-enter flex items-center"
           >
             <SparkleShimmerButton onClick={onLaunchApp} variant="primary">
               <Play className="w-4 h-4 fill-current text-[#38CBE8]" aria-hidden="true" />
               <span>شروع ۲ مرحله رایگان</span>
             </SparkleShimmerButton>
-
-            <a
-              href="#leitner"
-              className="inline-flex items-center justify-center min-h-[44px] px-1 text-[14px] font-semibold text-[#D4DCE8] hover:text-white underline underline-offset-8 decoration-white/30 hover:decoration-[#38CBE8] transition-colors"
-            >
-              دموی دیکشنری
-            </a>
           </div>
         </div>
       </div>

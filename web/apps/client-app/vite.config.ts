@@ -6,6 +6,7 @@ const apiProxyTarget = process.env.VITE_API_PROXY_TARGET ?? 'https://staging.ais
 const distributionChannel = (process.env.VITE_DISTRIBUTION_CHANNEL ?? 'web').trim().toLowerCase();
 const isCapacitorBuild = distributionChannel === 'cafebazaar' || distributionChannel === 'myket';
 const appBase = isCapacitorBuild ? '/' : '/app/';
+const isOtaBuild = process.env.VITE_OTA_BUILD === 'true';
 
 const sharedProxy = {
   '/api': {
@@ -39,6 +40,7 @@ const sharedProxy = {
 export default defineConfig({
   base: appBase,
   plugins: [react(), tailwindcss()],
+  build: isOtaBuild ? { sourcemap: false } : undefined,
   server: {
     port: 5173,
     host: true,

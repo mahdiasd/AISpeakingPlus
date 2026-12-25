@@ -24,6 +24,9 @@ import ir.speaking.feature.announcement.service.AnnouncementService
 import ir.speaking.feature.config.repository.AppVersionConfigRepository
 import ir.speaking.feature.config.routing.adminConfigRouting
 import ir.speaking.feature.config.service.AppConfigService
+import ir.speaking.feature.ota.repository.OtaReleaseRepository
+import ir.speaking.feature.ota.routing.adminOtaRouting
+import ir.speaking.feature.ota.service.OtaReleaseService
 import org.koin.ktor.ext.get
 
 fun Application.adminRouting() {
@@ -40,6 +43,10 @@ fun Application.adminRouting() {
         runCatching { get<AppConfigService>() }
             .getOrElse { AppConfigService(AppVersionConfigRepository(), RedisClientHolder(null)) }
     }
+    val otaServiceProvider: () -> OtaReleaseService = {
+        runCatching { get<OtaReleaseService>() }
+            .getOrElse { OtaReleaseService(OtaReleaseRepository(), RedisClientHolder(null)) }
+    }
 
     routing {
         adminAuthRouting(adminAuthService, auditLogService)
@@ -51,6 +58,7 @@ fun Application.adminRouting() {
         adminNotificationRouting(adminNotificationService, auditLogService)
         adminAnnouncementRouting(announcementService, auditLogService)
         adminConfigRouting(appConfigServiceProvider, auditLogService)
+        adminOtaRouting(otaServiceProvider, auditLogService)
         adminMediaRouting()
     }
 }
