@@ -206,4 +206,83 @@ describe('WebSpeechRecorder start/stop races', () => {
       vi.useRealTimers();
     }
   });
+
+  it('uses AudioWorkletNode when supported and falls back to ScriptProcessorNode if addModule fails', async () => {
+    const fake = makeStream();
+    const disconnected = vi.fn();
+    const workletPort: { onmessage: ((event: MessageEvent<Float32Array>) => void) | null } = {
+      onmessage: null,
+    };
+    const createScriptProcessor = vi.fn(() => ({
+      connect: () => {},
+      disconnect: () => {},
+      onaudioprocess: null,
+    }));
+    const addModule = vi.fn(async () => {});
+    const origWorkletNode = (globalThis as { AudioWorkletNode?: unknown }).AudioWorkletNode;
+    const origCreateObjectUrl = URL.createObjectURL;
+    const origRevokeObjectUrl = URL.revokeObjectURL;
+
+    class FakeAudioWorkletNode {
+      port = workletPort;
+      connect = () => {};
+      disconnect = disconnected;
+    }
+
+    vi.stubGlobal('AudioWorkletNode', FakeAudioWorkletNode);
+    URL.createObjectURL = vi.fn(() => 'blob:mock-worklet');
+    URL.revokeObjectURL = vi.fn();
+
+    try {
+      const workletCtx = {
+        state: 'running',
+        sampleRate: 16000,
+        destination: {},
+        audioWorklet: { addModule },
+        resume: async () => {},
+        close: async () => {},
+        createMediaStreamSource: () => ({ connect: () => {}, disconnect: () => {} }),
+        createScriptProcessor,
+        createGain: () => ({ connect: () => {}, disconnect: () => {}, gain: { value: 1 } }),
+      } as unknown as AudioContext;
+
+      const onFloatSamples = vi.fn();
+      const recorder = new WebSpeechRecorder({
+        getUserMedia: async () => fake.stream,
+        audioContextFactory: () => workletCtx,
+      });
+
+      await recorder.start({ onFloatSamples });
+      expect(addModule).toHaveBeenCalledWith('blob:mock-worklet');
+      expect(URL.revokeObjectURL).toHaveBeenCalledWith('blob:mock-worklet');
+      expect(createScriptProcessor).not.toHaveBeenCalled();
+
+      // Advance past warmup + onset via worklet port messages.
+      workletPort.onmessage?.({ data: new Float32Array(MIC_WARMUP_SAMPLES).fill(0) } as MessageEvent<Float32Array>);
+      workletPort.onmessage?.({ data: new Float32Array(SPEECH_ONSET_SAMPLES).fill(0.1) } as MessageEvent<Float32Array>);
+      expect(onFloatSamples).toHaveBeenCalledTimes(1);
+
+      recorder.stop();
+      expect(disconnected).toHaveBeenCalledTimes(1);
+      expect(workletPort.onmessage).toBeNull();
+
+      // Now verify fallback when addModule rejects.
+      addModule.mockRejectedValueOnce(new Error('CSP blocked'));
+      const fallbackRecorder = new WebSpeechRecorder({
+        getUserMedia: async () => fake.stream,
+        audioContextFactory: () => workletCtx,
+      });
+      await fallbackRecorder.start({});
+      expect(createScriptProcessor).toHaveBeenCalledTimes(1);
+      fallbackRecorder.stop();
+    } finally {
+      if (origWorkletNode === undefined) {
+        delete (globalThis as { AudioWorkletNode?: unknown }).AudioWorkletNode;
+      } else {
+        vi.stubGlobal('AudioWorkletNode', origWorkletNode);
+      }
+      URL.createObjectURL = origCreateObjectUrl;
+      URL.revokeObjectURL = origRevokeObjectUrl;
+    }
+  });
 });

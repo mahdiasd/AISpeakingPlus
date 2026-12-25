@@ -83,6 +83,35 @@ describe('useStickToBottomOnResize', () => {
     expect(second.observed.size).toBe(3); // container + 2 rows
   });
 
+  it('observes only container and content wrapper when contentRef is provided', () => {
+    const node = makeScroller(0, 300);
+    const content = document.createElement('div');
+    content.appendChild(document.createElement('div'));
+    node.appendChild(content);
+    const nodeRef = { current: node };
+    const contentRef = { current: content };
+
+    const { rerender } = renderHook(
+      ({ key }) => useStickToBottomOnResize(nodeRef, () => true, key, contentRef),
+      { initialProps: { key: 'ready' } },
+    );
+
+    const observer = FakeResizeObserver.instances[0]!;
+    expect(observer.observed.size).toBe(2);
+    expect(observer.observed.has(node)).toBe(true);
+    expect(observer.observed.has(content)).toBe(true);
+
+    // Adding a message inside the wrapper keeps the same observer without resubscribing.
+    content.appendChild(document.createElement('div'));
+    rerender({ key: 'ready' });
+    expect(observer.disconnected).toBe(false);
+    expect(FakeResizeObserver.instances).toHaveLength(1);
+
+    Object.defineProperty(node, 'scrollHeight', { configurable: true, value: 640 });
+    observer.fire();
+    expect(node.scrollTop).toBe(640);
+  });
+
   it('is a no-op when ResizeObserver is unavailable', () => {
     vi.stubGlobal('ResizeObserver', undefined);
     const node = makeScroller(1, 300);

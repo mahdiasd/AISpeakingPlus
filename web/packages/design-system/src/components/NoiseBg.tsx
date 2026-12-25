@@ -1,4 +1,4 @@
-import { useEffect, useRef, type CSSProperties } from 'react';
+import { memo, useEffect, useRef, type CSSProperties } from 'react';
 import { clsx } from 'clsx';
 import { createGrain, type GrainDot } from './noiseGrain.js';
 
@@ -16,7 +16,7 @@ const RESIZE_DEBOUNCE_MS = 150;
  * Draws a fixed (seeded) grain pattern once per settled resize / theme change (zero continuous rAF
  * loop, debounced resize, no reshuffling) for 60fps scrolling and zero idle battery drain.
  */
-export function NoiseBg({ className, style }: NoiseBgProps) {
+export const NoiseBg = memo(function NoiseBg({ className, style }: NoiseBgProps) {
   const canvasRef = useRef<HTMLCanvasElement>(null);
 
   useEffect(() => {
@@ -93,4 +93,4 @@ export function NoiseBg({ className, style }: NoiseBgProps) {
       <div className="ai-noise-bg-vignette" />
     </div>
   );
-}
+});

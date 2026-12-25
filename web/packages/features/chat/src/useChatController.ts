@@ -90,6 +90,17 @@ const AUTO_EVAL_AUDIO_TIMEOUT_MS = 25_000;
 const AUTO_EVAL_NO_AUDIO_DELAY_MS = 900;
 /** How long the inline input notice stays visible. */
 const INPUT_NOTICE_MS = 4000;
+/** Minimum interval between download-progress UI updates while fetching the STT model. */
+const DOWNLOAD_PROGRESS_THROTTLE_MS = 100;
+
+function scheduleAnimationFrame(callback: () => void): () => void {
+  if (typeof requestAnimationFrame === 'function' && typeof cancelAnimationFrame === 'function') {
+    const id = requestAnimationFrame(callback);
+    return () => cancelAnimationFrame(id);
+  }
+  const timer = setTimeout(callback, 16);
+  return () => clearTimeout(timer);
+}
 
 const GENERIC_STREAM_FAILURE_FA = 'نتونستیم مکالمه رو شروع کنیم. لطفاً دوباره تلاش کن.';
 const OFFLINE_FAILURE_FA = 'اتصال اینترنت قطع شد.';
@@ -128,6 +139,8 @@ export function useChatController(deps: UseChatControllerDeps): {
   const toastTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const noticeTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
   const recordingPrepTimerRef = useRef<ReturnType<typeof setTimeout> | null>(null);
+  const recordingStartedAtRef = useRef<number | null>(null);
+  const lastDownloadProgressAtRef = useRef(-Infinity);
 
   const patch = useCallback((partial: Partial<ChatUiState>) => {
     if (!mountedRef.current) return;
@@ -325,6 +338,7 @@ export function useChatController(deps: UseChatControllerDeps): {
       }
       sessionRef.current?.close();
       let hadConnected = false;
+      lastDownloadProgressAtRef.current = -Infinity;
       patch({
         sttConnectionStatus: 'CONNECTING',
         sttError: null,
@@ -341,6 +355,17 @@ export function useChatController(deps: UseChatControllerDeps): {
         engine: 'ON_DEVICE',
         onDownloadProgress: (loadedBytes, totalBytes) => {
           if (!mountedRef.current || sessionRef.current !== session) return;
+          const now = typeof performance !== 'undefined' ? performance.now() : Date.now();
+          const isFirst = lastDownloadProgressAtRef.current === -Infinity;
+          const isComplete = totalBytes > 0 && loadedBytes >= totalBytes;
+          if (
+            !isFirst &&
+            !isComplete &&
+            now - lastDownloadProgressAtRef.current < DOWNLOAD_PROGRESS_THROTTLE_MS
+          ) {
+            return;
+          }
+          lastDownloadProgressAtRef.current = now;
           patch({
             onDeviceDownloadState: {
               status: 'downloading',
@@ -477,6 +502,25 @@ export function useChatController(deps: UseChatControllerDeps): {
       }));
 
       void (async () => {
+        let cancelPendingChunk: (() => void) | null = null;
+        let hasPendingChunk = false;
+        const cancelChunk = () => {
+          if (cancelPendingChunk) {
+            cancelPendingChunk();
+            cancelPendingChunk = null;
+          }
+          hasPendingChunk = false;
+        };
+        const flushChunk = (keepSpeaking = true) => {
+          if (!hasPendingChunk) return;
+          cancelChunk();
+          if (!isCurrent() || (keepSpeaking && controller.signal.aborted)) return;
+          update((prev) => ({
+            messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
+            isModelSpeaking: keepSpeaking,
+          }));
+        };
+
         try {
           try {
             const stream = depsRef.current.sendStageChatMessageStreamUseCase.execute(
@@ -487,11 +531,21 @@ export function useChatController(deps: UseChatControllerDeps): {
               if (!isCurrent()) return;
               if (event.type === 'chunk') {
                 accumulated += event.delta;
-                update((prev) => ({
-                  messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
-                  isModelSpeaking: true,
-                }));
+                hasPendingChunk = true;
+                if (!cancelPendingChunk) {
+                  cancelPendingChunk = scheduleAnimationFrame(() => {
+                    cancelPendingChunk = null;
+                    if (!hasPendingChunk) return;
+                    hasPendingChunk = false;
+                    if (!isCurrent() || controller.signal.aborted) return;
+                    update((prev) => ({
+                      messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
+                      isModelSpeaking: true,
+                    }));
+                  });
+                }
               } else if (event.type === 'text_done') {
+                cancelChunk();
                 const payload = event.payload;
                 update((prev) => ({
                   messages: upsertAiMessage(prev.messages, aiUid, {
@@ -502,6 +556,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                   isModelSpeaking: false,
                 }));
               } else if (event.type === 'done') {
+                cancelChunk();
                 isDone = true;
                 const payload = event.payload;
                 const hasAudio = payload.audioUrl != null && payload.audioUrl.length > 0;
@@ -524,6 +579,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                   if (autoPlay) startAiPlayback(aiUid, payload.audioUrl as string);
                 }
               } else if (event.type === 'error') {
+                flushChunk(false);
                 starterError = event.message;
               }
             }
@@ -533,18 +589,23 @@ export function useChatController(deps: UseChatControllerDeps): {
 
           if (!isCurrent()) return;
           if (!isDone && accumulated.trim().length === 0) {
+            cancelChunk();
             patch({
               messages: [],
               isModelSpeaking: false,
               stageLoadError: starterError ?? GENERIC_STREAM_FAILURE_FA,
             });
           } else if (!isDone) {
+            flushChunk(false);
             update((prev) => ({
               messages: setVoiceState(prev.messages, aiUid, 'Failed'),
               isModelSpeaking: false,
             }));
+          } else {
+            cancelChunk();
           }
         } finally {
+          cancelChunk();
           if (streamAbortRef.current === controller) {
             streamAbortRef.current = null;
             setTurnInFlight(false);
@@ -594,6 +655,11 @@ export function useChatController(deps: UseChatControllerDeps): {
           return;
         }
         const stage = result.data;
+        depsRef.current.onAnalyticsEvent?.('chat_session_started', {
+          stage_id: stage.id,
+          stage_order: stage.orderIndex,
+          input_mode: stateRef.current.inputMode.toLowerCase(),
+        });
         patch({
           stage,
           stageLoadError: null,
@@ -706,8 +772,19 @@ export function useChatController(deps: UseChatControllerDeps): {
 
     const failRecording = (message: string) => {
       stopRecordingSession();
+      depsRef.current.onAnalyticsEvent?.('stt_failed', {
+        stage_id: stateRef.current.stage?.id ?? depsRef.current.stageId,
+        stt_engine: stateRef.current.sttEngine.toLowerCase(),
+        error_code: 'recorder_error',
+      });
       patch({ isRecording: false, isRecordingPreparing: false, sttError: message });
     };
+
+    recordingStartedAtRef.current = Date.now();
+    depsRef.current.onAnalyticsEvent?.('stt_recording_started', {
+      stage_id: stateRef.current.stage?.id ?? depsRef.current.stageId,
+      stt_engine: stateRef.current.sttEngine.toLowerCase(),
+    });
 
     void Promise.resolve(
       recorder().start({
@@ -741,6 +818,15 @@ export function useChatController(deps: UseChatControllerDeps): {
     (start: boolean) => {
       if (!start) {
         stopRecordingSession();
+        const durationMs = recordingStartedAtRef.current
+          ? Math.max(0, Date.now() - recordingStartedAtRef.current)
+          : 0;
+        recordingStartedAtRef.current = null;
+        depsRef.current.onAnalyticsEvent?.('stt_recording_completed', {
+          stage_id: stateRef.current.stage?.id ?? depsRef.current.stageId,
+          stt_engine: stateRef.current.sttEngine.toLowerCase(),
+          duration_ms: durationMs,
+        });
         patch({ isRecording: false, isRecordingPreparing: false });
         return;
       }
@@ -793,11 +879,30 @@ export function useChatController(deps: UseChatControllerDeps): {
       const isCurrent = () => mountedRef.current && streamAbortRef.current === controller;
 
       void (async () => {
+        let accumulated = '';
+        let cancelPendingChunk: (() => void) | null = null;
+        let hasPendingChunk = false;
+        const cancelChunk = () => {
+          if (cancelPendingChunk) {
+            cancelPendingChunk();
+            cancelPendingChunk = null;
+          }
+          hasPendingChunk = false;
+        };
+        const flushChunk = (keepSpeaking = true) => {
+          if (!hasPendingChunk) return;
+          cancelChunk();
+          if (!isCurrent() || (keepSpeaking && controller.signal.aborted)) return;
+          update((prev) => ({
+            messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
+            isModelSpeaking: keepSpeaking,
+          }));
+        };
+
         try {
           const history = buildChatHistory(
             stateRef.current.messages.filter((m) => m.uid !== userUid && m.uid !== aiUid),
           );
-          let accumulated = '';
           let hasTextDone = false;
           let isDone = false;
           let streamError: { message: string; code?: number } | null = null;
@@ -816,11 +921,21 @@ export function useChatController(deps: UseChatControllerDeps): {
               if (!isCurrent()) return;
               if (event.type === 'chunk') {
                 accumulated += event.delta;
-                update((prev) => ({
-                  messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
-                  isModelSpeaking: true,
-                }));
+                hasPendingChunk = true;
+                if (!cancelPendingChunk) {
+                  cancelPendingChunk = scheduleAnimationFrame(() => {
+                    cancelPendingChunk = null;
+                    if (!hasPendingChunk) return;
+                    hasPendingChunk = false;
+                    if (!isCurrent() || controller.signal.aborted) return;
+                    update((prev) => ({
+                      messages: upsertAiMessage(prev.messages, aiUid, { message: accumulated }),
+                      isModelSpeaking: true,
+                    }));
+                  });
+                }
               } else if (event.type === 'text_done') {
+                cancelChunk();
                 hasTextDone = true;
                 const payload = event.payload;
                 update((prev) => ({
@@ -836,6 +951,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                   isModelSpeaking: false,
                 }));
               } else if (event.type === 'done') {
+                cancelChunk();
                 isDone = true;
                 const payload = event.payload;
                 const hasAudio = payload.audioUrl != null && payload.audioUrl.length > 0;
@@ -877,6 +993,7 @@ export function useChatController(deps: UseChatControllerDeps): {
                   scheduleAutoEval(AUTO_EVAL_NO_AUDIO_DELAY_MS);
                 }
               } else if (event.type === 'error') {
+                flushChunk(false);
                 streamError = { message: event.message, code: event.code };
               }
             }
@@ -887,11 +1004,13 @@ export function useChatController(deps: UseChatControllerDeps): {
           if (!isCurrent()) return;
           if (!isDone) {
             if (hasTextDone) {
+              flushChunk(false);
               update((prev) => ({
                 messages: setVoiceState(prev.messages, aiUid, 'Failed'),
                 isModelSpeaking: false,
               }));
             } else {
+              cancelChunk();
               const reason =
                 streamError?.message.trim() ||
                 (typeof navigator !== 'undefined' && navigator.onLine === false
@@ -914,6 +1033,7 @@ export function useChatController(deps: UseChatControllerDeps): {
             }
           }
         } finally {
+          cancelChunk();
           if (streamAbortRef.current === controller) {
             streamAbortRef.current = null;
             setTurnInFlight(false);
@@ -938,6 +1058,12 @@ export function useChatController(deps: UseChatControllerDeps): {
 
       const userUid = createChatUid('user');
       const aiUid = createChatUid('ai');
+      const nextTurnIndex = snapshot.turnsCount + 1;
+      depsRef.current.onAnalyticsEvent?.('chat_message_sent', {
+        stage_id: snapshot.stage?.id ?? depsRef.current.stageId,
+        input_mode: snapshot.inputMode.toLowerCase(),
+        turn_index: nextTurnIndex,
+      });
       turnInFlightRef.current = true;
       update((prev) => ({
         messages: [
@@ -1026,6 +1152,14 @@ export function useChatController(deps: UseChatControllerDeps): {
         if (!mountedRef.current) return;
         if (result.ok) {
           const session = result.data as EvaluationSession;
+          depsRef.current.onAnalyticsEvent?.('stage_completed', {
+            stage_id: stageId,
+            score: session.score,
+            stars: session.calculatedStars,
+            turns_count: snapshot.turnsCount,
+            hints_used: snapshot.hintsUsedCount,
+            passed: session.calculatedStars > 0,
+          });
           if (accessTierRef.current === 'GUEST' && session.calculatedStars > 0) {
             void depsRef.current.saveLocalGuestProgressUseCase?.execute({
               stageId,
@@ -1071,6 +1205,10 @@ export function useChatController(deps: UseChatControllerDeps): {
         );
         if (!mountedRef.current) return;
         if (result.ok) {
+          depsRef.current.onAnalyticsEvent?.('hint_requested', {
+            stage_id: stageId,
+            turn_index: stateRef.current.turnsCount,
+          });
           update((prev) => ({
             isRequestingHint: false,
             hintsUsedCount: prev.hintsUsedCount + 1,
@@ -1103,6 +1241,10 @@ export function useChatController(deps: UseChatControllerDeps): {
     (word: string, context: string | null) => {
       const clean = word.trim();
       if (clean.length === 0) return;
+      depsRef.current.onAnalyticsEvent?.('dictionary_word_opened', {
+        stage_id: stateRef.current.stage?.id ?? depsRef.current.stageId,
+        source: 'chat',
+      });
       lookupRequestRef.current += 1;
       const requestId = lookupRequestRef.current;
       patch({
@@ -1184,6 +1326,10 @@ export function useChatController(deps: UseChatControllerDeps): {
         void depsRef.current.ttsRepository.synthesize(message.message, voiceId).then((res) => {
           if (!mountedRef.current) return;
           if (!res.ok || !res.data.audioUrl) {
+            depsRef.current.onAnalyticsEvent?.('tts_playback_failed', {
+              source: 'chat_message',
+              error_code: 'synthesize_failed',
+            });
             update((prev) => ({
               messages: setVoiceState(prev.messages, uid, 'Failed'),
             }));
@@ -1207,6 +1353,9 @@ export function useChatController(deps: UseChatControllerDeps): {
         }));
         return;
       }
+      depsRef.current.onAnalyticsEvent?.('tts_playback_started', {
+        source: 'chat_message',
+      });
       startAiPlayback(uid, message.audioUrl);
     },
     [playback, startAiPlayback, update],
@@ -1329,6 +1478,10 @@ export function useChatController(deps: UseChatControllerDeps): {
         else depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
       },
       confirmExitWithoutSave: () => {
+        depsRef.current.onAnalyticsEvent?.('chat_abandoned', {
+          stage_id: stateRef.current.stage?.id ?? depsRef.current.stageId,
+          turns_count: stateRef.current.turnsCount,
+        });
         patch({ showExitConfirmDialog: false });
         depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
       },

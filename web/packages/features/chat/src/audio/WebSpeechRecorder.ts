@@ -28,8 +28,43 @@ export const SILENCE_HANGOVER_SAMPLES = 12800;
 /** Continuous silence (ms) after which recording auto-pauses. */
 export const SILENCE_TIMEOUT_MS = 5000;
 
-/** Window size for the fallback `ScriptProcessorNode`. */
+/** Window size for the audio capture processor / worklet accumulation buffer. */
 const PROCESSOR_BUFFER_SIZE = 2048;
+
+/** Unique name for the inline PCM capture AudioWorkletProcessor. */
+const PCM_WORKLET_NAME = 'aispeaking-pcm-capture';
+
+/** Inline AudioWorkletProcessor script that accumulates mono frames off the main thread. */
+const PCM_WORKLET_SOURCE = `
+class AiSpeakingPcmCaptureProcessor extends AudioWorkletProcessor {
+  constructor() {
+    super();
+    this._buffer = new Float32Array(${PROCESSOR_BUFFER_SIZE});
+    this._offset = 0;
+  }
+  process(inputs) {
+    const input = inputs[0];
+    if (!input || !input[0]) return true;
+    const channel = input[0];
+    let i = 0;
+    while (i < channel.length) {
+      const remaining = this._buffer.length - this._offset;
+      const toCopy = Math.min(remaining, channel.length - i);
+      this._buffer.set(channel.subarray(i, i + toCopy), this._offset);
+      this._offset += toCopy;
+      i += toCopy;
+      if (this._offset >= this._buffer.length) {
+        const out = this._buffer;
+        this.port.postMessage(out, [out.buffer]);
+        this._buffer = new Float32Array(${PROCESSOR_BUFFER_SIZE});
+        this._offset = 0;
+      }
+    }
+    return true;
+  }
+}
+registerProcessor('${PCM_WORKLET_NAME}', AiSpeakingPcmCaptureProcessor);
+`;
 
 /** Root-mean-square amplitude of a (downsampled) frame. */
 export function computeRms(samples: Float32Array): number {
@@ -161,23 +196,37 @@ export class VoiceActivityGate {
   }
 
   process(samples: Float32Array): Float32Array[] {
-    if (samples.length === 0) return [];
+    return this.processWithActivity(samples).chunks;
+  }
 
+  /**
+   * Processes a frame and returns both gated chunks and whether voice activity was detected
+   * (computed in a single RMS pass to avoid redundant work per audio buffer).
+   */
+  processWithActivity(samples: Float32Array): {
+    readonly chunks: Float32Array[];
+    readonly hasVoiceActivity: boolean;
+  } {
+    if (samples.length === 0) return { chunks: [], hasVoiceActivity: false };
+
+    const wasWarmingUp = this.warmupRemaining > 0;
     let frame = samples;
     if (this.warmupRemaining > 0) {
       if (frame.length <= this.warmupRemaining) {
         this.warmupRemaining -= frame.length;
-        return [];
+        return { chunks: [], hasVoiceActivity: false };
       }
       frame = frame.subarray(this.warmupRemaining);
       this.warmupRemaining = 0;
     }
 
     const rms = computeRms(frame);
+    const isVoice = rms >= VOICE_RMS_THRESHOLD;
+    const hasVoiceActivity = !wasWarmingUp && isVoice;
 
     if (!this.gateOpen) {
       this.pushPreRoll(frame);
-      if (rms >= VOICE_RMS_THRESHOLD) {
+      if (isVoice) {
         this.onsetSamples += frame.length;
       } else {
         this.onsetSamples = 0;
@@ -189,26 +238,26 @@ export class VoiceActivityGate {
         const flushed = this.preRoll;
         this.preRoll = [];
         this.preRollSamples = 0;
-        return flushed;
+        return { chunks: flushed, hasVoiceActivity };
       }
-      return [];
+      return { chunks: [], hasVoiceActivity };
     }
 
-    if (rms >= VOICE_RMS_THRESHOLD) {
+    if (isVoice) {
       this.hangoverRemaining = SILENCE_HANGOVER_SAMPLES;
-      return [frame];
+      return { chunks: [frame], hasVoiceActivity };
     }
 
     if (this.hangoverRemaining > 0) {
       this.hangoverRemaining = Math.max(0, this.hangoverRemaining - frame.length);
-      return [frame];
+      return { chunks: [frame], hasVoiceActivity };
     }
 
     this.gateOpen = false;
     this.onsetSamples = 0;
     this.preRoll = [];
     this.preRollSamples = 0;
-    return [];
+    return { chunks: [], hasVoiceActivity };
   }
 
   private pushPreRoll(frame: Float32Array): void {
@@ -239,6 +288,7 @@ export class WebSpeechRecorder {
   private stream: MediaStream | null = null;
   private context: AudioContext | null = null;
   private source: MediaStreamAudioSourceNode | null = null;
+  private workletNode: AudioWorkletNode | null = null;
   private processor: ScriptProcessorNode | null = null;
   private zeroGain: GainNode | null = null;
   private silence: SilenceTimer | null = null;
@@ -304,6 +354,16 @@ export class WebSpeechRecorder {
     this.vadGate.reset();
     this.silence?.stop();
     this.silence = null;
+    if (this.workletNode) {
+      try {
+        this.workletNode.port.onmessage = null;
+        this.workletNode.port.close?.();
+        this.workletNode.disconnect();
+      } catch {
+        // ignore
+      }
+      this.workletNode = null;
+    }
     if (this.processor) {
       try {
         this.processor.disconnect();
@@ -381,30 +441,70 @@ export class WebSpeechRecorder {
 
       const source = context.createMediaStreamSource(this.stream);
       this.source = source;
-      const processor = context.createScriptProcessor(PROCESSOR_BUFFER_SIZE, 1, 1);
-      this.processor = processor;
       const zeroGain = context.createGain();
       zeroGain.gain.value = 0;
       this.zeroGain = zeroGain;
 
-      processor.onaudioprocess = (event: AudioProcessingEvent) => {
-        if (!this.recording) return;
-        const input = event.inputBuffer.getChannelData(0);
+      const handlePcmFrame = (input: Float32Array) => {
+        if (generation !== this.generation || !this.recording) return;
         const ctxRate = this.context?.sampleRate ?? TARGET_SAMPLE_RATE;
         const downsampled = downsampleBuffer(input, ctxRate, TARGET_SAMPLE_RATE);
         if (downsampled.length === 0) return;
-        const wasWarmingUp = this.vadGate.isWarmingUp;
-        const gatedChunks = this.vadGate.process(downsampled);
-        if (!wasWarmingUp && computeRms(downsampled) >= VOICE_RMS_THRESHOLD) {
+        const { chunks, hasVoiceActivity } = this.vadGate.processWithActivity(downsampled);
+        if (hasVoiceActivity) {
           this.silence?.reset();
         }
-        for (const chunk of gatedChunks) {
+        for (const chunk of chunks) {
           this.callbacks.onFloatSamples?.(chunk);
         }
       };
 
-      source.connect(processor);
-      processor.connect(zeroGain);
+      const canUseWorklet =
+        Boolean(context.audioWorklet) &&
+        typeof AudioWorkletNode !== 'undefined' &&
+        typeof Blob !== 'undefined' &&
+        typeof URL !== 'undefined' &&
+        typeof URL.createObjectURL === 'function';
+
+      let connectedWorklet = false;
+      if (canUseWorklet) {
+        const blob = new Blob([PCM_WORKLET_SOURCE], { type: 'application/javascript' });
+        const blobUrl = URL.createObjectURL(blob);
+        try {
+          await context.audioWorklet.addModule(blobUrl);
+          if (generation !== this.generation || !this.recording) return;
+          const workletNode = new AudioWorkletNode(context, PCM_WORKLET_NAME, {
+            numberOfInputs: 1,
+            numberOfOutputs: 1,
+            outputChannelCount: [1],
+          });
+          workletNode.port.onmessage = (event: MessageEvent<Float32Array>) => {
+            if (event.data instanceof Float32Array) {
+              handlePcmFrame(event.data);
+            }
+          };
+          source.connect(workletNode);
+          workletNode.connect(zeroGain);
+          this.workletNode = workletNode;
+          connectedWorklet = true;
+        } catch {
+          if (generation !== this.generation || !this.recording) return;
+          // Fall back to ScriptProcessorNode if AudioWorklet loading fails (CSP/older WebView).
+        } finally {
+          URL.revokeObjectURL(blobUrl);
+        }
+      }
+
+      if (!connectedWorklet) {
+        const processor = context.createScriptProcessor(PROCESSOR_BUFFER_SIZE, 1, 1);
+        this.processor = processor;
+        processor.onaudioprocess = (event: AudioProcessingEvent) => {
+          handlePcmFrame(event.inputBuffer.getChannelData(0));
+        };
+        source.connect(processor);
+        processor.connect(zeroGain);
+      }
+
       zeroGain.connect(context.destination);
       this.silence?.start();
       this.callbacks.onReady?.();

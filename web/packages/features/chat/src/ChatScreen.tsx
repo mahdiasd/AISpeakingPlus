@@ -48,6 +48,15 @@ export interface ChatScreenProps {
   readonly onNavigateBack: () => void;
 }
 
+const BUBBLE_ROW_STYLE = { display: 'flex', width: '100%', justifyContent: 'flex-start' } as const;
+const USER_ROW_WRAP_STYLE = {
+  marginInlineStart: 'auto',
+  width: '100%',
+  display: 'flex',
+  justifyContent: 'flex-end',
+} as const;
+const TRANSCRIPT_BOTTOM_SPACER_STYLE = { height: '8px' } as const;
+
 /**
  * 2026 Apple Liquid Glass AI stage chat screen. Renders the responsive scene, HUD toolbar,
  * LTR transcript, dockless footer, all sheets/dialogs and the first-visit spotlight guide.
@@ -56,6 +65,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
   const isDark = useIsDarkTheme();
   const isDesktop = useIsDesktop();
   const transcriptRef = useRef<HTMLDivElement>(null);
+  const transcriptContentRef = useRef<HTMLDivElement>(null);
   const userScrolledAwayRef = useRef(false);
   const lastScrollTopRef = useRef(0);
 
@@ -101,7 +111,8 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
   useStickToBottomOnResize(
     transcriptRef,
     shouldFollowBottom,
-    `${uiState.messages.length}|${uiState.stage != null}|${uiState.stageLoadError != null}`,
+    `${uiState.stage != null}|${uiState.stageLoadError != null}`,
+    transcriptContentRef,
   );
 
   const { showToast } = actions;
@@ -110,6 +121,28 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
     () => showToast('کپی انجام نشد. دوباره تلاش کن.', true),
     [showToast],
   );
+  const handleFinishClick = useCallback(() => actions.openExitConfirmDialog(true), [actions]);
+  const handleApplyHint = useCallback(
+    (suggestion: string) => {
+      actions.onMessageTextChanged(suggestion);
+      actions.setInputMode('TEXT');
+      actions.dismissHint();
+    },
+    [actions],
+  );
+  const handleCloseSettings = useCallback(() => actions.setSettingsSheetVisible(false), [actions]);
+  const handleConfirmHint = useCallback(() => {
+    actions.closeHintConfirmDialog();
+    actions.requestHint();
+  }, [actions]);
+  const handleConfirmAndNext = useCallback(() => {
+    actions.dismissFinishConfirmDialog();
+    onNavigateBack();
+  }, [actions, onNavigateBack]);
+  const handleExitWithoutSave = useCallback(() => {
+    actions.dismissFinishConfirmDialog();
+    onNavigateBack();
+  }, [actions, onNavigateBack]);
 
   const handleScroll = useCallback(() => {
     const node = transcriptRef.current;
@@ -197,7 +230,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
             isDark={isDark}
             onObjectiveClick={actions.openObjectiveSheet}
             onHeaderClick={actions.openLanguageLevelSheet}
-            onFinishConversationClick={() => actions.openExitConfirmDialog(true)}
+            onFinishConversationClick={handleFinishClick}
           />
 
           {/* Transcript viewport */}
@@ -212,65 +245,65 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
             aria-label="گفتگو"
             data-testid="chat-transcript"
           >
-            {uiState.stageLoadError ? (
-              <StageLoadErrorState
-                title={stage != null ? 'خطا در شروع گفتگو' : 'خطا در باز کردن مرحله'}
-                message={uiState.stageLoadError}
-                onRetry={actions.retryLoadStage}
-                onBack={onNavigateBack}
-              />
-            ) : showLoading ? (
-              <LoadingState />
-            ) : (
-              <>
-                {showEmptyState && stage ? (
-                  <YourTurnState characterName={stage.characterName} avatarUrl={stage.characterAvatarUrl} />
-                ) : null}
-                {uiState.messages.map((message: ChatMessage) => (
-                  <div key={message.uid} className="chat-bubble-row" style={{ display: 'flex', width: '100%', justifyContent: 'flex-start' }}>
-                    {message.kind === 'user' ? (
-                      <div style={{ marginInlineStart: 'auto', width: '100%', display: 'flex', justifyContent: 'flex-end' }}>
-                        <UserChatItem chat={message} onRetry={actions.retrySendMessage} />
-                      </div>
-                    ) : message.kind === 'ai' ? (
-                      <AiChatItem
-                        chat={message}
-                        characterName={stage?.characterName ?? ''}
-                        characterAvatarUrl={stage?.characterAvatarUrl ?? null}
-                        isStreaming={
-                          uiState.isModelSpeaking &&
-                          message.uid === uiState.messages[uiState.messages.length - 1]?.uid
-                        }
-                        onPlayVoice={actions.playAiVoice}
-                        onStopVoice={actions.stopAiVoice}
-                        onCopied={handleCopied}
-                        onCopyFailed={handleCopyFailed}
-                        onOpenDictionary={actions.openWordSelector}
-                      />
-                    ) : (
-                      <TypingBubble characterName={stage?.characterName ?? ''} avatarUrl={stage?.characterAvatarUrl ?? null} />
-                    )}
-                  </div>
-                ))}
-                <div style={{ height: '8px' }} aria-hidden="true" />
-              </>
-            )}
+            <div ref={transcriptContentRef} className="chat-screen__transcript-content">
+              {uiState.stageLoadError ? (
+                <StageLoadErrorState
+                  title={stage != null ? 'خطا در شروع گفتگو' : 'خطا در باز کردن مرحله'}
+                  message={uiState.stageLoadError}
+                  onRetry={actions.retryLoadStage}
+                  onBack={onNavigateBack}
+                />
+              ) : showLoading ? (
+                <LoadingState />
+              ) : (
+                <>
+                  {showEmptyState && stage ? (
+                    <YourTurnState characterName={stage.characterName} avatarUrl={stage.characterAvatarUrl} />
+                  ) : null}
+                  {uiState.messages.map((message: ChatMessage) => (
+                    <div key={message.uid} className="chat-bubble-row" style={BUBBLE_ROW_STYLE}>
+                      {message.kind === 'user' ? (
+                        <div style={USER_ROW_WRAP_STYLE}>
+                          <UserChatItem chat={message} onRetry={actions.retrySendMessage} />
+                        </div>
+                      ) : message.kind === 'ai' ? (
+                        <AiChatItem
+                          chat={message}
+                          characterName={stage?.characterName ?? ''}
+                          characterAvatarUrl={stage?.characterAvatarUrl ?? null}
+                          isStreaming={
+                            uiState.isModelSpeaking &&
+                            message.uid === uiState.messages[uiState.messages.length - 1]?.uid
+                          }
+                          onPlayVoice={actions.playAiVoice}
+                          onStopVoice={actions.stopAiVoice}
+                          onCopied={handleCopied}
+                          onCopyFailed={handleCopyFailed}
+                          onOpenDictionary={actions.openWordSelector}
+                        />
+                      ) : (
+                        <TypingBubble characterName={stage?.characterName ?? ''} avatarUrl={stage?.characterAvatarUrl ?? null} />
+                      )}
+                    </div>
+                  ))}
+                  <div style={TRANSCRIPT_BOTTOM_SPACER_STYLE} aria-hidden="true" />
+                </>
+              )}
+            </div>
           </div>
 
           {!uiState.stageLoadError && stage != null ? (
             <>
-              <HintSuggestionCue
-                visible={uiState.hintSuggestion != null || uiState.hintError != null}
-                suggestion={uiState.hintSuggestion}
-                errorMessage={uiState.hintError}
-                onApplySuggestion={(suggestion) => {
-                  actions.onMessageTextChanged(suggestion);
-                  actions.setInputMode('TEXT');
-                  actions.dismissHint();
-                }}
-                onDismiss={actions.dismissHint}
-                onRetry={actions.requestHint}
-              />
+              {uiState.hintSuggestion != null || uiState.hintError != null ? (
+                <HintSuggestionCue
+                  visible
+                  suggestion={uiState.hintSuggestion}
+                  errorMessage={uiState.hintError}
+                  onApplySuggestion={handleApplyHint}
+                  onDismiss={actions.dismissHint}
+                  onRetry={actions.requestHint}
+                />
+              ) : null}
 
               <ChatBottomBar
                 inputMode={uiState.inputMode}
@@ -302,26 +335,39 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
       </div>
 
       {/* Sheets & dialogs */}
-      <ObjectiveSheet visible={uiState.showObjectiveSheet} stage={stage} onDismiss={actions.closeObjectiveSheet} />
-      <LanguageLevelSheet
-        visible={uiState.showLanguageLevelSheet}
-        userLevel={uiState.userLevel}
-        onDismiss={actions.closeLanguageLevelSheet}
-      />
-      <ChatSettingsSheet
-        visible={uiState.showSettingsSheet}
-        currentEngine={uiState.sttEngine}
-        connectionStatus={uiState.sttConnectionStatus}
-        onDeviceDownloadState={uiState.onDeviceDownloadState}
-        onReconnect={actions.reconnectSttSocket}
-        onDismiss={() => actions.setSettingsSheetVisible(false)}
-      />
-      <OnDeviceModelDownloadDialog
-        visible={uiState.showModelDownloadDialog}
-        downloadState={uiState.onDeviceDownloadState}
-        onStartDownload={actions.startOnDeviceModelDownload}
-        onCancel={actions.cancelOnDeviceModelDownload}
-      />
+      {uiState.showObjectiveSheet ? (
+        <ObjectiveSheet
+          visible
+          stage={stage}
+          isDark={isDark}
+          onDismiss={actions.closeObjectiveSheet}
+        />
+      ) : null}
+      {uiState.showLanguageLevelSheet ? (
+        <LanguageLevelSheet
+          visible
+          userLevel={uiState.userLevel}
+          onDismiss={actions.closeLanguageLevelSheet}
+        />
+      ) : null}
+      {uiState.showSettingsSheet ? (
+        <ChatSettingsSheet
+          visible
+          currentEngine={uiState.sttEngine}
+          connectionStatus={uiState.sttConnectionStatus}
+          onDeviceDownloadState={uiState.onDeviceDownloadState}
+          onReconnect={actions.reconnectSttSocket}
+          onDismiss={handleCloseSettings}
+        />
+      ) : null}
+      {uiState.showModelDownloadDialog ? (
+        <OnDeviceModelDownloadDialog
+          visible
+          downloadState={uiState.onDeviceDownloadState}
+          onStartDownload={actions.startOnDeviceModelDownload}
+          onCancel={actions.cancelOnDeviceModelDownload}
+        />
+      ) : null}
       <Suspense fallback={null}>
         {uiState.showWordSelectorSheet ? (
           <WordTokenSelectorSheet
@@ -350,29 +396,32 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
           />
         ) : null}
       </Suspense>
-      <HintConfirmDialog
-        visible={uiState.showHintConfirmDialog}
-        hintsUsedCount={uiState.hintsUsedCount}
-        onConfirm={() => {
-          actions.closeHintConfirmDialog();
-          actions.requestHint();
-        }}
-        onDismiss={actions.closeHintConfirmDialog}
-      />
-      <MicPermissionDialog
-        visible={uiState.showMicPermissionDialog}
-        isPermanentlyDenied={uiState.isMicPermissionPermanentlyDenied}
-        onGrant={actions.requestMicrophonePermission}
-        onDismiss={actions.dismissMicPermissionDialog}
-      />
-      <ChatExitConfirmDialog
-        visible={uiState.showExitConfirmDialog}
-        isFinishAction={uiState.exitConfirmIsFinishAction}
-        turnsCount={uiState.turnsCount}
-        onConfirmFinish={actions.confirmFinish}
-        onConfirmExit={actions.confirmExitWithoutSave}
-        onDismiss={actions.closeExitConfirmDialog}
-      />
+      {uiState.showHintConfirmDialog ? (
+        <HintConfirmDialog
+          visible
+          hintsUsedCount={uiState.hintsUsedCount}
+          onConfirm={handleConfirmHint}
+          onDismiss={actions.closeHintConfirmDialog}
+        />
+      ) : null}
+      {uiState.showMicPermissionDialog ? (
+        <MicPermissionDialog
+          visible
+          isPermanentlyDenied={uiState.isMicPermissionPermanentlyDenied}
+          onGrant={actions.requestMicrophonePermission}
+          onDismiss={actions.dismissMicPermissionDialog}
+        />
+      ) : null}
+      {uiState.showExitConfirmDialog ? (
+        <ChatExitConfirmDialog
+          visible
+          isFinishAction={uiState.exitConfirmIsFinishAction}
+          turnsCount={uiState.turnsCount}
+          onConfirmFinish={actions.confirmFinish}
+          onConfirmExit={actions.confirmExitWithoutSave}
+          onDismiss={actions.closeExitConfirmDialog}
+        />
+      ) : null}
       {uiState.evaluationSession ? (
         <Suspense fallback={null}>
         <FinishConversationDialog
@@ -382,15 +431,9 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
           isRetryingSave={uiState.isSubmittingEvaluation}
           onContinueChatting={actions.continueChattingAfterFinish}
           onReplayStage={actions.replayStage}
-          onConfirmAndNext={() => {
-            actions.dismissFinishConfirmDialog();
-            onNavigateBack();
-          }}
+          onConfirmAndNext={handleConfirmAndNext}
           onDismissRequest={actions.continueChattingAfterFinish}
-          onExitWithoutSave={() => {
-            actions.dismissFinishConfirmDialog();
-            onNavigateBack();
-          }}
+          onExitWithoutSave={handleExitWithoutSave}
         />
         </Suspense>
       ) : null}
@@ -411,14 +454,16 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         </div>
       ) : null}
 
-      <AppGuideHost
-        visible={uiState.isGuideActive}
-        steps={buildGuideSteps()}
-        stepIndex={uiState.guideStepIndex}
-        onNext={actions.nextGuideStep}
-        onPrevious={actions.prevGuideStep}
-        onSkip={actions.dismissGuide}
-      />
+      {uiState.isGuideActive ? (
+        <AppGuideHost
+          visible
+          steps={buildGuideSteps()}
+          stepIndex={uiState.guideStepIndex}
+          onNext={actions.nextGuideStep}
+          onPrevious={actions.prevGuideStep}
+          onSkip={actions.dismissGuide}
+        />
+      ) : null}
     </div>
   );
 }

@@ -1,3 +1,4 @@
+import { memo } from 'react';
 import type { Stage } from '@aispeaking/domain';
 import { AppBackButton, GameText, toFaDigits } from '@aispeaking/ui';
 
@@ -21,7 +22,7 @@ export interface ChatToolbarProps {
  * 2026 Apple Liquid Glass HUD toolbar: a frosted objective pill, a centered glass
  * stage/level capsule, and a compact Gold Liquid Glass finish pill.
  */
-export function ChatToolbar({
+export const ChatToolbar = memo(function ChatToolbar({
   stage,
   userLevel,
   isFinishing,
@@ -102,7 +103,7 @@ export function ChatToolbar({
       ) : null}
     </div>
   );
-}
+});
 
 function ChevronDownGlyph() {
   return (

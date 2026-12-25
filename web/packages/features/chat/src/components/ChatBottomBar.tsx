@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
+import { memo, useCallback, useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import type { SttConnectionStatus, SttEngine } from '@aispeaking/domain/models/stt';
 import { EditIcon, GameText, KeyboardIcon, LampIcon, MicrophoneIcon, RefreshIcon, SendIcon, TrashIcon } from '@aispeaking/ui';
 import type { ChatInputMode } from '../ChatContract.js';
@@ -36,7 +36,7 @@ export interface ChatBottomBarProps {
  * cluster near the centre using compositor-only transform gliding, and expand smoothly
  * during active recording or TEXT mode.
  */
-export function ChatBottomBar(props: ChatBottomBarProps) {
+export const ChatBottomBar = memo(function ChatBottomBar(props: ChatBottomBarProps) {
   const {
     inputMode,
     text,
@@ -368,7 +368,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
       </div>
     </div>
   );
-}
+});
 
 function VoiceControl({
   isRecording,
@@ -561,6 +561,7 @@ function CompactTranscriptCapsule({
   const inputRef = useRef<HTMLTextAreaElement>(null);
 
   // Auto-fit height so inline transcript grows naturally up to ~4 lines without shifting the page.
+  // Runs synchronously in useLayoutEffect to prevent a 1-frame height jump when exiting live STT.
   useLayoutEffect(() => {
     const node = inputRef.current;
     if (!node || isLive) return;

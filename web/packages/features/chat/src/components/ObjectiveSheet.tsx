@@ -1,19 +1,24 @@
 import type { Stage } from '@aispeaking/domain';
 import { GameButton, GameSheet, GameText } from '@aispeaking/ui';
-import { useIsDarkTheme } from '../theme.js';
 
 export interface ObjectiveSheetProps {
   readonly visible: boolean;
   readonly stage: Stage | null;
+  readonly isDark?: boolean;
   readonly onDismiss: () => void;
+}
+
+function readIsDarkFallback(): boolean {
+  if (typeof document === 'undefined') return true;
+  return document.documentElement.getAttribute('data-theme') !== 'light';
 }
 
 /**
  * Apple Liquid Glass stage objective dialog: the mission goal card and the
  * scenario briefing card.
  */
-export function ObjectiveSheet({ visible, stage, onDismiss }: ObjectiveSheetProps) {
-  const isDark = useIsDarkTheme();
+export function ObjectiveSheet({ visible, stage, isDark: isDarkProp, onDismiss }: ObjectiveSheetProps) {
+  const isDark = isDarkProp ?? readIsDarkFallback();
   const hasObjectiveFa = (stage?.targetObjectiveFa.trim().length ?? 0) > 0;
   const hasObjectiveEn = (stage?.targetObjective.trim().length ?? 0) > 0;
   const hasBriefingFa = (stage?.briefingFa.trim().length ?? 0) > 0;

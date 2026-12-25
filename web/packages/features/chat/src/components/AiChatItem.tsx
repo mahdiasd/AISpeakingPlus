@@ -43,21 +43,57 @@ export const AiChatItem = memo(function AiChatItem({
   const canPlayOrRetry = Boolean(chat.audioUrl) || isAudioFailed;
 
   // Typewriter reveal. Whether it must tick is derived while rendering (a primitive), so the
-  // interval is created once per run instead of being rebuilt on every streamed chunk, and it
+  // loop is created once per run instead of being rebuilt on every streamed chunk, and it
   // keeps running after streaming ends until the visible text has caught up (no jump on `text_done`).
+  // Driven by `requestAnimationFrame` with an 18ms cadence so steps stay synced to display vsync.
   const needsTypewriter = isStreaming || displayedLength < chat.message.length;
   useEffect(() => {
     if (!needsTypewriter) return undefined;
-    const interval = setInterval(() => {
-      setDisplayedLength((prev) => {
-        const target = messageRef.current.length;
-        if (prev >= target) return prev;
-        const remaining = target - prev;
-        const step = remaining > 50 ? 4 : remaining > 20 ? 2 : 1;
-        return Math.min(prev + step, target);
-      });
-    }, 18);
-    return () => clearInterval(interval);
+    if (typeof requestAnimationFrame !== 'function' || typeof cancelAnimationFrame !== 'function') {
+      const interval = setInterval(() => {
+        setDisplayedLength((prev) => {
+          const target = messageRef.current.length;
+          if (prev >= target) return prev;
+          const remaining = target - prev;
+          const step = remaining > 50 ? 4 : remaining > 20 ? 2 : 1;
+          return Math.min(prev + step, target);
+        });
+      }, 18);
+      return () => clearInterval(interval);
+    }
+
+    const STEP_INTERVAL_MS = 18;
+    let rafId = 0;
+    let cancelled = false;
+    let lastTick: number | null = null;
+
+    const tick = (now: number) => {
+      if (cancelled) return;
+      if (lastTick === null) lastTick = now - STEP_INTERVAL_MS;
+      const elapsed = now - lastTick;
+      if (elapsed >= STEP_INTERVAL_MS) {
+        const steps = Math.min(Math.floor(elapsed / STEP_INTERVAL_MS), 8);
+        lastTick = now - (elapsed % STEP_INTERVAL_MS);
+        setDisplayedLength((prev) => {
+          const target = messageRef.current.length;
+          if (prev >= target) return prev;
+          let next = prev;
+          for (let i = 0; i < steps && next < target; i += 1) {
+            const remaining = target - next;
+            const step = remaining > 50 ? 4 : remaining > 20 ? 2 : 1;
+            next = Math.min(next + step, target);
+          }
+          return next;
+        });
+      }
+      rafId = requestAnimationFrame(tick);
+    };
+
+    rafId = requestAnimationFrame(tick);
+    return () => {
+      cancelled = true;
+      cancelAnimationFrame(rafId);
+    };
   }, [needsTypewriter]);
 
   useEffect(() => {

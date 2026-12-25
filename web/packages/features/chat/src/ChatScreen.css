@@ -298,7 +298,7 @@
 .chat-toolbar__capsule,
 .chat-toolbar__finish {
   cursor: pointer;
-  transition: transform 140ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out), box-shadow 160ms var(--ease-out);
+  transition: transform 140ms var(--ease-out), background 160ms var(--ease-out), border-color 160ms var(--ease-out);
 }
 
 .chat-toolbar__objective {
@@ -381,9 +381,18 @@
   overscroll-behavior: contain;
   display: flex;
   flex-direction: column;
-  gap: 16px;
   padding: 12px 14px;
   -webkit-overflow-scrolling: touch;
+}
+
+.chat-screen__transcript-content {
+  display: flex;
+  flex-direction: column;
+  gap: 16px;
+  flex: 1 0 auto;
+  width: 100%;
+  min-width: 0;
+  min-height: 100%;
 }
 
 .chat-screen__transcript::-webkit-scrollbar {
@@ -408,22 +417,39 @@
 }
 
 .chat-bubble-row {
+  contain: layout style;
   animation: chatBubbleEnter 220ms cubic-bezier(0.22, 1, 0.36, 1) both;
 }
 
 /* AI Bubble */
 .chat-ai-bubble {
+  position: relative;
   padding: 12px 16px;
   border-radius: 6px 22px 22px 22px;
   background: var(--chat-ai-bg);
   border: 1px solid var(--chat-ai-border);
   box-shadow: var(--chat-ai-shadow), inset 0 1px 0 var(--chat-ai-specular);
-  transition: border-color 200ms var(--ease-out), box-shadow 200ms var(--ease-out);
+  transition: border-color 200ms var(--ease-out);
+}
+
+/* Speaking glow is rasterized once on ::after and cross-faded via opacity (compositor-only). */
+.chat-ai-bubble::after {
+  content: '';
+  position: absolute;
+  inset: -1px;
+  border-radius: inherit;
+  box-shadow: 0 8px 26px rgba(10, 132, 255, 0.16), inset 0 1px 0 rgba(100, 210, 255, 0.32);
+  opacity: 0;
+  pointer-events: none;
+  transition: opacity 200ms var(--ease-out);
 }
 
 .chat-ai-bubble--speaking {
   border-color: rgba(56, 189, 248, 0.56);
-  box-shadow: 0 8px 26px rgba(10, 132, 255, 0.16), inset 0 1px 0 rgba(100, 210, 255, 0.32);
+}
+
+.chat-ai-bubble--speaking::after {
+  opacity: 1;
 }
 
 @keyframes chatTranslationReveal {
@@ -821,7 +847,6 @@
   z-index: 2;
   flex-shrink: 0;
   transition: transform 340ms cubic-bezier(0.22, 1, 0.36, 1);
-  will-change: transform;
 }
 
 .chat-dock-side--hint {
@@ -832,7 +857,6 @@
     width 280ms cubic-bezier(0.22, 1, 0.36, 1),
     margin-inline-end 280ms cubic-bezier(0.22, 1, 0.36, 1),
     opacity 200ms var(--ease-out);
-  will-change: transform, opacity;
 }
 
 .chat-dock-side--hint-hidden {
@@ -916,7 +940,6 @@
     transform 150ms var(--ease-out),
     background 160ms var(--ease-out),
     border-color 160ms var(--ease-out),
-    box-shadow 160ms var(--ease-out),
     opacity 160ms var(--ease-out);
 }
 
@@ -977,7 +1000,7 @@
   padding: 12px 16px;
   outline: none;
   unicode-bidi: isolate;
-  transition: border-color 180ms var(--ease-out), box-shadow 180ms var(--ease-out);
+  transition: border-color 180ms var(--ease-out);
 }
 
 .chat-text-field:focus-visible,
@@ -1028,8 +1051,6 @@
     height: calc(100% - 20px);
     margin: 10px auto;
     background: var(--chat-stage-glass-bg);
-    backdrop-filter: blur(24px) saturate(1.65);
-    -webkit-backdrop-filter: blur(24px) saturate(1.65);
     border: 1px solid var(--chat-stage-glass-border);
     border-radius: 28px;
     overflow: hidden;
@@ -1057,7 +1078,6 @@
   .chat-dock-btn,
   .chat-text-field,
   .chat-screen__toast,
-  .chat-screen__glass-stage,
   .chat-error-card,
   .chat-error-btn--secondary,
   .chat-msg-error__retry,

@@ -61,6 +61,7 @@ export function GameAvatar({
         <img
           src={imageUrl ?? undefined}
           alt={name}
+          decoding="async"
           onError={() => setImgError(true)}
           style={{
             position: 'absolute',

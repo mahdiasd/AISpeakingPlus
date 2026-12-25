@@ -193,16 +193,17 @@ describe('C21 — copy feedback', () => {
 });
 
 describe('C20 — typewriter', () => {
-  it('creates a single interval while chunks keep arriving', () => {
+  it('starts a single animation-frame loop while chunks keep arriving', () => {
     vi.useFakeTimers();
-    const setIntervalSpy = vi.spyOn(globalThis, 'setInterval');
+    const rafSpy = vi.spyOn(globalThis, 'requestAnimationFrame');
+    const cancelRafSpy = vi.spyOn(globalThis, 'cancelAnimationFrame');
     const props = { characterName: 'Emily', characterAvatarUrl: null, isStreaming: true } as const;
     const { rerender } = render(<AiChatItem {...props} chat={aiMessage({ message: 'Hel', audioUrl: null, voiceState: 'Loading' })} />);
     for (const text of ['Hello', 'Hello th', 'Hello there,', 'Hello there, how']) {
       rerender(<AiChatItem {...props} chat={aiMessage({ message: text, audioUrl: null, voiceState: 'Loading' })} />);
     }
-    const typewriterIntervals = setIntervalSpy.mock.calls.filter(([, delay]) => delay === 18);
-    expect(typewriterIntervals).toHaveLength(1);
+    expect(rafSpy).toHaveBeenCalledTimes(1);
+    expect(cancelRafSpy).not.toHaveBeenCalled();
   });
 
   it('keeps revealing after streaming ends instead of jumping to the full text', () => {

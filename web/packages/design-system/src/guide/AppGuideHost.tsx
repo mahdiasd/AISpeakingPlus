@@ -276,7 +276,6 @@ export function AppGuideHost({
               strokeWidth={1.75}
               style={{
                 filter: 'drop-shadow(0 0 8px rgba(56, 189, 248, 0.45))',
-                transition: 'all 260ms cubic-bezier(0.23, 1, 0.32, 1)',
               }}
             />
           ) : null}
@@ -299,9 +298,10 @@ export function AppGuideHost({
       <div
         ref={cardRef}
         style={{
-          left: `${cardLeft}px`,
-          top: `${cardTop}px`,
-          transition: 'left 280ms cubic-bezier(0.22, 1, 0.36, 1), top 280ms cubic-bezier(0.22, 1, 0.36, 1)',
+          left: 0,
+          top: 0,
+          transform: `translate3d(${cardLeft}px, ${cardTop}px, 0)`,
+          transition: 'transform 280ms cubic-bezier(0.22, 1, 0.36, 1)',
         }}
         className="fixed z-10"
       >

@@ -120,6 +120,10 @@ export interface UseChatControllerDeps {
   readonly guideRepository: GuideRepository;
   readonly saveLocalGuestProgressUseCase?: SaveLocalGuestProgressUseCase;
   readonly onEffect: (effect: ChatEffect) => void;
+  readonly onAnalyticsEvent?: (
+    name: string,
+    params?: Readonly<Record<string, string | number | boolean>>,
+  ) => void;
   readonly createRecorder?: () => WebSpeechRecorder;
   readonly createPlaybackEngine?: () => WebAudioPlaybackEngine;
 }
