@@ -14,7 +14,7 @@
 
 ## 3. Infrastructure & CLI Publish/Rollback Pipeline
 
-- [ ] 3.1 Document and add the Nginx `location /ota/` block (`/var/www/aispeaking.ir/html/ota/`, `autoindex off`, `Cache-Control: public, max-age=31536000, immutable`) and verify `nginx -t` passes on staging.
+- [x] 3.1 Document and add the Nginx `location /ota/` block (`/var/www/aispeaking.ir/html/ota/`, `autoindex off`, `Cache-Control: public, max-age=31536000, immutable`) and verify `nginx -t` passes on staging.
 - [x] 3.2 Create `scripts/deploy-ota.sh` supporting `--channel (cafebazaar|myket)`, `--version`, `--min-native`, `--max-native`, `--mandatory`, `--notes`, `--rollback <id>`, and `--deactivate <id>` (builds isolated channel bundle without `.map` files, zips with `index.html` at root, computes SHA-256 and byte size, uploads via `rsync`, and calls the admin API). Verify with `bash -n scripts/deploy-ota.sh` and a dry-run zip structure check (`unzip -l`) confirming `index.html` is at the archive root and no `.map` files are included.
 
 ## 4. Verification Gates & Staging E2E

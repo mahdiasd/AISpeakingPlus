@@ -1089,6 +1089,22 @@
     "isNonIranIp" : { }
   }
 };
+            defs["CreateOtaReleaseRequest"] = {
+  "title" : "CreateOtaReleaseRequest",
+  "required" : [ "channel", "checksum", "minNativeVersionCode", "sizeBytes", "url", "version" ],
+  "properties" : {
+    "channel" : { },
+    "version" : { },
+    "url" : { },
+    "checksum" : { },
+    "sizeBytes" : { },
+    "minNativeVersionCode" : { },
+    "maxNativeVersionCode" : { },
+    "mandatory" : { },
+    "releaseNotes" : { },
+    "activateImmediately" : { }
+  }
+};
             defs["CurrentUserRank"] = {
   "title" : "CurrentUserRank",
   "required" : [ "completedStages", "displayName", "rank", "totalStars", "userId" ],
@@ -1310,6 +1326,53 @@
     "boxCounts" : {
       "additionalProperties" : { }
     }
+  }
+};
+            defs["OtaCheckResponseDto"] = {
+  "title" : "OtaCheckResponseDto",
+  "required" : [ "updateAvailable" ],
+  "properties" : {
+    "updateAvailable" : { },
+    "release" : {
+      "oneOf" : [ {
+        "$ref" : "#/components/schemas/OtaReleasePublicDto"
+      }, { } ]
+    }
+  }
+};
+            defs["OtaReleaseAdminDto"] = {
+  "title" : "OtaReleaseAdminDto",
+  "required" : [ "channel", "checksum", "createdAt", "id", "isActive", "mandatory", "minNativeVersionCode", "sizeBytes", "updatedAt", "url", "version" ],
+  "properties" : {
+    "id" : { },
+    "channel" : { },
+    "version" : { },
+    "url" : { },
+    "checksum" : { },
+    "sizeBytes" : { },
+    "minNativeVersionCode" : { },
+    "maxNativeVersionCode" : { },
+    "mandatory" : { },
+    "releaseNotes" : { },
+    "isActive" : { },
+    "createdAt" : { },
+    "updatedAt" : { }
+  }
+};
+            defs["OtaReleasePublicDto"] = {
+  "title" : "OtaReleasePublicDto",
+  "required" : [ "channel", "checksum", "id", "mandatory", "minNativeVersionCode", "sizeBytes", "url", "version" ],
+  "properties" : {
+    "id" : { },
+    "channel" : { },
+    "version" : { },
+    "url" : { },
+    "checksum" : { },
+    "sizeBytes" : { },
+    "mandatory" : { },
+    "minNativeVersionCode" : { },
+    "maxNativeVersionCode" : { },
+    "releaseNotes" : { }
   }
 };
             defs["PagingMeta"] = {
@@ -1901,6 +1964,19 @@
                     <li data-group="AdminNotifications" data-name="apiAdminNotificationsSendPost" class="">
                       <a href="#api-AdminNotifications-apiAdminNotificationsSendPost">apiAdminNotificationsSendPost</a>
                     </li>
+                  <li class="nav-header" data-group="AdminOTA"><a href="#api-AdminOTA">API Methods - AdminOTA</a></li>
+                    <li data-group="AdminOTA" data-name="apiAdminOtaReleasesGet" class="">
+                      <a href="#api-AdminOTA-apiAdminOtaReleasesGet">apiAdminOtaReleasesGet</a>
+                    </li>
+                    <li data-group="AdminOTA" data-name="apiAdminOtaReleasesIdActivatePost" class="">
+                      <a href="#api-AdminOTA-apiAdminOtaReleasesIdActivatePost">apiAdminOtaReleasesIdActivatePost</a>
+                    </li>
+                    <li data-group="AdminOTA" data-name="apiAdminOtaReleasesIdDeactivatePost" class="">
+                      <a href="#api-AdminOTA-apiAdminOtaReleasesIdDeactivatePost">apiAdminOtaReleasesIdDeactivatePost</a>
+                    </li>
+                    <li data-group="AdminOTA" data-name="apiAdminOtaReleasesPost" class="">
+                      <a href="#api-AdminOTA-apiAdminOtaReleasesPost">apiAdminOtaReleasesPost</a>
+                    </li>
                   <li class="nav-header" data-group="AdminPromoCodes"><a href="#api-AdminPromoCodes">API Methods - AdminPromoCodes</a></li>
                     <li data-group="AdminPromoCodes" data-name="apiAdminPromoCodesGet" class="">
                       <a href="#api-AdminPromoCodes-apiAdminPromoCodesGet">apiAdminPromoCodesGet</a>
@@ -2102,6 +2178,10 @@
                     </li>
                     <li data-group="Leitner" data-name="apiV2LeitnerStatsGet" class="">
                       <a href="#api-Leitner-apiV2LeitnerStatsGet">apiV2LeitnerStatsGet</a>
+                    </li>
+                  <li class="nav-header" data-group="OTA"><a href="#api-OTA">API Methods - OTA</a></li>
+                    <li data-group="OTA" data-name="apiV2OtaLatestGet" class="">
+                      <a href="#api-OTA-apiV2OtaLatestGet">apiV2OtaLatestGet</a>
                     </li>
                   <li class="nav-header" data-group="Placement"><a href="#api-Placement">API Methods - Placement</a></li>
                     <li data-group="Placement" data-name="apiV2PlacementEvaluatePost" class="">
@@ -6783,6 +6863,1683 @@ except ApiException as e:
                                     </script>
                                   </div>
                                   <input id='responses-apiAdminNotificationsSendPost-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                  </section>
+                <section id="api-AdminOTA">
+                  <h1>AdminOTA</h1>
+                    <div id="api-AdminOTA-apiAdminOtaReleasesGet">
+                      <article id="api-AdminOTA-apiAdminOtaReleasesGet-0" data-group="User" data-name="apiAdminOtaReleasesGet" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminOtaReleasesGet</h1>
+                          <p>List OTA Releases</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Lists published OTA releases, optionally filtered by channel (cafebazaar or myket)</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/admin/ota/releases</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesGet-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X GET\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+"//api/admin/ota/releases?channel="</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminOTAApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminOTAApi apiInstance = new AdminOTAApi();
+         channel = ; //  | Optional channel filter (cafebazaar or myket)
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesGet(channel);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminOTAApi;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        AdminOTAApi apiInstance = new AdminOTAApi();
+         channel = ; //  | Optional channel filter (cafebazaar or myket)
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesGet(channel);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+ *channel = ; // Optional channel filter (cafebazaar or myket) (optional)
+
+AdminOTAApi *apiInstance = [[AdminOTAApi alloc] init];
+
+// List OTA Releases
+[apiInstance apiAdminOtaReleasesGetWith:channel
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
+
+
+var api = new AiSpeakingApi.AdminOTAApi()
+var opts = { 
+  'channel':  // {{}} Optional channel filter (cafebazaar or myket)
+};
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminOtaReleasesGet(opts, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminOtaReleasesGetExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminOTAApi();
+            var channel = new (); //  | Optional channel filter (cafebazaar or myket) (optional) 
+
+            try
+            {
+                // List OTA Releases
+                Object result = apiInstance.apiAdminOtaReleasesGet(channel);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminOTAApi.apiAdminOtaReleasesGet: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminOTAApi();
+$channel = ; //  | Optional channel filter (cafebazaar or myket)
+
+try {
+    $result = $api_instance->apiAdminOtaReleasesGet($channel);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminOTAApi->apiAdminOtaReleasesGet: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminOTAApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminOTAApi->new();
+my $channel = ; #  | Optional channel filter (cafebazaar or myket)
+
+eval { 
+    my $result = $api_instance->apiAdminOtaReleasesGet(channel => $channel);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminOTAApi->apiAdminOtaReleasesGet: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesGet-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminOTAApi()
+channel =  #  | Optional channel filter (cafebazaar or myket) (optional)
+
+try: 
+    # List OTA Releases
+    api_response = api_instance.api_admin_ota_releases_get(channel=channel)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminOTAApi->apiAdminOtaReleasesGet: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+
+
+                            <div class="methodsubtabletitle">Query parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">channel</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiAdminOtaReleasesGet_channel">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Optional channel filter (cafebazaar or myket)
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                            </table>
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - List of OTA releases </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesGet-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesGet-200-schema">
+                                  <div id='responses-apiAdminOtaReleasesGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "List of OTA releases",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "items" : {
+              "$ref" : "#/components/schemas/OtaReleaseAdminDto"
+            }
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 400 - Invalid channel filter </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesGet-400-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesGet-400-schema">
+                                  <div id='responses-apiAdminOtaReleasesGet-400-schema-400' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Invalid channel filter",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesGet-400-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesGet-400-schema-400');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesGet-400-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Admin authentication required </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesGet-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesGet-401-schema">
+                                  <div id='responses-apiAdminOtaReleasesGet-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Admin authentication required",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesGet-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesGet-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesGet-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                    <div id="api-AdminOTA-apiAdminOtaReleasesIdActivatePost">
+                      <article id="api-AdminOTA-apiAdminOtaReleasesIdActivatePost-0" data-group="User" data-name="apiAdminOtaReleasesIdActivatePost" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminOtaReleasesIdActivatePost</h1>
+                          <p>Activate OTA Release</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Activates an existing OTA release and invalidates the channel Redis cache immediately</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="post"><code><span class="pln">/api/admin/ota/releases/{id}/activate</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X POST\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+"//api/admin/ota/releases/{id}/activate"</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminOTAApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminOTAApi apiInstance = new AdminOTAApi();
+         id = ; //  | OTA release ID
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesIdActivatePost(id);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesIdActivatePost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminOTAApi;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        AdminOTAApi apiInstance = new AdminOTAApi();
+         id = ; //  | OTA release ID
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesIdActivatePost(id);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesIdActivatePost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+ *id = ; // OTA release ID
+
+AdminOTAApi *apiInstance = [[AdminOTAApi alloc] init];
+
+// Activate OTA Release
+[apiInstance apiAdminOtaReleasesIdActivatePostWith:id
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
+
+
+var api = new AiSpeakingApi.AdminOTAApi()
+var id = ; // {{}} OTA release ID
+
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminOtaReleasesIdActivatePost(id, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminOtaReleasesIdActivatePostExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminOTAApi();
+            var id = new (); //  | OTA release ID
+
+            try
+            {
+                // Activate OTA Release
+                Object result = apiInstance.apiAdminOtaReleasesIdActivatePost(id);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminOTAApi.apiAdminOtaReleasesIdActivatePost: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminOTAApi();
+$id = ; //  | OTA release ID
+
+try {
+    $result = $api_instance->apiAdminOtaReleasesIdActivatePost($id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminOTAApi->apiAdminOtaReleasesIdActivatePost: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminOTAApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminOTAApi->new();
+my $id = ; #  | OTA release ID
+
+eval { 
+    my $result = $api_instance->apiAdminOtaReleasesIdActivatePost(id => $id);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminOTAApi->apiAdminOtaReleasesIdActivatePost: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdActivatePost-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminOTAApi()
+id =  #  | OTA release ID
+
+try: 
+    # Activate OTA Release
+    api_response = api_instance.api_admin_ota_releases_id_activate_post(id)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminOTAApi->apiAdminOtaReleasesIdActivatePost: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+                            <div class="methodsubtabletitle">Path parameters</div>
+                            <table id="methodsubtable">
+                                <tr>
+                                  <th width="150px">Name</th>
+                                  <th>Description</th>
+                                </tr>
+                                  <tr><td style="width:150px;">id*</td>
+                                  <td>
+                                  
+                                  
+                                      <div id="d2e199_apiAdminOtaReleasesIdActivatePost_id">
+                                          <div class="json-schema-view">
+                                              <div class="primitive">
+                                                  <span class="type">
+                                                      
+                                                  </span>
+                                  
+                                                      <div class="inner description">
+                                                          OTA release ID
+                                                      </div>
+                                              </div>
+                                                  <div class="inner required">
+                                                      Required
+                                                  </div>
+                                          </div>
+                                      </div>
+                                  </td>
+                                  </tr>
+                            </table>
+
+
+
+
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Activated OTA release </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesIdActivatePost-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesIdActivatePost-200-schema">
+                                  <div id='responses-apiAdminOtaReleasesIdActivatePost-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Activated OTA release",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/OtaReleaseAdminDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesIdActivatePost-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesIdActivatePost-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesIdActivatePost-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 404 - OTA release not found </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesIdActivatePost-404-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesIdActivatePost-404-schema">
+                                  <div id='responses-apiAdminOtaReleasesIdActivatePost-404-schema-404' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "OTA release not found",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesIdActivatePost-404-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesIdActivatePost-404-schema-404');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesIdActivatePost-404-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Admin authentication required </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesIdActivatePost-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesIdActivatePost-401-schema">
+                                  <div id='responses-apiAdminOtaReleasesIdActivatePost-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Admin authentication required",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesIdActivatePost-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesIdActivatePost-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesIdActivatePost-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                    <div id="api-AdminOTA-apiAdminOtaReleasesIdDeactivatePost">
+                      <article id="api-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0" data-group="User" data-name="apiAdminOtaReleasesIdDeactivatePost" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminOtaReleasesIdDeactivatePost</h1>
+                          <p>Deactivate OTA Release</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Deactivates an existing OTA release and invalidates the channel Redis cache immediately</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="post"><code><span class="pln">/api/admin/ota/releases/{id}/deactivate</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X POST\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+"//api/admin/ota/releases/{id}/deactivate"</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminOTAApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminOTAApi apiInstance = new AdminOTAApi();
+         id = ; //  | OTA release ID
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesIdDeactivatePost(id);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesIdDeactivatePost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminOTAApi;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        AdminOTAApi apiInstance = new AdminOTAApi();
+         id = ; //  | OTA release ID
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesIdDeactivatePost(id);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesIdDeactivatePost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+ *id = ; // OTA release ID
+
+AdminOTAApi *apiInstance = [[AdminOTAApi alloc] init];
+
+// Deactivate OTA Release
+[apiInstance apiAdminOtaReleasesIdDeactivatePostWith:id
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
+
+
+var api = new AiSpeakingApi.AdminOTAApi()
+var id = ; // {{}} OTA release ID
+
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminOtaReleasesIdDeactivatePost(id, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminOtaReleasesIdDeactivatePostExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminOTAApi();
+            var id = new (); //  | OTA release ID
+
+            try
+            {
+                // Deactivate OTA Release
+                Object result = apiInstance.apiAdminOtaReleasesIdDeactivatePost(id);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminOTAApi.apiAdminOtaReleasesIdDeactivatePost: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminOTAApi();
+$id = ; //  | OTA release ID
+
+try {
+    $result = $api_instance->apiAdminOtaReleasesIdDeactivatePost($id);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminOTAApi->apiAdminOtaReleasesIdDeactivatePost: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminOTAApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminOTAApi->new();
+my $id = ; #  | OTA release ID
+
+eval { 
+    my $result = $api_instance->apiAdminOtaReleasesIdDeactivatePost(id => $id);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminOTAApi->apiAdminOtaReleasesIdDeactivatePost: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesIdDeactivatePost-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminOTAApi()
+id =  #  | OTA release ID
+
+try: 
+    # Deactivate OTA Release
+    api_response = api_instance.api_admin_ota_releases_id_deactivate_post(id)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminOTAApi->apiAdminOtaReleasesIdDeactivatePost: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+                            <div class="methodsubtabletitle">Path parameters</div>
+                            <table id="methodsubtable">
+                                <tr>
+                                  <th width="150px">Name</th>
+                                  <th>Description</th>
+                                </tr>
+                                  <tr><td style="width:150px;">id*</td>
+                                  <td>
+                                  
+                                  
+                                      <div id="d2e199_apiAdminOtaReleasesIdDeactivatePost_id">
+                                          <div class="json-schema-view">
+                                              <div class="primitive">
+                                                  <span class="type">
+                                                      
+                                                  </span>
+                                  
+                                                      <div class="inner description">
+                                                          OTA release ID
+                                                      </div>
+                                              </div>
+                                                  <div class="inner required">
+                                                      Required
+                                                  </div>
+                                          </div>
+                                      </div>
+                                  </td>
+                                  </tr>
+                            </table>
+
+
+
+
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Deactivated OTA release </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesIdDeactivatePost-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesIdDeactivatePost-200-schema">
+                                  <div id='responses-apiAdminOtaReleasesIdDeactivatePost-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Deactivated OTA release",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/OtaReleaseAdminDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesIdDeactivatePost-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesIdDeactivatePost-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesIdDeactivatePost-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 404 - OTA release not found </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesIdDeactivatePost-404-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesIdDeactivatePost-404-schema">
+                                  <div id='responses-apiAdminOtaReleasesIdDeactivatePost-404-schema-404' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "OTA release not found",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesIdDeactivatePost-404-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesIdDeactivatePost-404-schema-404');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesIdDeactivatePost-404-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Admin authentication required </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesIdDeactivatePost-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesIdDeactivatePost-401-schema">
+                                  <div id='responses-apiAdminOtaReleasesIdDeactivatePost-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Admin authentication required",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesIdDeactivatePost-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesIdDeactivatePost-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesIdDeactivatePost-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                    <div id="api-AdminOTA-apiAdminOtaReleasesPost">
+                      <article id="api-AdminOTA-apiAdminOtaReleasesPost-0" data-group="User" data-name="apiAdminOtaReleasesPost" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiAdminOtaReleasesPost</h1>
+                          <p>Publish OTA Release</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Validates and persists a new OTA bundle release and invalidates the channel Redis cache</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="post"><code><span class="pln">/api/admin/ota/releases</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-java">Java</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-AdminOTA-apiAdminOtaReleasesPost-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X POST\
+ -H "Authorization: Bearer [[accessToken]]"\
+-H "Accept: application/json"\
+-H "Content-Type: application/json"\
+"//api/admin/ota/releases"</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.AdminOTAApi;
+
+import java.io.File;
+import java.util.*;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        ApiClient defaultClient = Configuration.getDefaultApiClient();
+
+
+        AdminOTAApi apiInstance = new AdminOTAApi();
+        CreateOtaReleaseRequest body = ; // CreateOtaReleaseRequest | OTA release metadata payload
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesPost(body);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesPost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.AdminOTAApi;
+
+public class AdminOTAApiExample {
+
+    public static void main(String[] args) {
+        AdminOTAApi apiInstance = new AdminOTAApi();
+        CreateOtaReleaseRequest body = ; // CreateOtaReleaseRequest | OTA release metadata payload
+        try {
+            Object result = apiInstance.apiAdminOtaReleasesPost(body);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling AdminOTAApi#apiAdminOtaReleasesPost");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp">Configuration *apiConfig = [Configuration sharedConfig];
+CreateOtaReleaseRequest *body = ; // OTA release metadata payload
+
+AdminOTAApi *apiInstance = [[AdminOTAApi alloc] init];
+
+// Publish OTA Release
+[apiInstance apiAdminOtaReleasesPostWith:body
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+var defaultClient = AiSpeakingApi.ApiClient.instance;
+
+
+var api = new AiSpeakingApi.AdminOTAApi()
+var body = ; // {{CreateOtaReleaseRequest}} OTA release metadata payload
+
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiAdminOtaReleasesPost(body, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiAdminOtaReleasesPostExample
+    {
+        public void main()
+        {
+
+
+            var apiInstance = new AdminOTAApi();
+            var body = new CreateOtaReleaseRequest(); // CreateOtaReleaseRequest | OTA release metadata payload
+
+            try
+            {
+                // Publish OTA Release
+                Object result = apiInstance.apiAdminOtaReleasesPost(body);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling AdminOTAApi.apiAdminOtaReleasesPost: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+
+$api_instance = new Swagger\Client\ApiAdminOTAApi();
+$body = ; // CreateOtaReleaseRequest | OTA release metadata payload
+
+try {
+    $result = $api_instance->apiAdminOtaReleasesPost($body);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling AdminOTAApi->apiAdminOtaReleasesPost: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::AdminOTAApi;
+
+
+my $api_instance = WWW::SwaggerClient::AdminOTAApi->new();
+my $body = WWW::SwaggerClient::Object::CreateOtaReleaseRequest->new(); # CreateOtaReleaseRequest | OTA release metadata payload
+
+eval { 
+    my $result = $api_instance->apiAdminOtaReleasesPost(body => $body);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling AdminOTAApi->apiAdminOtaReleasesPost: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-AdminOTA-apiAdminOtaReleasesPost-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+
+# create an instance of the API class
+api_instance = swagger_client.AdminOTAApi()
+body =  # CreateOtaReleaseRequest | OTA release metadata payload
+
+try: 
+    # Publish OTA Release
+    api_response = api_instance.api_admin_ota_releases_post(body)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling AdminOTAApi->apiAdminOtaReleasesPost: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+                            <div class="methodsubtabletitle">Body parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">body <span style="color:red;">*</span></td>
+                                <td>
+                                
+                                
+                                <script>
+                                $(document).ready(function() {
+                                  var schemaWrapper = {
+  "description" : "OTA release metadata payload",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/CreateOtaReleaseRequest"
+      }
+    }
+  },
+  "required" : true
+};
+                                  var schema = schemaWrapper.content["application/json"].schema;
+                                  if (schema.$ref != null) {
+                                    schema = defsParser.$refs.get(schema.$ref);
+                                  } else {
+                                    schemaWrapper.components = {};
+                                    schemaWrapper.components.schemas = Object.assign({}, defs);
+                                    $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                      console.log(err);
+                                    });
+                                  }
+                                
+                                  var view = new JSONSchemaView(schema,2,{isBodyParam: true});
+                                  var result = $('#d2e199_apiAdminOtaReleasesPost_body');
+                                  result.empty();
+                                  result.append(view.render());
+                                });
+                                </script>
+                                <div id="d2e199_apiAdminOtaReleasesPost_body"></div>
+                                </td>
+                                </tr>
+                            </table>
+
+
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - Published OTA release </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesPost-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesPost-200-schema">
+                                  <div id='responses-apiAdminOtaReleasesPost-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Published OTA release",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/OtaReleaseAdminDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesPost-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesPost-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesPost-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 400 - Invalid release metadata </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesPost-400-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesPost-400-schema">
+                                  <div id='responses-apiAdminOtaReleasesPost-400-schema-400' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Invalid release metadata",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesPost-400-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesPost-400-schema-400');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesPost-400-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 401 - Admin authentication required </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiAdminOtaReleasesPost-401-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiAdminOtaReleasesPost-401-schema">
+                                  <div id='responses-apiAdminOtaReleasesPost-401-schema-401' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Admin authentication required",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiAdminOtaReleasesPost-401-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiAdminOtaReleasesPost-401-schema-401');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiAdminOtaReleasesPost-401-schema-data' type='hidden' value=''></input>
                                 </div>
                             </div>
 
@@ -28235,6 +29992,426 @@ except ApiException as e:
                                     </script>
                                   </div>
                                   <input id='responses-apiV2LeitnerStatsGet-401-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                        </article>
+                      </div>
+                      <hr>
+                  </section>
+                <section id="api-OTA">
+                  <h1>OTA</h1>
+                    <div id="api-OTA-apiV2OtaLatestGet">
+                      <article id="api-OTA-apiV2OtaLatestGet-0" data-group="User" data-name="apiV2OtaLatestGet" data-version="0">
+                        <div class="pull-left">
+                          <h1>apiV2OtaLatestGet</h1>
+                          <p>Check Latest OTA Bundle</p>
+                        </div>
+                        <div class="pull-right"></div>
+                        <div class="clearfix"></div>
+                        <p></p>
+                        <p class="marked">Checks for the latest compatible active OTA web bundle for the given Capacitor Android channel and native versionCode</p>
+                        <p></p>
+                        <br />
+                        <pre class="prettyprint language-html prettyprinted" data-type="get"><code><span class="pln">/api/v2/ota/latest</span></code></pre>
+                        <p>
+                          <h3>Usage and SDK Samples</h3>
+                        </p>
+                        <ul class="nav nav-tabs nav-tabs-examples">
+                          <li class="active"><a href="#examples-OTA-apiV2OtaLatestGet-0-curl">Curl</a></li>
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-java">Java</a></li>
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-android">Android</a></li>
+                          <!--<li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-groovy">Groovy</a></li>-->
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-objc">Obj-C</a></li>
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-javascript">JavaScript</a></li>
+                          <!--<li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-angular">Angular</a></li>-->
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-csharp">C#</a></li>
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-php">PHP</a></li>
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-perl">Perl</a></li>
+                          <li class=""><a href="#examples-OTA-apiV2OtaLatestGet-0-python">Python</a></li>
+                        </ul>
+
+                        <div class="tab-content">
+                          <div class="tab-pane active" id="examples-OTA-apiV2OtaLatestGet-0-curl">
+                           <pre class="prettyprint"><code class="language-bsh">curl -X GET\
+-H "Accept: application/json"\
+"//api/v2/ota/latest?channel=&nativeVersionCode=&currentBundleVersion="</code></pre>
+                          </div>
+                          <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-java">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.*;
+import io.swagger.client.auth.*;
+import io.swagger.client.model.*;
+import io.swagger.client.api.OTAApi;
+
+import java.io.File;
+import java.util.*;
+
+public class OTAApiExample {
+
+    public static void main(String[] args) {
+        
+        OTAApi apiInstance = new OTAApi();
+         channel = ; //  | Distribution channel (cafebazaar or myket)
+         nativeVersionCode = ; //  | Android native versionCode
+         currentBundleVersion = ; //  | Currently active OTA bundle version (optional)
+        try {
+            Object result = apiInstance.apiV2OtaLatestGet(channel, nativeVersionCode, currentBundleVersion);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling OTAApi#apiV2OtaLatestGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+
+                          <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-android">
+                            <pre class="prettyprint"><code class="language-java">import io.swagger.client.api.OTAApi;
+
+public class OTAApiExample {
+
+    public static void main(String[] args) {
+        OTAApi apiInstance = new OTAApi();
+         channel = ; //  | Distribution channel (cafebazaar or myket)
+         nativeVersionCode = ; //  | Android native versionCode
+         currentBundleVersion = ; //  | Currently active OTA bundle version (optional)
+        try {
+            Object result = apiInstance.apiV2OtaLatestGet(channel, nativeVersionCode, currentBundleVersion);
+            System.out.println(result);
+        } catch (ApiException e) {
+            System.err.println("Exception when calling OTAApi#apiV2OtaLatestGet");
+            e.printStackTrace();
+        }
+    }
+}</code></pre>
+                          </div>
+  <!--
+  <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-groovy">
+  <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+  </div> -->
+                            <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-objc">
+                              <pre class="prettyprint"><code class="language-cpp"> *channel = ; // Distribution channel (cafebazaar or myket)
+ *nativeVersionCode = ; // Android native versionCode
+ *currentBundleVersion = ; // Currently active OTA bundle version (optional) (optional)
+
+OTAApi *apiInstance = [[OTAApi alloc] init];
+
+// Check Latest OTA Bundle
+[apiInstance apiV2OtaLatestGetWith:channel
+    nativeVersionCode:nativeVersionCode
+    currentBundleVersion:currentBundleVersion
+              completionHandler: ^(Object output, NSError* error) {
+                            if (output) {
+                                NSLog(@"%@", output);
+                            }
+                            if (error) {
+                                NSLog(@"Error: %@", error);
+                            }
+                        }];
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-javascript">
+                              <pre class="prettyprint"><code class="language-js">var AiSpeakingApi = require('ai_speaking_api');
+
+var api = new AiSpeakingApi.OTAApi()
+var channel = ; // {{}} Distribution channel (cafebazaar or myket)
+var nativeVersionCode = ; // {{}} Android native versionCode
+var opts = { 
+  'currentBundleVersion':  // {{}} Currently active OTA bundle version (optional)
+};
+var callback = function(error, data, response) {
+  if (error) {
+    console.error(error);
+  } else {
+    console.log('API called successfully. Returned data: ' + data);
+  }
+};
+api.apiV2OtaLatestGet(channel, nativeVersionCode, opts, callback);
+</code></pre>
+                            </div>
+
+                            <!--<div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-angular">
+              <pre class="prettyprint language-json prettyprinted" data-type="json"><code>Coming Soon!</code></pre>
+            </div>-->
+                            <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-csharp">
+                              <pre class="prettyprint"><code class="language-cs">using System;
+using System.Diagnostics;
+using IO.Swagger.Api;
+using IO.Swagger.Client;
+using IO.Swagger.Model;
+
+namespace Example
+{
+    public class apiV2OtaLatestGetExample
+    {
+        public void main()
+        {
+
+            var apiInstance = new OTAApi();
+            var channel = new (); //  | Distribution channel (cafebazaar or myket)
+            var nativeVersionCode = new (); //  | Android native versionCode
+            var currentBundleVersion = new (); //  | Currently active OTA bundle version (optional) (optional) 
+
+            try
+            {
+                // Check Latest OTA Bundle
+                Object result = apiInstance.apiV2OtaLatestGet(channel, nativeVersionCode, currentBundleVersion);
+                Debug.WriteLine(result);
+            }
+            catch (Exception e)
+            {
+                Debug.Print("Exception when calling OTAApi.apiV2OtaLatestGet: " + e.Message );
+            }
+        }
+    }
+}
+</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-php">
+                              <pre class="prettyprint"><code class="language-php"><&#63;php
+require_once(__DIR__ . '/vendor/autoload.php');
+
+$api_instance = new Swagger\Client\ApiOTAApi();
+$channel = ; //  | Distribution channel (cafebazaar or myket)
+$nativeVersionCode = ; //  | Android native versionCode
+$currentBundleVersion = ; //  | Currently active OTA bundle version (optional)
+
+try {
+    $result = $api_instance->apiV2OtaLatestGet($channel, $nativeVersionCode, $currentBundleVersion);
+    print_r($result);
+} catch (Exception $e) {
+    echo 'Exception when calling OTAApi->apiV2OtaLatestGet: ', $e->getMessage(), PHP_EOL;
+}
+?></code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-perl">
+                              <pre class="prettyprint"><code class="language-perl">use Data::Dumper;
+use WWW::SwaggerClient::Configuration;
+use WWW::SwaggerClient::OTAApi;
+
+my $api_instance = WWW::SwaggerClient::OTAApi->new();
+my $channel = ; #  | Distribution channel (cafebazaar or myket)
+my $nativeVersionCode = ; #  | Android native versionCode
+my $currentBundleVersion = ; #  | Currently active OTA bundle version (optional)
+
+eval { 
+    my $result = $api_instance->apiV2OtaLatestGet(channel => $channel, nativeVersionCode => $nativeVersionCode, currentBundleVersion => $currentBundleVersion);
+    print Dumper($result);
+};
+if ($@) {
+    warn "Exception when calling OTAApi->apiV2OtaLatestGet: $@\n";
+}</code></pre>
+                            </div>
+
+                            <div class="tab-pane" id="examples-OTA-apiV2OtaLatestGet-0-python">
+                              <pre class="prettyprint"><code class="language-python">from __future__ import print_statement
+import time
+import swagger_client
+from swagger_client.rest import ApiException
+from pprint import pprint
+
+# create an instance of the API class
+api_instance = swagger_client.OTAApi()
+channel =  #  | Distribution channel (cafebazaar or myket)
+nativeVersionCode =  #  | Android native versionCode
+currentBundleVersion =  #  | Currently active OTA bundle version (optional) (optional)
+
+try: 
+    # Check Latest OTA Bundle
+    api_response = api_instance.api_v2_ota_latest_get(channel, nativeVersionCode, currentBundleVersion=currentBundleVersion)
+    pprint(api_response)
+except ApiException as e:
+    print("Exception when calling OTAApi->apiV2OtaLatestGet: %s\n" % e)</code></pre>
+                            </div>
+                          </div>
+
+                          <h2>Parameters</h2>
+
+
+
+
+
+                            <div class="methodsubtabletitle">Query parameters</div>
+                            <table id="methodsubtable">
+                              <tr>
+                                <th width="150px">Name</th>
+                                <th>Description</th>
+                              </tr>
+                                <tr><td style="width:150px;">channel*</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiV2OtaLatestGet_channel">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Distribution channel (cafebazaar or myket)
+                                                    </div>
+                                            </div>
+                                                <div class="inner required">
+                                                    Required
+                                                </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                                <tr><td style="width:150px;">nativeVersionCode*</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiV2OtaLatestGet_nativeVersionCode">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Android native versionCode
+                                                    </div>
+                                            </div>
+                                                <div class="inner required">
+                                                    Required
+                                                </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                                <tr><td style="width:150px;">currentBundleVersion</td>
+                                <td>
+                                
+                                
+                                    <div id="d2e199_apiV2OtaLatestGet_currentBundleVersion">
+                                        <div class="json-schema-view">
+                                            <div class="primitive">
+                                                <span class="type">
+                                                    
+                                                </span>
+                                
+                                                    <div class="inner description">
+                                                        Currently active OTA bundle version (optional)
+                                                    </div>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </td>
+                                </tr>
+                            </table>
+
+                          <h2>Responses</h2>
+                            <h3> Status: 200 - OTA check result </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2OtaLatestGet-200-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2OtaLatestGet-200-schema">
+                                  <div id='responses-apiV2OtaLatestGet-200-schema-200' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "OTA check result",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "properties" : {
+          "data" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/OtaCheckResponseDto"
+            }, { } ]
+          },
+          "message" : { },
+          "pagingMeta" : {
+            "oneOf" : [ {
+              "$ref" : "#/components/schemas/PagingMeta"
+            }, { } ]
+          }
+        },
+        "x-content-type" : "application/json"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2OtaLatestGet-200-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2OtaLatestGet-200-schema-200');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2OtaLatestGet-200-schema-data' type='hidden' value=''></input>
+                                </div>
+                            </div>
+
+                            <h3> Status: 400 - Invalid channel or nativeVersionCode </h3>
+
+                            <ul class="nav nav-tabs nav-tabs-examples" >
+                                <li class="active">
+                                  <a data-toggle="tab" href="#responses-apiV2OtaLatestGet-400-schema">Schema</a>
+                                </li>
+
+                            </ul>
+
+                            <div class="tab-content" style='margin-bottom: 10px;'>
+                                <div class="tab-pane active" id="responses-apiV2OtaLatestGet-400-schema">
+                                  <div id='responses-apiV2OtaLatestGet-400-schema-400' style="padding: 30px; border-left: 1px solid #eee; border-right: 1px solid #eee; border-bottom: 1px solid #eee;">
+                                    <script>
+                                      $(document).ready(function() {
+                                        var schemaWrapper = {
+  "description" : "Invalid channel or nativeVersionCode",
+  "content" : {
+    "application/json" : {
+      "schema" : {
+        "$ref" : "#/components/schemas/FailureResponse"
+      }
+    }
+  }
+};
+                                        var schema = schemaWrapper.content["application/json"].schema;
+                                        if (schema.$ref != null) {
+                                          schema = defsParser.$refs.get(schema.$ref);
+                                        } else {
+                                          schemaWrapper.components = {};
+                                          schemaWrapper.components.schemas = Object.assign({}, defs);
+                                          $RefParser.dereference(schemaWrapper).catch(function(err) {
+                                            console.log(err);
+                                          });
+                                        }
+
+                                        //console.log(JSON.stringify(schema));
+                                        var view = new JSONSchemaView(schema, 3);
+                                        $('#responses-apiV2OtaLatestGet-400-schema-data').val(stringify(schema));
+                                        var result = $('#responses-apiV2OtaLatestGet-400-schema-400');
+                                        result.empty();
+                                        result.append(view.render());
+                                      });
+                                    </script>
+                                  </div>
+                                  <input id='responses-apiV2OtaLatestGet-400-schema-data' type='hidden' value=''></input>
                                 </div>
                             </div>
 
