@@ -12,6 +12,8 @@ export interface FirebaseTelemetryPluginContract {
     readonly screenName: string;
     readonly screenPath: string;
     readonly screenClass?: string;
+    readonly platform?: string;
+    readonly distributionChannel?: string;
   }): Promise<void>;
   logEvent(options: {
     readonly name: string;
@@ -19,6 +21,7 @@ export interface FirebaseTelemetryPluginContract {
   }): Promise<void>;
   logBreadcrumb(options: { readonly message: string }): Promise<void>;
   setCustomKey(options: { readonly key: string; readonly value: string }): Promise<void>;
+  setUserProperty(options: { readonly name: string; readonly value: string | null }): Promise<void>;
   setUserId(options: { readonly userId: string }): Promise<void>;
 }
 

@@ -12,6 +12,7 @@ import { registerPushForCurrentUser } from '../notifications/pushRegistration.js
 import { requestNotificationAccess } from '../notifications/requestNotificationAccess.js';
 import { openAccessDialog } from '../notifications/notificationAccess.js';
 import { shouldSuggestAndroidInstall, triggerPwaInstall } from '../notifications/pwaInstall.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 export function LeitnerRoute() {
   const navigate = useNavigate();
@@ -42,6 +43,7 @@ export function LeitnerRoute() {
     authRepository: appContainer.authRepository,
     guideRepository: appContainer.guideRepository,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   useEffect(

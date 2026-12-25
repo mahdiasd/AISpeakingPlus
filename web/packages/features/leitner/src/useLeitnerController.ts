@@ -94,6 +94,7 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
   const isFetchingRef = useRef(false);
   const isMutatingRef = useRef(false);
   const isMountedRef = useRef(true);
+  const reviewStartedAtRef = useRef<number | null>(null);
 
   useEffect(() => {
     isMountedRef.current = true;
@@ -366,6 +367,7 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
         return;
       }
       depsRef.current.onAnalyticsEvent?.(LEITNER_REVIEW_STARTED_EVENT, { count: dueIds.length });
+      reviewStartedAtRef.current = Date.now();
       setState((prev) => ({
         ...prev,
         isMutating: false,
@@ -402,6 +404,18 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
         return;
       }
       const updated = result.data;
+      const nextIndexCheck = current.reviewIndex + 1;
+      if (nextIndexCheck >= current.reviewQueueIds.length) {
+        const durationSec = reviewStartedAtRef.current
+          ? Math.max(0, Math.round((Date.now() - reviewStartedAtRef.current) / 1000))
+          : 0;
+        depsRef.current.onAnalyticsEvent?.('leitner_review_completed', {
+          reviewed_count: nextIndexCheck,
+          correct_count: current.reviewPromoted + (remembered ? 1 : 0),
+          duration_sec: durationSec,
+        });
+        reviewStartedAtRef.current = null;
+      }
       setState((prev) => {
         const previous = prev.cards.find((card) => card.id === cardId) ?? null;
         const nextIndex = prev.reviewIndex + 1;

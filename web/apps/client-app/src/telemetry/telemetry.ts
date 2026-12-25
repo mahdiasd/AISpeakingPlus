@@ -15,7 +15,9 @@ const BASE_FIREBASE_CONFIG = {
 } as const;
 
 export type TelemetryParamValue = string | number | boolean;
-export type TelemetryParams = Readonly<Record<string, TelemetryParamValue>>;
+export type TelemetryParams = Readonly<Record<string, TelemetryParamValue | null | undefined>>;
+export type TelemetryUserPropertyValue = string | number | boolean | null | undefined;
+export type TelemetryUserProperties = Readonly<Record<string, TelemetryUserPropertyValue>>;
 
 export interface RecordErrorOptions {
   readonly source: string;
@@ -23,12 +25,40 @@ export interface RecordErrorOptions {
   readonly componentStack?: string | null;
 }
 
+export interface UserProfileTelemetry {
+  readonly userId: string;
+  readonly accessTier?: string | null;
+  readonly languageLevel?: string | null;
+  readonly totalStars?: number | null;
+}
+
 const ERROR_DEDUPE_WINDOW_MS = 2_000;
 const MAX_MESSAGE_LENGTH = 300;
 const MAX_STACK_LENGTH = 2_000;
+const MAX_EVENT_PARAMS = 25;
+const MAX_KEY_LENGTH = 40;
+const MAX_STRING_VALUE_LENGTH = 100;
+
+const FORBIDDEN_PII_KEYS = new Set([
+  'phone',
+  'phone_number',
+  'phonenumber',
+  'mobile',
+  'otp',
+  'code',
+  'token',
+  'jwt',
+  'access_token',
+  'refresh_token',
+  'fcm_token',
+  'password',
+  'email',
+  'authority',
+]);
 
 let analyticsPromise: Promise<Analytics | null> | null = null;
 let globalHandlersInstalled = false;
+let sessionInitialized = false;
 let currentScreenName = 'splash';
 let currentScreenPath = '/';
 let lastErrorSignature = '';
@@ -37,6 +67,21 @@ let lastErrorAt = 0;
 function isNativeAndroid(): boolean {
   try {
     return Capacitor.isNativePlatform() && Capacitor.getPlatform() === 'android';
+  } catch {
+    return false;
+  }
+}
+
+export function getTelemetryPlatform(): 'web' | 'android' {
+  return isNativeAndroid() ? 'android' : 'web';
+}
+
+export function isPwaStandalone(): boolean {
+  if (typeof window === 'undefined' || isNativeAndroid()) return false;
+  try {
+    const mediaMatch = window.matchMedia?.('(display-mode: standalone)').matches === true;
+    const navStandalone = (window.navigator as { standalone?: boolean }).standalone === true;
+    return mediaMatch || navStandalone;
   } catch {
     return false;
   }
@@ -82,23 +127,33 @@ async function getWebAnalytics(): Promise<Analytics | null> {
 }
 
 function sanitizeEventName(name: string): string {
-  return name.trim().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 40);
+  return name.trim().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, MAX_KEY_LENGTH);
 }
 
-function sanitizeParams(params?: TelemetryParams): Record<string, TelemetryParamValue> {
+export function sanitizeParams(params?: TelemetryParams): Record<string, TelemetryParamValue> {
   const clean: Record<string, TelemetryParamValue> = {};
   if (!params) return clean;
+  let count = 0;
   for (const [rawKey, value] of Object.entries(params)) {
+    if (count >= MAX_EVENT_PARAMS) break;
     if (value === undefined || value === null) continue;
-    const key = rawKey.trim().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, 40);
+    const key = rawKey.trim().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, MAX_KEY_LENGTH);
     if (!key) continue;
-    clean[key] = typeof value === 'string' ? value.slice(0, 100) : value;
+    if (FORBIDDEN_PII_KEYS.has(key.toLowerCase())) continue;
+    clean[key] = typeof value === 'string' ? value.slice(0, MAX_STRING_VALUE_LENGTH) : value;
+    count += 1;
   }
   return clean;
 }
 
+export function stripPathQuery(pathname: string): string {
+  const withoutQuery = (pathname || '/').split(/[?#]/)[0] ?? '/';
+  return withoutQuery || '/';
+}
+
 export function resolveScreenName(pathname: string): string {
-  const normalized = pathname.replace(/\/+$/, '') || '/';
+  const cleanPath = stripPathQuery(pathname);
+  const normalized = cleanPath.replace(/\/+$/, '') || '/';
   if (normalized === '/') return 'splash';
   if (normalized === '/intro') return 'intro';
   if (normalized === '/login') return 'login';
@@ -134,18 +189,21 @@ export function normalizeError(error: unknown): {
 }
 
 export function logScreenView(pathname: string): void {
-  const screenName = resolveScreenName(pathname);
-  const screenPath = pathname || '/';
+  const screenPath = stripPathQuery(pathname);
+  const screenName = resolveScreenName(screenPath);
   currentScreenName = screenName;
   currentScreenPath = screenPath;
 
   const channel = getDistributionChannel();
+  const platform = getTelemetryPlatform();
 
   if (isNativeAndroid()) {
     void FirebaseTelemetry.logScreenView({
       screenName,
       screenPath,
       screenClass: screenName,
+      platform,
+      distributionChannel: channel,
     }).catch(() => {});
     return;
   }
@@ -160,6 +218,7 @@ export function logScreenView(pathname: string): void {
         screen_name: screenName,
         page_path: screenPath,
         distribution_channel: channel,
+        platform,
       });
     } catch {
       // Never throw from telemetry.
@@ -214,6 +273,99 @@ export function setTelemetryUserId(userId: string | null): void {
   });
 }
 
+export function setUserProperty(name: string, value: TelemetryUserPropertyValue): void {
+  const key = name.trim().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, MAX_KEY_LENGTH);
+  if (!key || FORBIDDEN_PII_KEYS.has(key.toLowerCase())) return;
+  const normalized =
+    value === null || value === undefined ? null : String(value).trim().slice(0, 36) || null;
+
+  if (isNativeAndroid()) {
+    void FirebaseTelemetry.setUserProperty({ name: key, value: normalized }).catch(() => {});
+    return;
+  }
+
+  void getWebAnalytics().then(async (analytics) => {
+    if (!analytics) return;
+    try {
+      const { setUserProperties: fbSetUserProperties } = await import('firebase/analytics');
+      fbSetUserProperties(analytics, { [key]: normalized });
+    } catch {
+      // Never throw from telemetry.
+    }
+  });
+}
+
+export function setUserProperties(props: TelemetryUserProperties): void {
+  const clean: Record<string, string | null> = {};
+  for (const [rawKey, value] of Object.entries(props)) {
+    if (value === undefined) continue;
+    const key = rawKey.trim().replace(/[^a-zA-Z0-9_]/g, '_').slice(0, MAX_KEY_LENGTH);
+    if (!key || FORBIDDEN_PII_KEYS.has(key.toLowerCase())) continue;
+    clean[key] = value === null ? null : String(value).trim().slice(0, 36) || null;
+  }
+  if (Object.keys(clean).length === 0) return;
+
+  if (isNativeAndroid()) {
+    for (const [name, value] of Object.entries(clean)) {
+      void FirebaseTelemetry.setUserProperty({ name, value }).catch(() => {});
+    }
+    return;
+  }
+
+  void getWebAnalytics().then(async (analytics) => {
+    if (!analytics) return;
+    try {
+      const { setUserProperties: fbSetUserProperties } = await import('firebase/analytics');
+      fbSetUserProperties(analytics, clean);
+    } catch {
+      // Never throw from telemetry.
+    }
+  });
+}
+
+export function initTelemetrySession(authState: 'guest' | 'authenticated'): void {
+  if (typeof window === 'undefined' || sessionInitialized) return;
+  sessionInitialized = true;
+
+  const platform = getTelemetryPlatform();
+  const distributionChannel = getDistributionChannel();
+  const isPwa = isPwaStandalone();
+
+  setUserProperties({
+    platform,
+    distribution_channel: distributionChannel,
+    is_pwa: isPwa,
+    auth_state: authState,
+  });
+
+  logEvent('app_open', {
+    platform,
+    distribution_channel: distributionChannel,
+    is_pwa: isPwa,
+    auth_state: authState,
+  });
+}
+
+export function syncUserProfileTelemetry(profile: UserProfileTelemetry): void {
+  const userId = profile.userId.trim();
+  if (!userId) return;
+  setTelemetryUserId(userId);
+  setUserProperties({
+    auth_state: 'authenticated',
+    ...(profile.accessTier ? { access_tier: profile.accessTier } : {}),
+    ...(profile.languageLevel ? { language_level: profile.languageLevel } : {}),
+    ...(typeof profile.totalStars === 'number' ? { total_stars: profile.totalStars } : {}),
+  });
+}
+
+export function clearUserTelemetryOnLogout(): void {
+  setTelemetryUserId(null);
+  setUserProperties({
+    auth_state: 'guest',
+    access_tier: 'GUEST',
+  });
+}
+
 export function recordError(error: unknown, options: RecordErrorOptions): void {
   const { message, stack } = normalizeError(error);
   const signature = `${options.source}:${currentScreenName}:${message}`;
@@ -243,12 +395,13 @@ export function recordError(error: unknown, options: RecordErrorOptions): void {
     try {
       const { logEvent: fbLogEvent } = await import('firebase/analytics');
       fbLogEvent(analytics, 'exception', {
-        description: `[${options.source}] ${message}`.slice(0, 100),
+        description: `[${options.source}] ${message}`.slice(0, MAX_STRING_VALUE_LENGTH),
         fatal,
         screen_name: currentScreenName,
         page_path: currentScreenPath,
-        error_source: options.source.slice(0, 40),
+        error_source: options.source.slice(0, MAX_KEY_LENGTH),
         distribution_channel: getDistributionChannel(),
+        platform: getTelemetryPlatform(),
       });
     } catch {
       // Never throw from telemetry.

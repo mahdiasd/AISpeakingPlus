@@ -1,4 +1,5 @@
 import { isAndroidDevice, isStandaloneDisplay } from './pushEnvironment.js';
+import { getTelemetryPlatform, logEvent } from '../telemetry/telemetry.js';
 
 interface BeforeInstallPromptEvent extends Event {
   prompt(): Promise<void>;
@@ -15,9 +16,11 @@ export function initPwaInstallListener(): void {
   window.addEventListener('beforeinstallprompt', (event) => {
     event.preventDefault();
     deferredPrompt = event as BeforeInstallPromptEvent;
+    logEvent('pwa_install_prompt_shown', { platform: getTelemetryPlatform() });
   });
   window.addEventListener('appinstalled', () => {
     deferredPrompt = null;
+    logEvent('pwa_install_accepted', { platform: getTelemetryPlatform() });
   });
 }
 
@@ -34,6 +37,10 @@ export async function triggerPwaInstall(): Promise<'accepted' | 'dismissed' | 'm
   try {
     await promptEvent.prompt();
     const { outcome } = await promptEvent.userChoice;
+    logEvent(
+      outcome === 'accepted' ? 'pwa_install_accepted' : 'pwa_install_dismissed',
+      { platform: getTelemetryPlatform() },
+    );
     return outcome;
   } catch {
     return 'manual';

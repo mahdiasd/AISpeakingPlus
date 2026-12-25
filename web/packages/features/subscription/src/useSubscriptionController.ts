@@ -31,6 +31,10 @@ export interface UseSubscriptionControllerDeps {
   readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
   readonly authRepository: AuthRepository;
   readonly onEffect: (effect: SubscriptionEffect) => void;
+  readonly onAnalyticsEvent?: (
+    name: string,
+    params?: Readonly<Record<string, string | number | boolean>>,
+  ) => void;
 }
 
 const INITIAL_STATE: SubscriptionUiState = {
@@ -154,6 +158,10 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
       }
 
       finalizePlans(loadedPlans, currentStatus, plansError);
+      depsRef.current.onAnalyticsEvent?.('subscription_plans_viewed', {
+        source: 'route',
+        market: (depsRef.current.billingGateway?.market ?? 'DIRECT_WEB').toLowerCase(),
+      });
     } finally {
       inFlightRef.current = false;
     }
@@ -197,6 +205,10 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
       const { discountPercent, bonusDays, dynamicDiscountToken, userMessage, message } = result.data;
       const fallbackBonusMessage =
         bonusDays > 0 ? `${formatTomansFa(bonusDays)} روز هدیه پس از خرید اضافه می‌شود.` : message;
+      depsRef.current.onAnalyticsEvent?.('promo_code_applied', {
+        success: true,
+        discount_percent: discountPercent,
+      });
       setState((prev) => ({
         ...prev,
         isPromoLoading: false,
@@ -208,6 +220,9 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
         isPromoError: false,
       }));
     } else {
+      depsRef.current.onAnalyticsEvent?.('promo_code_applied', {
+        success: false,
+      });
       setState((prev) => ({
         ...prev,
         isPromoLoading: false,
@@ -270,6 +285,12 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
             : 'در حال اتصال به درگاه پرداخت مارکت...',
         errorMessage: null,
       }));
+      depsRef.current.onAnalyticsEvent?.('subscription_purchase_started', {
+        plan_id: plan.id,
+        market: market.toLowerCase(),
+        value: plan.priceTomans,
+        currency: 'IRR',
+      });
 
       if (billingGateway) {
         const outcome = await billingGateway.purchase({
@@ -286,6 +307,19 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
             return;
           case 'verified':
             setState((prev) => ({ ...prev, isPurchasing: false, purchaseProgressMessage: null }));
+            depsRef.current.onAnalyticsEvent?.('subscription_purchase_success', {
+              plan_id: outcome.planId,
+              market: outcome.market.toLowerCase(),
+              value: plan.priceTomans,
+              currency: 'IRR',
+              promo_applied: Boolean(promoCode),
+            });
+            depsRef.current.onAnalyticsEvent?.('purchase', {
+              transaction_id: outcome.transactionId,
+              item_id: outcome.planId,
+              value: plan.priceTomans,
+              currency: 'IRR',
+            });
             depsRef.current.onEffect({
               type: 'NAVIGATE_TO_PAYMENT_RESULT',
               params: {
@@ -302,6 +336,11 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
             return;
           case 'cancelled': {
             const cancelMsg = outcome.message || 'پرداخت توسط شما لغو شد.';
+            depsRef.current.onAnalyticsEvent?.('subscription_purchase_failed', {
+              plan_id: plan.id,
+              market: market.toLowerCase(),
+              error: 'cancelled',
+            });
             setState((prev) => ({
               ...prev,
               isPurchasing: false,
@@ -322,6 +361,11 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
             }));
             return;
           case 'error':
+            depsRef.current.onAnalyticsEvent?.('subscription_purchase_failed', {
+              plan_id: plan.id,
+              market: market.toLowerCase(),
+              error: 'verify_failed',
+            });
             setState((prev) => ({
               ...prev,
               isPurchasing: false,

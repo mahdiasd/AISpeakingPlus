@@ -4,6 +4,7 @@ import { Capacitor } from '@capacitor/core';
 import { attachNativeNotificationListeners } from './capacitorPush.js';
 import { registerPushForCurrentUser } from './pushRegistration.js';
 import { LEITNER_REMINDER_EVENT, type LeitnerReminderEventDetail } from './leitnerReminderScheduler.js';
+import { logEvent, resolveScreenName } from '../telemetry/telemetry.js';
 
 /** Message the service worker posts to an open page. */
 interface ServiceWorkerPushMessage {
@@ -35,6 +36,10 @@ export function PushBridge() {
       const message = event.data;
       if (!message || typeof message !== 'object') return;
       if (message.type === 'AISPEAKING_PUSH_NAVIGATE' && message.path) {
+        logEvent('notification_opened', {
+          type: 'fcm',
+          target_screen: resolveScreenName(message.path),
+        });
         navigate(message.path);
       } else if (message.type === 'AISPEAKING_PUSH_RECEIVED') {
         window.dispatchEvent(

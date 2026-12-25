@@ -5,6 +5,7 @@ import type { RegisterPushTokenUseCase } from '@aispeaking/domain';
 import { LEITNER_REMINDER_EVENT, type LeitnerReminderEventDetail } from './leitnerReminderScheduler.js';
 import { resolvePushRoute, type PushLinkData } from './pushDeepLink.js';
 import { PUBLIC_PUSH_TOPIC } from './webPushManager.js';
+import { logEvent, resolveScreenName } from '../telemetry/telemetry.js';
 
 const NATIVE_REGISTERED_PUSH_KEY = 'aispeaking_native_registered_push_token';
 let nativeTokenInFlight: Promise<boolean> | null = null;
@@ -166,6 +167,10 @@ export function attachNativeNotificationListeners(
         typeof window !== 'undefined'
           ? resolvePushRoute(data, window.location.origin)
           : null;
+      logEvent('notification_opened', {
+        type: 'fcm',
+        ...(path ? { target_screen: resolveScreenName(path) } : {}),
+      });
       if (path) {
         navigate(path);
       }
@@ -175,7 +180,12 @@ export function attachNativeNotificationListeners(
   registerHandle(
     LocalNotifications.addListener('localNotificationActionPerformed', (action) => {
       const extra = action.notification.extra as { path?: string } | undefined;
-      navigate(extra?.path || '/leitner');
+      const targetPath = extra?.path || '/leitner';
+      logEvent('notification_opened', {
+        type: 'leitner_reminder',
+        target_screen: resolveScreenName(targetPath),
+      });
+      navigate(targetPath);
     }),
   );
 

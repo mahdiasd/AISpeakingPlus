@@ -14,6 +14,10 @@ export interface PlacementTestControllerDeps {
   readonly getPlacementQuestionsUseCase: GetPlacementQuestionsUseCase;
   readonly submitPlacementTestUseCase: SubmitPlacementTestUseCase;
   readonly onEffect: (effect: PlacementTestEffect) => void;
+  readonly onAnalyticsEvent?: (
+    name: string,
+    params?: Readonly<Record<string, string | number | boolean>>,
+  ) => void;
 }
 
 export function usePlacementTestController(deps: PlacementTestControllerDeps) {
@@ -29,6 +33,9 @@ export function usePlacementTestController(deps: PlacementTestControllerDeps) {
     setUiState((prev) => ({ ...prev, isLoading: true, errorMessage: null }));
     const result = await depsRef.current.getPlacementQuestionsUseCase.execute();
     if (result.ok) {
+      depsRef.current.onAnalyticsEvent?.('placement_started', {
+        source: 'profile',
+      });
       setUiState((prev) => ({
         ...prev,
         isLoading: false,
@@ -67,6 +74,12 @@ export function usePlacementTestController(deps: PlacementTestControllerDeps) {
     });
 
     if (result.ok) {
+      depsRef.current.onAnalyticsEvent?.('placement_completed', {
+        recommended_level: result.data.assignedLevel,
+        answered_count: Object.keys(current.selectedAnswers).length,
+        total_questions: current.questions.length,
+        score: result.data.scorePercent,
+      });
       setUiState((prev) => ({
         ...prev,
         isEvaluating: false,
@@ -158,6 +171,10 @@ export function usePlacementTestController(deps: PlacementTestControllerDeps) {
           break;
 
         case 'CONFIRM_EXIT':
+          depsRef.current.onAnalyticsEvent?.('placement_abandoned', {
+            answered_count: Object.keys(stateRef.current.selectedAnswers).length,
+            total_questions: stateRef.current.questions.length,
+          });
           setUiState((prev) => ({ ...prev, showExitConfirmDialog: false }));
           depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
           break;

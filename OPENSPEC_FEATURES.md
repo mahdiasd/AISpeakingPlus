@@ -8,6 +8,11 @@
   - استاندارد بک‌اند (Ktor، هندلینگ خطا، JWT، WebSocket، مستندسازی OpenAPI و قوانین دیتابیس)
   - ناوبری و Deep Link بین صفحات در همه پلتفرم‌ها (Android، iOS، Web، Desktop)
 
+- [x] **آنالیتیکس و گزارش خطای فایربیس (Firebase Analytics & Telemetry)** (`openspec/specs/22-firebase-analytics-telemetry/spec.md` | `spec-fa.md`)
+  - ردیابی خودکار `screen_view` و کاتالوگ کامل ایونت‌های رفتاری و درآمدی در وب/PWA و اندروید Capacitor
+  - همگام‌سازی `userId`، ویژگی‌های کاربر (`User Properties`) و ثبت کرش/خطا در Crashlytics و Analytics
+  - قواعد پاک‌سازی GA4، جلوگیری از تکرار خطاها و منع ارسال داده‌های حساس (PII)
+
 ---
 
 ## ۲. فیچرهای کاربر (اپلیکیشن)

@@ -8,6 +8,7 @@ export interface HttpClientOptions {
   readonly baseUrl?: string;
   readonly getToken?: () => string | null;
   readonly onUnauthorized?: () => void;
+  readonly onServerError?: (status: number, path: string) => void;
   readonly timeoutMs?: number;
   readonly fetchImpl?: typeof fetch;
 }
@@ -36,6 +37,7 @@ export class HttpClient {
   private readonly baseUrl: string;
   private readonly getToken?: () => string | null;
   private readonly onUnauthorized?: () => void;
+  private readonly onServerError?: (status: number, path: string) => void;
   private readonly timeoutMs: number;
   private readonly fetchImpl: typeof fetch;
 
@@ -43,6 +45,7 @@ export class HttpClient {
     this.baseUrl = (options.baseUrl ?? '').replace(/\/+$/, '');
     this.getToken = options.getToken;
     this.onUnauthorized = options.onUnauthorized;
+    this.onServerError = options.onServerError;
     this.timeoutMs = options.timeoutMs ?? DEFAULT_TIMEOUT_MS;
     this.fetchImpl = options.fetchImpl ?? globalThis.fetch.bind(globalThis);
   }
@@ -174,6 +177,15 @@ export class HttpClient {
 
       if (response.status === 401) {
         this.onUnauthorized?.();
+      }
+
+      if (response.status >= 500 && this.onServerError) {
+        try {
+          const cleanPath = (path.split(/[?#]/)[0] ?? path) || '/';
+          this.onServerError(response.status, cleanPath);
+        } catch {
+          // Telemetry callbacks must never interfere with HTTP error handling.
+        }
       }
 
       if (!response.ok) {

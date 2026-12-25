@@ -1,4 +1,4 @@
-import { useCallback } from 'react';
+import { useCallback, useEffect } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   ProfileScreen,
@@ -6,6 +6,12 @@ import {
   type ProfileEffect,
 } from '@aispeaking/feature-profile';
 import { appContainer } from '../di/container.js';
+import {
+  clearUserTelemetryOnLogout,
+  logEvent,
+  setUserProperty,
+  syncUserProfileTelemetry,
+} from '../telemetry/telemetry.js';
 
 export function ProfileRoute() {
   const navigate = useNavigate();
@@ -33,6 +39,20 @@ export function ProfileRoute() {
     [navigate],
   );
 
+  const handleAnalyticsEvent = useCallback(
+    (name: string, params?: Readonly<Record<string, string | number>>) => {
+      logEvent(name, params);
+      if (name === 'theme_changed' && params?.theme) {
+        setUserProperty('theme_mode', params.theme);
+      } else if (name === 'user_level_changed' && params?.new_level) {
+        setUserProperty('language_level', params.new_level);
+      } else if (name === 'logout') {
+        clearUserTelemetryOnLogout();
+      }
+    },
+    [],
+  );
+
   const { uiState, processIntent } = useProfileController({
     getUserProfileUseCase: appContainer.getUserProfileUseCase,
     updateUserProfileUseCase: appContainer.updateUserProfileUseCase,
@@ -40,7 +60,19 @@ export function ProfileRoute() {
     setThemeModeUseCase: appContainer.setThemeModeUseCase,
     logoutUseCase: appContainer.logoutUseCase,
     onEffect: handleEffect,
+    onAnalyticsEvent: handleAnalyticsEvent,
   });
+
+  useEffect(() => {
+    const user = uiState.user;
+    if (!user || user.isGuest || !user.id) return;
+    syncUserProfileTelemetry({
+      userId: user.id,
+      accessTier: user.subscription.isSubscriber ? 'PREMIUM' : 'FREE',
+      languageLevel: user.languageLevel,
+      totalStars: user.totalStars,
+    });
+  }, [uiState.user]);
 
   return <ProfileScreen uiState={uiState} onIntent={processIntent} />;
 }

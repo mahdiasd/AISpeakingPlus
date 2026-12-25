@@ -7,6 +7,7 @@ import {
 } from '@aispeaking/feature-auth';
 import { appContainer } from '../di/container.js';
 import { appQueryClient, invalidateAfterAuthChange } from '../query/queryClient.js';
+import { logBreadcrumb, logEvent, setUserProperty } from '../telemetry/telemetry.js';
 
 export function LoginRoute() {
   const navigate = useNavigate();
@@ -15,6 +16,8 @@ export function LoginRoute() {
     (effect: LoginEffect) => {
       switch (effect.type) {
         case 'LOGIN_SUCCESS':
+          setUserProperty('auth_state', 'authenticated');
+          logBreadcrumb('auth: login_success');
           void invalidateAfterAuthChange(appQueryClient);
           break;
         case 'NAVIGATE_TO_MAIN':
@@ -39,6 +42,7 @@ export function LoginRoute() {
     syncGuestProgressUseCase: appContainer.syncGuestProgressUseCase,
     authRepository: appContainer.authRepository,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return (

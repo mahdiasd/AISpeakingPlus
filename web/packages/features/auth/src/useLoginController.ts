@@ -22,6 +22,10 @@ export interface UseLoginControllerDeps {
   readonly syncGuestProgressUseCase: SyncGuestProgressUseCase;
   readonly authRepository: AuthRepository;
   readonly onEffect: (effect: LoginEffect) => void;
+  readonly onAnalyticsEvent?: (
+    name: string,
+    params?: Readonly<Record<string, string | number | boolean>>,
+  ) => void;
 }
 
 const INVALID_PHONE_MESSAGE =
@@ -37,6 +41,7 @@ export function useLoginController({
   syncGuestProgressUseCase,
   authRepository,
   onEffect,
+  onAnalyticsEvent,
 }: UseLoginControllerDeps) {
   const [uiState, setUiState] = useState<LoginUiState>(() => {
     const pendingPhone = authRepository.getPendingOtpPhone();
@@ -74,6 +79,8 @@ export function useLoginController({
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
   const onEffectRef = useRef(onEffect);
   onEffectRef.current = onEffect;
+  const onAnalyticsEventRef = useRef(onAnalyticsEvent);
+  onAnalyticsEventRef.current = onAnalyticsEvent;
 
   const clearTimer = useCallback(() => {
     if (timerRef.current !== null) {
@@ -113,13 +120,15 @@ export function useLoginController({
     [clearTimer],
   );
 
-  const sendOtp = useCallback(async () => {
+  const sendOtp = useCallback(async (isResend = false) => {
     if (isBusyRef.current) return;
     const phone = stateRef.current.phoneNumber.trim();
     if (!isValidIranianMobile(phone)) {
       setUiState((prev) => ({ ...prev, phoneError: INVALID_PHONE_MESSAGE }));
       return;
     }
+
+    onAnalyticsEventRef.current?.('otp_requested', { is_resend: isResend });
 
     isBusyRef.current = true;
     setUiState((prev) => ({
@@ -188,10 +197,22 @@ export function useLoginController({
             // Guest sync is best-effort; never block login
           }
           setUiState((prev) => ({ ...prev, isLoading: false }));
+          onAnalyticsEventRef.current?.('login', {
+            method: 'otp',
+            user_level: result.data.languageLevel || 'A1',
+          });
           onEffectRef.current({ type: 'LOGIN_SUCCESS', user: result.data });
           onEffectRef.current({ type: 'NAVIGATE_TO_MAIN' });
         } else {
           lastFailedOtpRef.current = otp;
+          const kind = result.error.kind;
+          const reason =
+            kind === 'NETWORK_UNAVAILABLE' || kind === 'TIMEOUT'
+              ? 'network'
+              : kind === 'TOO_MANY_REQUESTS'
+                ? 'rate_limited'
+                : 'invalid_code';
+          onAnalyticsEventRef.current?.('otp_failed', { reason });
           setUiState((prev) => ({
             ...prev,
             isLoading: false,
@@ -240,11 +261,11 @@ export function useLoginController({
           break;
         }
         case 'SEND_OTP_CLICKED':
-          void sendOtp();
+          void sendOtp(false);
           break;
         case 'RESEND_OTP_CLICKED':
           if (stateRef.current.canResendOtp) {
-            void sendOtp();
+            void sendOtp(true);
           }
           break;
         case 'VERIFY_OTP_CLICKED':
@@ -267,6 +288,7 @@ export function useLoginController({
         case 'SKIP_GUEST_CLICKED':
           clearTimer();
           authRepository.setPendingOtpPhone(null);
+          onAnalyticsEventRef.current?.('guest_continue', {});
           onEffectRef.current({ type: 'NAVIGATE_TO_MAIN' });
           break;
         case 'DISMISS_ERROR':

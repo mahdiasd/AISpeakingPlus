@@ -8,6 +8,7 @@ import {
   invalidateLeitnerHud,
 } from '../query/queryClient.js';
 import { deriveChatGuardInit } from './chatHistoryGuard.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 /**
  * Lazy-loaded `/chat/:stageId` route: wires the chat controller dependencies from the
@@ -61,6 +62,7 @@ export function ChatRoute() {
     guideRepository: appContainer.guideRepository,
     saveLocalGuestProgressUseCase: appContainer.saveLocalGuestProgressUseCase,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   const uiStateRef = useRef(uiState);

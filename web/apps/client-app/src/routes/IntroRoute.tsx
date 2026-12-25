@@ -9,6 +9,7 @@ import {
 } from '@aispeaking/feature-intro';
 import { resolveServerUrl } from '../config/distribution.js';
 import { appContainer } from '../di/container.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 interface IntroLocationState {
   readonly source?: IntroEntrySource;
@@ -53,6 +54,7 @@ export function IntroRoute() {
     videoUrl: resolveServerUrl(DEFAULT_INTRO_VIDEO_URL),
     setHasSeenIntroVideoUseCase: appContainer.setHasSeenIntroVideoUseCase,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return <IntroScreen uiState={uiState} onIntent={processIntent} />;

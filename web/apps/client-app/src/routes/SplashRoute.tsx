@@ -12,6 +12,7 @@ import {
   getDistributionChannel,
   isCapacitorDistribution,
 } from '../config/distribution.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 export function SplashRoute() {
   const navigate = useNavigate();
@@ -52,6 +53,7 @@ export function SplashRoute() {
         ? 'https://myket.ir/app/ir.aispeaking'
         : 'https://cafebazaar.ir/app/ir.aispeaking',
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return <SplashScreen uiState={uiState} onIntent={processIntent} />;

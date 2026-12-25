@@ -27,6 +27,10 @@ export interface SplashDependencies {
   readonly appVersionCode?: number;
   readonly marketStoreUrl?: string;
   readonly onEffect: (effect: SplashEffect) => void;
+  readonly onAnalyticsEvent?: (
+    name: string,
+    params?: Readonly<Record<string, string | number | boolean>>,
+  ) => void;
 }
 
 const DEFAULT_SPLASH_DELAY_MS = 1200;
@@ -122,6 +126,9 @@ export function useSplashController(deps: SplashDependencies) {
 
       if (announcement !== null) {
         pendingDestinationRef.current = destination;
+        depsRef.current.onAnalyticsEvent?.('announcement_viewed', {
+          announcement_id: String(announcement.id),
+        });
         setUiState({
           isLoading: false,
           errorMessage: null,
@@ -217,11 +224,21 @@ export function useSplashController(deps: SplashDependencies) {
           break;
         case 'DISMISS_ANNOUNCEMENT':
           if (!uiState.activeAnnouncement?.isBlocking) {
+            if (uiState.activeAnnouncement) {
+              depsRef.current.onAnalyticsEvent?.('announcement_dismissed', {
+                announcement_id: String(uiState.activeAnnouncement.id),
+                dont_show_again: false,
+              });
+            }
             setUiState((prev) => ({ ...prev, showAnnouncementDialog: false }));
             dispatchPendingNavigation();
           }
           break;
         case 'SUPPRESS_ANNOUNCEMENT':
+          depsRef.current.onAnalyticsEvent?.('announcement_dismissed', {
+            announcement_id: String(intent.announcementId),
+            dont_show_again: true,
+          });
           depsRef.current.suppressAnnouncementUseCase.execute(
             intent.announcementId,
             24,

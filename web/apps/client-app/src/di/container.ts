@@ -101,6 +101,7 @@ import { SESSION_EXPIRED_EVENT, createUnauthorizedHandler } from '../auth/sessio
 import { getApiBaseUrl, getDistributionChannel, resolveServerUrl } from '../config/distribution.js';
 import { CapacitorMarketBillingGateway } from '../billing/CapacitorMarketBillingGateway.js';
 import { DirectWebBillingGateway } from '../billing/DirectWebBillingGateway.js';
+import { recordError } from '../telemetry/telemetry.js';
 
 export interface AppContainer {
   readonly authRepository: AuthRepository;
@@ -178,6 +179,12 @@ export function createAppContainer(): AppContainer {
     baseUrl: apiBaseUrl,
     getToken: () => storage.getItem(StorageKeys.TOKEN),
     onUnauthorized: handleUnauthorized,
+    onServerError: (status, path) => {
+      recordError(new Error(`HTTP ${status} ${path}`), {
+        source: 'api_5xx',
+        fatal: false,
+      });
+    },
   });
 
   const configApi = new ConfigApi(httpClient);

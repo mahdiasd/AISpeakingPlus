@@ -6,6 +6,7 @@ import {
   type LeaderboardEffect,
 } from '@aispeaking/feature-leaderboard';
 import { appContainer } from '../di/container.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 export function LeaderboardRoute() {
   const navigate = useNavigate();
@@ -24,6 +25,7 @@ export function LeaderboardRoute() {
   const { uiState, processIntent } = useLeaderboardController({
     getJourneyLeaderboardUseCase: appContainer.getJourneyLeaderboardUseCase,
     onEffect: handleEffect,
+    onAnalyticsEvent: (event) => logEvent(event, { source: 'route' }),
   });
 
   return <LeaderboardScreen uiState={uiState} onIntent={processIntent} />;

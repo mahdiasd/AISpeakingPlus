@@ -8,6 +8,7 @@ import {
 import { queryKeys } from '@aispeaking/domain';
 import { appContainer } from '../di/container.js';
 import { appQueryClient } from '../query/queryClient.js';
+import { logEvent, setUserProperty } from '../telemetry/telemetry.js';
 
 export function PlacementTestRoute() {
   const navigate = useNavigate();
@@ -19,6 +20,9 @@ export function PlacementTestRoute() {
           navigate('/profile');
           break;
         case 'FINISHED':
+          if (effect.assignedLevel) {
+            setUserProperty('language_level', effect.assignedLevel);
+          }
           void Promise.all([
             appQueryClient.invalidateQueries({ queryKey: queryKeys.user.profile }),
             appQueryClient.invalidateQueries({ queryKey: queryKeys.home.all }),
@@ -35,6 +39,7 @@ export function PlacementTestRoute() {
     getPlacementQuestionsUseCase: appContainer.getPlacementQuestionsUseCase,
     submitPlacementTestUseCase: appContainer.submitPlacementTestUseCase,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return <PlacementTestScreen uiState={uiState} onIntent={processIntent} />;

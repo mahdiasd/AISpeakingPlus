@@ -32,6 +32,10 @@ export interface UseHomeControllerDeps {
   readonly guideRepository: GuideRepository;
   readonly initialStageId?: string | null;
   readonly onEffect: (effect: HomeEffect) => void;
+  readonly onAnalyticsEvent?: (
+    name: string,
+    params?: Readonly<Record<string, string | number | boolean>>,
+  ) => void;
 }
 
 interface HomeHudData {
@@ -300,11 +304,25 @@ export function useHomeController(deps: UseHomeControllerDeps) {
   }, [local.snackbarMessage]);
 
   const handleStageClick = useCallback((stage: Stage) => {
+    const { onAnalyticsEvent, onEffect } = depsRef.current;
     switch (stage.lockStatus) {
       case 'UNLOCKED':
+        onAnalyticsEvent?.('stage_briefing_opened', {
+          stage_id: stage.id,
+          stage_order: stage.orderIndex,
+          lock_status: stage.lockStatus,
+        });
         setLocal((prev) => ({ ...prev, selectedStageForBriefing: stage }));
         break;
       case 'LOCKED_REGISTRATION':
+        onAnalyticsEvent?.('stage_locked_click', {
+          stage_id: stage.id,
+          stage_order: stage.orderIndex,
+          lock_status: 'auth_required',
+        });
+        onAnalyticsEvent?.('guest_register_sheet_opened', {
+          source_screen: 'home',
+        });
         setLocal((prev) => ({
           ...prev,
           selectedStageForRegister: stage,
@@ -313,9 +331,22 @@ export function useHomeController(deps: UseHomeControllerDeps) {
         }));
         break;
       case 'LOCKED_SUBSCRIPTION':
-        depsRef.current.onEffect({ type: 'NAVIGATE_TO_SUBSCRIPTION' });
+        onAnalyticsEvent?.('stage_locked_click', {
+          stage_id: stage.id,
+          stage_order: stage.orderIndex,
+          lock_status: 'subscription_required',
+        });
+        onAnalyticsEvent?.('journey_subscription_cta_clicked', {
+          source: 'locked_stage',
+        });
+        onEffect({ type: 'NAVIGATE_TO_SUBSCRIPTION' });
         break;
       case 'LOCKED_PREVIOUS_STAGE':
+        onAnalyticsEvent?.('stage_locked_click', {
+          stage_id: stage.id,
+          stage_order: stage.orderIndex,
+          lock_status: 'prerequisite',
+        });
         setLocal((prev) => ({
           ...prev,
           snackbarMessage: 'برای باز شدن این مرحله، مرحله قبل را تکمیل کنید.',
@@ -346,21 +377,36 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_PROFILE' });
           break;
         case 'OPEN_SUBSCRIPTION':
+          depsRef.current.onAnalyticsEvent?.('journey_subscription_cta_clicked', {
+            source: 'home_header',
+          });
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_SUBSCRIPTION' });
           break;
         case 'OPEN_LEITNER':
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEITNER' });
           break;
         case 'OPEN_LEADERBOARD':
+          depsRef.current.onAnalyticsEvent?.('leaderboard_opened', {
+            source: 'home_sheet',
+            is_refresh: false,
+          });
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_LEADERBOARD' });
           break;
         case 'DISMISS_BRIEFING':
           setLocal((prev) => ({ ...prev, selectedStageForBriefing: null }));
           break;
-        case 'START_MISSION':
+        case 'START_MISSION': {
+          const briefingStage = localRef.current.selectedStageForBriefing;
+          depsRef.current.onAnalyticsEvent?.('stage_opened', {
+            stage_id: intent.stageId,
+            stage_order: briefingStage?.orderIndex ?? 0,
+            access_tier: currentTier,
+            source: 'home',
+          });
           setLocal((prev) => ({ ...prev, selectedStageForBriefing: null }));
           depsRef.current.onEffect({ type: 'NAVIGATE_TO_CHAT', stageId: intent.stageId });
           break;
+        }
         case 'DISMISS_REGISTER':
           setLocal((prev) => ({
             ...prev,

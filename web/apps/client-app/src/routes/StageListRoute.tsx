@@ -6,6 +6,7 @@ import {
   type StageListEffect,
 } from '@aispeaking/feature-stage-list';
 import { appContainer } from '../di/container.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 export function StageListRoute() {
   const navigate = useNavigate();
@@ -37,6 +38,7 @@ export function StageListRoute() {
     getStagesPageUseCase: appContainer.getStagesPageUseCase,
     getCurrentAccessTierUseCase: appContainer.getCurrentAccessTierUseCase,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return <StageListScreen uiState={uiState} onIntent={processIntent} />;

@@ -145,6 +145,13 @@ export function useProfileController(deps: UseProfileControllerDeps) {
       setLocal((prev) => ({ ...prev, isSaving: true }));
       const result = await depsRef.current.updateUserProfileUseCase.execute(input);
       if (result.ok) {
+        const hasNickname = input.nickName !== undefined;
+        const hasAvatar = input.avatar !== undefined;
+        if (hasNickname || hasAvatar) {
+          depsRef.current.onAnalyticsEvent?.('profile_updated', {
+            changed_fields: hasNickname && hasAvatar ? 'both' : hasNickname ? 'nickname' : 'avatar',
+          });
+        }
         queryClient.setQueryData(queryKeys.user.profile, result.data);
         void queryClient.invalidateQueries({ queryKey: queryKeys.home.hud });
         if (input.languageLevel !== undefined) {

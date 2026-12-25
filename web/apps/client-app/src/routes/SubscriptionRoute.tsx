@@ -6,6 +6,7 @@ import {
   type SubscriptionEffect,
 } from '@aispeaking/feature-subscription';
 import { appContainer } from '../di/container.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 export function SubscriptionRoute() {
   const navigate = useNavigate();
@@ -47,6 +48,7 @@ export function SubscriptionRoute() {
     syncGuestProgressUseCase: appContainer.syncGuestProgressUseCase,
     authRepository: appContainer.authRepository,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return <SubscriptionScreen uiState={uiState} onIntent={processIntent} />;

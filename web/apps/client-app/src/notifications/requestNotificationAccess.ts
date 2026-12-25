@@ -3,6 +3,7 @@ import { requestNativeNotificationAccess } from './capacitorPush.js';
 import { openAccessDialog, type NotificationAccessOutcome } from './notificationAccess.js';
 import { getNotificationPermission, getPushSupport } from './pushEnvironment.js';
 import { registerPushForCurrentUser } from './pushRegistration.js';
+import { getTelemetryPlatform, logEvent } from '../telemetry/telemetry.js';
 
 /**
  * Entry point used by the reminder sheet: decides which dialog (if any) to show and returns
@@ -12,6 +13,10 @@ import { registerPushForCurrentUser } from './pushRegistration.js';
 export async function requestNotificationAccess(): Promise<NotificationAccessOutcome> {
   if (Capacitor.isNativePlatform()) {
     const outcome = await requestNativeNotificationAccess();
+    logEvent('notification_permission_result', {
+      status: outcome,
+      platform: getTelemetryPlatform(),
+    });
     if (outcome === 'granted') {
       void registerPushForCurrentUser();
     }

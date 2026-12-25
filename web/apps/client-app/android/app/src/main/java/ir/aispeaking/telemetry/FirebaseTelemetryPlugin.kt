@@ -65,6 +65,8 @@ class FirebaseTelemetryPlugin : Plugin() {
         }
         val screenPath = call.getString("screenPath")?.trim().orEmpty().ifEmpty { screenName }
         val screenClass = call.getString("screenClass")?.trim().orEmpty().ifEmpty { screenName }
+        val platform = call.getString("platform")?.trim()
+        val distributionChannel = call.getString("distributionChannel")?.trim()
 
         crashlytics()?.let { c ->
             runCatching {
@@ -80,6 +82,12 @@ class FirebaseTelemetryPlugin : Plugin() {
                     putString(FirebaseAnalytics.Param.SCREEN_NAME, screenName.take(100))
                     putString(FirebaseAnalytics.Param.SCREEN_CLASS, screenClass.take(100))
                     putString("page_path", screenPath.take(100))
+                    if (!platform.isNullOrBlank()) {
+                        putString("platform", platform.take(40))
+                    }
+                    if (!distributionChannel.isNullOrBlank()) {
+                        putString("distribution_channel", distributionChannel.take(40))
+                    }
                 }
                 a.logEvent(FirebaseAnalytics.Event.SCREEN_VIEW, bundle)
             }
@@ -124,6 +132,24 @@ class FirebaseTelemetryPlugin : Plugin() {
             crashlytics()?.let { c ->
                 runCatching { c.setCustomKey(key.take(64), value.take(100)) }
             }
+        }
+        call.resolve()
+    }
+
+    @PluginMethod
+    fun setUserProperty(call: PluginCall) {
+        val name = call.getString("name")?.trim().orEmpty()
+        if (name.isEmpty()) {
+            call.resolve()
+            return
+        }
+        val rawValue = call.getString("value")
+        val value = if (rawValue == null || rawValue.isBlank()) null else rawValue.trim()
+        analytics()?.let { a ->
+            runCatching { a.setUserProperty(name.take(24), value?.take(36)) }
+        }
+        crashlytics()?.let { c ->
+            runCatching { c.setCustomKey(name.take(64), value?.take(100) ?: "") }
         }
         call.resolve()
     }

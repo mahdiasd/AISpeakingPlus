@@ -6,6 +6,7 @@ import {
   type HomeEffect,
 } from '@aispeaking/feature-home';
 import { appContainer } from '../di/container.js';
+import { logEvent } from '../telemetry/telemetry.js';
 
 export function HomeRoute() {
   const navigate = useNavigate();
@@ -51,6 +52,7 @@ export function HomeRoute() {
     guideRepository: appContainer.guideRepository,
     initialStageId,
     onEffect: handleEffect,
+    onAnalyticsEvent: logEvent,
   });
 
   return <HomeScreen uiState={uiState} onIntent={processIntent} />;
