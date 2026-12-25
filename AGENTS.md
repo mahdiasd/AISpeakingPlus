@@ -9,7 +9,7 @@
 1. **جستجوی هدفمند به جای خواندن کورکورانه**: از `codebase-memory` MCP (`search_graph`، `get_code_snippet`، `trace_path`) برای یافتن دقیق سمبل‌ها استفاده کنید و خواندن فایل‌ها و دستورات مستقل را به‌صورت موازی (Batch) اجرا کنید.
 2. **الزام OpenSpec (Spec-First)**: پیش از کدنویسی یا تغییر هر فیچر، فقط مستند مرتبط در `openspec/specs/<NN>-*/spec.md` (فهرست‌شده در `OPENSPEC_FEATURES.md`) و `.specify/memory/constitution.md` را بخوانید. هرگز قوانین تجاری، وضعیت مهمان (Guest) یا لبه‌های خطا را حدس نزنید.
 3. **بارگذاری شرطی مهارت‌ها (فقط متناسب با تسک فعلی)**:
-   - **توسعه وب React (`web/**`, `admin-web/**`)**:
+   - **توسعه وب و اپلیکیشن اندروید (`web/**`, `admin-web/**`؛ شامل پوسته Capacitor Android در `web/apps/client-app/android/`)**:
      - معماری و پرفورمنس: `.agents/skills/react-best-practices/SKILL.md` (`vercel-react-best-practices`)
      - سیستم طراحی و کامپوننت‌های Tailwind v4: `.agents/skills/tailwind-design-system/SKILL.md` (`tailwind-design-system`)
      - طراحی شیشه‌ای و Apple HIG: `.agents/skills/react-cupertino-ui/SKILL.md` و `~/.gemini/config/skills/emil-design-eng/SKILL.md`
@@ -17,7 +17,6 @@
      - نگارش و چیدمان فارسی/BiDi: `~/.gemini/config/skills/persian-writing/SKILL.md`
      - اعلان‌های Toast (در صورت نیاز): `~/.gemini/config/skills/ask-sonner/SKILL.md`
      - تست مرورگر و تطبیق بصری: `~/.gemini/config/skills/webapp-testing/SKILL.md`
-   - **توسعه اندروید و KMP (`androidApp/`, `sharedUI/`, `feature/*`, `domain/`, `data/`)**: `~/.gemini/config/skills/compose/SKILL.md` و `~/.gemini/config/skills/koin/SKILL.md`
    - **عملیات Git**: `~/.gemini/config/skills/git-workflow/SKILL.md`
 
 ---
@@ -40,7 +39,7 @@
 - جداسازی کامل لایه‌های **Domain** (مدل‌های خالص، اینترفیس مخازن، UseCaseها بدون وابستگی به UI یا فریم‌ورک)، **Data/API** (کلاینت HTTP/SSE/WS، DTO، Mapperهای دوسویه، Storage) و **Presentation** (الگوی MVI: `State` تغییرناپذیر، `Intent`/اکشن‌ها، `Effect`های یک‌بارمصرف و کامپوننت‌های UI بدون منطق تجاری).
 
 ### ب) تفکیک پلتفرم‌ها و ساختار Monorepo وب (`web/`)
-- **اندروید**: کدهای KMP/Compose در `:androidApp`، `:sharedUI`، `:feature/*`، `:domain` و `:data`.
+- **اندروید (Capacitor)**: اپلیکیشن اندروید (کافه‌بازار و مایکت) از همین کلاینت React و از طریق Capacitor در مسیر `web/apps/client-app/android/` بیلد می‌شود. ماژول‌های میراث KMP/Compose حذف شده‌اند.
 - **وب کلاینت (React Monorepo در `web/`)**: با **pnpm workspaces** (`web/pnpm-workspace.yaml`) + **Vite + React 19 + TypeScript (`strict: true`, `noUncheckedIndexedAccess: true`)**:
   - `web/apps/client-app`: اپلیکیشن SPA/PWA (`base: '/app/'`)، روتر، Providerها و Code-Splitting در سطح مسیر (`React.lazy`).
   - `web/packages/domain` (`@aispeaking/domain`): تایپ‌ها، قراردادها و UseCaseهای خالص TS (بدون ایمپورت `react` یا DOM).
@@ -95,7 +94,6 @@ curl -I http://127.0.0.1:8080/health
 # ب) وب‌اپ React (از لوکال)
 pnpm --dir web --filter @aispeaking/client-app build
 rsync -avz --delete web/apps/client-app/dist/ ubuntu@193.93.169.198:/var/www/aispeaking.ir/html/app/
-# (نسخه میراث Compose Web فقط در صورت درخواست صریح: ./gradlew :webApp:composeCompatibilityBrowserDistribution)
 ```
 
 ---
@@ -105,4 +103,4 @@ rsync -avz --delete web/apps/client-app/dist/ ubuntu@193.93.169.198:/var/www/ais
 پیش از اعلام اتمام هر تسک وب React، اجرای موارد زیر الزامی است:
 1. **بررسی استاتیک و بیلد**: `pnpm --dir web typecheck && pnpm --dir web test && pnpm --dir web build` بدون هیچ خطا.
 2. **حساب تستی بدون پیامک (Bypass)**: موبایل `09152413498` با کد ثابت `87799`.
-3. **تست مرورگر با Playwright (`webapp-testing`)**: بررسی در ویوپورت دسکتاپ (`1280x900`) و موبایل (`390x844`) در هر دو **تم تاریک و روشن**: صفر خطای `console.error`/`pageerror`، نبود بریدگی متن، صحت چیدمان RTL/BiDi و تطبیق بصری با مرجع Compose.
+3. **تست مرورگر با Playwright (`webapp-testing`)**: بررسی در ویوپورت دسکتاپ (`1280x900`) و موبایل (`390x844`) در هر دو **تم تاریک و روشن**: صفر خطای `console.error`/`pageerror`، نبود بریدگی متن و صحت چیدمان RTL/BiDi.
