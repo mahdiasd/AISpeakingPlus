@@ -20,8 +20,8 @@ export {
   resolveProfileAvatarUrl,
 } from './utils/avatars.js';
 export { useIsDesktop, useMediaQuery } from './hooks/useMediaQuery.js';
-export type { UseWebOtpOptions } from './hooks/useWebOtp.js';
-export { useWebOtp } from './hooks/useWebOtp.js';
+export type { NativeSmsOtpBridge, UseWebOtpOptions } from './hooks/useWebOtp.js';
+export { registerNativeSmsOtpBridge, useWebOtp } from './hooks/useWebOtp.js';
 
 export type { AppSnackbarProps } from './components/AppSnackbar.js';
 export { AppSnackbar } from './components/AppSnackbar.js';

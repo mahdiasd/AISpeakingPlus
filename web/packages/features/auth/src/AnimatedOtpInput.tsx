@@ -43,25 +43,45 @@ export function AnimatedOtpInput({
     const el = inputRef.current;
     if (!el) return;
 
+    let rafId = 0;
+    let timeoutId = 0;
+
     const handleNativeSync = () => {
       syncFromDomValue(el.value);
     };
 
+    const scheduleSync = () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
+      rafId = window.requestAnimationFrame(() => {
+        syncFromDomValue(el.value);
+      });
+      timeoutId = window.setTimeout(() => {
+        syncFromDomValue(el.value);
+      }, 50);
+    };
+
     const handleVisibilityChange = () => {
       if (document.visibilityState === 'visible') {
-        syncFromDomValue(el.value);
+        scheduleSync();
       }
     };
 
     el.addEventListener('input', handleNativeSync);
     el.addEventListener('change', handleNativeSync);
     el.addEventListener('focus', handleNativeSync);
+    el.addEventListener('compositionend', handleNativeSync);
+    window.addEventListener('focus', scheduleSync);
     document.addEventListener('visibilitychange', handleVisibilityChange);
 
     return () => {
+      window.cancelAnimationFrame(rafId);
+      window.clearTimeout(timeoutId);
       el.removeEventListener('input', handleNativeSync);
       el.removeEventListener('change', handleNativeSync);
       el.removeEventListener('focus', handleNativeSync);
+      el.removeEventListener('compositionend', handleNativeSync);
+      window.removeEventListener('focus', scheduleSync);
       document.removeEventListener('visibilitychange', handleVisibilityChange);
     };
   }, [length]);
@@ -95,6 +115,7 @@ export function AnimatedOtpInput({
     >
       <OTPInput
         ref={inputRef}
+        id="otp-code-input"
         name="one-time-code"
         type="text"
         value={code}
@@ -107,6 +128,8 @@ export function AnimatedOtpInput({
         autoFocus
         inputMode="numeric"
         autoComplete="one-time-code"
+        autoCapitalize="off"
+        autoCorrect="off"
         aria-label="کد تایید ۵ رقمی"
         spellCheck={false}
         style={{ fontSize: '16px', cursor: 'text' }}

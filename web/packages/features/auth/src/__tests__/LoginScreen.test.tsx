@@ -1,5 +1,6 @@
 import { act, fireEvent, render, screen, waitFor } from '@testing-library/react';
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, describe, expect, it, vi } from 'vitest';
+import { registerNativeSmsOtpBridge } from '@aispeaking/ui';
 import { createAppError } from '@aispeaking/domain/models/error';
 import { errResult, okResult } from '@aispeaking/domain/models/dataResult';
 import type { User } from '@aispeaking/domain/models/user';
@@ -68,9 +69,11 @@ function createMocks(overrides: Partial<AuthRepository> = {}) {
 function TestHarness({
   mocks,
   onEffect = vi.fn(),
+  onOpenExternalUrl,
 }: {
   mocks: ReturnType<typeof createMocks>;
   onEffect?: (effect: LoginEffect) => void;
+  onOpenExternalUrl?: (url: string) => void;
 }) {
   const { uiState, processIntent } = useLoginController({
     sendOtpUseCase: mocks.sendOtpUseCase,
@@ -80,10 +83,19 @@ function TestHarness({
     onEffect,
   });
 
-  return <LoginScreen uiState={uiState} onIntent={processIntent} />;
+  return (
+    <LoginScreen
+      uiState={uiState}
+      onIntent={processIntent}
+      onOpenExternalUrl={onOpenExternalUrl}
+    />
+  );
 }
 
 describe('LoginScreen & useLoginController', () => {
+  afterEach(() => {
+    registerNativeSmsOtpBridge(null);
+  });
   it('shows validation error for invalid phone without calling sendOtp', async () => {
     const mocks = createMocks();
     render(<TestHarness mocks={mocks} />);
@@ -310,5 +322,52 @@ describe('LoginScreen & useLoginController', () => {
     await waitFor(() => {
       expect(mocks.authRepository.verifyOtp).toHaveBeenCalledWith('09152413498', '87799');
     });
+  });
+
+  it('auto-fills and verifies OTP via registered native Android SMS bridge', async () => {
+    let emitOtp: ((code: string) => void) | null = null;
+    const cleanupMock = vi.fn();
+
+    registerNativeSmsOtpBridge({
+      startListening: ({ onOtpReceived }) => {
+        emitOtp = onOtpReceived;
+        return cleanupMock;
+      },
+    });
+
+    const mocks = createMocks({
+      getPendingOtpPhone: vi.fn(() => '09152413498'),
+    });
+    const onEffect = vi.fn();
+    const { unmount } = render(<TestHarness mocks={mocks} onEffect={onEffect} />);
+
+    expect(emitOtp).not.toBeNull();
+    await act(async () => {
+      emitOtp?.('\u200F۸۷۷۹۹\u200E');
+    });
+
+    await waitFor(() => {
+      expect(mocks.authRepository.verifyOtp).toHaveBeenCalledWith('09152413498', '87799');
+    });
+    await waitFor(() => {
+      expect(onEffect).toHaveBeenCalledWith({ type: 'NAVIGATE_TO_MAIN' });
+    });
+
+    unmount();
+    expect(cleanupMock).toHaveBeenCalled();
+  });
+
+  it('renders terms and conditions link pointing to aispeaking.ir/terms/ in a new tab and delegates to onOpenExternalUrl', () => {
+    const mocks = createMocks();
+    const onOpenExternalUrl = vi.fn();
+    render(<TestHarness mocks={mocks} onOpenExternalUrl={onOpenExternalUrl} />);
+
+    const termsLink = screen.getByRole('link', { name: 'قوانین و مقررات' });
+    expect(termsLink).toHaveAttribute('href', 'https://aispeaking.ir/terms/');
+    expect(termsLink).toHaveAttribute('target', '_blank');
+    expect(termsLink).toHaveAttribute('rel', 'noopener noreferrer');
+
+    fireEvent.click(termsLink);
+    expect(onOpenExternalUrl).toHaveBeenCalledWith('https://aispeaking.ir/terms/');
   });
 });

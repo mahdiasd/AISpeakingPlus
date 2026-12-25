@@ -19,8 +19,10 @@ export interface LoginScreenProps {
   readonly uiState: LoginUiState;
   readonly onIntent: (intent: LoginIntent) => void;
   readonly onNavigateBack?: () => void;
+  readonly onOpenExternalUrl?: (url: string) => void;
 }
 
+const TERMS_URL = 'https://aispeaking.ir/terms/';
 const PERSIAN_DIGITS = ['۰', '۱', '۲', '۳', '۴', '۵', '۶', '۷', '۸', '۹'] as const;
 
 function toPersianDigits(num: number): string {
@@ -37,6 +39,7 @@ export function LoginScreen({
   uiState,
   onIntent,
   onNavigateBack,
+  onOpenExternalUrl,
 }: LoginScreenProps) {
   const handleBack = () => {
     if (uiState.step === 'ENTER_OTP') {
@@ -142,7 +145,11 @@ export function LoginScreen({
 
           <div className="login-mobile-card w-full rounded-[28px] p-5 sm:p-6 lg:rounded-none lg:p-0">
             {uiState.step === 'ENTER_PHONE' ? (
-              <PhoneInputStep uiState={uiState} onIntent={onIntent} />
+              <PhoneInputStep
+                uiState={uiState}
+                onIntent={onIntent}
+                onOpenExternalUrl={onOpenExternalUrl}
+              />
             ) : (
               <OtpInputStep uiState={uiState} onIntent={onIntent} />
             )}
@@ -266,15 +273,26 @@ function MobileCharacterSpeech({ step }: { readonly step: LoginStep }) {
 function PhoneInputStep({
   uiState,
   onIntent,
+  onOpenExternalUrl,
 }: {
   readonly uiState: LoginUiState;
   readonly onIntent: (intent: LoginIntent) => void;
+  readonly onOpenExternalUrl?: (url: string) => void;
 }) {
   const canSubmit = !uiState.isLoading && uiState.phoneNumber.trim().length > 0;
   const error = uiState.phoneError ?? uiState.generalError;
 
   return (
-    <div className="flex w-full flex-col items-center gap-3.5">
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSubmit) {
+          onIntent({ type: 'SEND_OTP_CLICKED' });
+        }
+      }}
+      className="flex w-full flex-col items-center gap-3.5"
+    >
       <GameText size={22} bold align="center">
         ورود / ثبت‌نام
       </GameText>
@@ -347,7 +365,33 @@ function PhoneInputStep({
       >
         می‌تونی بدون ثبت‌نام شروع کنی؛ فقط یادت باشه پیشرفتت روی همین دستگاه ذخیره میشه.
       </GameText>
-    </div>
+
+      <p
+        className="m-0 text-center text-[11px] leading-[18px]"
+        style={{ color: 'var(--game-text-muted)' }}
+      >
+        ورود یا ثبت‌نام به منزله پذیرش{' '}
+        <a
+          href={TERMS_URL}
+          target="_blank"
+          rel="noopener noreferrer"
+          onClick={(event) => {
+            if (onOpenExternalUrl) {
+              event.preventDefault();
+              onOpenExternalUrl(TERMS_URL);
+            }
+          }}
+          className="inline-block px-0.5 font-medium underline underline-offset-4 transition-opacity active:opacity-75"
+          style={{
+            color: 'var(--game-blue, #38BDF8)',
+            WebkitTapHighlightColor: 'transparent',
+          }}
+        >
+          قوانین و مقررات
+        </a>{' '}
+        است.
+      </p>
+    </form>
   );
 }
 
@@ -362,7 +406,16 @@ function OtpInputStep({
   const error = uiState.otpError ?? uiState.generalError;
 
   return (
-    <div className="flex w-full flex-col items-center gap-3.5">
+    <form
+      noValidate
+      onSubmit={(event) => {
+        event.preventDefault();
+        if (canSubmit) {
+          onIntent({ type: 'VERIFY_OTP_CLICKED' });
+        }
+      }}
+      className="flex w-full flex-col items-center gap-3.5"
+    >
       <GameText size={22} bold align="center">
         کد تایید رو وارد کن
       </GameText>
@@ -430,6 +483,6 @@ function OtpInputStep({
           </GameText>
         )}
       </div>
-    </div>
+    </form>
   );
 }

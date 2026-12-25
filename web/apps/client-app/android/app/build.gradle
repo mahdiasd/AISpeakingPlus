@@ -94,6 +94,7 @@ dependencies {
     implementation platform('com.google.firebase:firebase-bom:33.10.0')
     implementation 'com.google.firebase:firebase-crashlytics'
     implementation 'com.google.firebase:firebase-analytics'
+    implementation 'com.google.android.gms:play-services-auth-api-phone:18.1.0'
     implementation project(':capacitor-android')
     cafebazaarImplementation "com.github.cafebazaar.Poolakey:poolakey:2.2.0"
     testImplementation "junit:junit:$junitVersion"

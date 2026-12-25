@@ -10,6 +10,7 @@ import androidx.core.content.ContextCompat
 import com.getcapacitor.BridgeActivity
 import com.getcapacitor.BridgeWebChromeClient
 import ir.aispeaking.billing.MarketBillingPlugin
+import ir.aispeaking.otp.SmsOtpPlugin
 import ir.aispeaking.telemetry.FirebaseTelemetryPlugin
 
 class MainActivity : BridgeActivity() {
@@ -35,6 +36,7 @@ class MainActivity : BridgeActivity() {
     override fun onCreate(savedInstanceState: Bundle?) {
         registerPlugin(MarketBillingPlugin::class.java)
         registerPlugin(FirebaseTelemetryPlugin::class.java)
+        registerPlugin(SmsOtpPlugin::class.java)
         super.onCreate(savedInstanceState)
         enableEdgeToEdge()
 

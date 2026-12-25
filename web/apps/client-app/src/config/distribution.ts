@@ -30,5 +30,5 @@ export function resolveServerUrl(path: string): string {
 
 export function getAndroidVersionCode(): number {
   const parsed = Number.parseInt(import.meta.env.VITE_APP_VERSION_CODE ?? '', 10);
-  return Number.isFinite(parsed) && parsed > 0 ? parsed : 11;
+  return Number.isFinite(parsed) && parsed > 0 ? parsed : 12;
 }

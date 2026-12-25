@@ -10,6 +10,19 @@ interface OtpCredentialRequestOptions extends CredentialRequestOptions {
   };
 }
 
+export interface NativeSmsOtpBridge {
+  startListening(options: {
+    readonly length: number;
+    readonly onOtpReceived: (code: string) => void;
+  }): (() => void) | void;
+}
+
+let registeredNativeBridge: NativeSmsOtpBridge | null = null;
+
+export function registerNativeSmsOtpBridge(bridge: NativeSmsOtpBridge | null): void {
+  registeredNativeBridge = bridge;
+}
+
 function normalizeOtpDigits(input: string, maxLength: number): string {
   let out = '';
   for (let i = 0; i < input.length; i += 1) {
@@ -32,9 +45,10 @@ export interface UseWebOtpOptions {
 }
 
 /**
- * Zero-permission SMS OTP auto-fill hook using the Web OTP API.
- * Supported on Chrome Android and compatible browsers; silently no-ops
- * on browsers that rely on native `autocomplete="one-time-code"` (e.g., iOS Safari).
+ * Zero-permission SMS OTP auto-fill hook.
+ * Uses the registered native SMS User Consent bridge on Capacitor Android,
+ * and falls back to the Web OTP API on compatible mobile browsers while
+ * silently no-oping on browsers that rely on native `autocomplete="one-time-code"`.
  */
 export function useWebOtp({
   enabled,
@@ -46,6 +60,24 @@ export function useWebOtp({
 
   useEffect(() => {
     if (!enabled) return;
+
+    if (registeredNativeBridge) {
+      const cleanup = registeredNativeBridge.startListening({
+        length,
+        onOtpReceived: (code) => {
+          const normalized = normalizeOtpDigits(code, length);
+          if (normalized.length > 0) {
+            onOtpReceivedRef.current(normalized);
+          }
+        },
+      });
+      return () => {
+        if (typeof cleanup === 'function') {
+          cleanup();
+        }
+      };
+    }
+
     if (
       typeof window === 'undefined' ||
       typeof navigator === 'undefined' ||
@@ -58,28 +90,32 @@ export function useWebOtp({
     const abortController = new AbortController();
     let isCancelled = false;
 
-    const requestOptions: OtpCredentialRequestOptions = {
-      otp: { transport: ['sms'] },
-      signal: abortController.signal,
-    };
+    const timerId = window.setTimeout(() => {
+      if (isCancelled) return;
+      const requestOptions: OtpCredentialRequestOptions = {
+        otp: { transport: ['sms'] },
+        signal: abortController.signal,
+      };
 
-    navigator.credentials
-      .get(requestOptions)
-      .then((credential) => {
-        if (isCancelled || !credential) return;
-        const otpCredential = credential as OtpCredential;
-        if (typeof otpCredential.code !== 'string') return;
-        const normalized = normalizeOtpDigits(otpCredential.code, length);
-        if (normalized.length > 0) {
-          onOtpReceivedRef.current(normalized);
-        }
-      })
-      .catch(() => {
-        // Ignore AbortError, user dismissal, or unsupported Web OTP environments
-      });
+      navigator.credentials
+        .get(requestOptions)
+        .then((credential) => {
+          if (isCancelled || !credential) return;
+          const otpCredential = credential as OtpCredential;
+          if (typeof otpCredential.code !== 'string') return;
+          const normalized = normalizeOtpDigits(otpCredential.code, length);
+          if (normalized.length > 0) {
+            onOtpReceivedRef.current(normalized);
+          }
+        })
+        .catch(() => {
+          // Ignore AbortError, user dismissal, or unsupported Web OTP environments
+        });
+    }, 0);
 
     return () => {
       isCancelled = true;
+      window.clearTimeout(timerId);
       abortController.abort();
     };
   }, [enabled, length]);

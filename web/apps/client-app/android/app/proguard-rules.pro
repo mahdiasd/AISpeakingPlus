@@ -28,8 +28,25 @@
     @com.getcapacitor.PluginMethod <methods>;
 }
 
-# Keep native billing and telemetry bridges
+# Keep native billing, telemetry, and OTP bridges
 -keep class ir.aispeaking.billing.** { *; }
 -keep class ir.aispeaking.telemetry.** { *; }
+-keep class ir.aispeaking.otp.** { *; }
 -keep class ir.cafebazaar.poolakey.** { *; }
 -keep class com.android.vending.billing.** { *; }
+-keep class ee.forgr.capacitor_updater.** { *; }
+
+# Keep WorkManager & Room database implementations instantiated via reflection
+-keep class * extends androidx.room.RoomDatabase {
+    <init>();
+}
+-keep class androidx.work.impl.WorkDatabase_Impl {
+    <init>();
+}
+-keep class androidx.work.WorkerParameters
+-keep class * extends androidx.work.ListenableWorker {
+    public <init>(android.content.Context, androidx.work.WorkerParameters);
+}
+-keep class * extends androidx.work.InputMerger {
+    public <init>();
+}

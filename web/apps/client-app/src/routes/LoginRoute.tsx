@@ -6,6 +6,7 @@ import {
   type LoginEffect,
 } from '@aispeaking/feature-auth';
 import { appContainer } from '../di/container.js';
+import { openExternalUrl } from '../native/openExternalUrl.js';
 import { appQueryClient, invalidateAfterAuthChange } from '../query/queryClient.js';
 import { logBreadcrumb, logEvent, setUserProperty } from '../telemetry/telemetry.js';
 
@@ -50,6 +51,7 @@ export function LoginRoute() {
       uiState={uiState}
       onIntent={processIntent}
       onNavigateBack={handleNavigateBack}
+      onOpenExternalUrl={(url) => void openExternalUrl(url)}
     />
   );
 }

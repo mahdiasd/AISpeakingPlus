@@ -6,9 +6,11 @@ import '@aispeaking/ui/styles/tokens.css';
 import './index.css';
 import { App } from './App.js';
 import { notifyOtaAppReady } from './native/otaUpdater.js';
+import { initNativeSmsOtpBridge } from './native/smsOtp.js';
 import { initGlobalErrorTracking, initTelemetrySession } from './telemetry/telemetry.js';
 
 initGlobalErrorTracking();
+initNativeSmsOtpBridge();
 void notifyOtaAppReady();
 
 let initialAuthState: 'guest' | 'authenticated' = 'guest';
