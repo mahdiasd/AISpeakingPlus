@@ -39,6 +39,8 @@ class TtsService(
 ) {
     private val logger = LoggerFactory.getLogger(TtsService::class.java)
     private var offlineTts: OfflineTts? = null
+    @Volatile
+    private var lastKokoroUsedAtMs: Long = 0L
     private val mutex = Mutex()
     private val cacheDirectory: File = File(config.cacheDir)
     private val cleanupScope = CoroutineScope(Dispatchers.IO + SupervisorJob())
@@ -50,13 +52,18 @@ class TtsService(
     }
 
     val isAvailable: Boolean
-        get() = config.edgeTtsEnabled || offlineTts != null
+        get() = config.edgeTtsEnabled || offlineTts != null || config.enabled
 
     init {
         if (!config.enabled) {
             logger.info("Kokoro TTS service is disabled via TTS_ENABLED=false")
+        } else if (config.lazyLoad) {
+            logger.info("Kokoro-82M TTS configured in lazy on-demand mode (idleUnloadMs=${config.idleUnloadMs})")
         } else {
             initializeEngine()
+            if (offlineTts != null) {
+                lastKokoroUsedAtMs = System.currentTimeMillis()
+            }
         }
         if (!cacheDirectory.exists()) {
             cacheDirectory.mkdirs()
@@ -314,14 +321,22 @@ class TtsService(
             )
         }
 
-        val engine = offlineTts ?: run {
-            logger.info("Kokoro TTS engine is not initialized; using fallback speech synthesis.")
+        if (!config.enabled) {
+            logger.info("Kokoro TTS engine is disabled; using fallback speech synthesis.")
             return@withContext fallbackSynthesize(cleanText, targetSid, targetSpeed, voiceInfo, filename, audioUrl, cachedFile)
         }
 
         try {
             val audio = mutex.withLock {
+                if (offlineTts == null && config.enabled) {
+                    initializeEngine()
+                }
+                val engine = offlineTts ?: return@withLock null
+                lastKokoroUsedAtMs = System.currentTimeMillis()
                 engine.generate(cleanText, targetSid, targetSpeed)
+            } ?: run {
+                logger.info("Kokoro TTS engine is not initialized; using fallback speech synthesis.")
+                return@withContext fallbackSynthesize(cleanText, targetSid, targetSpeed, voiceInfo, filename, audioUrl, cachedFile)
             }
 
             val samples = audio.samples
@@ -579,6 +594,27 @@ class TtsService(
         return deletedCount
     }
 
+    internal fun isKokoroLoaded(): Boolean = offlineTts != null
+
+    suspend fun unloadKokoroIfIdle(nowMs: Long = System.currentTimeMillis()): Boolean {
+        if (config.idleUnloadMs <= 0L) return false
+        return mutex.withLock {
+            val engine = offlineTts ?: return@withLock false
+            if (nowMs - lastKokoroUsedAtMs >= config.idleUnloadMs) {
+                try {
+                    engine.release()
+                } catch (e: Throwable) {
+                    logger.warn("Error releasing Kokoro-82M native engine: ${e.message}")
+                }
+                offlineTts = null
+                logger.info("Kokoro-82M TTS unloaded after ${config.idleUnloadMs}ms idle to reclaim native RAM")
+                true
+            } else {
+                false
+            }
+        }
+    }
+
     private fun startScheduledCleanup() {
         cleanupScope.launch {
             // Initial cleanup on startup
@@ -595,6 +631,20 @@ class TtsService(
                     cleanOldCacheFiles()
                 } catch (e: Exception) {
                     logger.warn("Scheduled audio cache cleanup error: ${e.message}")
+                }
+            }
+        }
+
+        if (config.enabled && config.idleUnloadMs > 0L) {
+            val checkIntervalMs = minOf(60_000L, config.idleUnloadMs.coerceAtLeast(1_000L))
+            cleanupScope.launch {
+                while (isActive) {
+                    delay(checkIntervalMs)
+                    try {
+                        unloadKokoroIfIdle()
+                    } catch (e: Exception) {
+                        logger.warn("Kokoro idle-unload check error: ${e.message}")
+                    }
                 }
             }
         }

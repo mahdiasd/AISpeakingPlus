@@ -34,5 +34,6 @@ ENV TTS_ENABLED=true
 
 EXPOSE 8080
 
-# JVM heap: cap at 1400m for safe operation on 4GB server
-ENTRYPOINT ["java", "-Xmx1400m", "-Dsherpa_onnx.native.path=/app/native", "-jar", "app.jar"]
+# JVM heap: configurable via JAVA_OPTS (default 512m for 2GB RAM servers)
+ENV JAVA_OPTS="-Xmx512m -XX:+UseG1GC -XX:MaxGCPauseMillis=100"
+ENTRYPOINT ["sh", "-c", "exec java $JAVA_OPTS -Dsherpa_onnx.native.path=/app/native -jar app.jar"]

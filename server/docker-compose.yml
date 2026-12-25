@@ -28,6 +28,10 @@ services:
       - MYKET_ACCESS_TOKEN=${MYKET_ACCESS_TOKEN:-myket_access_token}
       - SERVER_PUBLIC_URL=${SERVER_PUBLIC_URL:-https://staging.aispeaking.ir}
       - WEBAPP_BASE_URL=${WEBAPP_BASE_URL:-https://staging.aispeaking.ir/app}
+      # JVM & DB pool tuning for 2GB RAM servers
+      - JAVA_OPTS=${JAVA_OPTS:--Xmx512m -XX:+UseG1GC -XX:MaxGCPauseMillis=100}
+      - DB_POOL_MAX_SIZE=${DB_POOL_MAX_SIZE:-6}
+      - DB_POOL_MIN_IDLE=${DB_POOL_MIN_IDLE:-2}
       # Speech-to-Text (sherpa-onnx: SenseVoice-Small) settings
       - STT_MODEL_DIR=/app/models/sherpa-onnx-sense-voice-zh-en-ja-ko-yue-2024-07-17
       - STT_MAX_STREAMS=${STT_MAX_STREAMS:-25}
@@ -41,6 +45,8 @@ services:
       - TTS_DEFAULT_SPEED=1.0
       - TTS_CACHE_DIR=/app/audio_cache
       - TTS_ENABLED=true
+      - TTS_LAZY_LOAD=${TTS_LAZY_LOAD:-true}
+      - TTS_IDLE_UNLOAD_MS=${TTS_IDLE_UNLOAD_MS:-300000}
       # Primary TTS via 9Router combos (tts-male / tts-female) with Kokoro fallback
       - EDGE_TTS_ENABLED=${EDGE_TTS_ENABLED:-true}
       - EDGE_TTS_URL=${EDGE_TTS_URL:-http://host.docker.internal:20128}
@@ -71,6 +77,7 @@ services:
 
   db:
     image: postgres:15  # Official Postgres image
+    command: ["postgres", "-c", "shared_buffers=128MB", "-c", "effective_cache_size=256MB", "-c", "work_mem=4MB", "-c", "max_connections=30"]
     environment:  # Environment variables for Postgres setup
       POSTGRES_DB: ai_speaking
       POSTGRES_USER: postgres
@@ -88,6 +95,7 @@ services:
 
   redis:
     image: redis:7  # Official Redis image
+    command: ["redis-server", "--maxmemory", "64mb", "--maxmemory-policy", "allkeys-lru", "--save", "900", "1"]
     ports:
       - "127.0.0.1:6379:6379"  # Redis only on localhost; nginx+app reach it via Docker network or host loopback
     volumes:

@@ -8,6 +8,7 @@ set -euo pipefail
 #   ./scripts/deploy-develop.sh                  # Full deploy (Web + Backend)
 #   ./scripts/deploy-develop.sh --web-only       # Build & sync React web app only
 #   ./scripts/deploy-develop.sh --backend-only   # Pull, build & restart Ktor backend only
+#   ./scripts/deploy-develop.sh --local-jar      # Build FatJar locally & rsync (for low-RAM servers)
 #   ./scripts/deploy-develop.sh --skip-local-pull # Skip local git pull before web build
 # ==============================================================================
 
@@ -20,6 +21,7 @@ STAGING_URL="${DEPLOY_STAGING_URL:-https://staging.aispeaking.ir/app/}"
 DEPLOY_WEB=true
 DEPLOY_BACKEND=true
 SKIP_LOCAL_PULL=false
+LOCAL_JAR=false
 
 for arg in "$@"; do
   case "$arg" in
@@ -28,6 +30,9 @@ for arg in "$@"; do
       ;;
     --backend-only)
       DEPLOY_WEB=false
+      ;;
+    --local-jar)
+      LOCAL_JAR=true
       ;;
     --skip-local-pull)
       SKIP_LOCAL_PULL=true
@@ -99,11 +104,20 @@ fi
 # 2. Backend pull, FatJar build, Docker build & restart on server
 # ------------------------------------------------------------------------------
 if [ "$DEPLOY_BACKEND" = true ]; then
+  if [ "$LOCAL_JAR" = true ]; then
+    log "Building Ktor FatJar locally (skipping Gradle on server)..."
+    ./gradlew :server:buildFatJar -x test
+    log "Syncing FatJar to ${SERVER_HOST}:${SERVER_REPO}/server/build/libs/..."
+    ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "${SERVER_HOST}" "mkdir -p '${SERVER_REPO}/server/build/libs'"
+    rsync -avz --delete server/build/libs/*-all.jar "${SERVER_HOST}:${SERVER_REPO}/server/build/libs/"
+  fi
+
   log "Connecting to ${SERVER_HOST} to pull '${BRANCH}' and deploy backend..."
-  ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "${SERVER_HOST}" bash -s -- "${SERVER_REPO}" "${BRANCH}" <<'EOF'
+  ssh -o ServerAliveInterval=30 -o ServerAliveCountMax=6 "${SERVER_HOST}" bash -s -- "${SERVER_REPO}" "${BRANCH}" "${LOCAL_JAR}" <<'EOF'
 set -euo pipefail
 SERVER_REPO="$1"
 BRANCH="$2"
+LOCAL_JAR="$3"
 
 cd "${SERVER_REPO}"
 
@@ -112,14 +126,18 @@ git fetch origin "${BRANCH}"
 git checkout "${BRANCH}"
 git pull --ff-only origin "${BRANCH}"
 
-echo "-> Building Ktor FatJar..."
-./gradlew :server:buildFatJar -x test
+if [ "${LOCAL_JAR}" != "true" ]; then
+  echo "-> Building Ktor FatJar..."
+  ./gradlew :server:buildFatJar -x test
+else
+  echo "-> Using locally built FatJar (skipping Gradle on server)..."
+fi
 
 echo "-> Building Docker image (ai-speaking:latest)..."
 docker build -t ai-speaking:latest -f server/Dockerfile server
 
-echo "-> Updating server-app-1 container..."
-(cd server && docker compose up -d --no-deps app)
+echo "-> Updating docker compose services..."
+(cd server && docker compose up -d)
 
 echo "-> Cleaning up dangling Docker images..."
 docker image prune -f >/dev/null 2>&1 || true
