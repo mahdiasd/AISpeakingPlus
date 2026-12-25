@@ -25,7 +25,7 @@ DEFAULT_AUDIO_PATH = os.path.join(os.path.dirname(__file__), "test_16k.wav")
 DEFAULT_WS_URL = "ws://127.0.0.1:18080/api/v2/stt/live"
 DEFAULT_HTTP_URL = "http://127.0.0.1:18080"
 DEFAULT_OUTPUT_DIR = os.path.join(os.path.dirname(__file__), "benchmark_results")
-SSH_HOST = "ubuntu@193.93.169.198"
+SSH_HOST = "ubuntu@185.239.0.230"
 APP_CONTAINER = "server-app-1"
 
 

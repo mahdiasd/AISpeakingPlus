@@ -8,11 +8,12 @@ set -euo pipefail
 #   ./scripts/deploy-develop.sh                  # Full deploy (Web + Backend)
 #   ./scripts/deploy-develop.sh --web-only       # Build & sync React web app only
 #   ./scripts/deploy-develop.sh --backend-only   # Pull, build & restart Ktor backend only
-#   ./scripts/deploy-develop.sh --local-jar      # Build FatJar locally & rsync (for low-RAM servers)
+#   ./scripts/deploy-develop.sh --local-jar      # Build FatJar locally & rsync (default, safe for 2GB RAM server)
+#   ./scripts/deploy-develop.sh --remote-jar     # Build FatJar on the server instead of locally
 #   ./scripts/deploy-develop.sh --skip-local-pull # Skip local git pull before web build
 # ==============================================================================
 
-SERVER_HOST="${DEPLOY_SERVER_HOST:-ubuntu@193.93.169.198}"
+SERVER_HOST="${DEPLOY_SERVER_HOST:-ubuntu@185.239.0.230}"
 SERVER_REPO="${DEPLOY_SERVER_REPO:-/home/ubuntu/AISpeakingPlus}"
 WEB_REMOTE_DIR="${DEPLOY_WEB_REMOTE_DIR:-/var/www/aispeaking.ir/html/app/}"
 BRANCH="${DEPLOY_BRANCH:-develop}"
@@ -21,7 +22,7 @@ STAGING_URL="${DEPLOY_STAGING_URL:-https://staging.aispeaking.ir/app/}"
 DEPLOY_WEB=true
 DEPLOY_BACKEND=true
 SKIP_LOCAL_PULL=false
-LOCAL_JAR=false
+LOCAL_JAR=true
 
 for arg in "$@"; do
   case "$arg" in
@@ -33,6 +34,9 @@ for arg in "$@"; do
       ;;
     --local-jar)
       LOCAL_JAR=true
+      ;;
+    --remote-jar)
+      LOCAL_JAR=false
       ;;
     --skip-local-pull)
       SKIP_LOCAL_PULL=true

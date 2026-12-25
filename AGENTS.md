@@ -65,7 +65,7 @@
 
 ## ۴. مشخصات سرور لایو و دستورالعمل دیپلوی
 
-- **دسترسی SSH**: `ssh ubuntu@193.93.169.198` (در `run_command` نیازمند `BypassSandbox: true`).
+- **دسترسی SSH**: `ssh ubuntu@185.239.0.230` (در `run_command` نیازمند `BypassSandbox: true`).
 
 | بخش | مسیر / آدرس | توضیحات |
 |:---|:---|:---|
@@ -85,7 +85,7 @@
 
 ```bash
 # جزئیات دستی (در صورت نیاز به اجرای مرحله‌ای):
-# الف) بک‌اند Ktor (روی سرور 193.93.169.198)
+# الف) بک‌اند Ktor (روی سرور 185.239.0.230)
 cd /home/ubuntu/AISpeakingPlus && git fetch origin && git pull origin develop
 ./gradlew :server:buildFatJar -x test
 docker build -t ai-speaking:latest -f server/Dockerfile server && (cd server && docker compose up -d --no-deps app)
@@ -93,7 +93,7 @@ curl -I http://127.0.0.1:8080/health
 
 # ب) وب‌اپ React (از لوکال)
 pnpm --dir web --filter @aispeaking/client-app build
-rsync -avz --delete web/apps/client-app/dist/ ubuntu@193.93.169.198:/var/www/aispeaking.ir/html/app/
+rsync -avz --delete web/apps/client-app/dist/ ubuntu@185.239.0.230:/var/www/aispeaking.ir/html/app/
 ```
 
 ---

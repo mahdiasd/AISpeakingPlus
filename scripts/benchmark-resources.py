@@ -35,7 +35,7 @@ SAMPLE_CMD = r"""
 free -m | awk '/^Mem:/ {printf "MEM %s %s %s\n", $2, $3, $7} /^Swap:/ {printf "SWAP %s %s\n", $2, $3}'
 awk '/^cpu / {u=$2+$4; t=$2+$3+$4+$5+$6+$7+$8; printf "CPU %d %d\n", u, t}' /proc/stat
 docker stats --no-stream --format 'DOCKER {{.Name}} {{.CPUPerc}} {{.MemUsage}}' 2>/dev/null || true
-ps -eo rss,pcpu,comm,args --no-headers | grep -iE '9router|20128' | grep -v grep | awk '{rss+=$1; cpu+=$2} END {if (NR>0) printf "ROUTER %.1f %.1f\n", rss/1024, cpu}'
+ps -eo rss,pcpu,comm,args --no-headers | grep -iE '9router|next-server|gradium-tts-proxy|20128' | grep -v grep | awk '{rss+=$1; cpu+=$2} END {if (NR>0) printf "ROUTER %.1f %.1f\n", rss/1024, cpu}'
 """.strip()
 
 TTS_PHRASES = [
@@ -190,7 +190,7 @@ def percentile(values: list[float], p: float) -> float:
 def main() -> int:
     parser = argparse.ArgumentParser(description="Benchmark AISpeakingPlus concurrency and RAM/CPU usage.")
     parser.add_argument("--base-url", default="https://staging.aispeaking.ir", help="Target base URL")
-    parser.add_argument("--ssh-host", default="ubuntu@193.93.169.198", help="SSH host for resource sampling")
+    parser.add_argument("--ssh-host", default="ubuntu@185.239.0.230", help="SSH host for resource sampling")
     parser.add_argument("--users", type=int, default=5, help="Concurrent virtual users")
     parser.add_argument("--duration", type=int, default=25, help="Sustained load duration in seconds")
     parser.add_argument("--mobile", default="09152413498", help="Test bypass mobile number")
