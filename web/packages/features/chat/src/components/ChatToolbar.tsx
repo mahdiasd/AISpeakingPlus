@@ -51,6 +51,7 @@ export function ChatToolbar({
 
       <button
         type="button"
+        data-guide-target="chat_level"
         onClick={onHeaderClick}
         className="chat-toolbar__capsule ai-pressable"
       >

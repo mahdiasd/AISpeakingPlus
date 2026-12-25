@@ -269,11 +269,25 @@ const GUIDE_STEPS: readonly GuideStep[] = [
     isCircle: true,
   },
   {
+    key: 'chat_keyboard',
+    title: 'تایپ متنی',
+    description: 'اگر الان شرایط صحبت کردن نداری، این دکمه رو بزن تا پیامت رو به انگلیسی تایپ کنی.',
+    alignment: 'top',
+    isCircle: true,
+  },
+  {
     key: 'chat_objective',
     title: 'هدف این مرحله',
     description: 'از اینجا می‌تونی ببینی ماجرا چیه و قراره در مورد چه موضوعی باهم صحبت کنیم.',
     alignment: 'bottom',
     cornerRadius: 14,
+  },
+  {
+    key: 'chat_level',
+    title: 'سطح زبان مکالمه',
+    description: 'با زدن روی عنوان مرحله می‌تونی سطح زبانت رو ببینی و با سطح مکالمه هوش مصنوعی آشنا بشی.',
+    alignment: 'bottom',
+    cornerRadius: 20,
   },
   {
     key: 'chat_hint',
@@ -284,7 +298,7 @@ const GUIDE_STEPS: readonly GuideStep[] = [
   },
 ];
 
-/** The 3-step first-visit chat spotlight tour. */
+/** The 5-step first-visit chat spotlight tour. */
 export function buildGuideSteps(): readonly GuideStep[] {
   return GUIDE_STEPS;
 }

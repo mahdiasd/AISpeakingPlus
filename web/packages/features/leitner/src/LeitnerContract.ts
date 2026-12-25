@@ -6,10 +6,41 @@ import type {
   LeitnerStats,
 } from '@aispeaking/domain/models/leitner';
 import { isLeitnerCardDue, resolveLeitnerBox } from '@aispeaking/domain/models/leitner';
-import { toFaDigits } from '@aispeaking/ui';
+import { toFaDigits, type GuideStep } from '@aispeaking/ui';
 
 /** Centered RTL screen title. */
 export const LEITNER_TITLE = 'جعبه لایتنر';
+
+/** Storage key for the one-time Leitner spotlight guide. */
+export const LEITNER_GUIDE_KEY = 'leitner';
+
+/** 3-step first-visit spotlight tour for authenticated Leitner users. */
+export const LEITNER_GUIDE_STEPS: readonly GuideStep[] = [
+  {
+    key: 'leitner_tabs',
+    title: 'جعبه‌های مرور',
+    description:
+      'کارت‌ها با هر مرور موفق به جعبه بعدی می‌رن تا با فاصله زمانی مناسب توی حافظه بلندمدت ثبت بشن.',
+    alignment: 'bottom',
+    cornerRadius: 16,
+  },
+  {
+    key: 'leitner_add',
+    title: 'افزودن کارت جدید',
+    description:
+      'هر لغت یا اصطلاح انگلیسی که دوست داری یاد بگیری رو از اینجا دستی به جعبه‌ات اضافه کن.',
+    alignment: 'bottom',
+    isCircle: true,
+  },
+  {
+    key: 'leitner_reminder',
+    title: 'یادآور روزانه',
+    description:
+      'ساعت دلخواهت رو تنظیم کن تا هر روز برای مرور فلش‌کارت‌ها بهت یادآوری کنیم.',
+    alignment: 'bottom',
+    isCircle: true,
+  },
+];
 
 /** Analytics events mirroring the KMP Leitner flows. */
 export const LEITNER_OPENED_EVENT = 'leitner_opened';
@@ -54,6 +85,8 @@ export interface LeitnerUiState {
   readonly reviewDemoted: number;
   readonly reviewFinished: boolean;
   readonly isReviewOpen: boolean;
+  readonly showGuide: boolean;
+  readonly guideStepIndex: number;
 }
 
 export type LeitnerIntent =
@@ -87,7 +120,10 @@ export type LeitnerIntent =
       readonly minute: number;
       readonly enabled: boolean;
     }
-  | { readonly type: 'DISMISS_MUTATION_ERROR' };
+  | { readonly type: 'DISMISS_MUTATION_ERROR' }
+  | { readonly type: 'NEXT_GUIDE_STEP' }
+  | { readonly type: 'PREV_GUIDE_STEP' }
+  | { readonly type: 'MARK_GUIDE_COMPLETED' };
 
 export type LeitnerEffect =
   | { readonly type: 'NAVIGATE_BACK' }

@@ -13,7 +13,7 @@ export interface LeitnerBoxTabsProps {
  */
 export function LeitnerBoxTabs({ tabs, active, onSelect }: LeitnerBoxTabsProps) {
   return (
-    <div className="leitner-tabs" role="tablist" aria-label="فیلتر جعبه‌ها">
+    <div className="leitner-tabs" role="tablist" aria-label="فیلتر جعبه‌ها" data-guide-target="leitner_tabs">
       {tabs.map((tab) => {
         const selected = tab.key === active;
         return (

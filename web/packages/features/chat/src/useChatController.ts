@@ -70,6 +70,7 @@ export interface ChatActions {
   readonly addCardToLeitner: (entry: DictionaryEntry) => void;
   readonly startGuide: () => void;
   readonly nextGuideStep: () => void;
+  readonly prevGuideStep: () => void;
   readonly dismissGuide: () => void;
   readonly retryLoadStage: () => void;
   readonly showToast: (message: string, isError?: boolean) => void;
@@ -1388,6 +1389,9 @@ export function useChatController(deps: UseChatControllerDeps): {
         } else {
           patch({ guideStepIndex: next });
         }
+      },
+      prevGuideStep: () => {
+        patch({ guideStepIndex: Math.max(0, stateRef.current.guideStepIndex - 1) });
       },
       dismissGuide: () => {
         depsRef.current.guideRepository.markGuideCompleted(CHAT_GUIDE_KEY);

@@ -60,6 +60,8 @@ function makeState(overrides: Partial<LeitnerUiState> = {}): LeitnerUiState {
     reviewDemoted: 0,
     reviewFinished: false,
     isReviewOpen: false,
+    showGuide: false,
+    guideStepIndex: 0,
     ...overrides,
   };
 }

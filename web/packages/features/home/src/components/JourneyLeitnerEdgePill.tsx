@@ -31,6 +31,7 @@ export function JourneyLeitnerEdgePill({
     <div className="home-leitner-pill-anchor">
       <button
         type="button"
+        data-guide-target="home_leitner"
         onClick={onClick}
         aria-label="جعبه لایتنر"
         className="home-leitner-pill ai-glass-surface"

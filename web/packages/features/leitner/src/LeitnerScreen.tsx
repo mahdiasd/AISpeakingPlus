@@ -1,6 +1,7 @@
 import { useEffect, useMemo, useState } from 'react';
 import {
   AppBackButton,
+  AppGuideHost,
   AppLoadingView,
   BellIcon,
   GameButton,
@@ -13,6 +14,7 @@ import type { LeitnerCard } from '@aispeaking/domain/models/leitner';
 import { isLeitnerCardDue } from '@aispeaking/domain/models/leitner';
 import {
   buildLeitnerFilterTabs,
+  LEITNER_GUIDE_STEPS,
   leitnerMasteredCount,
   LEITNER_TITLE,
   selectVisibleLeitnerCards,
@@ -113,6 +115,7 @@ export function LeitnerScreen({
           <div className="leitner-topbar-end">
             <button
               type="button"
+              data-guide-target="leitner_reminder"
               className="leitner-icon-btn ai-glass-surface ai-pressable ai-pressable-hover"
               aria-label="تنظیم یادآور روزانه"
               onClick={() => {
@@ -123,6 +126,7 @@ export function LeitnerScreen({
             </button>
             <button
               type="button"
+              data-guide-target="leitner_add"
               className="leitner-icon-btn ai-glass-surface ai-pressable ai-pressable-hover"
               aria-label="افزودن کارت جدید"
               onClick={() => onIntent({ type: 'ADD_CARD_OPENED' })}
@@ -351,6 +355,15 @@ export function LeitnerScreen({
           onClose={() => onIntent({ type: 'REVIEW_CLOSED' })}
         />
       ) : null}
+
+      <AppGuideHost
+        visible={uiState.showGuide}
+        steps={LEITNER_GUIDE_STEPS}
+        stepIndex={uiState.guideStepIndex}
+        onNext={() => onIntent({ type: 'NEXT_GUIDE_STEP' })}
+        onPrevious={() => onIntent({ type: 'PREV_GUIDE_STEP' })}
+        onSkip={() => onIntent({ type: 'MARK_GUIDE_COMPLETED' })}
+      />
     </main>
   );
 }

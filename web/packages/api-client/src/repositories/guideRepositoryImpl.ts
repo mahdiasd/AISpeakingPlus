@@ -2,7 +2,7 @@ import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepos
 import type { StorageAdapter } from '../storage/storageAdapter.js';
 import { StorageKeys } from '../storage/storageKeys.js';
 
-const KNOWN_GUIDE_KEYS = ['journey_map'] as const;
+const KNOWN_GUIDE_KEYS = ['journey_map', 'chat', 'leitner'] as const;
 
 export class GuideRepositoryImpl implements GuideRepository {
   private readonly trackedKeys = new Set<string>(KNOWN_GUIDE_KEYS);

@@ -55,9 +55,15 @@ describe('deriveIsAtBottom', () => {
 });
 
 describe('chat contract defaults', () => {
-  it('exposes the 3-step guide tour and a pristine state', () => {
+  it('exposes the 5-step guide tour and a pristine state', () => {
     const steps = buildGuideSteps();
-    expect(steps.map((s) => s.key)).toEqual(['chat_mic', 'chat_objective', 'chat_hint']);
+    expect(steps.map((s) => s.key)).toEqual([
+      'chat_mic',
+      'chat_keyboard',
+      'chat_objective',
+      'chat_level',
+      'chat_hint',
+    ]);
     expect(CHAT_GUIDE_KEY).toBe('chat');
     const state = createInitialChatState();
     expect(state.userLevel).toBe(DEFAULT_USER_LEVEL);

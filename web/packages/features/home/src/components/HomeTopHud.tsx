@@ -46,6 +46,7 @@ export function HomeTopHud({
         <HoverTiltSurface tiltDeg={10} hoverScale={1.03} glareRadius={120} borderRadius="9999px">
           <button
             type="button"
+            data-guide-target="home_profile"
             aria-label="پروفایل من"
             onClick={() => onIntent({ type: 'OPEN_PROFILE' })}
             className="home-hud-glass-btn ai-glass-surface ai-pressable ai-pressable-hover inline-flex h-10 min-w-10 cursor-pointer items-center justify-center gap-0 rounded-full p-0 text-[var(--game-text-primary)] md:gap-2 md:pl-2 md:pr-3.5"
@@ -74,7 +75,7 @@ export function HomeTopHud({
         </HoverTiltSurface>
       </div>
 
-      <div className="home-hud-stars">
+      <div className="home-hud-stars" data-guide-target="home_leaderboard">
         <StarsBadgeButton
           starsCount={totalStarsEarned}
           isDesktop={isDesktop}

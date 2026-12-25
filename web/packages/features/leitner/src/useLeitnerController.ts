@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from 'react';
 import type { AuthRepository } from '@aispeaking/domain/repositories/authRepository';
+import type { GuideRepository } from '@aispeaking/domain/repositories/guideRepository';
 import type { LookupDictionaryUseCase } from '@aispeaking/domain/usecases/dictionaryUseCases';
 import type {
   AddLeitnerCardUseCase,
@@ -14,6 +15,8 @@ import {
   applyLeitnerCardAddedToStats,
   applyLeitnerCardRemovedFromStats,
   applyLeitnerReviewToStats,
+  LEITNER_GUIDE_KEY,
+  LEITNER_GUIDE_STEPS,
   LEITNER_OPENED_EVENT,
   LEITNER_REVIEW_STARTED_EVENT,
   type LeitnerAnalyticsHandler,
@@ -39,6 +42,7 @@ export interface UseLeitnerControllerDeps {
   readonly getLeitnerReminderUseCase: GetLeitnerReminderUseCase;
   readonly setLeitnerReminderUseCase: SetLeitnerReminderUseCase;
   readonly authRepository: AuthRepository;
+  readonly guideRepository?: GuideRepository;
   readonly onEffect: (effect: LeitnerEffect) => void;
   readonly onAnalyticsEvent?: LeitnerAnalyticsHandler;
 }
@@ -69,6 +73,8 @@ const INITIAL_STATE: LeitnerUiState = {
   reviewDemoted: 0,
   reviewFinished: false,
   isReviewOpen: false,
+  showGuide: false,
+  guideStepIndex: 0,
 };
 
 /**
@@ -95,6 +101,25 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
       isMountedRef.current = false;
     };
   }, []);
+
+  useEffect(() => {
+    const repo = depsRef.current.guideRepository;
+    if (
+      state.isGuest ||
+      state.isLoading ||
+      state.stats === null ||
+      !repo ||
+      repo.isGuideCompleted(LEITNER_GUIDE_KEY)
+    ) {
+      return undefined;
+    }
+    const timer = setTimeout(() => {
+      if (isMountedRef.current) {
+        setState((prev) => ({ ...prev, showGuide: true, guideStepIndex: 0 }));
+      }
+    }, 500);
+    return () => clearTimeout(timer);
+  }, [state.isGuest, state.isLoading, state.stats]);
 
   const load = useCallback(async (isRefresh: boolean) => {
     if (isFetchingRef.current) return;
@@ -540,6 +565,24 @@ export function useLeitnerController(deps: UseLeitnerControllerDeps) {
           break;
         case 'DISMISS_MUTATION_ERROR':
           setState((prev) => ({ ...prev, mutationError: null }));
+          break;
+        case 'NEXT_GUIDE_STEP':
+          if (stateRef.current.guideStepIndex >= LEITNER_GUIDE_STEPS.length - 1) {
+            depsRef.current.guideRepository?.markGuideCompleted(LEITNER_GUIDE_KEY);
+            setState((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
+          } else {
+            setState((prev) => ({ ...prev, guideStepIndex: prev.guideStepIndex + 1 }));
+          }
+          break;
+        case 'PREV_GUIDE_STEP':
+          setState((prev) => ({
+            ...prev,
+            guideStepIndex: Math.max(0, prev.guideStepIndex - 1),
+          }));
+          break;
+        case 'MARK_GUIDE_COMPLETED':
+          depsRef.current.guideRepository?.markGuideCompleted(LEITNER_GUIDE_KEY);
+          setState((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
           break;
       }
     },

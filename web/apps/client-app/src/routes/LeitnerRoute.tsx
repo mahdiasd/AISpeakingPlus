@@ -40,6 +40,7 @@ export function LeitnerRoute() {
     getLeitnerReminderUseCase: appContainer.getLeitnerReminderUseCase,
     setLeitnerReminderUseCase: appContainer.setLeitnerReminderUseCase,
     authRepository: appContainer.authRepository,
+    guideRepository: appContainer.guideRepository,
     onEffect: handleEffect,
   });
 

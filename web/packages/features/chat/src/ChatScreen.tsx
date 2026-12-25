@@ -416,7 +416,7 @@ export function ChatScreen({ uiState, actions, onNavigateBack }: ChatScreenProps
         steps={buildGuideSteps()}
         stepIndex={uiState.guideStepIndex}
         onNext={actions.nextGuideStep}
-        onPrevious={undefined}
+        onPrevious={actions.prevGuideStep}
         onSkip={actions.dismissGuide}
       />
     </div>

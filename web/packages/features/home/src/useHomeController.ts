@@ -14,6 +14,7 @@ import type {
 } from '@aispeaking/domain/usecases/stageUseCases';
 import type { CheckSubscriptionStatusUseCase } from '@aispeaking/domain/usecases/subscriptionUseCases';
 import type { HomeEffect, HomeIntent, HomeUiState } from './HomeContract.js';
+import { HOME_GUIDE_STEPS } from './components/HomeGuideModal.js';
 
 const GUIDE_KEY = 'journey_map';
 const DEFAULT_LOAD_ERROR = 'خطا در برقراری ارتباط با سرور';
@@ -468,7 +469,7 @@ export function useHomeController(deps: UseHomeControllerDeps) {
           setLocal((prev) => ({ ...prev, snackbarMessage: null }));
           break;
         case 'NEXT_GUIDE_STEP':
-          if (localRef.current.guideStepIndex >= 1) {
+          if (localRef.current.guideStepIndex >= HOME_GUIDE_STEPS.length - 1) {
             depsRef.current.guideRepository.markGuideCompleted(GUIDE_KEY);
             setLocal((prev) => ({ ...prev, showGuide: false, guideStepIndex: 0 }));
           } else {

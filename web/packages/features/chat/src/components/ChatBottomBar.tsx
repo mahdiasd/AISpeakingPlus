@@ -343,6 +343,7 @@ export function ChatBottomBar(props: ChatBottomBarProps) {
             ) : actionTarget === 'KEYBOARD' ? (
               <IconCircleButton
                 label="تایپ متنی"
+                guideTarget="chat_keyboard"
                 onClick={() => isInteractive && onInputModeChange('TEXT')}
                 disabled={!isInteractive}
               >
@@ -734,12 +735,14 @@ function CompactInputField({
 
 function IconCircleButton({
   label,
+  guideTarget,
   onClick,
   disabled,
   tint,
   children,
 }: {
   readonly label: string;
+  readonly guideTarget?: string;
   readonly onClick: () => void;
   readonly disabled: boolean;
   readonly tint?: string;
@@ -748,6 +751,7 @@ function IconCircleButton({
   return (
     <button
       type="button"
+      data-guide-target={guideTarget}
       aria-label={label}
       disabled={disabled}
       onClick={onClick}
