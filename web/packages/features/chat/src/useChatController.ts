@@ -163,7 +163,10 @@ export function useChatController(deps: UseChatControllerDeps): {
   const playback = useCallback((): WebAudioPlaybackEngine => {
     if (!playbackRef.current) {
       playbackRef.current =
-        depsRef.current.createPlaybackEngine?.() ?? new WebAudioPlaybackEngine();
+        depsRef.current.createPlaybackEngine?.() ??
+        new WebAudioPlaybackEngine({
+          resolveUrl: (url) => depsRef.current.ttsRepository.resolveAudioUrl(url) ?? url,
+        });
     }
     return playbackRef.current;
   }, []);

@@ -455,4 +455,85 @@ describe('useChatController', () => {
     await new Promise((resolve) => setTimeout(resolve, 20));
     expect(result.current.uiState.sttConnectionStatus).toBe('CONNECTED');
   });
+
+  it('resolves relative TTS audio URLs through ttsRepository when createPlaybackEngine is omitted', async () => {
+    const fetchSpy = vi.spyOn(globalThis, 'fetch').mockResolvedValue(
+      new Response(new ArrayBuffer(8), { status: 200 }),
+    );
+    const originalAudioContext = (globalThis as Record<string, unknown>).AudioContext;
+    class MinimalAudioContext {
+      state = 'running';
+      destination = {};
+      resume = async () => {};
+      createBuffer = () => ({}) as AudioBuffer;
+      createBufferSource = () => ({
+        buffer: null,
+        connect: () => {},
+        start: () => {},
+        stop: () => {},
+        disconnect: () => {},
+        onended: null,
+      });
+      decodeAudioData = async () => ({}) as AudioBuffer;
+      close = async () => {};
+    }
+    (globalThis as Record<string, unknown>).AudioContext = MinimalAudioContext;
+    try {
+      const { deps } = makeHarness({
+        streamEvents: [
+          { type: 'chunk', delta: 'Hello!' },
+          {
+            type: 'text_done',
+            payload: {
+              message: 'Hello!',
+              translatedMessage: 'سلام!',
+              audioUrl: null,
+              hasGrammarError: false,
+              correctedSentence: null,
+              grammarFeedbackFa: '',
+              objectiveCompleted: false,
+            },
+          },
+          {
+            type: 'done',
+            payload: {
+              message: 'Hello!',
+              translatedMessage: 'سلام!',
+              audioUrl: '/api/v2/tts/audio/sample.wav',
+              hasGrammarError: false,
+              correctedSentence: null,
+              grammarFeedbackFa: '',
+              objectiveCompleted: false,
+            },
+          },
+        ],
+      });
+      const resolvedDeps = {
+        ...deps,
+        createPlaybackEngine: undefined,
+        ttsRepository: {
+          ...deps.ttsRepository,
+          resolveAudioUrl: (path: string | null | undefined) =>
+            path ? `https://aispeaking.ir${path.startsWith('/') ? path : `/${path}`}` : null,
+        },
+      };
+
+      const { result } = renderHook(() => useChatController(resolvedDeps));
+      await waitFor(() => expect(result.current.uiState.stage).not.toBeNull());
+
+      act(() => result.current.actions.onMessageTextChanged('Hi'));
+      act(() => result.current.actions.sendMessage());
+
+      await waitFor(() => {
+        expect(fetchSpy).toHaveBeenCalledWith('https://aispeaking.ir/api/v2/tts/audio/sample.wav');
+      });
+    } finally {
+      fetchSpy.mockRestore();
+      if (originalAudioContext === undefined) {
+        delete (globalThis as Record<string, unknown>).AudioContext;
+      } else {
+        (globalThis as Record<string, unknown>).AudioContext = originalAudioContext;
+      }
+    }
+  });
 });
