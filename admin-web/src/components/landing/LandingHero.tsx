@@ -1,10 +1,20 @@
 import React, { useState, useEffect } from 'react';
+import { ChevronDown, Play } from 'lucide-react';
+import { SparkleShimmerButton } from './SparkleShimmerButton';
 
 interface LandingHeroProps {
   onLaunchApp: () => void;
 }
 
 const MOBILE_BREAKPOINT = '(max-width: 767px)';
+
+const WAVE_BARS = [
+  { height: 10, delay: '0ms' },
+  { height: 18, delay: '140ms' },
+  { height: 24, delay: '280ms' },
+  { height: 16, delay: '420ms' },
+  { height: 11, delay: '560ms' },
+];
 
 export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
   const [videoSrc, setVideoSrc] = useState<string | null>(null);
@@ -62,7 +72,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
   }, []);
 
   return (
-    <section className="relative w-full min-h-[600px] sm:min-h-[660px] lg:min-h-[82svh] flex items-end overflow-hidden bg-[#0A0D12] pt-28 pb-14 sm:pb-20">
+    <section className="relative w-full min-h-[100svh] sm:min-h-[700px] lg:min-h-[92svh] flex items-end overflow-hidden bg-[#070A12] pt-24 pb-10 sm:pb-16 lg:pb-20">
       {/* Immediate LCP Poster Picture (zero layout shift, ~18KB WebP) */}
       <picture className="absolute inset-0 w-full h-full pointer-events-none z-0">
         <source
@@ -77,7 +87,7 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
           height={720}
           decoding="async"
           fetchPriority="high"
-          className="w-full h-full object-cover object-center"
+          className="w-full h-full object-cover object-[center_35%] sm:object-center"
         />
       </picture>
 
@@ -91,87 +101,96 @@ export const LandingHero: React.FC<LandingHeroProps> = ({ onLaunchApp }) => {
           preload="none"
           aria-hidden="true"
           onCanPlay={() => setVideoReady(true)}
-          className={`absolute inset-0 w-full h-full object-cover object-center pointer-events-none z-0 transition-opacity duration-700 ${
+          className={`absolute inset-0 w-full h-full object-cover object-[center_35%] sm:object-center pointer-events-none z-0 transition-opacity duration-700 ${
             videoReady ? 'opacity-100' : 'opacity-0'
           }`}
           src={videoSrc}
         />
       ) : null}
 
-      {/* Strong editorial scrim anchored at RTL start (right) and bottom for >= 4.5:1 text contrast */}
+      {/* Localized Top Scrim (only behind navbar) */}
       <div
         aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-t from-[#0A0D12] via-[#0A0D12]/65 to-[#0A0D12]/35 z-10 pointer-events-none"
-      />
-      <div
-        aria-hidden="true"
-        className="absolute inset-0 bg-gradient-to-l from-[#0A0D12]/90 via-[#0A0D12]/45 to-transparent z-10 pointer-events-none"
+        className="absolute inset-x-0 top-0 h-28 bg-gradient-to-b from-[#070A12]/72 via-[#070A12]/25 to-transparent z-10 pointer-events-none"
       />
 
-      {/* Right-aligned (RTL start) editorial hero stack without eyebrow pill */}
+      {/* Localized Bottom Scrim (keeps upper ~50% of mobile video bright & unobstructed) */}
+      <div
+        aria-hidden="true"
+        className="absolute inset-x-0 bottom-0 h-[62%] sm:h-[58%] bg-gradient-to-t from-[#070A12] via-[#070A12]/72 via-40% to-transparent z-10 pointer-events-none"
+      />
+
+      {/* Subtle Desktop-Only RTL Start Scrim */}
+      <div
+        aria-hidden="true"
+        className="hidden lg:block absolute inset-0 bg-gradient-to-l from-[#070A12]/65 via-[#070A12]/18 to-transparent z-10 pointer-events-none"
+      />
+
+      {/* Minimal, Airy Content Docked in Lower Clearing */}
       <div className="relative z-20 w-full max-w-7xl mx-auto px-5 sm:px-8">
-        <div className="max-w-3xl text-right">
-          {/* Audio-wave identity motif (pulled from the logo mark) */}
-          <svg
+        <div className="max-w-2xl text-right">
+          {/* Animated 5-Bar Audio Identity Motif */}
+          <div
             aria-hidden="true"
-            viewBox="0 0 120 14"
-            fill="none"
-            className="hero-enter w-24 h-3.5 mb-5 text-[#22B8D8]"
+            className="hero-enter inline-flex items-center gap-1.5 h-6 mb-4 sm:mb-5"
             style={{ '--hero-delay': '40ms' } as React.CSSProperties}
           >
-            <path
-              d="M2 7C12 7 14 2 22 2C30 2 34 12 42 12C50 12 54 1 62 1C70 1 74 11 82 11C90 11 94 4 102 4C108 4 112 7 118 7"
-              stroke="currentColor"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
+            {WAVE_BARS.map((bar, idx) => (
+              <span
+                key={idx}
+                className="wave-bar w-1 rounded-full bg-gradient-to-b from-[#38CBE8] to-[#818CF8]"
+                style={{
+                  height: `${bar.height}px`,
+                  animationDelay: bar.delay,
+                }}
+              />
+            ))}
+          </div>
 
           <h1
-            style={{ '--hero-delay': '90ms' } as React.CSSProperties}
-            className="hero-enter text-[clamp(1.9rem,4.3vw,3.35rem)] font-black leading-[1.24] text-[#F3F5F8] tracking-tight mb-4 sm:mb-5 text-balance"
+            style={{ '--hero-delay': '100ms' } as React.CSSProperties}
+            className="hero-enter text-[clamp(1.85rem,4.4vw,3.45rem)] font-black leading-[1.42] sm:leading-[1.35] text-[#F8FAFC] tracking-tight mb-4 sm:mb-5 text-balance"
           >
             مکالمه با هوش مصنوعی
-            <span className="block mt-1.5 font-extrabold text-[#38CBE8]">
+            <span className="block mt-1.5 sm:mt-2.5 font-extrabold hero-gradient-text">
               اسپیکینگ انگلیسی در دل داستان
             </span>
           </h1>
 
           <p
-            style={{ '--hero-delay': '160ms' } as React.CSSProperties}
-            className="hero-enter text-[15px] sm:text-[17px] text-[#DCE3EC] max-w-xl leading-relaxed mb-7 sm:mb-8 font-normal text-pretty"
+            style={{ '--hero-delay': '170ms' } as React.CSSProperties}
+            className="hero-enter text-[14px] sm:text-[16px] text-[#DCE4F0] max-w-lg leading-[1.9] mb-7 sm:mb-9 font-normal text-pretty"
           >
-            در نقش یک دانشجوی تازه‌وارد در لندن با شخصیت‌های هوش مصنوعی انگلیسی حرف بزنید. ایراد گرامری هر جمله همان لحظه با توضیح فارسی اصلاح می‌شود و کلمه‌های جدید مستقیم به جعبه لایتنر می‌روند.
+            در لندن داستان بسازید، با صدای طبیعی حرف بزنید و هم‌زمان گرامر و لغت یاد بگیرید.
           </p>
 
           <div
-            style={{ '--hero-delay': '230ms' } as React.CSSProperties}
-            className="hero-enter flex flex-col sm:flex-row sm:items-center gap-4 sm:gap-5"
+            style={{ '--hero-delay': '240ms' } as React.CSSProperties}
+            className="hero-enter flex flex-wrap items-center gap-5 sm:gap-6"
           >
-            <button
-              type="button"
-              onClick={onLaunchApp}
-              className="w-full sm:w-auto px-8 min-h-[50px] btn-primary-landing font-extrabold text-[15px] rounded-xl inline-flex items-center justify-center"
-            >
-              شروع ۲ مرحله رایگان
-            </button>
+            <SparkleShimmerButton onClick={onLaunchApp} variant="primary">
+              <Play className="w-4 h-4 fill-current text-[#38CBE8]" aria-hidden="true" />
+              <span>شروع ۲ مرحله رایگان</span>
+            </SparkleShimmerButton>
 
             <a
               href="#leitner"
-              className="inline-flex items-center justify-center sm:justify-start min-h-[44px] text-sm font-semibold text-[#C7D0DC] hover:text-white underline underline-offset-8 decoration-white/25 hover:decoration-[#38CBE8] transition-colors"
+              className="inline-flex items-center justify-center min-h-[44px] px-1 text-[14px] font-semibold text-[#D4DCE8] hover:text-white underline underline-offset-8 decoration-white/30 hover:decoration-[#38CBE8] transition-colors"
             >
-              تجربه دیکشنری داخل مکالمه
+              دموی دیکشنری
             </a>
           </div>
-
-          <p
-            style={{ '--hero-delay': '290ms' } as React.CSSProperties}
-            className="hero-enter mt-6 text-xs sm:text-[13px] text-[#A7B3C5]"
-          >
-            بدون نیاز به نصب روی گوشی و کامپیوتر • همراه با نسخه اندروید کافه‌بازار
-          </p>
         </div>
       </div>
+
+      {/* Subtle Scroll Cue on Desktop/Tablet */}
+      <a
+        href="#stats"
+        aria-label="مشاهده بخش بعدی"
+        className="hidden sm:inline-flex items-center justify-center absolute bottom-5 left-1/2 -translate-x-1/2 z-20 w-10 h-10 rounded-full text-white/60 hover:text-[#38CBE8] transition-colors scroll-cue"
+      >
+        <ChevronDown className="w-5 h-5" aria-hidden="true" />
+      </a>
     </section>
   );
 };

@@ -9,15 +9,16 @@ export const LandingFaq: React.FC = () => {
   return (
     <section
       id="faq"
-      className="scroll-mt-24 py-16 sm:py-24 max-w-7xl mx-auto px-5 sm:px-8"
+      className="scroll-mt-24 py-20 sm:py-28 max-w-7xl mx-auto px-5 sm:px-8"
     >
-      <div className="grid grid-cols-1 lg:grid-cols-12 gap-8 lg:gap-14 items-start">
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-10 lg:gap-16 items-start">
         {/* Sticky Editorial Title Column */}
         <Reveal className="lg:col-span-4 lg:sticky lg:top-28">
-          <h2 className="text-[clamp(1.6rem,3.4vw,2.3rem)] font-extrabold text-[#F3F5F8] mb-3 leading-tight">
+          <p className="text-[13px] font-bold text-[#38CBE8] mb-3">پاسخ به سؤال‌ها</p>
+          <h2 className="text-[clamp(1.65rem,3.4vw,2.35rem)] font-extrabold text-[#F8FAFC] mb-4 leading-[1.4]">
             پرسش‌های متداول
           </h2>
-          <p className="text-[14px] text-[#A7B3C5] leading-relaxed mb-4">
+          <p className="text-[14px] text-[#A7B4C9] leading-[1.9] mb-5">
             اگر سؤال دیگری دارید، مستقیم با پشتیبانی در تماس باشید:
           </p>
           <a
@@ -30,27 +31,31 @@ export const LandingFaq: React.FC = () => {
           </a>
         </Reveal>
 
-        {/* Clean Hairline Accordion List (no stacked glass cards) */}
+        {/* Clean Hairline Accordion List */}
         <Reveal delayMs={60} className="lg:col-span-8 border-t border-white/[0.1] divide-y divide-white/[0.1]">
           {LANDING_FAQS.map((faq, idx) => {
             const isOpen = openIndex === idx;
             const panelId = `faq-panel-${idx}`;
             return (
-              <div key={faq.q}>
+              <div key={faq.q} className="transition-colors">
                 <button
                   type="button"
                   onClick={() => setOpenIndex(isOpen ? null : idx)}
                   aria-expanded={isOpen}
                   aria-controls={panelId}
-                  className="w-full py-5 min-h-[56px] flex items-center justify-between text-right gap-4 hover:text-[#38CBE8] transition-colors"
+                  className="w-full py-6 min-h-[60px] flex items-center justify-between text-right gap-5 group"
                 >
-                  <span className="text-[15px] sm:text-[16px] font-semibold text-[#F3F5F8]">
+                  <span
+                    className={`text-[15px] sm:text-[16px] font-semibold leading-[1.6] transition-colors ${
+                      isOpen ? 'text-[#38CBE8]' : 'text-[#F8FAFC] group-hover:text-[#38CBE8]'
+                    }`}
+                  >
                     {faq.q}
                   </span>
                   <ChevronDown
                     aria-hidden="true"
-                    className={`w-4 h-4 text-[#94A3B8] shrink-0 transition-transform duration-200 ${
-                      isOpen ? 'rotate-180 text-[#38CBE8]' : ''
+                    className={`w-4 h-4 shrink-0 transition-transform duration-200 ${
+                      isOpen ? 'rotate-180 text-[#38CBE8]' : 'text-[#9AA7BD]'
                     }`}
                   />
                 </button>
@@ -60,7 +65,7 @@ export const LandingFaq: React.FC = () => {
                   data-open={isOpen ? 'true' : 'false'}
                 >
                   <div className="accordion-inner">
-                    <p className="pb-5 text-[14px] text-[#A7B3C5] leading-relaxed max-w-2xl">
+                    <p className="pb-6 text-[14px] text-[#A7B4C9] leading-[1.95] max-w-2xl">
                       {faq.a}
                     </p>
                   </div>

@@ -20,7 +20,7 @@ export const AppHomePage: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-[#0A0D12] text-[#F3F5F8] flex flex-col selection:bg-[#22B8D8]/30 selection:text-white relative [overflow-x:clip] font-sans">
+    <div className="min-h-screen bg-[#070A12] text-[#F8FAFC] flex flex-col selection:bg-[#22B8D8]/30 selection:text-white relative [overflow-x:clip] font-sans">
       <a href="#main-content" className="skip-link">
         پرش به محتوای اصلی
       </a>
