@@ -6,6 +6,10 @@ import io.ktor.http.*
 import io.ktor.serialization.kotlinx.json.*
 import io.ktor.server.application.install
 import io.ktor.server.plugins.contentnegotiation.*
+import io.ktor.server.response.respondText
+import io.ktor.server.routing.get
+import io.ktor.server.routing.post
+import io.ktor.server.routing.routing
 import io.ktor.server.testing.*
 import ir.speaking.core.configureTestDatabases
 import ir.speaking.core.configureTestSecurity
@@ -389,7 +393,7 @@ class SubscriptionRoutingTest {
             }
         }
 
-        // Different user must be rejected
+        // Different user must be rejected with clear CafeBazaar ownership message
         val otherUserResult = repo.verifyMarketPurchase(
             ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
                 userId = user2Id,
@@ -401,7 +405,8 @@ class SubscriptionRoutingTest {
             )
         )
         assertEquals(false, otherUserResult.isSuccess)
-        assertEquals("INVALID_OR_DUPLICATE_PURCHASE_TOKEN", otherUserResult.errorCode)
+        assertEquals("PURCHASE_OWNED_BY_OTHER_ACCOUNT", otherUserResult.errorCode)
+        assertTrue(otherUserResult.errorMessage?.contains("کافه‌بازار") == true)
 
         // Same user retry must succeed and activate subscription
         val retryResult = repo.verifyMarketPurchase(
@@ -431,5 +436,95 @@ class SubscriptionRoutingTest {
         )
         assertTrue(idempotentResult.isSuccess)
         assertEquals(retryResult.transactionId, idempotentResult.transactionId)
+
+        // Fresh PENDING transaction for same user returns PURCHASE_VERIFICATION_IN_PROGRESS
+        val pendingToken = "pending-tok-${java.util.UUID.randomUUID()}"
+        transaction {
+            MarketPaymentTable.insertAndGetId {
+                it[userId] = user2Id
+                it[market] = "CAFE_BAZAAR"
+                it[sku] = "sub_1m_v2"
+                it[purchaseToken] = pendingToken
+                it[amountPaidTomans] = 79_000L
+                it[status] = "PENDING"
+            }
+        }
+        val inProgressResult = repo.verifyMarketPurchase(
+            ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
+                userId = user2Id,
+                market = "CAFE_BAZAAR",
+                planId = "plan-1m",
+                sku = "sub_1m_v2",
+                purchaseToken = pendingToken,
+                amountPaidTomans = 79_000L
+            )
+        )
+        assertEquals(false, inProgressResult.isSuccess)
+        assertEquals("PURCHASE_VERIFICATION_IN_PROGRESS", inProgressResult.errorCode)
+    }
+
+    @Test
+    fun `cafebazaar verification uses validUntilTimestampMsec from market response`() = testApplication {
+        val sixtyDaysAheadMs = System.currentTimeMillis() + 60L * 24 * 60 * 60 * 1000
+        externalServices {
+            hosts("https://pardakht.cafebazaar.ir") {
+                routing {
+                    post("/devapi/v2/auth/token/") {
+                        call.respondText(
+                            text = """{"access_token":"bazaar-acc","token_type":"Bearer","expires_in":3600}""",
+                            contentType = ContentType.Application.Json,
+                            status = HttpStatusCode.OK
+                        )
+                    }
+                    get("/devapi/v2/api/applications/{pkg}/subscriptions/sub_1m_v2/purchases/tok-60d/") {
+                        call.respondText(
+                            text = """{"kind":"androidpublisher#subscriptionPurchase","validUntilTimestampMsec":$sixtyDaysAheadMs,"linkedSubscriptionToken":"tok-60d"}""",
+                            contentType = ContentType.Application.Json,
+                            status = HttpStatusCode.OK
+                        )
+                    }
+                }
+            }
+        }
+
+        application {
+            configureTestDatabases()
+        }
+        startApplication()
+
+        val userId = transaction {
+            UserTable.insertAndGetId {
+                it[mobile] = "09150000099"
+            }.value
+        }
+        val httpClient = createClient {
+            install(io.ktor.client.plugins.contentnegotiation.ContentNegotiation) {
+                json(Json { ignoreUnknownKeys = true })
+            }
+        }
+        val verificationService = ir.speaking.feature.subscription.service.MarketVerificationService(
+            httpClient = httpClient,
+            bazaarClientId = "real-id",
+            bazaarClientSecret = "real-secret",
+            bazaarRefreshToken = "real-refresh",
+            bazaarPackageName = "ir.aispeaking",
+            myketAccessToken = "real-myket",
+            myketPackageName = "ir.aispeaking"
+        )
+        val repo = SubscriptionRepo(marketVerificationService = verificationService)
+
+        val result = repo.verifyMarketPurchase(
+            ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
+                userId = userId,
+                market = "CAFE_BAZAAR",
+                planId = "plan-1m",
+                sku = "sub_1m_v2",
+                purchaseToken = "tok-60d",
+                amountPaidTomans = 79_000L
+            )
+        )
+
+        assertTrue(result.isSuccess)
+        assertTrue((result.subscriptionInfo?.remainingDays ?: 0) >= 59)
     }
 }

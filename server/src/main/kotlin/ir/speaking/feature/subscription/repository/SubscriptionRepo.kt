@@ -4,6 +4,8 @@ import ir.speaking.core.utils.suspendTransaction
 import ir.speaking.feature.subscription.db.SubscriptionTable
 import kotlinx.datetime.Clock
 import kotlinx.datetime.DateTimeUnit
+import kotlinx.datetime.Instant
+import kotlinx.datetime.TimeZone
 import kotlinx.datetime.plus
 import org.jetbrains.exposed.sql.and
 import org.jetbrains.exposed.sql.insertAndGetId
@@ -98,7 +100,8 @@ class SubscriptionRepo(
         planType: String,
         durationDays: Int,
         grantSource: String = "USER_PURCHASE",
-        reason: String? = null
+        reason: String? = null,
+        overrideExpiresAt: Instant? = null
     ): UserSubscriptionInfo = suspendTransaction {
         val now = Clock.System.now()
         val activeRow = SubscriptionTable.selectAll()
@@ -121,7 +124,16 @@ class SubscriptionRepo(
         val effectiveStartedAt = activeRow?.get(SubscriptionTable.startedAt) ?: now
 
         val effectiveDays = if (durationDays <= 0) 30 else durationDays
-        val newExpiresAt = baseTime.plus(effectiveDays, kotlinx.datetime.DateTimeUnit.DAY, kotlinx.datetime.TimeZone.UTC)
+        val newExpiresAt = if (overrideExpiresAt != null) {
+            val baseMax = if (activeRow != null) {
+                maxOf(activeRow[SubscriptionTable.expiresAt], overrideExpiresAt)
+            } else {
+                overrideExpiresAt
+            }
+            maxOf(baseMax, now)
+        } else {
+            baseTime.plus(effectiveDays, DateTimeUnit.DAY, TimeZone.UTC)
+        }
 
         // Do NOT mark existing active subscription(s) as EXPIRED; insert cumulative renewal row with extended expiresAt
         SubscriptionTable.insertAndGetId {
@@ -152,9 +164,17 @@ class SubscriptionRepo(
                 .firstOrNull()
         }
 
+        val isBazaar = params.market.equals("CAFE_BAZAAR", ignoreCase = true) ||
+            params.market.equals("BAZAAR", ignoreCase = true)
+
         val txId = if (existingTx != null) {
             val existingUserId = existingTx[MarketPaymentTable.userId].value
             val existingStatus = existingTx[MarketPaymentTable.status]
+            val existingUpdatedAt = existingTx[MarketPaymentTable.updatedAt]
+            val isStalePending = existingStatus == "PENDING" &&
+                existingUserId == params.userId &&
+                (Clock.System.now().epochSeconds - existingUpdatedAt.epochSeconds) > 120L
+
             if (existingStatus == "VERIFIED" && existingUserId == params.userId) {
                 // Idempotent recovery! Return the current subscription info without duplicate grant
                 val info = getSubscriptionInfo(params.userId)
@@ -163,7 +183,7 @@ class SubscriptionRepo(
                     subscriptionInfo = info,
                     transactionId = existingTx[MarketPaymentTable.id].value.toString()
                 )
-            } else if (existingStatus == "FAILED" && existingUserId == params.userId) {
+            } else if ((existingStatus == "FAILED" && existingUserId == params.userId) || isStalePending) {
                 val existingId = existingTx[MarketPaymentTable.id]
                 suspendTransaction {
                     MarketPaymentTable.update({ MarketPaymentTable.id eq existingId }) {
@@ -178,6 +198,23 @@ class SubscriptionRepo(
                     }
                 }
                 existingId
+            } else if (existingStatus == "PENDING" && existingUserId == params.userId) {
+                return VerifyMarketPurchaseResult(
+                    isSuccess = false,
+                    errorCode = "PURCHASE_VERIFICATION_IN_PROGRESS",
+                    errorMessage = "تایید این رسید در حال انجام است. لطفاً چند لحظه دیگر دوباره تلاش کنید."
+                )
+            } else if (existingUserId != params.userId) {
+                val message = if (isBazaar) {
+                    "این اشتراک کافه‌بازار قبلاً روی حساب کاربری دیگری در اپلیکیشن فعال شده است. لطفاً با همان شماره موبایل وارد شوید."
+                } else {
+                    "این رسید قبلاً روی حساب کاربری دیگری ثبت شده است."
+                }
+                return VerifyMarketPurchaseResult(
+                    isSuccess = false,
+                    errorCode = "PURCHASE_OWNED_BY_OTHER_ACCOUNT",
+                    errorMessage = message
+                )
             } else {
                 return VerifyMarketPurchaseResult(
                     isSuccess = false,
@@ -235,14 +272,25 @@ class SubscriptionRepo(
             }
             val (planType, baseDays) = planPair
             val totalDays = baseDays + params.bonusDays
+            val overrideExpiresAt = if (isBazaar && verifyResult.validUntilTimestampMsec != null) {
+                val marketExpiry = Instant.fromEpochMilliseconds(verifyResult.validUntilTimestampMsec)
+                if (params.bonusDays > 0) {
+                    marketExpiry.plus(params.bonusDays, DateTimeUnit.DAY, TimeZone.UTC)
+                } else {
+                    marketExpiry
+                }
+            } else {
+                null
+            }
 
-            // Activate / extend subscription
+            // Activate / extend subscription (honoring CafeBazaar's real validUntilTimestampMsec)
             val subInfo = activateSubscription(
                 userId = params.userId,
                 planType = planType,
                 durationDays = totalDays,
                 grantSource = "MARKET_${params.market.uppercase()}",
-                reason = "Market IAP (${params.sku}) - bonus days: ${params.bonusDays}"
+                reason = "Market IAP (${params.sku}) - bonus days: ${params.bonusDays}",
+                overrideExpiresAt = overrideExpiresAt
             )
 
             // Update transaction to VERIFIED

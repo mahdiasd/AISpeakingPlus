@@ -36,6 +36,23 @@ export function resolveMarketSku(planId: string): string {
   return planId.trim();
 }
 
+function resolvePlanInfoFromSku(sku: string, fallbackPlanId: string, fallbackTitle: string): {
+  readonly planId: string;
+  readonly planTitle: string;
+} {
+  const normalized = sku.trim().toLowerCase();
+  if (normalized === 'sub_1m_v2' || normalized === '30_day' || normalized === 'plan-1m' || normalized === '1_month') {
+    return { planId: 'plan-1m', planTitle: 'اشتراک ۱ ماهه' };
+  }
+  if (normalized === 'sub_3m_v2' || normalized === '90_day' || normalized === 'plan-3m' || normalized === '3_months') {
+    return { planId: 'plan-3m', planTitle: 'اشتراک ۳ ماهه ویژه' };
+  }
+  if (normalized === 'sub_6m_v2' || normalized === '180_day' || normalized === 'plan-6m' || normalized === '6_months') {
+    return { planId: 'plan-6m', planTitle: 'اشتراک ۶ ماهه طلایی' };
+  }
+  return { planId: fallbackPlanId, planTitle: fallbackTitle };
+}
+
 export class CapacitorMarketBillingGateway implements BillingGateway {
   constructor(
     readonly market: Exclude<MarketType, 'DIRECT_WEB'>,
@@ -45,6 +62,61 @@ export class CapacitorMarketBillingGateway implements BillingGateway {
 
   async purchase(request: BillingPurchaseRequest): Promise<BillingPurchaseOutcome> {
     const marketSku = resolveMarketSku(request.plan.id);
+
+    // Pre-flight guard for CafeBazaar: if this device's CafeBazaar account already holds
+    // an active subscription, verify it before opening the purchase sheet so we either
+    // recover the current user's subscription or block a duplicate charge on another account.
+    if (this.market === 'CAFE_BAZAAR' && typeof this.plugin.getActiveSubscriptions === 'function') {
+      try {
+        const activeRes = await this.plugin.getActiveSubscriptions();
+        const activeSubs = activeRes?.subscriptions ?? [];
+        for (const sub of activeSubs) {
+          if (!sub.purchaseToken) continue;
+          const resolved = resolvePlanInfoFromSku(sub.sku, request.plan.id, request.plan.titleFa);
+          const preflightVerify = await this.verifyMarketPurchaseUseCase.execute({
+            market: this.market,
+            planId: resolved.planId,
+            sku: sub.sku,
+            purchaseToken: sub.purchaseToken,
+            orderId: sub.orderId ?? null,
+            developerPayload: sub.developerPayload ?? null,
+          });
+
+          if (preflightVerify.ok) {
+            return {
+              status: 'verified',
+              transactionId: preflightVerify.data.transactionId,
+              orderId: sub.orderId ?? null,
+              planId: resolved.planId,
+              planTitle: resolved.planTitle,
+              market: this.market,
+            };
+          }
+
+          if (preflightVerify.error.kind === 'UNAUTHORIZED') {
+            return {
+              status: 'unauthorized',
+              message: preflightVerify.error.message,
+            };
+          }
+
+          if (
+            preflightVerify.error.httpStatus === 409 ||
+            preflightVerify.error.kind === 'CONFLICT'
+          ) {
+            return {
+              status: 'error',
+              message:
+                preflightVerify.error.message ||
+                'این اشتراک کافه‌بازار قبلاً روی حساب کاربری دیگری در اپلیکیشن فعال شده است.',
+            };
+          }
+        }
+      } catch {
+        // Best-effort preflight check; fall through to native purchase if querying Bazaar fails.
+      }
+    }
+
     let nativeResult;
     try {
       nativeResult = await this.plugin.purchase({

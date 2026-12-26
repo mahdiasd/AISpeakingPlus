@@ -208,4 +208,141 @@ describe('CapacitorMarketBillingGateway', () => {
     });
     expect(plugin.consume).not.toHaveBeenCalled();
   });
+
+  it('blocks CafeBazaar purchase sheet when device holds an active subscription belonging to another account (409)', async () => {
+    const plugin: MarketBillingPluginContract = {
+      checkAvailability: vi.fn(async () => ({ available: true, market: 'CAFE_BAZAAR' })),
+      getActiveSubscriptions: vi.fn(async () => ({
+        subscriptions: [
+          {
+            purchaseToken: 'tok-other-user',
+            orderId: 'ord-other',
+            sku: 'sub_1m_v2',
+            market: 'CAFE_BAZAAR',
+          },
+        ],
+      })),
+      purchase: vi.fn(),
+      consume: vi.fn(async () => ({ consumed: true })),
+    };
+    const conflictMessage =
+      'این اشتراک کافه‌بازار قبلاً روی حساب کاربری دیگری در اپلیکیشن فعال شده است.';
+    const verifyUseCase = {
+      execute: vi.fn(async () => errResult(createAppError('CONFLICT', conflictMessage, 409))),
+    };
+
+    const gateway = new CapacitorMarketBillingGateway(
+      'CAFE_BAZAAR',
+      verifyUseCase as never,
+      plugin,
+    );
+    const outcome = await gateway.purchase({ plan: PLAN });
+
+    expect(plugin.purchase).not.toHaveBeenCalled();
+    expect(outcome).toEqual({
+      status: 'error',
+      message: conflictMessage,
+    });
+  });
+
+  it('recovers CafeBazaar active subscription during preflight without opening purchase sheet', async () => {
+    const plugin: MarketBillingPluginContract = {
+      checkAvailability: vi.fn(async () => ({ available: true, market: 'CAFE_BAZAAR' })),
+      getActiveSubscriptions: vi.fn(async () => ({
+        subscriptions: [
+          {
+            purchaseToken: 'tok-own-user',
+            orderId: 'ord-own',
+            sku: 'sub_1m_v2',
+            market: 'CAFE_BAZAAR',
+          },
+        ],
+      })),
+      purchase: vi.fn(),
+      consume: vi.fn(async () => ({ consumed: true })),
+    };
+    const verifyUseCase = {
+      execute: vi.fn(async () =>
+        okResult({
+          isSubscriber: true,
+          planType: '1_MONTH',
+          expiresAt: '2027-02-24T06:22:00Z',
+          remainingDays: 60,
+          transactionId: 'tx-recovered',
+        }),
+      ),
+    };
+
+    const gateway = new CapacitorMarketBillingGateway(
+      'CAFE_BAZAAR',
+      verifyUseCase as never,
+      plugin,
+    );
+    const outcome = await gateway.purchase({ plan: PLAN });
+
+    expect(plugin.purchase).not.toHaveBeenCalled();
+    expect(outcome).toEqual({
+      status: 'verified',
+      transactionId: 'tx-recovered',
+      orderId: 'ord-own',
+      planId: 'plan-1m',
+      planTitle: 'اشتراک ۱ ماهه',
+      market: 'CAFE_BAZAAR',
+    });
+  });
+
+  it('falls through to native CafeBazaar purchase if preflight token is expired (400)', async () => {
+    const plugin: MarketBillingPluginContract = {
+      checkAvailability: vi.fn(async () => ({ available: true, market: 'CAFE_BAZAAR' })),
+      getActiveSubscriptions: vi.fn(async () => ({
+        subscriptions: [
+          {
+            purchaseToken: 'tok-expired',
+            orderId: 'ord-old',
+            sku: 'sub_1m_v2',
+            market: 'CAFE_BAZAAR',
+          },
+        ],
+      })),
+      purchase: vi.fn(async () => ({
+        status: 'success' as const,
+        purchaseToken: 'tok-fresh',
+        orderId: 'ord-fresh',
+        sku: 'sub_3m_v2',
+        market: 'CAFE_BAZAAR',
+      })),
+      consume: vi.fn(async () => ({ consumed: true })),
+    };
+    const verifyUseCase = {
+      execute: vi
+        .fn()
+        .mockResolvedValueOnce(errResult(createAppError('BAD_REQUEST', 'expired', 400)))
+        .mockResolvedValueOnce(
+          okResult({
+            isSubscriber: true,
+            planType: '3_MONTHS',
+            expiresAt: '2027-03-26T00:00:00Z',
+            remainingDays: 90,
+            transactionId: 'tx-fresh',
+          }),
+        ),
+    };
+
+    const gateway = new CapacitorMarketBillingGateway(
+      'CAFE_BAZAAR',
+      verifyUseCase as never,
+      plugin,
+    );
+    const outcome = await gateway.purchase({ plan: PLAN });
+
+    expect(plugin.purchase).toHaveBeenCalledTimes(1);
+    expect(outcome).toEqual({
+      status: 'verified',
+      transactionId: 'tx-fresh',
+      orderId: 'ord-fresh',
+      planId: 'plan-3m',
+      planTitle: 'اشتراک ۳ ماهه ویژه',
+      market: 'CAFE_BAZAAR',
+    });
+  });
 });

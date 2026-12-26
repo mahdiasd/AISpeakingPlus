@@ -709,10 +709,11 @@ fun Application.subscriptionRouting() {
                             message = "اشتراک با موفقیت فعال و حساب شما ارتقا یافت"
                         )
                     } else {
-                        val status = if (verifyResult.errorCode == "INVALID_OR_DUPLICATE_PURCHASE_TOKEN") {
-                            HttpStatusCode.Conflict
-                        } else {
-                            HttpStatusCode.BadRequest
+                        val status = when (verifyResult.errorCode) {
+                            "INVALID_OR_DUPLICATE_PURCHASE_TOKEN",
+                            "PURCHASE_OWNED_BY_OTHER_ACCOUNT",
+                            "PURCHASE_VERIFICATION_IN_PROGRESS" -> HttpStatusCode.Conflict
+                            else -> HttpStatusCode.BadRequest
                         }
                         call.failureRespond(status, verifyResult.errorMessage ?: "خطا در تایید خرید مارکت")
                     }

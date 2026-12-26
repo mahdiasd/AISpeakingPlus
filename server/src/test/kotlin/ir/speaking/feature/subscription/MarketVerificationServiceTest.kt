@@ -62,6 +62,7 @@ class MarketVerificationServiceTest {
 
         assertTrue(result.isValid)
         assertEquals("sub-link-123", result.orderId)
+        assertEquals(futureMs, result.validUntilTimestampMsec)
         assertEquals(
             "/devapi/v2/api/applications/ir.aispeaking/subscriptions/30_day/purchases/real-purchase-token/",
             capturedValidatePath

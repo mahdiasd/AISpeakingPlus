@@ -23,6 +23,7 @@ data class MarketVerifyResult(
     val purchaseState: Int = 0,
     val consumptionState: Int = 0,
     val developerPayload: String? = null,
+    val validUntilTimestampMsec: Long? = null,
     val rawResponse: String? = null,
     val errorMessage: String? = null
 )
@@ -182,6 +183,7 @@ class MarketVerificationService(
                     purchaseState = if (isActive) 0 else 1,
                     consumptionState = 0,
                     developerPayload = null,
+                    validUntilTimestampMsec = validUntilTimestampMsec,
                     rawResponse = body,
                     errorMessage = if (isActive) null else "CafeBazaar subscription is expired or invalid"
                 )
