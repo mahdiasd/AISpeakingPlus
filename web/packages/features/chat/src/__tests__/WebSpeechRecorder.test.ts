@@ -75,6 +75,28 @@ describe('iOS WebKit STT guards', () => {
     await expect(recorder.checkMicrophonePermission()).resolves.toBe(true);
     globalThis.localStorage.removeItem('mic_perm_granted');
   });
+
+  it('falls back to stored permission on Capacitor native even when permissions.query returns prompt', async () => {
+    const query = vi.fn(async () => ({ state: 'prompt' }));
+    const originalPermissions = Object.getOwnPropertyDescriptor(navigator, 'permissions');
+    const originalCapacitor = (window as unknown as { Capacitor?: unknown }).Capacitor;
+    Object.defineProperty(navigator, 'permissions', { value: { query }, configurable: true });
+    (window as unknown as { Capacitor?: unknown }).Capacitor = { isNativePlatform: () => true };
+    globalThis.localStorage.setItem('mic_perm_granted', 'true');
+    try {
+      const recorder = new WebSpeechRecorder();
+      await expect(recorder.checkMicrophonePermission()).resolves.toBe(true);
+      expect(query).not.toHaveBeenCalled();
+    } finally {
+      globalThis.localStorage.removeItem('mic_perm_granted');
+      (window as unknown as { Capacitor?: unknown }).Capacitor = originalCapacitor;
+      if (originalPermissions) {
+        Object.defineProperty(navigator, 'permissions', originalPermissions);
+      } else {
+        delete (navigator as unknown as { permissions?: unknown }).permissions;
+      }
+    }
+  });
 });
 
 describe('VoiceActivityGate', () => {

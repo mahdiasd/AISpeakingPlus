@@ -38,8 +38,10 @@ vi.mock('@capacitor/app', () => ({
 
 import {
   MANDATORY_OTA_EVENT,
+  OTA_UPDATE_READY_EVENT,
   __resetOtaUpdaterStateForTests,
   applyMandatoryOtaUpdate,
+  applyOtaUpdate,
   checkAndStageOtaUpdate,
   notifyOtaAppReady,
 } from '../otaUpdater.js';
@@ -71,7 +73,13 @@ describe('otaUpdater', () => {
     expect(mocks.set).not.toHaveBeenCalled();
   });
 
-  it('downloads non-mandatory updates silently and stages via next()', async () => {
+  it('downloads non-mandatory updates silently, stages via next(), and emits optional ready event', async () => {
+    const fakeWindow = new EventTarget();
+    vi.stubGlobal('window', fakeWindow);
+    const events: CustomEvent[] = [];
+    const listener = (event: Event) => events.push(event as CustomEvent);
+    fakeWindow.addEventListener(OTA_UPDATE_READY_EVENT, listener);
+
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       new Response(
         JSON.stringify({
@@ -87,6 +95,7 @@ describe('otaUpdater', () => {
               sizeBytes: 12345,
               mandatory: false,
               minNativeVersionCode: 12,
+              releaseNotes: 'نسخه جدید',
             },
           },
         }),
@@ -95,6 +104,8 @@ describe('otaUpdater', () => {
     );
 
     await checkAndStageOtaUpdate({ force: true });
+    fakeWindow.removeEventListener(OTA_UPDATE_READY_EVENT, listener);
+    vi.unstubAllGlobals();
 
     expect(mocks.download).toHaveBeenCalledWith({
       url: 'https://aispeaking.ir/ota/cafebazaar/2.0.2.zip',
@@ -103,14 +114,27 @@ describe('otaUpdater', () => {
     });
     expect(mocks.next).toHaveBeenCalledWith({ id: 'bundle-123' });
     expect(mocks.set).not.toHaveBeenCalled();
+    expect(events).toHaveLength(1);
+    expect(events[0]?.detail).toEqual({
+      bundleId: 'bundle-123',
+      version: '2.0.2',
+      mandatory: false,
+      releaseNotes: 'نسخه جدید',
+    });
+
+    await applyOtaUpdate('bundle-123');
+    expect(mocks.set).toHaveBeenCalledWith({ id: 'bundle-123' });
   });
 
-  it('emits mandatory event instead of calling next() when mandatory is true', async () => {
+  it('emits mandatory and ready events instead of calling next() when mandatory is true', async () => {
     const fakeWindow = new EventTarget();
     vi.stubGlobal('window', fakeWindow);
-    const events: CustomEvent[] = [];
-    const listener = (event: Event) => events.push(event as CustomEvent);
-    fakeWindow.addEventListener(MANDATORY_OTA_EVENT, listener);
+    const mandatoryEvents: CustomEvent[] = [];
+    const readyEvents: CustomEvent[] = [];
+    const onMandatory = (event: Event) => mandatoryEvents.push(event as CustomEvent);
+    const onReady = (event: Event) => readyEvents.push(event as CustomEvent);
+    fakeWindow.addEventListener(MANDATORY_OTA_EVENT, onMandatory);
+    fakeWindow.addEventListener(OTA_UPDATE_READY_EVENT, onReady);
 
     vi.mocked(globalThis.fetch).mockResolvedValueOnce(
       new Response(
@@ -136,14 +160,17 @@ describe('otaUpdater', () => {
     );
 
     await checkAndStageOtaUpdate({ force: true });
-    fakeWindow.removeEventListener(MANDATORY_OTA_EVENT, listener);
+    fakeWindow.removeEventListener(MANDATORY_OTA_EVENT, onMandatory);
+    fakeWindow.removeEventListener(OTA_UPDATE_READY_EVENT, onReady);
     vi.unstubAllGlobals();
 
     expect(mocks.next).not.toHaveBeenCalled();
-    expect(events).toHaveLength(1);
-    expect(events[0]?.detail).toEqual({
+    expect(mandatoryEvents).toHaveLength(1);
+    expect(readyEvents).toHaveLength(1);
+    expect(readyEvents[0]?.detail).toEqual({
       bundleId: 'bundle-123',
       version: '2.0.3',
+      mandatory: true,
       releaseNotes: 'اصلاح فوری',
     });
 

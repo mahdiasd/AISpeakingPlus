@@ -7,15 +7,19 @@ import {
   resolveServerUrl,
 } from '../config/distribution.js';
 
+export const OTA_UPDATE_READY_EVENT = 'aispeaking:ota-update-ready';
 export const MANDATORY_OTA_EVENT = 'aispeaking:mandatory-ota-ready';
 export const OTA_CHECK_COOLDOWN_MS = 15 * 60 * 1000;
 const OTA_FETCH_TIMEOUT_MS = 8_000;
 
-export interface MandatoryOtaEventDetail {
+export interface OtaUpdateEventDetail {
   readonly bundleId: string;
   readonly version: string;
+  readonly mandatory: boolean;
   readonly releaseNotes?: string | null;
 }
+
+export type MandatoryOtaEventDetail = OtaUpdateEventDetail;
 
 interface OtaReleasePayload {
   readonly id: number;
@@ -155,17 +159,21 @@ async function runOtaCheck(): Promise<void> {
       checksum: release.checksum,
     });
 
-    if (release.mandatory) {
-      if (typeof window !== 'undefined') {
-        const detail: MandatoryOtaEventDetail = {
-          bundleId: bundle.id,
-          version: release.version,
-          releaseNotes: release.releaseNotes ?? null,
-        };
+    if (!release.mandatory) {
+      await CapacitorUpdater.next({ id: bundle.id });
+    }
+
+    if (typeof window !== 'undefined') {
+      const detail: OtaUpdateEventDetail = {
+        bundleId: bundle.id,
+        version: release.version,
+        mandatory: release.mandatory,
+        releaseNotes: release.releaseNotes ?? null,
+      };
+      window.dispatchEvent(new CustomEvent<OtaUpdateEventDetail>(OTA_UPDATE_READY_EVENT, { detail }));
+      if (release.mandatory) {
         window.dispatchEvent(new CustomEvent<MandatoryOtaEventDetail>(MANDATORY_OTA_EVENT, { detail }));
       }
-    } else {
-      await CapacitorUpdater.next({ id: bundle.id });
     }
   } catch (err) {
     // OTA failures (network timeout, checksum mismatch, corrupt zip) must never break the app.
@@ -173,7 +181,11 @@ async function runOtaCheck(): Promise<void> {
   }
 }
 
-export async function applyMandatoryOtaUpdate(bundleId: string): Promise<void> {
+export async function applyOtaUpdate(bundleId: string): Promise<void> {
   if (!isCapacitorDistribution()) return;
   await CapacitorUpdater.set({ id: bundleId });
+}
+
+export async function applyMandatoryOtaUpdate(bundleId: string): Promise<void> {
+  return applyOtaUpdate(bundleId);
 }

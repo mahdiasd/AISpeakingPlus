@@ -1,49 +1,55 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useRef, useState } from 'react';
 import { App } from '@capacitor/app';
 import { GameButton, GameModal, GameText } from '@aispeaking/ui';
 import { isCapacitorDistribution } from '../config/distribution.js';
 import {
-  MANDATORY_OTA_EVENT,
-  applyMandatoryOtaUpdate,
+  OTA_UPDATE_READY_EVENT,
+  applyOtaUpdate,
   checkAndStageOtaUpdate,
-  type MandatoryOtaEventDetail,
+  type OtaUpdateEventDetail,
 } from '../native/otaUpdater.js';
 
 const INITIAL_CHECK_DELAY_MS = 2_500;
 
 export interface MandatoryOtaDialogProps {
-  readonly update: MandatoryOtaEventDetail | null;
+  readonly update: OtaUpdateEventDetail | null;
   readonly applying: boolean;
   readonly errorMessage?: string | null;
   readonly onApply: () => void;
+  readonly onDismiss?: () => void;
 }
 
 /**
- * Non-dismissible frosted-glass modal matching the app's existing dialog language
- * (GameModal, AddCardSheet, NotificationAccessDialog). Shown strictly for
- * `mandatory: true` OTA hotfixes after download and SHA-256 verification succeed.
+ * Frosted-glass modal matching the app's existing dialog language
+ * (GameModal, AddCardSheet, NotificationAccessDialog).
+ * - For `mandatory: true`, it is non-dismissible with a single restart button.
+ * - For `mandatory: false`, it offers immediate apply ("اعمال همین حالا") or "بعداً".
  */
 export function MandatoryOtaDialog({
   update,
   applying,
   errorMessage,
   onApply,
+  onDismiss,
 }: MandatoryOtaDialogProps) {
   if (!update) return null;
+
+  const isMandatory = update.mandatory;
+  const canDismiss = !isMandatory && !applying && Boolean(onDismiss);
 
   return (
     <div style={{ position: 'relative', zIndex: 1100 }}>
       <GameModal
         visible
         onDismiss={() => {
-          // Intentionally non-dismissible for mandatory hotfixes.
+          if (canDismiss) onDismiss?.();
         }}
-        dismissOnScrimClick={false}
-        ariaLabel="بروزرسانی ضروری اپلیکیشن"
+        dismissOnScrimClick={canDismiss}
+        ariaLabel={isMandatory ? 'بروزرسانی ضروری اپلیکیشن' : 'بروزرسانی جدید اپلیکیشن'}
       >
         <div
           dir="rtl"
-          data-testid="mandatory-ota-dialog"
+          data-testid={isMandatory ? 'mandatory-ota-dialog' : 'optional-ota-dialog'}
           style={{
             display: 'flex',
             flexDirection: 'column',
@@ -60,7 +66,7 @@ export function MandatoryOtaDialog({
             }}
           >
             <GameText size={17} bold color="var(--game-text-primary)">
-              بروزرسانی ضروری آماده است
+              {isMandatory ? 'بروزرسانی ضروری آماده است' : 'بروزرسانی جدید آماده است'}
             </GameText>
             <span
               dir="ltr"
@@ -81,8 +87,9 @@ export function MandatoryOtaDialog({
           </div>
 
           <GameText size={13} lineHeight={22} color="var(--game-text-secondary)">
-            یک اصلاح ضروری با موفقیت دانلود و تأیید شده است. برای ادامه استفاده از اپلیکیشن،
-            نسخه جدید را اعمال و برنامه را مجدداً راه‌اندازی کنید.
+            {isMandatory
+              ? 'یک اصلاح ضروری با موفقیت دانلود و تأیید شده است. برای ادامه استفاده از اپلیکیشن، نسخه جدید را اعمال و برنامه را مجدداً راه‌اندازی کنید.'
+              : 'نسخه جدید با موفقیت دانلود و تأیید شد. می‌توانید همین حالا آن را اعمال کنید یا بگذارید در اجرای بعدی برنامه به‌صورت خودکار فعال شود.'}
           </GameText>
 
           {update.releaseNotes ? (
@@ -112,15 +119,42 @@ export function MandatoryOtaDialog({
             </GameText>
           ) : null}
 
-          <GameButton
-            text="اعمال بروزرسانی و راه‌اندازی مجدد"
-            variant="primary"
-            fullWidth
-            height={48}
-            loading={applying}
-            onClick={onApply}
-            style={{ borderRadius: '9999px', marginTop: '4px' }}
-          />
+          {isMandatory ? (
+            <GameButton
+              text="اعمال بروزرسانی و راه‌اندازی مجدد"
+              variant="primary"
+              fullWidth
+              height={48}
+              loading={applying}
+              onClick={onApply}
+              style={{ borderRadius: '9999px', marginTop: '4px' }}
+            />
+          ) : (
+            <div style={{ display: 'flex', gap: '10px', width: '100%', marginTop: '4px' }}>
+              <div style={{ flex: 1 }}>
+                <GameButton
+                  text="بعداً"
+                  variant="glass"
+                  fullWidth
+                  height={48}
+                  disabled={applying}
+                  onClick={() => onDismiss?.()}
+                  style={{ borderRadius: '9999px' }}
+                />
+              </div>
+              <div style={{ flex: 1.5 }}>
+                <GameButton
+                  text="اعمال همین حالا"
+                  variant="primary"
+                  fullWidth
+                  height={48}
+                  loading={applying}
+                  onClick={onApply}
+                  style={{ borderRadius: '9999px' }}
+                />
+              </div>
+            </div>
+          )}
         </div>
       </GameModal>
     </div>
@@ -129,27 +163,31 @@ export function MandatoryOtaDialog({
 
 /**
  * Coordinates deferred background OTA checks (never blocking startup/splash)
- * and displays MandatoryOtaDialog only when a critical hotfix is ready.
+ * and displays MandatoryOtaDialog when an optional or mandatory update is ready.
  * Completely inert on the web/PWA distribution channel.
  */
 export function OtaUpdateManager() {
   const isNative = isCapacitorDistribution();
-  const [mandatoryUpdate, setMandatoryUpdate] = useState<MandatoryOtaEventDetail | null>(null);
+  const [pendingUpdate, setPendingUpdate] = useState<OtaUpdateEventDetail | null>(null);
   const [applying, setApplying] = useState(false);
   const [applyError, setApplyError] = useState<string | null>(null);
+  const dismissedVersionsRef = useRef<Set<string>>(new Set());
 
   useEffect(() => {
     if (!isNative) return;
 
-    const onMandatoryReady = (event: Event) => {
-      const customEvent = event as CustomEvent<MandatoryOtaEventDetail>;
-      if (customEvent.detail) {
-        setApplyError(null);
-        setMandatoryUpdate(customEvent.detail);
+    const onUpdateReady = (event: Event) => {
+      const customEvent = event as CustomEvent<OtaUpdateEventDetail>;
+      const detail = customEvent.detail;
+      if (!detail) return;
+      if (!detail.mandatory && dismissedVersionsRef.current.has(detail.version)) {
+        return;
       }
+      setApplyError(null);
+      setPendingUpdate(detail);
     };
 
-    window.addEventListener(MANDATORY_OTA_EVENT, onMandatoryReady);
+    window.addEventListener(OTA_UPDATE_READY_EVENT, onUpdateReady);
 
     const startupTimer = window.setTimeout(() => {
       void checkAndStageOtaUpdate({ force: true });
@@ -171,7 +209,7 @@ export function OtaUpdateManager() {
 
     return () => {
       removed = true;
-      window.removeEventListener(MANDATORY_OTA_EVENT, onMandatoryReady);
+      window.removeEventListener(OTA_UPDATE_READY_EVENT, onUpdateReady);
       window.clearTimeout(startupTimer);
       if (removeListener) {
         void removeListener();
@@ -179,23 +217,30 @@ export function OtaUpdateManager() {
     };
   }, [isNative]);
 
-  if (!isNative || !mandatoryUpdate) return null;
+  if (!isNative || !pendingUpdate) return null;
 
   const handleApply = () => {
     setApplying(true);
     setApplyError(null);
-    void applyMandatoryOtaUpdate(mandatoryUpdate.bundleId).catch(() => {
+    void applyOtaUpdate(pendingUpdate.bundleId).catch(() => {
       setApplying(false);
       setApplyError('اعمال بروزرسانی انجام نشد. لطفاً دوباره تلاش کنید.');
     });
   };
 
+  const handleDismiss = () => {
+    if (pendingUpdate.mandatory) return;
+    dismissedVersionsRef.current.add(pendingUpdate.version);
+    setPendingUpdate(null);
+  };
+
   return (
     <MandatoryOtaDialog
-      update={mandatoryUpdate}
+      update={pendingUpdate}
       applying={applying}
       errorMessage={applyError}
       onApply={handleApply}
+      onDismiss={pendingUpdate.mandatory ? undefined : handleDismiss}
     />
   );
 }

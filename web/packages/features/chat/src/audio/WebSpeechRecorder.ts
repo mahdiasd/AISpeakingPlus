@@ -114,6 +114,13 @@ export function isIOSDevice(): boolean {
   );
 }
 
+/** Detects Capacitor native shell (Android WebView always reports `permissions.query` as `'prompt'`). */
+export function isCapacitorNative(): boolean {
+  if (typeof window === 'undefined') return false;
+  const cap = (window as unknown as { Capacitor?: { isNativePlatform?: () => boolean } }).Capacitor;
+  return cap?.isNativePlatform?.() === true;
+}
+
 /**
  * Re-arms a timer every time activity is reported and fires once after `timeoutMs` of
  * continuous silence. Used for the 5-second voice-activity auto-pause.
@@ -301,9 +308,9 @@ export class WebSpeechRecorder {
     this.options = options;
   }
 
-  /** Reads microphone permission state without prompting (iOS-safe). */
+  /** Reads microphone permission state without prompting (iOS- & Capacitor-safe). */
   async checkMicrophonePermission(): Promise<boolean> {
-    if (isIOSDevice()) {
+    if (isIOSDevice() || isCapacitorNative()) {
       return readStoredMicPermission() === true;
     }
     const permissions = (navigator as unknown as { permissions?: Permissions }).permissions;
