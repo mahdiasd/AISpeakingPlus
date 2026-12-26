@@ -131,11 +131,18 @@ async function runOtaCheck(): Promise<void> {
     });
     const endpoint = resolveServerUrl(`/api/v2/ota/latest?${params.toString()}`);
 
-    const response = await fetch(endpoint, {
-      method: 'GET',
-      headers: { Accept: 'application/json' },
-      signal: AbortSignal.timeout(OTA_FETCH_TIMEOUT_MS),
-    });
+    const controller = new AbortController();
+    const timeoutId = setTimeout(() => controller.abort(), OTA_FETCH_TIMEOUT_MS);
+    let response: Response;
+    try {
+      response = await fetch(endpoint, {
+        method: 'GET',
+        headers: { Accept: 'application/json' },
+        signal: controller.signal,
+      });
+    } finally {
+      clearTimeout(timeoutId);
+    }
 
     if (!response.ok) return;
     const payload = (await response.json()) as OtaApiResponse;

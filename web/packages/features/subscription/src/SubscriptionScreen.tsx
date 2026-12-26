@@ -7,6 +7,7 @@ import {
   PLAN_ACCENT_EMERALD,
   PLAN_ACCENT_PEACH,
   PLAN_ACCENT_SKY,
+  resolveActivePlanTitle,
   resolvePlanAccentColor,
 } from '@aispeaking/domain';
 import {
@@ -17,6 +18,7 @@ import {
   useIsDesktop,
 } from '@aispeaking/ui';
 import type { SubscriptionIntent, SubscriptionUiState } from './SubscriptionContract.js';
+import { ActiveSubscriberBanner } from './components/ActiveSubscriberBanner.js';
 import { ModernPlanCard } from './components/ModernPlanCard.js';
 import { ModernPromoRow } from './components/ModernPromoRow.js';
 import { ModernSubscriptionHeader } from './components/ModernSubscriptionHeader.js';
@@ -95,6 +97,7 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
   const selectedIndex = effectivePlans.findIndex((plan) => plan.id === selectedPlan?.id);
 
   const isSubscriber = uiState.currentStatus?.isSubscriber === true;
+  const isMarketPurchaseLocked = isSubscriber && uiState.market === 'CAFE_BAZAAR';
 
   // RTL-safe coverflow tracking: pick the card whose center is closest to the viewport center.
   // Coalesced into a single `requestAnimationFrame` tick so bursts of scroll events don't
@@ -137,6 +140,7 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
       purchaseProgressMessage={uiState.purchaseProgressMessage}
       isSubscriber={isSubscriber}
       isCurrentActivePlan={isPlanCurrentlyActive(uiState.currentStatus, plan)}
+      isLockedByActiveSubscription={isMarketPurchaseLocked}
       remainingDays={uiState.currentStatus?.remainingDays ?? 0}
       onCardClick={() => selectPlan(plan.id)}
       onPurchaseClick={() => {
@@ -161,6 +165,13 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
           />
         ) : (
           <div className="subscription-content">
+            {isSubscriber ? (
+              <ActiveSubscriberBanner
+                activePlanTitle={resolveActivePlanTitle(effectivePlans, uiState.currentStatus)}
+                remainingDays={uiState.currentStatus?.remainingDays ?? 0}
+              />
+            ) : null}
+
             {uiState.errorMessage && uiState.plans.length === 0 ? (
               <div className="subscription-inline-error" role="status">
                 <GameText size={12} align="center" color="var(--game-coral)">
@@ -206,16 +217,18 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
               </>
             )}
 
-            <ModernPromoRow
-              promoCode={uiState.promoCodeInput}
-              appliedDiscountPercent={uiState.appliedDiscountPercent}
-              feedbackMessage={uiState.promoFeedbackMessage}
-              isError={uiState.isPromoError}
-              isLoading={uiState.isPromoLoading}
-              onPromoCodeChanged={(code) => onIntent({ type: 'ON_PROMO_CODE_CHANGED', code })}
-              onApplyClicked={() => onIntent({ type: 'APPLY_PROMO_CODE' })}
-              onClearClicked={() => onIntent({ type: 'CLEAR_PROMO_CODE' })}
-            />
+            {!isMarketPurchaseLocked ? (
+              <ModernPromoRow
+                promoCode={uiState.promoCodeInput}
+                appliedDiscountPercent={uiState.appliedDiscountPercent}
+                feedbackMessage={uiState.promoFeedbackMessage}
+                isError={uiState.isPromoError}
+                isLoading={uiState.isPromoLoading}
+                onPromoCodeChanged={(code) => onIntent({ type: 'ON_PROMO_CODE_CHANGED', code })}
+                onApplyClicked={() => onIntent({ type: 'APPLY_PROMO_CODE' })}
+                onClearClicked={() => onIntent({ type: 'CLEAR_PROMO_CODE' })}
+              />
+            ) : null}
           </div>
         )}
       </div>

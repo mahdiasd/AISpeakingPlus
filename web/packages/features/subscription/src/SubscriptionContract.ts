@@ -1,10 +1,16 @@
-import type { PaymentResultParams, SubscriptionPlan, SubscriptionStatus } from '@aispeaking/domain';
+import type {
+  MarketType,
+  PaymentResultParams,
+  SubscriptionPlan,
+  SubscriptionStatus,
+} from '@aispeaking/domain';
 
 export interface SubscriptionUiState {
   readonly isLoading: boolean;
   readonly plans: readonly SubscriptionPlan[];
   readonly selectedPlanId: string;
   readonly currentStatus: SubscriptionStatus | null;
+  readonly market?: MarketType;
 
   readonly promoCodeInput: string;
   readonly appliedDiscountPercent: number;

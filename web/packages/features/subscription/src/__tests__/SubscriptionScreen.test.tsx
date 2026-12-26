@@ -127,14 +127,34 @@ describe('SubscriptionScreen', () => {
     render(
       <SubscriptionScreen
         uiState={makeState({
+          market: 'DIRECT_WEB',
           currentStatus: { isSubscriber: true, planType: '3_MONTHS', expiresAt: null, remainingDays: 45 },
         })}
         onIntent={vi.fn()}
       />,
     );
+    expect(screen.getByText(/اشتراک فعال: پلن اشتراک ۳ ماهه ویژه/)).toBeInTheDocument();
     expect(screen.getByText(/اشتراک فعال \(۴۵ روز باقی‌مانده\)/)).toBeInTheDocument();
     expect(screen.getByText('افزودن ۱ ماه به اشتراک')).toBeInTheDocument();
     expect(screen.getByText('افزودن ۶ ماه به اشتراک')).toBeInTheDocument();
+    expect(screen.getByText('کد تخفیف دارید؟')).toBeInTheDocument();
+  });
+
+  it('locks other plans and hides promo row for active CAFE_BAZAAR subscribers', () => {
+    render(
+      <SubscriptionScreen
+        uiState={makeState({
+          market: 'CAFE_BAZAAR',
+          currentStatus: { isSubscriber: true, planType: '1_MONTH', expiresAt: null, remainingDays: 20 },
+        })}
+        onIntent={vi.fn()}
+      />,
+    );
+    expect(screen.getByText(/اشتراک فعال: پلن اشتراک ۱ ماهه/)).toBeInTheDocument();
+    expect(screen.getByText(/اشتراک فعال \(۲۰ روز باقی‌مانده\)/)).toBeInTheDocument();
+    expect(screen.getAllByText('پس از پایان اشتراک فعلی قابل خرید است')).toHaveLength(2);
+    expect(screen.queryByText('افزودن ۳ ماه به اشتراک')).not.toBeInTheDocument();
+    expect(screen.queryByText('کد تخفیف دارید؟')).not.toBeInTheDocument();
   });
 
   it('opens the guest register sheet when requested', () => {

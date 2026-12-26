@@ -6,6 +6,7 @@ import ir.cafebazaar.poolakey.Connection
 import ir.cafebazaar.poolakey.Payment
 import ir.cafebazaar.poolakey.config.PaymentConfiguration
 import ir.cafebazaar.poolakey.config.SecurityCheck
+import ir.cafebazaar.poolakey.entity.PurchaseState
 import ir.cafebazaar.poolakey.request.PurchaseRequest
 import kotlinx.coroutines.CompletableDeferred
 import kotlinx.coroutines.suspendCancellableCoroutine
@@ -50,6 +51,39 @@ class BazaarBillingDriver(
     }
 
     override suspend fun checkAvailability(): Boolean = startConnection()
+
+    override suspend fun getActiveSubscriptions(): List<ActiveMarketSubscription> {
+        if (!isConnected) {
+            val connected = startConnection()
+            if (!connected) return emptyList()
+        }
+
+        return suspendCancellableCoroutine { continuation ->
+            payment.getSubscribedProducts {
+                querySucceed { purchases ->
+                    if (continuation.isActive) {
+                        val active = purchases
+                            .filter { it.purchaseState == PurchaseState.PURCHASED && it.purchaseToken.isNotBlank() }
+                            .map {
+                                ActiveMarketSubscription(
+                                    purchaseToken = it.purchaseToken,
+                                    orderId = it.orderId,
+                                    sku = it.productId,
+                                    developerPayload = it.payload,
+                                    market = market,
+                                )
+                            }
+                        continuation.resume(active)
+                    }
+                }
+                queryFailed { _ ->
+                    if (continuation.isActive) {
+                        continuation.resume(emptyList())
+                    }
+                }
+            }
+        }
+    }
 
     override suspend fun purchase(
         activity: ComponentActivity,

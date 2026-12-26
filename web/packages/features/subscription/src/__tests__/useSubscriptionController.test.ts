@@ -425,8 +425,74 @@ describe('useSubscriptionController', () => {
       dynamicDiscountToken: null,
     });
     expect(deps.createDirectCheckoutUseCase.execute).not.toHaveBeenCalled();
-    expect(onEffect).not.toHaveBeenCalled();
+    expect(onEffect).toHaveBeenCalledWith({
+      type: 'NAVIGATE_TO_PAYMENT_RESULT',
+      params: {
+        status: 'cancelled',
+        paymentStatus: 'CANCELLED',
+        refId: null,
+        orderId: null,
+        plan: 'plan-3m',
+        planTitle: 'اشتراک ۳ ماهه ویژه',
+        error: 'پرداخت در مایکت لغو شد.',
+        market: 'MYKET',
+      },
+    });
     expect(result.current.uiState.isPurchasing).toBe(false);
-    expect(result.current.uiState.snackbarMessage).toBe('پرداخت در مایکت لغو شد.');
+  });
+
+  it('routes billing gateway errors to payment result screen with error message and market', async () => {
+    const { deps, onEffect } = buildHarness('jwt');
+    const bazaarGateway = {
+      market: 'CAFE_BAZAAR' as const,
+      purchase: vi.fn(async () => ({
+        status: 'error' as const,
+        message: 'این رسید قبلاً استفاده شده است',
+      })),
+    };
+
+    const { result } = renderHook(() =>
+      useSubscriptionController({ ...deps, billingGateway: bazaarGateway }),
+    );
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' }));
+    await waitFor(() =>
+      expect(onEffect).toHaveBeenCalledWith({
+        type: 'NAVIGATE_TO_PAYMENT_RESULT',
+        params: {
+          status: 'failed',
+          paymentStatus: 'FAILED',
+          refId: null,
+          orderId: null,
+          plan: 'plan-3m',
+          planTitle: 'اشتراک ۳ ماهه ویژه',
+          error: 'این رسید قبلاً استفاده شده است',
+          market: 'CAFE_BAZAAR',
+        },
+      }),
+    );
+    expect(result.current.uiState.isPurchasing).toBe(false);
+  });
+
+  it('blocks purchasing any plan for active CAFE_BAZAAR subscribers', async () => {
+    const { deps, onEffect } = buildHarness('jwt');
+    (deps.checkSubscriptionStatusUseCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue(
+      okResult({ isSubscriber: true, planType: '1_MONTH', expiresAt: '2027-01-01', remainingDays: 20 }),
+    );
+    const bazaarGateway = {
+      market: 'CAFE_BAZAAR' as const,
+      purchase: vi.fn(),
+    };
+
+    const { result } = renderHook(() =>
+      useSubscriptionController({ ...deps, billingGateway: bazaarGateway }),
+    );
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN', planId: 'plan-3m' }));
+    await waitFor(() => expect(result.current.uiState.snackbarMessage).toContain('اشتراک فعال'));
+    expect(bazaarGateway.purchase).not.toHaveBeenCalled();
+    expect(onEffect).not.toHaveBeenCalled();
   });
 });

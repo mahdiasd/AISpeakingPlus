@@ -27,6 +27,7 @@ export interface ModernPlanCardProps {
   readonly purchaseProgressMessage: string | null;
   readonly isSubscriber: boolean;
   readonly isCurrentActivePlan: boolean;
+  readonly isLockedByActiveSubscription?: boolean;
   readonly remainingDays: number;
   readonly onPurchaseClick: () => void;
   readonly onCardClick: () => void;
@@ -63,6 +64,7 @@ export function ModernPlanCard({
   purchaseProgressMessage,
   isSubscriber,
   isCurrentActivePlan,
+  isLockedByActiveSubscription = false,
   remainingDays,
   onPurchaseClick,
   onCardClick,
@@ -180,6 +182,12 @@ export function ModernPlanCard({
                 {remainingDays > 0
                   ? `اشتراک فعال (${toFaDigits(remainingDays)} روز باقی‌مانده)`
                   : 'اشتراک فعال'}
+              </GameText>
+            </div>
+          ) : isLockedByActiveSubscription ? (
+            <div className="plan-card-locked-badge" role="status">
+              <GameText size={12} bold color="var(--game-text-secondary)" align="center" maxLines={1}>
+                پس از پایان اشتراک فعلی قابل خرید است
               </GameText>
             </div>
           ) : (

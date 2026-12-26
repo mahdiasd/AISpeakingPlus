@@ -16,10 +16,20 @@ sealed class BillingOutcome {
     data class Error(val errorCode: Int, val message: String) : BillingOutcome()
 }
 
+data class ActiveMarketSubscription(
+    val purchaseToken: String,
+    val orderId: String?,
+    val sku: String,
+    val developerPayload: String?,
+    val market: String,
+)
+
 interface MarketBillingDriver {
     val market: String
 
     suspend fun checkAvailability(): Boolean
+
+    suspend fun getActiveSubscriptions(): List<ActiveMarketSubscription> = emptyList()
 
     suspend fun purchase(
         activity: ComponentActivity,

@@ -1,6 +1,7 @@
 package ir.aispeaking.billing
 
 import androidx.activity.ComponentActivity
+import com.getcapacitor.JSArray
 import com.getcapacitor.JSObject
 import com.getcapacitor.Plugin
 import com.getcapacitor.PluginCall
@@ -39,6 +40,35 @@ class MarketBillingPlugin : Plugin() {
                 JSObject().apply {
                     put("available", available)
                     put("market", currentDriver.market)
+                },
+            )
+        }
+    }
+
+    @PluginMethod
+    fun getActiveSubscriptions(call: PluginCall) {
+        val currentDriver = getOrCreateDriver()
+        scope.launch {
+            val items = try {
+                currentDriver.getActiveSubscriptions()
+            } catch (_: Exception) {
+                emptyList()
+            }
+            val array = JSArray()
+            for (sub in items) {
+                array.put(
+                    JSObject().apply {
+                        put("purchaseToken", sub.purchaseToken)
+                        put("orderId", sub.orderId)
+                        put("sku", sub.sku)
+                        put("developerPayload", sub.developerPayload)
+                        put("market", sub.market)
+                    },
+                )
+            }
+            call.resolve(
+                JSObject().apply {
+                    put("subscriptions", array)
                 },
             )
         }

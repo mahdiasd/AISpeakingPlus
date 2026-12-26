@@ -152,7 +152,7 @@ class SubscriptionRepo(
                 .firstOrNull()
         }
 
-        if (existingTx != null) {
+        val txId = if (existingTx != null) {
             val existingUserId = existingTx[MarketPaymentTable.userId].value
             val existingStatus = existingTx[MarketPaymentTable.status]
             if (existingStatus == "VERIFIED" && existingUserId == params.userId) {
@@ -163,6 +163,21 @@ class SubscriptionRepo(
                     subscriptionInfo = info,
                     transactionId = existingTx[MarketPaymentTable.id].value.toString()
                 )
+            } else if (existingStatus == "FAILED" && existingUserId == params.userId) {
+                val existingId = existingTx[MarketPaymentTable.id]
+                suspendTransaction {
+                    MarketPaymentTable.update({ MarketPaymentTable.id eq existingId }) {
+                        it[sku] = params.sku
+                        it[orderId] = params.orderId ?: existingTx[MarketPaymentTable.orderId]
+                        it[developerPayload] = params.developerPayload
+                        it[promoCode] = params.promoCode
+                        it[bonusDays] = params.bonusDays
+                        it[amountPaidTomans] = params.amountPaidTomans
+                        it[status] = "PENDING"
+                        it[updatedAt] = Clock.System.now()
+                    }
+                }
+                existingId
             } else {
                 return VerifyMarketPurchaseResult(
                     isSuccess = false,
@@ -170,21 +185,21 @@ class SubscriptionRepo(
                     errorMessage = "این رسید قبلاً استفاده شده است یا نامعتبر می‌باشد"
                 )
             }
-        }
-
-        // 2. Insert PENDING record in market_payment_transactions
-        val txId = suspendTransaction {
-            MarketPaymentTable.insertAndGetId {
-                it[userId] = params.userId
-                it[market] = params.market.uppercase()
-                it[sku] = params.sku
-                it[purchaseToken] = params.purchaseToken
-                it[developerPayload] = params.developerPayload
-                it[orderId] = params.orderId
-                it[amountPaidTomans] = params.amountPaidTomans
-                it[promoCode] = params.promoCode
-                it[bonusDays] = params.bonusDays
-                it[status] = "PENDING"
+        } else {
+            // 2. Insert PENDING record in market_payment_transactions
+            suspendTransaction {
+                MarketPaymentTable.insertAndGetId {
+                    it[userId] = params.userId
+                    it[market] = params.market.uppercase()
+                    it[sku] = params.sku
+                    it[purchaseToken] = params.purchaseToken
+                    it[developerPayload] = params.developerPayload
+                    it[orderId] = params.orderId
+                    it[amountPaidTomans] = params.amountPaidTomans
+                    it[promoCode] = params.promoCode
+                    it[bonusDays] = params.bonusDays
+                    it[status] = "PENDING"
+                }
             }
         }
 

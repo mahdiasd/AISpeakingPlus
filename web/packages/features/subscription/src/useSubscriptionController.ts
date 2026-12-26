@@ -3,6 +3,7 @@ import {
   DEFAULT_SELECTED_PLAN_ID,
   DEFAULT_SUBSCRIPTION_PLANS,
   formatTomansFa,
+  isPlanCurrentlyActive,
   type BillingGateway,
   type CheckSubscriptionStatusUseCase,
   type CreateDirectCheckoutUseCase,
@@ -74,7 +75,10 @@ function resolveSelectedPlan(state: SubscriptionUiState): SubscriptionPlan | nul
 }
 
 export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
-  const [state, setState] = useState<SubscriptionUiState>(INITIAL_STATE);
+  const [state, setState] = useState<SubscriptionUiState>(() => ({
+    ...INITIAL_STATE,
+    market: deps.billingGateway?.market ?? 'DIRECT_WEB',
+  }));
   const isMountedRef = useRef(true);
   const inFlightRef = useRef(false);
   const purchaseInFlightRef = useRef(false);
@@ -287,6 +291,15 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
         const plan = resolveSelectedPlan({ ...stateRef.current, selectedPlanId: targetPlanId });
         if (!plan) return;
 
+        const isAlreadySubscribed = stateRef.current.currentStatus?.isSubscriber === true;
+        const isActivePlan = isPlanCurrentlyActive(stateRef.current.currentStatus, plan);
+        if (isAlreadySubscribed && (isActivePlan || market === 'CAFE_BAZAAR')) {
+          const lockMsg =
+            'شما در حال حاضر اشتراک فعال دارید. پس از پایان دوره فعلی می‌توانید پلن جدید تهیه کنید.';
+          setState((prev) => ({ ...prev, snackbarMessage: lockMsg }));
+          return;
+        }
+
         if (overridePlanId && overridePlanId !== prevSelectedPlanId) {
           setState((prev) => ({
             ...prev,
@@ -382,8 +395,20 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
               ...prev,
               isPurchasing: false,
               purchaseProgressMessage: null,
-              snackbarMessage: cancelMsg,
             }));
+            depsRef.current.onEffect({
+              type: 'NAVIGATE_TO_PAYMENT_RESULT',
+              params: {
+                status: 'cancelled',
+                paymentStatus: 'CANCELLED',
+                refId: null,
+                orderId: null,
+                plan: plan.id,
+                planTitle: plan.titleFa,
+                error: cancelMsg,
+                market,
+              },
+            });
             return;
           }
           case 'unauthorized':
@@ -408,8 +433,20 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
               isPurchasing: false,
               purchaseProgressMessage: null,
               errorMessage: outcome.message,
-              snackbarMessage: outcome.message,
             }));
+            depsRef.current.onEffect({
+              type: 'NAVIGATE_TO_PAYMENT_RESULT',
+              params: {
+                status: 'failed',
+                paymentStatus: 'FAILED',
+                refId: null,
+                orderId: null,
+                plan: plan.id,
+                planTitle: plan.titleFa,
+                error: outcome.message,
+                market,
+              },
+            });
             return;
         }
       }
@@ -453,8 +490,20 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
         isPurchasing: false,
         purchaseProgressMessage: null,
         errorMessage,
-        snackbarMessage: errorMessage,
       }));
+      depsRef.current.onEffect({
+        type: 'NAVIGATE_TO_PAYMENT_RESULT',
+        params: {
+          status: 'failed',
+          paymentStatus: 'FAILED',
+          refId: null,
+          orderId: null,
+          plan: plan.id,
+          planTitle: plan.titleFa,
+          error: errorMessage,
+          market: 'DIRECT_WEB',
+        },
+      });
       } finally {
         purchaseInFlightRef.current = false;
       }

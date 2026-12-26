@@ -507,6 +507,22 @@
   background: linear-gradient(135deg, rgba(232, 245, 233, 0.94), rgba(200, 230, 201, 0.94));
 }
 
+.plan-card-locked-badge {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 44px;
+  height: 46px;
+  width: 100%;
+  border-radius: 16px;
+  background: color-mix(in srgb, var(--game-surface-item-bg, rgba(148, 163, 184, 0.14)) 80%, transparent);
+  border: 1px dashed var(--game-stroke, rgba(148, 163, 184, 0.35));
+  color: var(--game-text-secondary);
+  box-sizing: border-box;
+  padding: 0 12px;
+  cursor: default;
+}
+
 @media (hover: hover) and (pointer: fine) {
   .plan-card-cell:hover .plan-card {
     transform: translateY(-4px);

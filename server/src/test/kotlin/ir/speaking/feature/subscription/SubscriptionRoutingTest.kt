@@ -24,6 +24,8 @@ import ir.speaking.feature.user.service.AuthService
 import kotlinx.serialization.json.Json
 import kotlinx.serialization.json.jsonObject
 import kotlinx.serialization.json.jsonPrimitive
+import ir.speaking.feature.user.db.UserTable
+import org.jetbrains.exposed.sql.insertAndGetId
 import org.jetbrains.exposed.sql.selectAll
 import org.jetbrains.exposed.sql.transactions.transaction
 import org.junit.jupiter.api.Test
@@ -342,5 +344,92 @@ class SubscriptionRoutingTest {
         assertEquals(null, parsedErrorData)
         assertNotNull(errorMsg)
         assertTrue(errorMsg.contains("Terminal ip not valid"))
+    }
+
+    @Test
+    fun `test retry of failed market purchase token succeeds for same user and rejects different user`() = testApplication {
+        application {
+            configureTestDatabases()
+        }
+        startApplication()
+
+        val (user1Id, user2Id) = transaction {
+            val u1 = UserTable.insertAndGetId {
+                it[mobile] = "09150000001"
+            }
+            val u2 = UserTable.insertAndGetId {
+                it[mobile] = "09150000002"
+            }
+            u1.value to u2.value
+        }
+
+        val fakeClient = io.ktor.client.HttpClient()
+        val verificationService = ir.speaking.feature.subscription.service.MarketVerificationService(
+            httpClient = fakeClient,
+            bazaarClientId = "real-id",
+            bazaarClientSecret = "real-secret",
+            bazaarRefreshToken = "real-refresh",
+            bazaarPackageName = "ir.aispeaking",
+            myketAccessToken = "real-myket",
+            myketPackageName = "ir.aispeaking",
+            bypassForTestEnv = true
+        )
+        val repo = SubscriptionRepo(marketVerificationService = verificationService)
+
+        // Seed a FAILED transaction for user1
+        val token = "retry-tok-${java.util.UUID.randomUUID()}"
+        transaction {
+            MarketPaymentTable.insertAndGetId {
+                it[userId] = user1Id
+                it[market] = "CAFE_BAZAAR"
+                it[sku] = "sub_1m_v2"
+                it[purchaseToken] = token
+                it[amountPaidTomans] = 79_000L
+                it[status] = "FAILED"
+            }
+        }
+
+        // Different user must be rejected
+        val otherUserResult = repo.verifyMarketPurchase(
+            ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
+                userId = user2Id,
+                market = "CAFE_BAZAAR",
+                planId = "plan-1m",
+                sku = "sub_1m_v2",
+                purchaseToken = token,
+                amountPaidTomans = 79_000L
+            )
+        )
+        assertEquals(false, otherUserResult.isSuccess)
+        assertEquals("INVALID_OR_DUPLICATE_PURCHASE_TOKEN", otherUserResult.errorCode)
+
+        // Same user retry must succeed and activate subscription
+        val retryResult = repo.verifyMarketPurchase(
+            ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
+                userId = user1Id,
+                market = "CAFE_BAZAAR",
+                planId = "plan-1m",
+                sku = "sub_1m_v2",
+                purchaseToken = token,
+                amountPaidTomans = 79_000L
+            )
+        )
+        assertTrue(retryResult.isSuccess)
+        assertEquals(true, retryResult.subscriptionInfo?.isSubscriber)
+        assertEquals("1_MONTH", retryResult.subscriptionInfo?.planType)
+
+        // Repeated call after VERIFIED remains idempotent
+        val idempotentResult = repo.verifyMarketPurchase(
+            ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
+                userId = user1Id,
+                market = "CAFE_BAZAAR",
+                planId = "plan-1m",
+                sku = "sub_1m_v2",
+                purchaseToken = token,
+                amountPaidTomans = 79_000L
+            )
+        )
+        assertTrue(idempotentResult.isSuccess)
+        assertEquals(retryResult.transactionId, idempotentResult.transactionId)
     }
 }
