@@ -34,7 +34,8 @@ class AdminUserService {
         limit: Int = 20,
         search: String? = null,
         status: String? = null,
-        hasSubscription: Boolean? = null
+        hasSubscription: Boolean? = null,
+        sort: String? = null
     ): Pair<Long, List<AdminUserItemDto>> = newSuspendedTransaction(Dispatchers.IO) {
         val query = UserTable.selectAll()
         val now = Clock.System.now()
@@ -70,7 +71,15 @@ class AdminUserService {
 
         val total = query.count()
         val offset = ((page - 1).coerceAtLeast(0) * limit).toLong()
-        val rows = query.orderBy(UserTable.createdAt, SortOrder.DESC)
+        val orderedQuery = if (sort.equals("last_active", ignoreCase = true)) {
+            query.orderBy(
+                UserTable.lastActiveAt to SortOrder.DESC_NULLS_LAST,
+                UserTable.createdAt to SortOrder.DESC
+            )
+        } else {
+            query.orderBy(UserTable.createdAt to SortOrder.DESC)
+        }
+        val rows = orderedQuery
             .limit(limit)
             .offset(offset)
             .toList()
@@ -100,6 +109,7 @@ class AdminUserService {
                 status = row[UserTable.status],
                 hasActiveSubscription = sub != null,
                 subscriptionExpiresAt = sub?.get(SubscriptionTable.expiresAt)?.toString(),
+                lastActiveAt = row[UserTable.lastActiveAt]?.toString(),
                 createdAt = row[UserTable.createdAt].toString()
             )
         }
@@ -152,6 +162,7 @@ class AdminUserService {
             avatar = row[UserTable.avatar],
             status = row[UserTable.status],
             suspendedReason = row[UserTable.suspendedReason],
+            lastActiveAt = row[UserTable.lastActiveAt]?.toString(),
             createdAt = row[UserTable.createdAt].toString(),
             updatedAt = row[UserTable.updatedAt].toString(),
             completedStagesCount = completedStages,

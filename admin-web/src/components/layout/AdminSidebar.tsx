@@ -4,6 +4,7 @@ import {
   LayoutDashboard,
   Layers,
   Users,
+  CreditCard,
   History,
   AudioWaveform,
   TicketPercent,
@@ -54,6 +55,11 @@ export const AdminSidebar: React.FC<SidebarProps> = ({ isOpen, onClose }) => {
       to: '/admin/users',
       label: 'مدیریت کاربران',
       icon: Users,
+    },
+    {
+      to: '/admin/payments',
+      label: 'پرداختی‌ها و تراکنش‌ها',
+      icon: CreditCard,
     },
     {
       to: '/admin/promo-codes',

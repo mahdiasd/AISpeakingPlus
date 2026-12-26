@@ -76,6 +76,7 @@ data class AdminUserItemDto(
     val status: String,
     val hasActiveSubscription: Boolean,
     val subscriptionExpiresAt: String? = null,
+    val lastActiveAt: String? = null,
     val createdAt: String
 )
 
@@ -91,6 +92,7 @@ data class AdminUserDetailDto(
     val avatar: String,
     val status: String,
     val suspendedReason: String? = null,
+    val lastActiveAt: String? = null,
     val createdAt: String,
     val updatedAt: String,
     val completedStagesCount: Int = 0,

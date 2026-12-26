@@ -153,6 +153,15 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     <Calendar className="w-4 h-4 text-slate-400" />
                     عضویت: <span className="font-mono tabular-nums">{new Date(user.createdAt).toLocaleDateString('fa-IR')}</span>
                   </span>
+                  <span className="flex items-center gap-1">
+                    <Clock className="w-4 h-4 text-emerald-500" />
+                    آخرین فعالیت:{' '}
+                    <span className="font-mono tabular-nums">
+                      {user.lastActiveAt
+                        ? new Date(user.lastActiveAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' })
+                        : 'ثبت نشده'}
+                    </span>
+                  </span>
                 </div>
               </div>
             </div>

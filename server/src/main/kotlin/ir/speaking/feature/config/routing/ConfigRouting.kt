@@ -17,6 +17,7 @@ import ir.speaking.feature.config.dto.ConfigRequestDto
 import ir.speaking.feature.config.dto.ConfigResponseDto
 import ir.speaking.feature.config.service.AppConfigService
 import ir.speaking.feature.notification.service.DeviceTokenService
+import ir.speaking.feature.user.service.UserActivityTracker
 import kotlinx.serialization.json.Json
 import org.koin.ktor.ext.inject
 import java.util.UUID
@@ -45,6 +46,10 @@ fun Application.configRouting() {
                     userId = call.getUserUid()
                 }
             } catch (_: Exception) {}
+
+            if (userId != null) {
+                UserActivityTracker.touch(userId)
+            }
 
             val fcmToken = req?.firebaseToken?.trim()?.takeIf { it.isNotBlank() }
             if (fcmToken != null) {

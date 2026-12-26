@@ -664,6 +664,12 @@ fun Application.subscriptionRouting() {
                         }
                     }
 
+                    val amountPaidTomans = if (request.market.equals("CAFE_BAZAAR", ignoreCase = true) && promoValidation != null) {
+                        promoValidation.finalPriceTomans
+                    } else {
+                        adminPromoService.getPlanPrice(request.planId) ?: 195_000L
+                    }
+
                     val verifyResult = subscriptionRepo.verifyMarketPurchase(
                         ir.speaking.feature.subscription.repository.VerifyMarketPurchaseParams(
                             userId = userId,
@@ -675,7 +681,7 @@ fun Application.subscriptionRouting() {
                             developerPayload = request.developerPayload,
                             promoCode = normalizedPromo,
                             bonusDays = bonusDays,
-                            amountPaidTomans = adminPromoService.getPlanPrice(request.planId) ?: 195_000L
+                            amountPaidTomans = amountPaidTomans
                         )
                     )
 

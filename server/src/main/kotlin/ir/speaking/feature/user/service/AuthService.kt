@@ -398,6 +398,9 @@ class AuthService(
                 throw AccountSuspendedException("حساب کاربری شما تعلیق شده است.")
             }
             val user = userRepo.findOrCreateUserByMobile(cleanMobile)
+            runCatching { java.util.UUID.fromString(user.id) }.getOrNull()?.let {
+                UserActivityTracker.touch(it, force = true)
+            }
             val token = tokenGenerator(user.id)
             return AuthResponse(token = token, user = user)
         }
@@ -427,6 +430,9 @@ class AuthService(
         }
 
         val user = userRepo.findOrCreateUserByMobile(cleanMobile)
+        runCatching { java.util.UUID.fromString(user.id) }.getOrNull()?.let {
+            UserActivityTracker.touch(it, force = true)
+        }
         val token = tokenGenerator(user.id)
 
         return AuthResponse(

@@ -37,6 +37,7 @@ fun Route.adminUserRouting(
                 val limit = (call.request.queryParameters["limit"]?.toIntOrNull() ?: 20).coerceIn(1, 100)
                 val search = call.request.queryParameters["search"]
                 val status = call.request.queryParameters["status"]
+                val sort = call.request.queryParameters["sort"]
                 val subscriptionParam = call.request.queryParameters["subscription"]
                 val hasSubParam = call.request.queryParameters["hasSubscription"]?.toBooleanStrictOrNull()
                 val hasSubscription: Boolean? = when {
@@ -51,7 +52,7 @@ fun Route.adminUserRouting(
                     else -> null
                 }
 
-                val (total, users) = adminUserService.getUsers(page, limit, search, status, hasSubscription)
+                val (total, users) = adminUserService.getUsers(page, limit, search, status, hasSubscription, sort)
                 val totalPages = if (total == 0L) 1 else ((total + limit - 1) / limit).toInt()
 
                 call.successRespond(
@@ -74,6 +75,7 @@ fun Route.adminUserRouting(
                     query("status") { description = "Filter by status: ACTIVE, SUSPENDED, ALL"; required = false }
                     query("subscription") { description = "Filter by subscription status: ACTIVE, INACTIVE, ALL"; required = false }
                     query("hasSubscription") { description = "Filter by active subscription boolean (true/false)"; required = false }
+                    query("sort") { description = "Sort order: created_at (default) or last_active"; required = false }
                 }
                 responses {
                     HttpStatusCode.OK {

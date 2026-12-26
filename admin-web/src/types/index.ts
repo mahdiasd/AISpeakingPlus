@@ -133,6 +133,7 @@ export interface UserItem {
   status: UserStatus;
   hasActiveSubscription: boolean;
   subscriptionExpiresAt?: string | null;
+  lastActiveAt?: string | null;
   createdAt: string;
 }
 
@@ -147,6 +148,7 @@ export interface UserDetail {
   avatar: string;
   status: UserStatus;
   suspendedReason?: string | null;
+  lastActiveAt?: string | null;
   createdAt: string;
   updatedAt: string;
   completedStagesCount: number;
@@ -357,6 +359,53 @@ export interface UpdateAppVersionConfigPayload {
   suggestVersion: number;
   link: string;
   message: string;
+}
+
+// Payments & Transactions Models
+export type PaymentMarket = 'ZARINPAL' | 'CAFE_BAZAAR' | 'MYKET' | string;
+export type PaymentStatus = 'VERIFIED' | 'PENDING' | 'FAILED' | 'CANCELLED' | string;
+
+export interface AdminPaymentItem {
+  id: string;
+  userId: string;
+  userMobile: string;
+  userNickName: string;
+  market: PaymentMarket;
+  sku: string;
+  planTitleFa: string;
+  orderId?: string | null;
+  purchaseToken: string;
+  amountPaidTomans: number;
+  promoCode?: string | null;
+  bonusDays: number;
+  status: PaymentStatus;
+  createdAt: string;
+  updatedAt: string;
+}
+
+export interface AdminPaymentMarketBreakdown {
+  market: PaymentMarket;
+  verifiedCount: number;
+  verifiedRevenueTomans: number;
+}
+
+export interface AdminPaymentDailyStat {
+  date: string;
+  verifiedCount: number;
+  verifiedRevenueTomans: number;
+}
+
+export interface AdminPaymentSummary {
+  todayRevenueTomans: number;
+  todayCount: number;
+  last30DaysRevenueTomans: number;
+  last30DaysCount: number;
+  totalVerifiedRevenueTomans: number;
+  totalVerifiedCount: number;
+  totalPendingCount: number;
+  totalFailedCount: number;
+  byMarket: AdminPaymentMarketBreakdown[];
+  dailyTrend: AdminPaymentDailyStat[];
 }
 
 

@@ -31,6 +31,9 @@ const StageEditorPage = lazy(() =>
 const UsersPage = lazy(() =>
   import('./pages/UsersPage').then((m) => ({ default: m.UsersPage }))
 );
+const PaymentsPage = lazy(() =>
+  import('./pages/PaymentsPage').then((m) => ({ default: m.PaymentsPage }))
+);
 const PromoCodesPage = lazy(() =>
   import('./pages/PromoCodesPage').then((m) => ({ default: m.PromoCodesPage }))
 );
@@ -92,6 +95,7 @@ export const AppRoutes: React.FC = () => {
           <Route path="app-version" element={<AppVersionConfigPage />} />
           <Route path="notifications" element={<NotificationsPage />} />
           <Route path="users" element={<UsersPage />} />
+          <Route path="payments" element={<PaymentsPage />} />
           <Route path="promo-codes" element={<PromoCodesPage />} />
           <Route path="audit-logs" element={<AuditLogsPage />} />
         </Route>
@@ -104,6 +108,7 @@ export const AppRoutes: React.FC = () => {
         <Route path="/app-version" element={<Navigate to="/admin/app-version" replace />} />
         <Route path="/notifications" element={<Navigate to="/admin/notifications" replace />} />
         <Route path="/users" element={<Navigate to="/admin/users" replace />} />
+        <Route path="/payments" element={<Navigate to="/admin/payments" replace />} />
         <Route path="/promo-codes" element={<Navigate to="/admin/promo-codes" replace />} />
         <Route path="/audit-logs" element={<Navigate to="/admin/audit-logs" replace />} />
       </Route>

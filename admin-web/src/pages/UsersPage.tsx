@@ -16,6 +16,8 @@ import {
   ChevronLeft,
   ChevronRight,
   Crown,
+  Clock,
+  ArrowUpDown,
 } from 'lucide-react';
 
 // Normalize Persian and Arabic numerals to English digits
@@ -33,6 +35,7 @@ export const UsersPage: React.FC = () => {
   const [searchQuery, setSearchQuery] = useState<string>('');
   const [statusFilter, setStatusFilter] = useState<string>('ALL');
   const [subscriptionFilter, setSubscriptionFilter] = useState<string>('ALL');
+  const [sortBy, setSortBy] = useState<'created_at' | 'last_active'>('created_at');
   const [currentPage, setCurrentPage] = useState<number>(1);
   const [totalPages, setTotalPages] = useState<number>(1);
   const [totalItems, setTotalItems] = useState<number>(0);
@@ -47,7 +50,7 @@ export const UsersPage: React.FC = () => {
     setIsLoading(true);
     try {
       const normalizedSearch = normalizeDigits(searchQuery.trim());
-      const res = await api.getUsers(currentPage, pageSize, normalizedSearch, statusFilter, subscriptionFilter);
+      const res = await api.getUsers(currentPage, pageSize, normalizedSearch, statusFilter, subscriptionFilter, sortBy);
       setUsers(res.users);
       setTotalPages(res.totalPages);
       setTotalItems(res.totalItems);
@@ -56,7 +59,7 @@ export const UsersPage: React.FC = () => {
     } finally {
       setIsLoading(false);
     }
-  }, [currentPage, pageSize, searchQuery, statusFilter, subscriptionFilter, error]);
+  }, [currentPage, pageSize, searchQuery, statusFilter, subscriptionFilter, sortBy, error]);
 
   useEffect(() => {
     fetchUsers();
@@ -82,6 +85,7 @@ export const UsersPage: React.FC = () => {
     setSearchQuery('');
     setStatusFilter('ALL');
     setSubscriptionFilter('ALL');
+    setSortBy('created_at');
     setCurrentPage(1);
   };
 
@@ -164,6 +168,42 @@ export const UsersPage: React.FC = () => {
               );
             })}
           </div>
+
+          <div className="h-5 w-px bg-slate-200 dark:bg-[#383b44] hidden sm:block" />
+
+          {/* Sort Filter Buttons */}
+          <div className="flex items-center gap-1.5 overflow-x-auto pb-1 sm:pb-0">
+            <span className="text-xs font-semibold text-slate-400 dark:text-[#858a94] ml-1 hidden sm:inline-flex items-center gap-1.5 uppercase tracking-wider">
+              <ArrowUpDown className="w-3.5 h-3.5 text-emerald-500" /> مرتب‌سازی:
+            </span>
+            {[
+              { id: 'created_at' as const, label: 'جدیدترین عضویت' },
+              { id: 'last_active' as const, label: 'آخرین استفاده از اپ' },
+            ].map((item) => {
+              const isSelected = sortBy === item.id;
+              return (
+                <button
+                  key={item.id}
+                  onClick={() => {
+                    setSortBy(item.id);
+                    setCurrentPage(1);
+                  }}
+                  className={`text-xs px-3 py-1.5 rounded-xl font-medium transition-all inline-flex items-center gap-1.5 ${
+                    isSelected
+                      ? item.id === 'last_active'
+                        ? 'bg-emerald-50 text-emerald-800 border border-emerald-300 shadow-2xs dark:bg-emerald-500/15 dark:text-emerald-300 dark:border-emerald-500/30 font-bold'
+                        : 'bg-indigo-50 text-indigo-700 border border-indigo-200 shadow-2xs dark:bg-[#282a30] dark:text-[#f1f3f5] dark:border-[#383b44] font-bold'
+                      : 'bg-slate-100 dark:bg-[#24262b] text-slate-600 dark:text-[#9ca3af] hover:text-slate-900 dark:hover:text-[#f1f3f5] hover:bg-slate-200/70 dark:hover:bg-[#282a30] border border-transparent'
+                  }`}
+                >
+                  {item.id === 'last_active' && (
+                    <Clock className={`w-3.5 h-3.5 ${isSelected ? 'text-emerald-600 dark:text-emerald-400' : 'text-emerald-500/70'}`} />
+                  )}
+                  {item.label}
+                </button>
+              );
+            })}
+          </div>
         </div>
 
         {/* Search Input Box */}
@@ -218,6 +258,7 @@ export const UsersPage: React.FC = () => {
                   <th className="py-3.5 px-4 text-center">وضعیت حساب</th>
                   <th className="py-3.5 px-4 text-center">وضعیت اشتراک</th>
                   <th className="py-3.5 px-4 text-center hidden sm:table-cell">امتیاز</th>
+                  <th className="py-3.5 px-4 hidden lg:table-cell">آخرین فعالیت</th>
                   <th className="py-3.5 px-4 hidden md:table-cell">تاریخ عضویت</th>
                   <th className="py-3.5 px-4 text-left">عملیات</th>
                 </tr>
@@ -280,6 +321,21 @@ export const UsersPage: React.FC = () => {
                         <Trophy className="w-3.5 h-3.5 text-amber-500" />
                         {user.score}
                       </div>
+                    </td>
+
+                    {/* Last Active */}
+                    <td className="py-3.5 px-4 hidden lg:table-cell text-xs font-mono tabular-nums">
+                      {user.lastActiveAt ? (
+                        <span className="inline-flex items-center gap-1.5 text-emerald-700 dark:text-emerald-300 bg-emerald-50 dark:bg-emerald-500/10 border border-emerald-200/70 dark:border-emerald-500/20 px-2 py-0.5 rounded-md">
+                          <Clock className="w-3 h-3 shrink-0" />
+                          {new Date(user.lastActiveAt).toLocaleString('fa-IR', {
+                            dateStyle: 'short',
+                            timeStyle: 'short',
+                          })}
+                        </span>
+                      ) : (
+                        <span className="text-slate-400 dark:text-[#6b7280]">ثبت نشده</span>
+                      )}
                     </td>
 
                     {/* Created Date */}

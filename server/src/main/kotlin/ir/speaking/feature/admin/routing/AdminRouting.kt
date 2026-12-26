@@ -11,6 +11,8 @@ import ir.speaking.feature.admin.dashboard.service.AdminDashboardService
 import ir.speaking.feature.admin.media.routing.adminMediaRouting
 import ir.speaking.feature.admin.notification.routing.adminNotificationRouting
 import ir.speaking.feature.admin.notification.service.AdminNotificationService
+import ir.speaking.feature.admin.payment.routing.adminPaymentRouting
+import ir.speaking.feature.admin.payment.service.AdminPaymentService
 import ir.speaking.feature.admin.promo.routing.adminPromoRouting
 import ir.speaking.feature.admin.promo.service.AdminPromoService
 import ir.speaking.feature.admin.stage.routing.adminStageRouting
@@ -34,6 +36,7 @@ fun Application.adminRouting() {
     val adminAuthService = AdminAuthService()
     val adminStageService = AdminStageService()
     val adminUserService = AdminUserService()
+    val adminPaymentService = AdminPaymentService()
     val adminSubscriptionService = AdminSubscriptionService()
     val adminDashboardService = AdminDashboardService()
     val adminPromoService = AdminPromoService()
@@ -52,6 +55,7 @@ fun Application.adminRouting() {
         adminAuthRouting(adminAuthService, auditLogService)
         adminStageRouting(adminStageService, auditLogService)
         adminUserRouting(adminUserService, auditLogService)
+        adminPaymentRouting(adminPaymentService)
         adminSubscriptionRouting(adminSubscriptionService, auditLogService)
         adminDashboardRouting(adminDashboardService, auditLogService)
         adminPromoRouting(adminPromoService, auditLogService)

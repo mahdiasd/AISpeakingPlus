@@ -15,6 +15,7 @@ import ir.speaking.feature.admin.auth.AdminPrincipal
 import ir.speaking.feature.admin.db.AdminUserTable
 import ir.speaking.feature.user.db.UserTable
 import ir.speaking.feature.user.service.AuthService
+import ir.speaking.feature.user.service.UserActivityTracker
 import java.util.*
 import java.util.concurrent.TimeUnit
 import io.ktor.util.AttributeKey
@@ -177,6 +178,7 @@ fun Application.configureSecurity() {
                             this.attributes.put(SuspendedUserAttributeKey, true)
                             null
                         } else {
+                            UserActivityTracker.touch(userId)
                             JWTPrincipal(credential.payload)
                         }
                     } else {

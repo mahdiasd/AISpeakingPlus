@@ -27,6 +27,8 @@ import {
   AnnouncementUpsertPayload,
   AppVersionConfig,
   UpdateAppVersionConfigPayload,
+  AdminPaymentItem,
+  AdminPaymentSummary,
 } from '../types';
 
 const BASE_URL = '';
@@ -229,7 +231,8 @@ class ApiClient {
     limit: number = 20,
     search?: string,
     status?: string,
-    subscription?: string
+    subscription?: string,
+    sort?: string
   ): Promise<{ users: UserItem[]; totalPages: number; totalItems: number }> {
     const params = new URLSearchParams();
     params.set('page', page.toString());
@@ -243,6 +246,9 @@ class ApiClient {
     if (subscription && subscription !== 'ALL') {
       params.set('subscription', subscription);
     }
+    if (sort && sort !== 'created_at') {
+      params.set('sort', sort);
+    }
 
     const res = await this.request<UserItem[]>(`/api/admin/users?${params.toString()}`);
     return {
@@ -250,6 +256,38 @@ class ApiClient {
       totalPages: res.pagingMeta?.totalPages || 1,
       totalItems: res.pagingMeta?.totalItems || 0,
     };
+  }
+
+  // --- Payments APIs ---
+  async getPayments(params: {
+    page?: number;
+    limit?: number;
+    market?: string;
+    status?: string;
+    search?: string;
+    from?: string;
+    to?: string;
+  } = {}): Promise<{ items: AdminPaymentItem[]; totalPages: number; totalItems: number }> {
+    const qs = new URLSearchParams();
+    qs.set('page', String(params.page ?? 1));
+    qs.set('limit', String(params.limit ?? 20));
+    if (params.market && params.market !== 'ALL') qs.set('market', params.market);
+    if (params.status && params.status !== 'ALL') qs.set('status', params.status);
+    if (params.search && params.search.trim()) qs.set('search', params.search.trim());
+    if (params.from) qs.set('from', params.from);
+    if (params.to) qs.set('to', params.to);
+
+    const res = await this.request<AdminPaymentItem[]>(`/api/admin/payments?${qs.toString()}`);
+    return {
+      items: res.data || [],
+      totalPages: res.pagingMeta?.totalPages || 1,
+      totalItems: res.pagingMeta?.totalItems || 0,
+    };
+  }
+
+  async getPaymentsSummary(): Promise<AdminPaymentSummary> {
+    const res = await this.request<AdminPaymentSummary>('/api/admin/payments/summary');
+    return res.data;
   }
 
   async getUser(userId: string): Promise<UserDetail> {

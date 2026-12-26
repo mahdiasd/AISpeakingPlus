@@ -105,6 +105,17 @@ fun configureDatabases() {
                 PrintHelper.warning("Stage table migration notice: ${e.message}")
             }
 
+            try {
+                exec("ALTER TABLE users ADD COLUMN IF NOT EXISTS last_active_at TIMESTAMP NULL;")
+            } catch (e: Exception) {
+                PrintHelper.warning("Users last_active_at column migration notice: ${e.message}")
+            }
+            try {
+                exec("CREATE INDEX IF NOT EXISTS idx_users_last_active_at ON users (last_active_at DESC NULLS LAST);")
+            } catch (e: Exception) {
+                PrintHelper.warning("Users last_active_at index migration notice: ${e.message}")
+            }
+
             seedOrSyncStages()
             PlacementSeedData.seedIfEmpty()
             seedSuperAdminIfEmpty()

@@ -15,6 +15,7 @@ object UserTable : UUIDTable("users") {
     val languageLevel = varchar("language_level", 16).default("A1")
     val status = varchar("status", 32).default("ACTIVE")
     val suspendedReason = text("suspended_reason").nullable()
+    val lastActiveAt = timestamp("last_active_at").nullable()
     val createdAt = timestamp("created_at").defaultExpression(CurrentTimestamp)
     val updatedAt = timestamp("updated_at").defaultExpression(CurrentTimestamp)
 }
