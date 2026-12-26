@@ -3,6 +3,7 @@ import {
   CACTUS_ASSET_SHA256,
   IntegrityError,
   assertCactusAssetIntegrity,
+  buildSttNetworkFetchUrl,
   sha256Hex,
   toModuleSource,
 } from '../stt/cactusLoader.js';
@@ -30,5 +31,46 @@ describe('cactusLoader', () => {
     const source = toModuleSource('var createCactus=async()=>({});');
     expect(source.startsWith('var createCactus')).toBe(true);
     expect(source).toContain('export default createCactus');
+  });
+
+  describe('buildSttNetworkFetchUrl', () => {
+    it('leaves relative same-origin paths unchanged', () => {
+      expect(
+        buildSttNetworkFetchUrl('/models/stt/cactus/v4.2.2/cactus.js', 'https://aispeaking.ir'),
+      ).toBe('/models/stt/cactus/v4.2.2/cactus.js');
+    });
+
+    it('leaves absolute same-origin URLs unchanged', () => {
+      expect(
+        buildSttNetworkFetchUrl(
+          'https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js',
+          'https://aispeaking.ir',
+        ),
+      ).toBe('https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js');
+    });
+
+    it('appends cors=1 to cross-origin URLs', () => {
+      expect(
+        buildSttNetworkFetchUrl(
+          'https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js',
+          'https://localhost',
+        ),
+      ).toBe('https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js?cors=1');
+    });
+
+    it('preserves existing query params and is idempotent when cors=1 is present', () => {
+      expect(
+        buildSttNetworkFetchUrl(
+          'https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js?foo=bar',
+          'https://localhost',
+        ),
+      ).toBe('https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js?foo=bar&cors=1');
+      expect(
+        buildSttNetworkFetchUrl(
+          'https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js?cors=1',
+          'https://localhost',
+        ),
+      ).toBe('https://aispeaking.ir/models/stt/cactus/v4.2.2/cactus.js?cors=1');
+    });
   });
 });

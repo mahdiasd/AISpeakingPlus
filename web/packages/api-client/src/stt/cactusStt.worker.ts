@@ -9,6 +9,7 @@
 import {
   CACTUS_VERSION_PATH,
   assertCactusAssetIntegrity,
+  buildSttNetworkFetchUrl,
   loadCactusFactory,
 } from './cactusLoader.js';
 
@@ -107,9 +108,10 @@ async function fetchWithCache(
     return cached.arrayBuffer();
   }
 
-  const response = await fetch(url, { credentials: 'same-origin', signal });
+  const networkUrl = buildSttNetworkFetchUrl(url);
+  const response = await fetch(networkUrl, { credentials: 'same-origin', signal });
   if (!response.ok) {
-    throw new Error(`Model fetch failed (${response.status}): ${url}`);
+    throw new Error(`Model fetch failed (${response.status}): ${networkUrl}`);
   }
 
   const totalBytes = Number(response.headers.get('Content-Length') ?? 0);

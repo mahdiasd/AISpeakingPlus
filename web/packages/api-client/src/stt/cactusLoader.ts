@@ -57,3 +57,26 @@ export async function loadCactusFactory<T>(verifiedScript: ArrayBuffer): Promise
     URL.revokeObjectURL(url);
   }
 }
+
+/**
+ * Appends a deterministic `?cors=1` query param when fetching STT assets cross-origin
+ * (e.g. Capacitor WebView on `https://localhost` fetching from `https://aispeaking.ir`).
+ * This bypasses stale immutable CDN entries cached without `Access-Control-Allow-Origin`
+ * while letting the CDN cache the new CORS-enabled response for subsequent clients.
+ */
+export function buildSttNetworkFetchUrl(
+  url: string,
+  currentOrigin: string | undefined = typeof self !== 'undefined' ? self.location?.origin : undefined,
+): string {
+  if (!currentOrigin) return url;
+  try {
+    const parsed = new URL(url, currentOrigin);
+    if (parsed.origin === currentOrigin) return url;
+    if (!parsed.searchParams.has('cors')) {
+      parsed.searchParams.set('cors', '1');
+    }
+    return parsed.toString();
+  } catch {
+    return url;
+  }
+}
