@@ -179,6 +179,63 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
     return () => clearTimeout(timer);
   }, [state.snackbarMessage]);
 
+  const validatePromoForPlan = useCallback(
+    async (rawCode: string, planId: string, options?: { readonly silent?: boolean }) => {
+      const requestId = ++promoRequestIdRef.current;
+      if (!options?.silent) {
+        setState((prev) => ({ ...prev, isPromoLoading: true, promoFeedbackMessage: null }));
+      }
+
+      const market = depsRef.current.billingGateway?.market ?? 'DIRECT_WEB';
+      const result = await depsRef.current.validatePromoCodeUseCase.execute(
+        rawCode,
+        planId,
+        market,
+      );
+      if (!isMountedRef.current || promoRequestIdRef.current !== requestId) return null;
+
+      if (result.ok) {
+        const { discountPercent, bonusDays, dynamicDiscountToken, userMessage, message } =
+          result.data;
+        const fallbackBonusMessage =
+          bonusDays > 0 ? `${formatTomansFa(bonusDays)} روز هدیه پس از خرید اضافه می‌شود.` : message;
+        if (!options?.silent) {
+          depsRef.current.onAnalyticsEvent?.('promo_code_applied', {
+            success: true,
+            discount_percent: discountPercent,
+          });
+        }
+        setState((prev) => ({
+          ...prev,
+          isPromoLoading: false,
+          appliedDiscountPercent: discountPercent,
+          promoBonusDays: bonusDays,
+          dynamicDiscountToken,
+          promoCodeInput: result.data.promoCode || prev.promoCodeInput,
+          promoFeedbackMessage: userMessage ?? fallbackBonusMessage,
+          isPromoError: false,
+        }));
+      } else {
+        if (!options?.silent) {
+          depsRef.current.onAnalyticsEvent?.('promo_code_applied', {
+            success: false,
+          });
+        }
+        setState((prev) => ({
+          ...prev,
+          isPromoLoading: false,
+          appliedDiscountPercent: 0,
+          promoBonusDays: 0,
+          dynamicDiscountToken: null,
+          promoFeedbackMessage: result.error.message || 'کد تخفیف واردشده نامعتبر یا منقضی است',
+          isPromoError: true,
+        }));
+      }
+      return result;
+    },
+    [],
+  );
+
   const applyPromoCode = useCallback(async () => {
     const rawCode = stateRef.current.promoCodeInput.trim();
     if (rawCode.length === 0) {
@@ -190,114 +247,94 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
       return;
     }
 
-    const requestId = ++promoRequestIdRef.current;
-    setState((prev) => ({ ...prev, isPromoLoading: true, promoFeedbackMessage: null }));
+    await validatePromoForPlan(rawCode, stateRef.current.selectedPlanId);
+  }, [validatePromoForPlan]);
 
-    const market = depsRef.current.billingGateway?.market ?? 'DIRECT_WEB';
-    const result = await depsRef.current.validatePromoCodeUseCase.execute(
-      rawCode,
-      stateRef.current.selectedPlanId,
-      market,
-    );
-    if (!isMountedRef.current || promoRequestIdRef.current !== requestId) return;
+  const purchaseSelectedPlan = useCallback(
+    async (overridePlanId?: string) => {
+      if (purchaseInFlightRef.current) return;
+      purchaseInFlightRef.current = true;
 
-    if (result.ok) {
-      const { discountPercent, bonusDays, dynamicDiscountToken, userMessage, message } = result.data;
-      const fallbackBonusMessage =
-        bonusDays > 0 ? `${formatTomansFa(bonusDays)} روز هدیه پس از خرید اضافه می‌شود.` : message;
-      depsRef.current.onAnalyticsEvent?.('promo_code_applied', {
-        success: true,
-        discount_percent: discountPercent,
-      });
-      setState((prev) => ({
-        ...prev,
-        isPromoLoading: false,
-        appliedDiscountPercent: discountPercent,
-        promoBonusDays: bonusDays,
-        dynamicDiscountToken,
-        promoCodeInput: result.data.promoCode || prev.promoCodeInput,
-        promoFeedbackMessage: userMessage ?? fallbackBonusMessage,
-        isPromoError: false,
-      }));
-    } else {
-      depsRef.current.onAnalyticsEvent?.('promo_code_applied', {
-        success: false,
-      });
-      setState((prev) => ({
-        ...prev,
-        isPromoLoading: false,
-        appliedDiscountPercent: 0,
-        promoBonusDays: 0,
-        dynamicDiscountToken: null,
-        promoFeedbackMessage: result.error.message || 'کد تخفیف واردشده نامعتبر یا منقضی است',
-        isPromoError: true,
-      }));
-    }
-  }, []);
+      try {
+        const { authRepository, billingGateway, createDirectCheckoutUseCase } = depsRef.current;
+        const market = billingGateway?.market ?? 'DIRECT_WEB';
 
-  const purchaseSelectedPlan = useCallback(async () => {
-    if (purchaseInFlightRef.current) return;
-    purchaseInFlightRef.current = true;
+        const token = await authRepository.getToken();
+        if (!isMountedRef.current) return;
+        if (!token || token.trim().length === 0) {
+          setState((prev) => ({
+            ...prev,
+            showRegisterSheet: true,
+            registerStep: 1,
+            registerError: null,
+            isRegisterLoading: false,
+          }));
+          return;
+        }
 
-    try {
-      const { authRepository, billingGateway, createDirectCheckoutUseCase } = depsRef.current;
-      const market = billingGateway?.market ?? 'DIRECT_WEB';
+        if (stateRef.current.plans.length === 0) {
+          const message = 'لیست پلن‌ها از سرور دریافت نشد. لطفاً صفحه را دوباره بارگذاری کنید.';
+          setState((prev) => ({
+            ...prev,
+            errorMessage: message,
+            snackbarMessage: message,
+          }));
+          return;
+        }
 
-      const token = await authRepository.getToken();
-      if (!isMountedRef.current) return;
-      if (!token || token.trim().length === 0) {
+        const prevSelectedPlanId = stateRef.current.selectedPlanId;
+        const targetPlanId = overridePlanId ?? prevSelectedPlanId;
+        const plan = resolveSelectedPlan({ ...stateRef.current, selectedPlanId: targetPlanId });
+        if (!plan) return;
+
+        if (overridePlanId && overridePlanId !== prevSelectedPlanId) {
+          setState((prev) => ({
+            ...prev,
+            selectedPlanId: overridePlanId,
+          }));
+        }
+
+        const current = stateRef.current;
+        const rawPromo =
+          current.appliedDiscountPercent > 0 || current.promoBonusDays > 0
+            ? current.promoCodeInput.trim()
+            : '';
+        const promoCode = rawPromo.length > 0 ? rawPromo : undefined;
+        let dynamicDiscountToken = current.dynamicDiscountToken;
+
+        const switchedPlan = Boolean(overridePlanId && overridePlanId !== prevSelectedPlanId);
+        if (
+          promoCode &&
+          (switchedPlan || (market === 'CAFE_BAZAAR' && !dynamicDiscountToken))
+        ) {
+          const revalidated = await validatePromoForPlan(promoCode, plan.id, { silent: true });
+          if (!isMountedRef.current) return;
+          if (!revalidated || !revalidated.ok) return;
+          dynamicDiscountToken = revalidated.data.dynamicDiscountToken;
+        }
+
         setState((prev) => ({
           ...prev,
-          showRegisterSheet: true,
-          registerStep: 1,
-          registerError: null,
-          isRegisterLoading: false,
+          isPurchasing: true,
+          purchaseProgressMessage:
+            market === 'DIRECT_WEB'
+              ? 'در حال ایجاد شناسه پرداخت مستقیم...'
+              : 'در حال اتصال به درگاه پرداخت مارکت...',
+          errorMessage: null,
         }));
-        return;
-      }
-
-      if (stateRef.current.plans.length === 0) {
-        const message = 'لیست پلن‌ها از سرور دریافت نشد. لطفاً صفحه را دوباره بارگذاری کنید.';
-        setState((prev) => ({
-          ...prev,
-          errorMessage: message,
-          snackbarMessage: message,
-        }));
-        return;
-      }
-
-      const plan = resolveSelectedPlan(stateRef.current);
-      if (!plan) return;
-
-      const current = stateRef.current;
-      const rawPromo =
-        current.appliedDiscountPercent > 0 || current.promoBonusDays > 0
-          ? current.promoCodeInput.trim()
-          : '';
-      const promoCode = rawPromo.length > 0 ? rawPromo : undefined;
-
-      setState((prev) => ({
-        ...prev,
-        isPurchasing: true,
-        purchaseProgressMessage:
-          market === 'DIRECT_WEB'
-            ? 'در حال ایجاد شناسه پرداخت مستقیم...'
-            : 'در حال اتصال به درگاه پرداخت مارکت...',
-        errorMessage: null,
-      }));
-      depsRef.current.onAnalyticsEvent?.('subscription_purchase_started', {
-        plan_id: plan.id,
-        market: market.toLowerCase(),
-        value: plan.priceTomans,
-        currency: 'IRR',
-      });
-
-      if (billingGateway) {
-        const outcome = await billingGateway.purchase({
-          plan,
-          promoCode,
-          dynamicDiscountToken: current.dynamicDiscountToken,
+        depsRef.current.onAnalyticsEvent?.('subscription_purchase_started', {
+          plan_id: plan.id,
+          market: market.toLowerCase(),
+          value: plan.priceTomans,
+          currency: 'IRR',
         });
+
+        if (billingGateway) {
+          const outcome = await billingGateway.purchase({
+            plan,
+            promoCode,
+            dynamicDiscountToken,
+          });
         if (!isMountedRef.current) return;
 
         switch (outcome.status) {
@@ -418,10 +455,12 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
         errorMessage,
         snackbarMessage: errorMessage,
       }));
-    } finally {
-      purchaseInFlightRef.current = false;
-    }
-  }, []);
+      } finally {
+        purchaseInFlightRef.current = false;
+      }
+    },
+    [validatePromoForPlan],
+  );
 
   const processIntent = useCallback(
     (intent: SubscriptionIntent) => {
@@ -432,11 +471,23 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
         case 'BACK_CLICKED':
           depsRef.current.onEffect({ type: 'NAVIGATE_BACK' });
           break;
-        case 'SELECT_PLAN':
-          promoRequestIdRef.current += 1;
-          setState((prev) => {
-            if (prev.selectedPlanId === intent.planId) return prev;
-            return {
+        case 'SELECT_PLAN': {
+          if (stateRef.current.selectedPlanId === intent.planId) break;
+          const current = stateRef.current;
+          const rawPromo = current.promoCodeInput.trim();
+          const hasAppliedPromo =
+            (current.appliedDiscountPercent > 0 || current.promoBonusDays > 0) &&
+            rawPromo.length > 0;
+          if (hasAppliedPromo) {
+            setState((prev) => ({
+              ...prev,
+              selectedPlanId: intent.planId,
+              dynamicDiscountToken: null,
+            }));
+            void validatePromoForPlan(rawPromo, intent.planId, { silent: true });
+          } else {
+            promoRequestIdRef.current += 1;
+            setState((prev) => ({
               ...prev,
               selectedPlanId: intent.planId,
               appliedDiscountPercent: 0,
@@ -445,9 +496,10 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
               promoFeedbackMessage: null,
               isPromoError: false,
               isPromoLoading: false,
-            };
-          });
+            }));
+          }
           break;
+        }
         case 'ON_PROMO_CODE_CHANGED':
           promoRequestIdRef.current += 1;
           setState((prev) => ({
@@ -478,7 +530,7 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
           }));
           break;
         case 'PURCHASE_SELECTED_PLAN':
-          void purchaseSelectedPlan();
+          void purchaseSelectedPlan(intent.planId);
           break;
         case 'DISMISS_SNACKBAR':
           setState((prev) => ({ ...prev, snackbarMessage: null }));
@@ -552,7 +604,7 @@ export function useSubscriptionController(deps: UseSubscriptionControllerDeps) {
           break;
       }
     },
-    [applyPromoCode, loadData, purchaseSelectedPlan],
+    [applyPromoCode, loadData, purchaseSelectedPlan, validatePromoForPlan],
   );
 
   return { uiState: state, processIntent };

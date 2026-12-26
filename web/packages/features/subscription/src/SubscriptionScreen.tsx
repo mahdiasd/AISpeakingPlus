@@ -139,18 +139,8 @@ export function SubscriptionScreen({ uiState, onIntent }: SubscriptionScreenProp
       isCurrentActivePlan={isPlanCurrentlyActive(uiState.currentStatus, plan)}
       remainingDays={uiState.currentStatus?.remainingDays ?? 0}
       onCardClick={() => selectPlan(plan.id)}
-      onCardHover={
-        isDesktop
-          ? () => {
-              if (plan.id !== uiState.selectedPlanId) {
-                onIntent({ type: 'SELECT_PLAN', planId: plan.id });
-              }
-            }
-          : undefined
-      }
       onPurchaseClick={() => {
-        selectPlan(plan.id);
-        onIntent({ type: 'PURCHASE_SELECTED_PLAN' });
+        onIntent({ type: 'PURCHASE_SELECTED_PLAN', planId: plan.id });
       }}
     />
   );

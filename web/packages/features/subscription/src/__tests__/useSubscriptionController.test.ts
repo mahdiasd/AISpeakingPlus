@@ -251,7 +251,7 @@ describe('useSubscriptionController', () => {
     });
   });
 
-  it('clears applied promo when switching plans and blocks checkout if plans failed to load', async () => {
+  it('preserves and revalidates applied promo when switching plans, clearing only if rejected, and blocks checkout if plans failed to load', async () => {
     const { deps } = buildHarness('jwt');
     const { result } = renderHook(() => useSubscriptionController(deps));
     await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
@@ -260,9 +260,32 @@ describe('useSubscriptionController', () => {
     act(() => result.current.processIntent({ type: 'APPLY_PROMO_CODE' }));
     await waitFor(() => expect(result.current.uiState.appliedDiscountPercent).toBe(20));
 
+    // Valid on the new plan: discount stays intact and is silently revalidated.
     act(() => result.current.processIntent({ type: 'SELECT_PLAN', planId: 'plan-6m' }));
+    expect(result.current.uiState.selectedPlanId).toBe('plan-6m');
+    expect(result.current.uiState.appliedDiscountPercent).toBe(20);
+    await waitFor(() =>
+      expect(deps.validatePromoCodeUseCase.execute).toHaveBeenCalledWith(
+        'GOLD20',
+        'plan-6m',
+        'DIRECT_WEB',
+      ),
+    );
+    expect(result.current.uiState.appliedDiscountPercent).toBe(20);
+    expect(result.current.uiState.isPromoError).toBe(false);
+
+    // Rejected on the next plan: clears discount and surfaces error message.
+    (deps.validatePromoCodeUseCase.execute as ReturnType<typeof vi.fn>).mockResolvedValueOnce(
+      errResult({
+        kind: 'BAD_REQUEST',
+        message: 'این کد برای این پلن معتبر نیست',
+        httpStatus: 400,
+      }),
+    );
+    act(() => result.current.processIntent({ type: 'SELECT_PLAN', planId: 'plan-1m' }));
+    await waitFor(() => expect(result.current.uiState.isPromoError).toBe(true));
     expect(result.current.uiState.appliedDiscountPercent).toBe(0);
-    expect(result.current.uiState.promoFeedbackMessage).toBeNull();
+    expect(result.current.uiState.promoFeedbackMessage).toBe('این کد برای این پلن معتبر نیست');
 
     const emptyHarness = buildHarness('jwt');
     (emptyHarness.deps.getSubscriptionPlansUseCase.execute as ReturnType<typeof vi.fn>).mockResolvedValue(
@@ -274,6 +297,28 @@ describe('useSubscriptionController', () => {
     act(() => emptyResult.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN' }));
     await waitFor(() => expect(emptyResult.current.uiState.snackbarMessage).not.toBeNull());
     expect(emptyHarness.deps.createDirectCheckoutUseCase.execute).not.toHaveBeenCalled();
+  });
+
+  it('preserves applied promo code when purchasing a different plan directly via PURCHASE_SELECTED_PLAN planId', async () => {
+    const { deps, onEffect } = buildHarness('jwt');
+    const { result } = renderHook(() => useSubscriptionController(deps));
+    await waitFor(() => expect(result.current.uiState.isLoading).toBe(false));
+
+    act(() => result.current.processIntent({ type: 'ON_PROMO_CODE_CHANGED', code: 'GOLD20' }));
+    act(() => result.current.processIntent({ type: 'APPLY_PROMO_CODE' }));
+    await waitFor(() => expect(result.current.uiState.appliedDiscountPercent).toBe(20));
+
+    act(() => result.current.processIntent({ type: 'PURCHASE_SELECTED_PLAN', planId: 'plan-6m' }));
+
+    await waitFor(() =>
+      expect(onEffect).toHaveBeenCalledWith({ type: 'OPEN_PAYMENT_URL', url: 'https://gateway/pay' }),
+    );
+    expect(deps.validatePromoCodeUseCase.execute).toHaveBeenLastCalledWith(
+      'GOLD20',
+      'plan-6m',
+      'DIRECT_WEB',
+    );
+    expect(deps.createDirectCheckoutUseCase.execute).toHaveBeenCalledWith('plan-6m', 'GOLD20');
   });
 
   it('routes CAFE_BAZAAR channel through BillingGateway with dynamicDiscountToken and never calls ZarinPal direct-checkout', async () => {

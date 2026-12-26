@@ -32,7 +32,7 @@ export type SubscriptionIntent =
   | { readonly type: 'ON_PROMO_CODE_CHANGED'; readonly code: string }
   | { readonly type: 'APPLY_PROMO_CODE' }
   | { readonly type: 'CLEAR_PROMO_CODE' }
-  | { readonly type: 'PURCHASE_SELECTED_PLAN' }
+  | { readonly type: 'PURCHASE_SELECTED_PLAN'; readonly planId?: string }
   | { readonly type: 'DISMISS_SNACKBAR' }
   | { readonly type: 'SEND_REGISTER_OTP'; readonly phone: string }
   | { readonly type: 'VERIFY_REGISTER_OTP'; readonly phone: string; readonly otp: string }
