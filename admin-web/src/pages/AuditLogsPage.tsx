@@ -178,7 +178,7 @@ export const AuditLogsPage: React.FC = () => {
                   >
                     {/* Timestamp */}
                     <td className="py-4 px-4 whitespace-nowrap">
-                      <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 font-mono tabular-nums text-xs sm:text-sm">
+                      <div className="flex items-center gap-1.5 text-slate-700 dark:text-slate-300 tabular-nums text-xs sm:text-sm">
                         <Clock className="w-4 h-4 text-slate-400 shrink-0" />
                         <span>{new Date(log.createdAt).toLocaleDateString('fa-IR')}</span>
                         <span className="text-xs text-slate-400">

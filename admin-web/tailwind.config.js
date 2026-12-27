@@ -49,7 +49,7 @@ export default {
       fontFamily: {
         sans: ['Vazirmatn', 'Inter', 'system-ui', '-apple-system', 'sans-serif'],
         inter: ['Inter', 'system-ui', '-apple-system', 'sans-serif'],
-        mono: ['Fira Code', 'JetBrains Mono', 'ui-monospace', 'monospace'],
+        mono: ['Fira Code', 'JetBrains Mono', 'Vazirmatn', 'ui-monospace', 'monospace'],
       },
       keyframes: {
         fadeInUp: {

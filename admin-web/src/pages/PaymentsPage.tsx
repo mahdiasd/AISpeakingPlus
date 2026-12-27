@@ -5,6 +5,7 @@ import { AdminPaymentItem, AdminPaymentSummary } from '../types';
 import { Badge } from '../components/ui/Badge';
 import { Button } from '../components/ui/Button';
 import { UserDetailModal } from '../components/users/UserDetailModal';
+import { formatPersianDateParts } from '../utils/date';
 import {
   CreditCard,
   Search,
@@ -489,7 +490,7 @@ export const PaymentsPage: React.FC = () => {
                           <div className="font-bold text-slate-900 dark:text-[#f1f3f5] group-hover:text-indigo-600 dark:group-hover:text-indigo-400 transition-colors text-sm">
                             {tx.userNickName || 'کاربر بدون نام'}
                           </div>
-                          <div className="font-mono text-xs text-slate-500 dark:text-[#9ca3af] tabular-nums" dir="ltr">
+                          <div className="text-xs text-slate-500 dark:text-[#9ca3af] tabular-nums" dir="ltr">
                             {tx.userMobile}
                           </div>
                         </button>
@@ -553,14 +554,18 @@ export const PaymentsPage: React.FC = () => {
                         </div>
                       </td>
 
-                      <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-[#9ca3af] font-mono tabular-nums whitespace-nowrap">
-                        <div className="flex items-center gap-1">
-                          <Clock className="w-3.5 h-3.5 text-slate-400" />
-                          {new Date(tx.createdAt).toLocaleString('fa-IR', {
-                            dateStyle: 'short',
-                            timeStyle: 'short',
-                          })}
-                        </div>
+                      <td className="py-3.5 px-4 text-xs text-slate-500 dark:text-[#9ca3af] tabular-nums whitespace-nowrap">
+                        {(() => {
+                          const dt = formatPersianDateParts(tx.createdAt);
+                          if (!dt) return '—';
+                          return (
+                            <div className="flex items-center gap-1.5">
+                              <Clock className="w-3.5 h-3.5 text-slate-400 shrink-0" />
+                              <span>{dt.date}</span>
+                              <span className="text-slate-400 dark:text-[#858a94]" dir="ltr">{dt.time}</span>
+                            </div>
+                          );
+                        })()}
                       </td>
                     </tr>
                   );

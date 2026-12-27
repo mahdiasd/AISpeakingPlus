@@ -826,7 +826,7 @@ export const NotificationsPage: React.FC = () => {
                   >
                     <div className="flex items-center justify-between">
                       <span className="font-semibold text-slate-800 dark:text-slate-200">{item.title}</span>
-                      <span className="text-[10px] text-slate-400 font-mono">{item.sentAt}</span>
+                      <span className="text-[10px] text-slate-400 tabular-nums">{item.sentAt}</span>
                     </div>
                     <p className="text-slate-500 dark:text-slate-400 line-clamp-1">{item.body}</p>
                     <div className="flex items-center gap-2 text-[10px] font-mono text-indigo-600 dark:text-indigo-400 pt-1">

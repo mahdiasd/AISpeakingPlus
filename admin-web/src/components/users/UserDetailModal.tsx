@@ -6,6 +6,7 @@ import { Modal } from '../ui/Modal';
 import { Button } from '../ui/Button';
 import { Badge } from '../ui/Badge';
 import { GrantSubscriptionModal } from './GrantSubscriptionModal';
+import { formatPersianDate, formatPersianDateTime } from '../../utils/date';
 import {
   User,
   Phone,
@@ -140,26 +141,24 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                   )}
                 </div>
 
-                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-4 text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-1">
-                  <span className="flex items-center gap-1 font-mono text-slate-700 dark:text-slate-300 font-medium" dir="ltr">
+                <div className="flex flex-wrap items-center justify-center sm:justify-start gap-3 text-xs sm:text-sm text-slate-500 dark:text-slate-400 pt-1">
+                  <span className="flex items-center gap-1 text-slate-700 dark:text-slate-300 font-medium tabular-nums" dir="ltr">
                     <Phone className="w-4 h-4 text-indigo-500" />
                     {user.mobile}
                   </span>
-                  <span className="flex items-center gap-1">
-                    <Trophy className="w-4 h-4 text-amber-500" />
-                    امتیاز: <span className="font-mono font-bold tabular-nums text-slate-800 dark:text-slate-200">{user.score}</span>
+                  <span className="inline-flex items-center gap-1.5 font-semibold text-amber-700 dark:text-amber-300 bg-amber-50 dark:bg-amber-500/10 px-2.5 py-0.5 rounded-lg border border-amber-200 dark:border-amber-500/20 tabular-nums text-xs">
+                    <Trophy className="w-3.5 h-3.5 text-amber-500" />
+                    امتیاز: {user.score.toLocaleString('fa-IR')}
                   </span>
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1 tabular-nums">
                     <Calendar className="w-4 h-4 text-slate-400" />
-                    عضویت: <span className="font-mono tabular-nums">{new Date(user.createdAt).toLocaleDateString('fa-IR')}</span>
+                    عضویت: <span className="text-slate-700 dark:text-slate-300">{formatPersianDateTime(user.createdAt)}</span>
                   </span>
-                  <span className="flex items-center gap-1">
+                  <span className="flex items-center gap-1 tabular-nums">
                     <Clock className="w-4 h-4 text-emerald-500" />
                     آخرین فعالیت:{' '}
-                    <span className="font-mono tabular-nums">
-                      {user.lastActiveAt
-                        ? new Date(user.lastActiveAt).toLocaleString('fa-IR', { dateStyle: 'short', timeStyle: 'short' })
-                        : 'ثبت نشده'}
+                    <span className="text-slate-700 dark:text-slate-300">
+                      {user.lastActiveAt ? formatPersianDateTime(user.lastActiveAt) : 'ثبت نشده'}
                     </span>
                   </span>
                 </div>
@@ -200,7 +199,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                 <div className="p-4 rounded-xl bg-white dark:bg-[#202125] border border-slate-200 dark:border-[#2d3037] space-y-2.5">
                   <div className="flex items-center justify-between">
                     <div className="flex items-center gap-2">
-                      <span className="text-sm font-bold text-slate-900 dark:text-[#f1f3f5] font-mono">
+                      <span className="text-sm font-bold text-slate-900 dark:text-[#f1f3f5]">
                         طرح {user.activeSubscription.planType}
                       </span>
                       {user.activeSubscription.grantSource === 'MANUAL_ADMIN' ? (
@@ -225,14 +224,14 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                     </div>
                   </div>
 
-                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-[#9ca3af] pt-1 font-mono">
+                  <div className="grid grid-cols-2 gap-2 text-xs text-slate-500 dark:text-[#9ca3af] pt-1 tabular-nums">
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-slate-400" />
-                      <span>شروع: {new Date(user.activeSubscription.startedAt).toLocaleDateString('fa-IR')}</span>
+                      <span>شروع: {formatPersianDate(user.activeSubscription.startedAt)}</span>
                     </div>
                     <div className="flex items-center gap-1.5">
                       <Clock className="w-3.5 h-3.5 text-emerald-500" />
-                      <span>انقضا: {new Date(user.activeSubscription.expiresAt).toLocaleDateString('fa-IR')}</span>
+                      <span>انقضا: {formatPersianDate(user.activeSubscription.expiresAt)}</span>
                     </div>
                   </div>
 
@@ -246,7 +245,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
               ) : (
                 <div className="p-3.5 rounded-xl bg-white dark:bg-[#202125] border border-slate-200 dark:border-[#2d3037] text-sm text-slate-500 dark:text-[#9ca3af] flex items-center justify-between">
                   <span>این کاربر در حال حاضر اشتراک فعالی ندارد.</span>
-                  <span className="text-xs text-amber-600 dark:text-amber-400 font-mono font-medium">پلن پایه (رایگان)</span>
+                  <span className="text-xs text-amber-600 dark:text-amber-400 font-medium">پلن پایه (رایگان)</span>
                 </div>
               )}
 
@@ -262,7 +261,7 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                         className="flex items-center justify-between text-xs p-2.5 rounded-lg bg-white/70 dark:bg-[#18191b]/60 border border-slate-200/70 dark:border-[#2d3037]"
                       >
                         <div className="flex items-center gap-2">
-                          <span className="font-mono font-semibold text-slate-800 dark:text-slate-200">
+                          <span className="font-semibold text-slate-800 dark:text-slate-200">
                             {sub.planType}
                           </span>
                           <Badge
@@ -282,9 +281,8 @@ export const UserDetailModal: React.FC<UserDetailModalProps> = ({
                               : 'منقضی'}
                           </Badge>
                         </div>
-                        <span className="font-mono text-slate-500 dark:text-slate-400">
-                          {new Date(sub.startedAt).toLocaleDateString('fa-IR')} تا{' '}
-                          {new Date(sub.expiresAt).toLocaleDateString('fa-IR')}
+                        <span className="tabular-nums text-slate-500 dark:text-slate-400">
+                          {formatPersianDate(sub.startedAt)} تا {formatPersianDate(sub.expiresAt)}
                         </span>
                       </div>
                     ))}

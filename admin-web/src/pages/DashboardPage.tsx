@@ -114,7 +114,7 @@ export const DashboardPage: React.FC = () => {
                   <span className="text-xs font-semibold uppercase tracking-wider text-slate-500 dark:text-[#9ca3af]">
                     {card.title}
                   </span>
-                  <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#f1f3f5] mt-2 tracking-tight tabular-nums font-mono">
+                  <div className="text-2xl sm:text-3xl font-bold text-slate-900 dark:text-[#f1f3f5] mt-2 tracking-tight tabular-nums">
                     {isLoading ? (
                       <div className="w-16 h-8 bg-slate-200 dark:bg-[#282a30] animate-pulse rounded-md" />
                     ) : (
@@ -187,7 +187,7 @@ export const DashboardPage: React.FC = () => {
                     </div>
                   </div>
 
-                  <div className="text-xs text-slate-500 dark:text-[#9ca3af] flex items-center gap-1 shrink-0 font-mono tabular-nums" dir="ltr">
+                  <div className="text-xs text-slate-500 dark:text-[#9ca3af] flex items-center gap-1 shrink-0 tabular-nums" dir="ltr">
                     <Clock className="w-3.5 h-3.5 text-slate-400" />
                     {new Date(log.createdAt).toLocaleTimeString('fa-IR', {
                       hour: '2-digit',

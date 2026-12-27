@@ -368,7 +368,7 @@ export const AppVersionConfigPage: React.FC = () => {
                   <div>
                     <p className="font-semibold text-rose-800 dark:text-rose-300">به‌روزرسانی اجباری (Force Update)</p>
                     <p className="text-rose-700/90 dark:text-rose-300/80 mt-0.5">
-                      نسخه‌های کوچک‌تر از <span className="font-mono font-bold" dir="ltr">{previewMin}</span> مسدود می‌شوند و باید اپ را آپدیت کنند.
+                      نسخه‌های کوچک‌تر از <span className="font-bold tabular-nums" dir="ltr">{previewMin}</span> مسدود می‌شوند و باید اپ را آپدیت کنند.
                     </p>
                   </div>
                 </div>
@@ -378,8 +378,8 @@ export const AppVersionConfigPage: React.FC = () => {
                   <div>
                     <p className="font-semibold text-amber-800 dark:text-amber-300">به‌روزرسانی پیشنهادی (اختیاری)</p>
                     <p className="text-amber-700/90 dark:text-amber-300/80 mt-0.5">
-                      نسخه‌های بین <span className="font-mono font-bold" dir="ltr">{previewMin}</span> تا{' '}
-                      <span className="font-mono font-bold" dir="ltr">{Math.max(previewMin, previewSuggest - 1)}</span> پیام پیشنهاد آپدیت می‌بینند اما می‌توانند ادامه دهند.
+                      نسخه‌های بین <span className="font-bold tabular-nums" dir="ltr">{previewMin}</span> تا{' '}
+                      <span className="font-bold tabular-nums" dir="ltr">{Math.max(previewMin, previewSuggest - 1)}</span> پیام پیشنهاد آپدیت می‌بینند اما می‌توانند ادامه دهند.
                     </p>
                   </div>
                 </div>
@@ -389,7 +389,7 @@ export const AppVersionConfigPage: React.FC = () => {
                   <div>
                     <p className="font-semibold text-emerald-800 dark:text-emerald-300">نسخه به‌روز</p>
                     <p className="text-emerald-700/90 dark:text-emerald-300/80 mt-0.5">
-                      نسخه <span className="font-mono font-bold" dir="ltr">{previewLast}</span> و بالاتر بدون پیام به‌روزرسانی وارد برنامه می‌شوند.
+                      نسخه <span className="font-bold tabular-nums" dir="ltr">{previewLast}</span> و بالاتر بدون پیام به‌روزرسانی وارد برنامه می‌شوند.
                     </p>
                   </div>
                 </div>

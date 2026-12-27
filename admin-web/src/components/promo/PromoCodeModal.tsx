@@ -301,7 +301,7 @@ export const PromoCodeModal: React.FC<PromoCodeModalProps> = ({
                 value={discountValue}
                 onChange={(e) => setDiscountValue(Number(e.target.value))}
                 required
-                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm font-mono font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+                className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm tabular-nums font-semibold focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
               />
               <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                 {discountType === 'PERCENTAGE' ? '٪' : 'تومان'}
@@ -322,7 +322,7 @@ export const PromoCodeModal: React.FC<PromoCodeModalProps> = ({
                   value={maxDiscountCap}
                   onChange={(e) => setMaxDiscountCap(e.target.value)}
                   placeholder="بدون سقف"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:font-sans placeholder:text-slate-400 dark:placeholder-[#858a94]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:font-sans placeholder:text-slate-400 dark:placeholder-[#858a94]"
                 />
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                   تومان
@@ -342,7 +342,7 @@ export const PromoCodeModal: React.FC<PromoCodeModalProps> = ({
                   value={minOrderAmount}
                   onChange={(e) => setMinOrderAmount(e.target.value)}
                   placeholder="بدون شرط حداقل"
-                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:font-sans placeholder:text-slate-400 dark:placeholder-[#858a94]"
+                  className="w-full px-3.5 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all placeholder:font-sans placeholder:text-slate-400 dark:placeholder-[#858a94]"
                 />
                 <span className="absolute left-3.5 top-1/2 -translate-y-1/2 text-xs text-slate-400">
                   تومان
@@ -424,7 +424,7 @@ export const PromoCodeModal: React.FC<PromoCodeModalProps> = ({
               value={maxUses}
               onChange={(e) => setMaxUses(e.target.value)}
               placeholder="مثال: ۱۰۰"
-              className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm font-mono disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-[#1a1b1e]"
+              className="w-full px-3 py-1.5 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-sm tabular-nums disabled:opacity-50 disabled:bg-slate-100 dark:disabled:bg-[#1a1b1e]"
             />
           </div>
 
@@ -457,7 +457,7 @@ export const PromoCodeModal: React.FC<PromoCodeModalProps> = ({
               type="datetime-local"
               value={startsAt}
               onChange={(e) => setStartsAt(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
             />
           </div>
 
@@ -469,7 +469,7 @@ export const PromoCodeModal: React.FC<PromoCodeModalProps> = ({
               type="datetime-local"
               value={expiresAt}
               onChange={(e) => setExpiresAt(e.target.value)}
-              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-xs font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
+              className="w-full px-3 py-2 rounded-xl border border-slate-200 dark:border-[#363842] bg-white dark:bg-[#24262b] text-slate-900 dark:text-[#f1f3f5] text-xs tabular-nums focus:outline-none focus:ring-2 focus:ring-indigo-500 transition-all"
             />
           </div>
         </div>

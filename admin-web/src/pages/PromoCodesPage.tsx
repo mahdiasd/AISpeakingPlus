@@ -176,7 +176,7 @@ export const PromoCodesPage: React.FC = () => {
               <TicketPercent className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 dark:text-[#f1f3f5] mt-2 font-mono">
+          <div className="text-2xl font-bold text-slate-900 dark:text-[#f1f3f5] mt-2 tabular-nums">
             {stats.totalCodes.toLocaleString('fa-IR')}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">کدهای فعال و منقضی</div>
@@ -191,7 +191,7 @@ export const PromoCodesPage: React.FC = () => {
               <CheckCircle2 className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2 font-mono">
+          <div className="text-2xl font-bold text-emerald-600 dark:text-emerald-400 mt-2 tabular-nums">
             {stats.activeCodes.toLocaleString('fa-IR')}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">آماده اعمال در کلاینت</div>
@@ -206,7 +206,7 @@ export const PromoCodesPage: React.FC = () => {
               <Users className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-2xl font-bold text-slate-900 dark:text-[#f1f3f5] mt-2 font-mono">
+          <div className="text-2xl font-bold text-slate-900 dark:text-[#f1f3f5] mt-2 tabular-nums">
             {stats.totalRedemptions.toLocaleString('fa-IR')}
           </div>
           <div className="text-[11px] text-slate-400 mt-1">اشتراک خریداری‌شده با تخفیف</div>
@@ -221,7 +221,7 @@ export const PromoCodesPage: React.FC = () => {
               <Coins className="w-4 h-4" />
             </div>
           </div>
-          <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-2 font-mono truncate">
+          <div className="text-xl font-bold text-amber-600 dark:text-amber-400 mt-2 tabular-nums truncate">
             {stats.totalDiscountGiven.toLocaleString('fa-IR')}{' '}
             <span className="text-xs font-sans font-normal text-slate-400">تومان</span>
           </div>
@@ -410,7 +410,7 @@ export const PromoCodesPage: React.FC = () => {
                       <td className="py-3.5 px-4">
                         <div className="space-y-1">
                           <div className="flex items-center justify-between text-[11px]">
-                            <span className="font-semibold text-slate-900 dark:text-white font-mono">
+                            <span className="font-semibold text-slate-900 dark:text-white tabular-nums">
                               {item.usedCount.toLocaleString('fa-IR')}
                             </span>
                             <span className="text-slate-400">

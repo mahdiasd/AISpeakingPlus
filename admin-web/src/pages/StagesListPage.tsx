@@ -219,7 +219,7 @@ export const StagesListPage: React.FC = () => {
                           >
                             <ChevronUp className="w-4 h-4" />
                           </button>
-                          <span className="font-mono font-bold text-slate-700 dark:text-[#f1f3f5] text-sm tabular-nums">
+                          <span className="font-bold text-slate-700 dark:text-[#f1f3f5] text-sm tabular-nums">
                             {stage.orderIndex}
                           </span>
                           <button

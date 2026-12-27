@@ -420,7 +420,7 @@ export const VoiceLabPage: React.FC = () => {
                   <label className="text-xs font-bold text-slate-700 dark:text-slate-300">
                     متن انگلیسی جهت تولید گفتار (Synthesis Text)
                   </label>
-                  <span className="text-[11px] text-slate-400 font-mono">
+                  <span className="text-[11px] text-slate-400 tabular-nums">
                     {ttsText.length} کاراکتر
                   </span>
                 </div>
@@ -468,7 +468,7 @@ export const VoiceLabPage: React.FC = () => {
                     </span>
                   </div>
                   <div className="flex items-center gap-2">
-                    <span className="text-xs font-mono font-bold text-indigo-600 dark:text-indigo-400">
+                    <span className="text-xs font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
                       {ttsSpeed.toFixed(2)}x
                     </span>
                     {ttsSpeed !== 1.0 && (
@@ -552,7 +552,7 @@ export const VoiceLabPage: React.FC = () => {
                     </button>
 
                     <div className="flex-1 space-y-1">
-                      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 font-mono">
+                      <div className="flex items-center justify-between text-xs text-slate-500 dark:text-slate-400 tabular-nums">
                         <span>{ttsCurrentTime.toFixed(1)}s</span>
                         <span>{ttsDuration.toFixed(1)}s</span>
                       </div>
@@ -595,14 +595,14 @@ export const VoiceLabPage: React.FC = () => {
                 <div className="grid grid-cols-2 sm:grid-cols-4 gap-3 pt-2">
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#24262b] border border-slate-200 dark:border-[#2d3037]">
                     <span className="text-[10px] text-slate-400 block">مدت زمان صوت</span>
-                    <span className="text-xs font-bold font-mono text-slate-800 dark:text-slate-200">
+                    <span className="text-xs font-bold tabular-nums text-slate-800 dark:text-slate-200">
                       {ttsResult.durationMs.toLocaleString()} ms
                     </span>
                   </div>
 
                   <div className="p-2.5 rounded-xl bg-slate-50 dark:bg-[#24262b] border border-slate-200 dark:border-[#2d3037]">
                     <span className="text-[10px] text-slate-400 block">نرخ نمونه‌برداری</span>
-                    <span className="text-xs font-bold font-mono text-indigo-600 dark:text-indigo-400">
+                    <span className="text-xs font-bold tabular-nums text-indigo-600 dark:text-indigo-400">
                       {ttsResult.sampleRate.toLocaleString()} Hz (24kHz)
                     </span>
                   </div>

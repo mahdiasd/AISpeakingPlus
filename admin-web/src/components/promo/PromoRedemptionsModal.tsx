@@ -158,7 +158,7 @@ export const PromoRedemptionsModal: React.FC<PromoRedemptionsModalProps> = ({
                       <div className="font-medium text-slate-900 dark:text-white">
                         {item.nickName || 'کاربر زبان‌آموز'}
                       </div>
-                      <div className="font-mono text-[11px] text-slate-400 mt-0.5" dir="ltr">
+                      <div className="text-[11px] text-slate-400 mt-0.5 tabular-nums" dir="ltr">
                         {item.phoneNumber}
                       </div>
                     </td>
@@ -167,20 +167,20 @@ export const PromoRedemptionsModal: React.FC<PromoRedemptionsModalProps> = ({
                         {PLAN_LABELS[item.planId] || item.planId}
                       </span>
                     </td>
-                    <td className="py-3 px-4 font-mono text-slate-500">
+                    <td className="py-3 px-4 tabular-nums text-slate-500">
                       {item.originalPrice.toLocaleString('fa-IR')} ت
                     </td>
-                    <td className="py-3 px-4 font-mono text-red-600 dark:text-red-400 font-medium">
+                    <td className="py-3 px-4 tabular-nums text-red-600 dark:text-red-400 font-medium">
                       -{item.discountAmount.toLocaleString('fa-IR')} ت
                     </td>
-                    <td className="py-3 px-4 font-mono text-emerald-600 dark:text-emerald-400 font-bold">
+                    <td className="py-3 px-4 tabular-nums text-emerald-600 dark:text-emerald-400 font-bold">
                       {item.finalPrice.toLocaleString('fa-IR')} ت
                     </td>
                     <td className="py-3 px-4 text-slate-400">
-                      <div className="flex items-center gap-1.5">
+                      <div className="flex items-center gap-1.5 tabular-nums">
                         <Clock className="w-3.5 h-3.5 text-slate-400" />
                         <span>{new Date(item.redeemedAt).toLocaleDateString('fa-IR')}</span>
-                        <span className="text-[10px] text-slate-400 font-mono">
+                        <span className="text-[10px] text-slate-400">
                           {new Date(item.redeemedAt).toLocaleTimeString('fa-IR', {
                             hour: '2-digit',
                             minute: '2-digit',
