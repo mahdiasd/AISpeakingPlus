@@ -12,14 +12,18 @@ class RedisClientHolder(val client: RedissonClient?)
 fun provideRedis(): RedisClientHolder {
     val redisHost = System.getenv("REDIS_HOST") ?: "127.0.0.1"
     val redisPort = System.getenv("REDIS_PORT")?.toInt() ?: 6379
+    val redisPassword = System.getenv("REDIS_PASSWORD")?.takeIf { it.isNotBlank() }
 
     val client = try {
         val config = Config()
-        config.useSingleServer()
+        val serverConfig = config.useSingleServer()
             .setAddress("redis://$redisHost:$redisPort")
             .setConnectTimeout(1500)
             .setTimeout(1500)
             .setRetryAttempts(1)
+        if (redisPassword != null) {
+            serverConfig.setPassword(redisPassword)
+        }
 
         Redisson.create(config)
     } catch (e: Exception) {
