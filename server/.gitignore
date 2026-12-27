@@ -34,6 +34,13 @@ out/
 
 ### VS Code ###
 .vscode/
+# Environment & secrets (NEVER commit real credentials)
+.env
+.env.*
+!.env.example
+!.env.production.example
+service-account-key.json
+
 # Database backups (NEVER commit production data)
 *.sql
 *.dump
