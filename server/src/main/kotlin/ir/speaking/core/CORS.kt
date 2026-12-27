@@ -6,8 +6,15 @@ import io.ktor.server.plugins.cors.routing.*
 
 fun Application.configureCORS() {
     install(CORS) {
-        anyHost()
-        allowHost("localhost", schemes = listOf("https", "http"))
+        allowHost("aispeaking.ir", schemes = listOf("https"), subDomains = listOf("www", "staging"))
+        allowHost("localhost", schemes = listOf("https", "http", "capacitor"))
+        allowHost("127.0.0.1", schemes = listOf("https", "http"))
+        allowOrigins { origin ->
+            origin.startsWith("http://localhost:") ||
+                origin.startsWith("https://localhost:") ||
+                origin.startsWith("http://127.0.0.1:") ||
+                origin.startsWith("https://127.0.0.1:")
+        }
         allowHeader(HttpHeaders.ContentType)
         allowHeader(HttpHeaders.Authorization)
         allowHeader(HttpHeaders.Accept)
