@@ -209,4 +209,116 @@ describe('PaymentResultRoute', () => {
     expect(mocks.triggerSubscriptionForceSync).toHaveBeenCalledTimes(1);
     expect(container.textContent).toContain('HOME');
   });
+
+  it('displays 409 CONFLICT error message directly and stops iterating further subscriptions', async () => {
+    const conflictMsg = 'این اشتراک کافه‌بازار قبلاً روی حساب کاربری دیگری فعال شده است.';
+    mocks.getActiveSubscriptions.mockResolvedValue({
+      subscriptions: [
+        {
+          purchaseToken: 'tok-conflict-1',
+          orderId: 'ord-c1',
+          sku: 'sub_1m_v2',
+          market: 'CAFE_BAZAAR',
+        },
+        {
+          purchaseToken: 'tok-second-2',
+          orderId: 'ord-s2',
+          sku: 'sub_3m_v2',
+          market: 'CAFE_BAZAAR',
+        },
+      ],
+    });
+    mocks.verifyExecute.mockResolvedValue(
+      errResult(createAppError('CONFLICT', conflictMsg, 409)),
+    );
+
+    await renderRoute();
+
+    expect(mocks.verifyExecute).toHaveBeenCalledTimes(1);
+    expect(container.textContent).toContain(conflictMsg);
+    expect(container.textContent).not.toContain('خرید تاییدنشده‌ای در کافه‌بازار یافت نشد');
+  });
+
+  it('guards against overlapping concurrent recovery calls with inFlightRef', async () => {
+    let resolveSecondCheck!: (value: { subscriptions: never[] }) => void;
+    mocks.getActiveSubscriptions
+      .mockResolvedValueOnce({ subscriptions: [] })
+      .mockImplementationOnce(
+        () =>
+          new Promise((resolve) => {
+            resolveSecondCheck = resolve;
+          }),
+      );
+
+    await renderRoute();
+    expect(mocks.getActiveSubscriptions).toHaveBeenCalledTimes(1);
+
+    const retryButton = findButtonByText(container, 'بررسی مجدد وضعیت پرداخت');
+    expect(retryButton).toBeDefined();
+
+    await act(async () => {
+      retryButton?.click();
+      retryButton?.click();
+      retryButton?.click();
+    });
+    await flushAsync();
+
+    expect(mocks.getActiveSubscriptions).toHaveBeenCalledTimes(2);
+
+    await act(async () => {
+      resolveSecondCheck({ subscriptions: [] });
+    });
+    await flushAsync();
+  });
+
+  it('does not throw or emit React state-update warnings when unmounted while verification is pending', async () => {
+    const consoleErrorSpy = vi.spyOn(console, 'error').mockImplementation(() => {});
+    let resolveVerify!: (value: ReturnType<typeof okResult>) => void;
+
+    mocks.getActiveSubscriptions.mockResolvedValue({
+      subscriptions: [
+        {
+          purchaseToken: 'tok-unmount-pending',
+          orderId: 'ord-u1',
+          sku: 'sub_1m_v2',
+          market: 'CAFE_BAZAAR',
+        },
+      ],
+    });
+    mocks.verifyExecute.mockImplementationOnce(
+      () =>
+        new Promise((resolve) => {
+          resolveVerify = resolve;
+        }),
+    );
+
+    await renderRoute();
+
+    await act(async () => {
+      root.unmount();
+    });
+    consoleErrorSpy.mockClear();
+
+    await expect(
+      act(async () => {
+        resolveVerify(
+          okResult({
+            isSubscriber: true,
+            planType: '1_MONTH',
+            expiresAt: '2027-02-01T00:00:00Z',
+            remainingDays: 30,
+            transactionId: 'tx-after-unmount',
+          }),
+        );
+        await Promise.resolve();
+        await Promise.resolve();
+      }),
+    ).resolves.not.toThrow();
+
+    expect(consoleErrorSpy).not.toHaveBeenCalled();
+    consoleErrorSpy.mockRestore();
+
+    // Recreate root so afterEach unmount stays clean
+    root = createRoot(container);
+  });
 });

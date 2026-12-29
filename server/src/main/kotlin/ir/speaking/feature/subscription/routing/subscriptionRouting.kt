@@ -649,7 +649,6 @@ fun Application.subscriptionRouting() {
                     val explicitPromo = request.promoCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
                     val payloadPromo = request.developerPayload?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
                     val candidatePromo = explicitPromo ?: payloadPromo
-                    val cameFromDeveloperPayload = explicitPromo == null && payloadPromo != null
                     var bonusDays = 0
                     var promoValidation: AdminPromoService.PromoValidationResult? = null
 
@@ -667,11 +666,7 @@ fun Application.subscriptionRouting() {
                         }
                     }
 
-                    val effectivePromoCode = when {
-                        promoValidation != null -> promoValidation.normalizedCode
-                        cameFromDeveloperPayload -> null
-                        else -> explicitPromo
-                    }
+                    val effectivePromoCode = promoValidation?.normalizedCode
 
                     val amountPaidTomans = if (request.market.equals("CAFE_BAZAAR", ignoreCase = true) && promoValidation != null) {
                         promoValidation.finalPriceTomans
@@ -695,16 +690,27 @@ fun Application.subscriptionRouting() {
                     )
 
                     if (verifyResult.isSuccess && verifyResult.subscriptionInfo != null) {
-                        if (!verifyResult.wasAlreadyVerified && promoValidation != null && promoValidation.promoCodeId != null) {
-                            adminPromoService.recordRedemption(
-                                promoCodeId = promoValidation.promoCodeId,
-                                userId = userId,
-                                subscriptionId = null,
-                                planId = request.planId,
-                                originalPrice = promoValidation.originalPriceTomans,
-                                discountAmount = promoValidation.discountAmountTomans,
-                                finalPrice = promoValidation.finalPriceTomans
-                            )
+                        if (!verifyResult.wasAlreadyVerified) {
+                            val redemptionValidation = promoValidation ?: verifyResult.resolvedPromoCode
+                                ?.takeIf { it.isNotBlank() }
+                                ?.let { code ->
+                                    adminPromoService.validateForUserAndPlan(
+                                        code = code,
+                                        userId = userId,
+                                        planId = request.planId
+                                    ).takeIf { it.isValid }
+                                }
+                            if (redemptionValidation != null && redemptionValidation.promoCodeId != null) {
+                                adminPromoService.recordRedemption(
+                                    promoCodeId = redemptionValidation.promoCodeId,
+                                    userId = userId,
+                                    subscriptionId = null,
+                                    planId = request.planId,
+                                    originalPrice = redemptionValidation.originalPriceTomans,
+                                    discountAmount = redemptionValidation.discountAmountTomans,
+                                    finalPrice = redemptionValidation.finalPriceTomans
+                                )
+                            }
                         }
 
                         call.successRespond(

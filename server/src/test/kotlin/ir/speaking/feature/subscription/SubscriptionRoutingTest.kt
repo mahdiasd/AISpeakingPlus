@@ -813,4 +813,110 @@ class SubscriptionRoutingTest {
         assertNull(txRow[MarketPaymentTable.promoCode])
         assertEquals(79_000L, txRow[MarketPaymentTable.amountPaidTomans])
     }
+
+    @Test
+    fun `cafebazaar verify with invalid non-promo string in both promoCode and developerPayload stores null promoCode and base price`() = testApplication {
+        setupVerifyMarketTestApp()
+        val (token, _) = loginTestUser()
+        val purchaseToken = "bazaar-both-nonpromo-${java.util.UUID.randomUUID()}"
+
+        val response = client.post("/api/v2/subscriptions/verify-market-purchase") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(
+                """
+                {
+                  "market": "CAFE_BAZAAR",
+                  "planId": "plan-1m",
+                  "sku": "sub_1m_v2",
+                  "purchaseToken": "$purchaseToken",
+                  "developerPayload": "NON_PROMO_XYZ",
+                  "promoCode": "NON_PROMO_XYZ"
+                }
+                """.trimIndent()
+            )
+        }
+        assertEquals(HttpStatusCode.OK, response.status)
+
+        val txRow = transaction {
+            MarketPaymentTable.selectAll()
+                .where { MarketPaymentTable.purchaseToken eq purchaseToken }
+                .firstOrNull()
+        }
+        assertNotNull(txRow)
+        assertEquals("VERIFIED", txRow[MarketPaymentTable.status])
+        assertNull(txRow[MarketPaymentTable.promoCode])
+        assertEquals(79_000L, txRow[MarketPaymentTable.amountPaidTomans])
+    }
+
+    @Test
+    fun `retry on FAILED cafebazaar transaction with null promoCode and developerPayload preserves promo and records redemption`() = testApplication {
+        setupVerifyMarketTestApp()
+        val (token, userId) = loginTestUser()
+        val purchaseToken = "bazaar-retry-redemption-${java.util.UUID.randomUUID()}"
+
+        val initialRedemptionCount = transaction {
+            val promoId = PromoCodeTable.selectAll()
+                .where { PromoCodeTable.code eq "DEY_98" }
+                .first()[PromoCodeTable.id].value
+            PromoCodeRedemptionTable.selectAll()
+                .where {
+                    (PromoCodeRedemptionTable.promoCodeId eq promoId) and
+                        (PromoCodeRedemptionTable.userId eq userId)
+                }
+                .count()
+        }
+
+        transaction {
+            MarketPaymentTable.insertAndGetId {
+                it[MarketPaymentTable.userId] = userId
+                it[market] = "CAFE_BAZAAR"
+                it[sku] = "sub_1m_v2"
+                it[MarketPaymentTable.purchaseToken] = purchaseToken
+                it[promoCode] = "DEY_98"
+                it[amountPaidTomans] = 1580L
+                it[status] = "FAILED"
+            }
+        }
+
+        val retryRes = client.post("/api/v2/subscriptions/verify-market-purchase") {
+            header(HttpHeaders.Authorization, "Bearer $token")
+            contentType(ContentType.Application.Json)
+            setBody(
+                """
+                {
+                  "market": "CAFE_BAZAAR",
+                  "planId": "plan-1m",
+                  "sku": "sub_1m_v2",
+                  "purchaseToken": "$purchaseToken",
+                  "developerPayload": null,
+                  "promoCode": null
+                }
+                """.trimIndent()
+            )
+        }
+        assertEquals(HttpStatusCode.OK, retryRes.status)
+
+        val (txRow, afterRedemptionCount) = transaction {
+            val tx = MarketPaymentTable.selectAll()
+                .where { MarketPaymentTable.purchaseToken eq purchaseToken }
+                .firstOrNull()
+            val promoId = PromoCodeTable.selectAll()
+                .where { PromoCodeTable.code eq "DEY_98" }
+                .first()[PromoCodeTable.id].value
+            val count = PromoCodeRedemptionTable.selectAll()
+                .where {
+                    (PromoCodeRedemptionTable.promoCodeId eq promoId) and
+                        (PromoCodeRedemptionTable.userId eq userId)
+                }
+                .count()
+            tx to count
+        }
+
+        assertNotNull(txRow)
+        assertEquals("VERIFIED", txRow[MarketPaymentTable.status])
+        assertEquals("DEY_98", txRow[MarketPaymentTable.promoCode])
+        assertEquals(1580L, txRow[MarketPaymentTable.amountPaidTomans])
+        assertEquals(initialRedemptionCount + 1L, afterRedemptionCount)
+    }
 }

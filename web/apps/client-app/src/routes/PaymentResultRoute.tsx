@@ -70,19 +70,34 @@ export function PaymentResultRoute() {
 
   const loggedRef = useRef(false);
   const autoRecoveryRanRef = useRef(false);
+  const inFlightRef = useRef(false);
+  const isMountedRef = useRef(true);
+
+  useEffect(() => {
+    isMountedRef.current = true;
+    return () => {
+      isMountedRef.current = false;
+    };
+  }, []);
 
   const checkAndRecoverBazaarPayment = useCallback(async (isAuto: boolean) => {
-    const token = await appContainer.authRepository.getToken();
-    if (!token || token.trim().length === 0) {
-      if (!isAuto) {
-        setRecoveryMessage('برای بررسی وضعیت پرداخت، ابتدا وارد حساب کاربری خود شوید.');
-      }
-      return;
-    }
+    if (inFlightRef.current) return;
+    inFlightRef.current = true;
 
-    setIsCheckingPayment(true);
-    setRecoveryMessage('در حال بررسی وضعیت پرداخت در کافه‌بازار...');
     try {
+      const token = await appContainer.authRepository.getToken();
+      if (!token || token.trim().length === 0) {
+        if (!isAuto && isMountedRef.current) {
+          setRecoveryMessage('برای بررسی وضعیت پرداخت، ابتدا وارد حساب کاربری خود شوید.');
+        }
+        return;
+      }
+
+      if (isMountedRef.current) {
+        setIsCheckingPayment(true);
+        setRecoveryMessage('در حال بررسی وضعیت پرداخت در کافه‌بازار...');
+      }
+
       const res = await MarketBilling.getActiveSubscriptions?.();
       const activeSubs = res?.subscriptions ?? [];
       for (const sub of activeSubs) {
@@ -99,32 +114,53 @@ export function PaymentResultRoute() {
         });
         if (verifyRes.ok) {
           await invalidateAfterSubscriptionChange(appQueryClient);
-          setRecoveredResult({
-            refId: verifyRes.data.transactionId || sub.orderId || null,
-            orderId: sub.orderId ?? null,
-            plan: planId,
-            planTitle,
-          });
-          setRecoveryMessage(null);
+          if (isMountedRef.current) {
+            setRecoveredResult({
+              refId: verifyRes.data.transactionId || sub.orderId || null,
+              orderId: sub.orderId ?? null,
+              plan: planId,
+              planTitle,
+            });
+            setRecoveryMessage(null);
+          }
+          return;
+        }
+        if (
+          verifyRes.error.httpStatus === 409 ||
+          verifyRes.error.kind === 'CONFLICT'
+        ) {
+          if (isMountedRef.current) {
+            setRecoveryMessage(
+              verifyRes.error.message ||
+                'این اشتراک کافه‌بازار قبلاً روی حساب کاربری دیگری در اپلیکیشن فعال شده است.',
+            );
+          }
           return;
         }
       }
 
-      if (!isAuto) {
-        setRecoveryMessage(
-          'خرید تاییدنشده‌ای در کافه‌بازار یافت نشد. در صورت کسر وجه، تا دقایقی دیگر دوباره بررسی کنید یا با پشتیبانی تماس بگیرید.',
-        );
-      } else {
-        setRecoveryMessage(null);
+      if (isMountedRef.current) {
+        if (!isAuto) {
+          setRecoveryMessage(
+            'خرید تاییدنشده‌ای در کافه‌بازار یافت نشد. در صورت کسر وجه، تا دقایقی دیگر دوباره بررسی کنید یا با پشتیبانی تماس بگیرید.',
+          );
+        } else {
+          setRecoveryMessage(null);
+        }
       }
     } catch {
-      if (!isAuto) {
-        setRecoveryMessage('خطا در ارتباط با سرور برای بررسی وضعیت پرداخت. لطفاً دوباره تلاش کنید.');
-      } else {
-        setRecoveryMessage(null);
+      if (isMountedRef.current) {
+        if (!isAuto) {
+          setRecoveryMessage('خطا در ارتباط با سرور برای بررسی وضعیت پرداخت. لطفاً دوباره تلاش کنید.');
+        } else {
+          setRecoveryMessage(null);
+        }
       }
     } finally {
-      setIsCheckingPayment(false);
+      inFlightRef.current = false;
+      if (isMountedRef.current) {
+        setIsCheckingPayment(false);
+      }
     }
   }, []);
 

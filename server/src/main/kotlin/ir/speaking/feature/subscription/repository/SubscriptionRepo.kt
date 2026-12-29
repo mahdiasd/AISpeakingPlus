@@ -44,7 +44,8 @@ data class VerifyMarketPurchaseResult(
     val transactionId: String? = null,
     val errorCode: String? = null,
     val errorMessage: String? = null,
-    val wasAlreadyVerified: Boolean = false
+    val wasAlreadyVerified: Boolean = false,
+    val resolvedPromoCode: String? = null
 )
 
 @Single
@@ -168,6 +169,7 @@ class SubscriptionRepo(
         val isBazaar = params.market.equals("CAFE_BAZAAR", ignoreCase = true) ||
             params.market.equals("BAZAAR", ignoreCase = true)
 
+        var effectivePromoCode = params.promoCode
         var effectiveDeveloperPayload = params.developerPayload
         var effectiveBonusDays = params.bonusDays
 
@@ -186,7 +188,8 @@ class SubscriptionRepo(
                     isSuccess = true,
                     subscriptionInfo = info,
                     transactionId = existingTx[MarketPaymentTable.id].value.toString(),
-                    wasAlreadyVerified = true
+                    wasAlreadyVerified = true,
+                    resolvedPromoCode = existingTx[MarketPaymentTable.promoCode]
                 )
             } else if ((existingStatus == "FAILED" && existingUserId == params.userId) || isStalePending) {
                 val existingId = existingTx[MarketPaymentTable.id]
@@ -210,6 +213,7 @@ class SubscriptionRepo(
                 } else {
                     params.bonusDays
                 }
+                effectivePromoCode = preservedPromo
                 effectiveDeveloperPayload = preservedPayload
                 effectiveBonusDays = preservedBonusDays
                 suspendTransaction {
@@ -333,7 +337,8 @@ class SubscriptionRepo(
             return VerifyMarketPurchaseResult(
                 isSuccess = true,
                 subscriptionInfo = subInfo,
-                transactionId = txId.value.toString()
+                transactionId = txId.value.toString(),
+                resolvedPromoCode = effectivePromoCode
             )
         } else {
             // Update transaction to FAILED
