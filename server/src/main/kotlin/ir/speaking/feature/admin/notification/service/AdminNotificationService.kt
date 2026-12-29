@@ -10,15 +10,24 @@ import org.slf4j.LoggerFactory
 import java.io.File
 import java.io.InputStream
 
-class AdminNotificationService {
+class AdminNotificationService(
+    private val disableRealSend: Boolean =
+        System.getenv("APP_ENV")?.equals("test", ignoreCase = true) == true
+) {
     private val logger = LoggerFactory.getLogger(AdminNotificationService::class.java)
 
     init {
-        ensureFirebaseInitialized()
+        if (!disableRealSend) {
+            ensureFirebaseInitialized()
+        }
     }
 
     @Synchronized
     private fun ensureFirebaseInitialized() {
+        if (disableRealSend) {
+            logger.debug("Skipping FirebaseApp initialization because disableRealSend=true (test environment)")
+            return
+        }
         if (FirebaseApp.getApps().isEmpty()) {
             try {
                 val serviceAccountStream: InputStream? =
@@ -45,9 +54,11 @@ class AdminNotificationService {
     }
 
     fun sendNotification(req: AdminNotificationSendRequest): AdminNotificationSendResponse {
-        ensureFirebaseInitialized()
-        if (FirebaseApp.getApps().isEmpty()) {
-            throw IllegalStateException("فایربیس در سرور مقداردهی نشده است؛ فایل service-account-key.json یافت نشد")
+        if (!disableRealSend) {
+            ensureFirebaseInitialized()
+            if (FirebaseApp.getApps().isEmpty()) {
+                throw IllegalStateException("فایربیس در سرور مقداردهی نشده است؛ فایل service-account-key.json یافت نشد")
+            }
         }
 
         val notificationBuilder = Notification.builder()
@@ -146,18 +157,34 @@ class AdminNotificationService {
         }
 
         val message = messageBuilder.build()
+        val resolvedTarget = targetValue ?: "AISpeakingPublic"
+        if (disableRealSend) {
+            val dryRunId = "test-dry-run-${System.currentTimeMillis()}"
+            logger.info("FCM Notification skipped in test mode: messageId=$dryRunId, targetType=$targetType, targetValue=$resolvedTarget")
+            return AdminNotificationSendResponse(
+                success = true,
+                messageId = dryRunId,
+                target = resolvedTarget,
+                targetType = targetType
+            )
+        }
+
         val messageId = FirebaseMessaging.getInstance().send(message)
         logger.info("FCM Notification sent successfully: messageId=$messageId, targetType=$targetType, targetValue=$targetValue")
 
         return AdminNotificationSendResponse(
             success = true,
             messageId = messageId,
-            target = targetValue ?: "AISpeakingPublic",
+            target = resolvedTarget,
             targetType = targetType
         )
     }
 
-    fun subscribeTokenToTopic(token: String, topic: String = "AISpeakingPublic"): TopicManagementResponse {
+    fun subscribeTokenToTopic(token: String, topic: String = "AISpeakingPublic"): TopicManagementResponse? {
+        if (disableRealSend) {
+            logger.info("FCM topic subscription skipped in test mode: topic=$topic")
+            return null
+        }
         ensureFirebaseInitialized()
         if (FirebaseApp.getApps().isEmpty()) {
             throw IllegalStateException("فایربیس در سرور مقداردهی نشده است")

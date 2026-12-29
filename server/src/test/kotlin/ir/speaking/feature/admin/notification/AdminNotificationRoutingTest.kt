@@ -88,13 +88,12 @@ class AdminNotificationRoutingTest {
         }
         assertEquals(HttpStatusCode.BadRequest, blankRes.status)
 
-        // Valid token registration attempts to subscribe to topic
+        // Valid token registration attempts to subscribe to topic (dry-run in test env)
         val validRes = client.post("/api/v1/notifications/register-token") {
             contentType(ContentType.Application.Json)
-            setBody("""{"token":"mock_test_token_123","topic":"AISpeakingPublic"}""")
+            setBody("""{"token":"mock_test_token_123","topic":"test_topic_dry_run"}""")
         }
-        // In test environment without active Firebase connection, it may return OK or InternalServerError with full detail
-        assertTrue(validRes.status == HttpStatusCode.OK || validRes.status == HttpStatusCode.InternalServerError)
+        assertEquals(HttpStatusCode.OK, validRes.status)
     }
 
     @Test
@@ -105,9 +104,12 @@ class AdminNotificationRoutingTest {
         val response = client.post("/api/admin/notifications/send") {
             header(HttpHeaders.Authorization, "Bearer $token")
             contentType(ContentType.Application.Json)
-            setBody("""{"title":"Test None","body":"No deep link","screen":"none","targetType":"topic","targetValue":"AISpeakingPublic"}""")
+            setBody("""{"title":"Test None","body":"No deep link","screen":"none","targetType":"topic","targetValue":"test_topic_dry_run"}""")
         }
-        // In test environment with Firebase credentials, it may succeed (200) or fail at Google API call (502/500), but not validation error (400)
-        assertNotEquals(HttpStatusCode.BadRequest, response.status)
+        assertEquals(HttpStatusCode.OK, response.status)
+        val bodyJson = json.parseToJsonElement(response.bodyAsText()).jsonObject
+        val messageId = bodyJson["data"]?.jsonObject?.get("messageId")?.jsonPrimitive?.content
+        assertNotNull(messageId)
+        assertTrue(messageId!!.startsWith("test-dry-run-"), "Test must never send real FCM notifications; got messageId=$messageId")
     }
 }
