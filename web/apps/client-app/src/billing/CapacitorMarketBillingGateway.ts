@@ -80,6 +80,7 @@ export class CapacitorMarketBillingGateway implements BillingGateway {
             purchaseToken: sub.purchaseToken,
             orderId: sub.orderId ?? null,
             developerPayload: sub.developerPayload ?? null,
+            promoCode: sub.developerPayload?.trim() || request.promoCode || null,
           });
 
           if (preflightVerify.ok) {

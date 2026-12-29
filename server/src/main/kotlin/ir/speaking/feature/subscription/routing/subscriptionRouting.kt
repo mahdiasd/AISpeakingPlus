@@ -646,13 +646,16 @@ fun Application.subscriptionRouting() {
                         return@post
                     }
 
-                    val normalizedPromo = request.promoCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+                    val explicitPromo = request.promoCode?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+                    val payloadPromo = request.developerPayload?.trim()?.uppercase()?.takeIf { it.isNotEmpty() }
+                    val candidatePromo = explicitPromo ?: payloadPromo
+                    val cameFromDeveloperPayload = explicitPromo == null && payloadPromo != null
                     var bonusDays = 0
                     var promoValidation: AdminPromoService.PromoValidationResult? = null
 
-                    if (normalizedPromo != null) {
+                    if (candidatePromo != null) {
                         val validation = adminPromoService.validateForUserAndPlan(
-                            code = normalizedPromo,
+                            code = candidatePromo,
                             userId = userId,
                             planId = request.planId
                         )
@@ -662,6 +665,12 @@ fun Application.subscriptionRouting() {
                                 bonusDays = (baseDays * validation.discountPercent) / 100
                             }
                         }
+                    }
+
+                    val effectivePromoCode = when {
+                        promoValidation != null -> promoValidation.normalizedCode
+                        cameFromDeveloperPayload -> null
+                        else -> explicitPromo
                     }
 
                     val amountPaidTomans = if (request.market.equals("CAFE_BAZAAR", ignoreCase = true) && promoValidation != null) {
@@ -679,14 +688,14 @@ fun Application.subscriptionRouting() {
                             purchaseToken = request.purchaseToken,
                             orderId = request.orderId,
                             developerPayload = request.developerPayload,
-                            promoCode = normalizedPromo,
+                            promoCode = effectivePromoCode,
                             bonusDays = bonusDays,
                             amountPaidTomans = amountPaidTomans
                         )
                     )
 
                     if (verifyResult.isSuccess && verifyResult.subscriptionInfo != null) {
-                        if (promoValidation != null && promoValidation.promoCodeId != null) {
+                        if (!verifyResult.wasAlreadyVerified && promoValidation != null && promoValidation.promoCodeId != null) {
                             adminPromoService.recordRedemption(
                                 promoCodeId = promoValidation.promoCodeId,
                                 userId = userId,

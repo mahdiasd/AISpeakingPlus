@@ -7,6 +7,14 @@ import { MarketBilling } from './marketBillingPlugin.js';
 
 const SYNC_COOLDOWN_MS = 30_000;
 
+export const SUBSCRIPTION_FORCE_SYNC_EVENT = 'aispeaking:force-subscription-sync';
+
+export function triggerSubscriptionForceSync(): void {
+  if (typeof window !== 'undefined') {
+    window.dispatchEvent(new CustomEvent(SUBSCRIPTION_FORCE_SYNC_EVENT));
+  }
+}
+
 function mapSkuToPlanId(sku: string): string {
   const normalized = sku.trim().toLowerCase();
   if (normalized === 'sub_1m_v2' || normalized === '30_day' || normalized === 'plan-1m' || normalized === '1_month') {
@@ -30,7 +38,7 @@ export function SubscriptionSyncManager() {
     let cancelled = false;
     let inFlight = false;
     let lastSyncAt = 0;
-    const attemptedTokens = new Set<string>();
+    const blockedTokens = new Set<string>();
 
     const syncSubscription = async (force = false) => {
       if (cancelled || inFlight) return;
@@ -70,8 +78,7 @@ export function SubscriptionSyncManager() {
         let verifiedAny = false;
         for (const sub of activeSubs) {
           if (cancelled) break;
-          if (!sub.purchaseToken || attemptedTokens.has(sub.purchaseToken)) continue;
-          attemptedTokens.add(sub.purchaseToken);
+          if (!sub.purchaseToken || blockedTokens.has(sub.purchaseToken)) continue;
 
           const verifyRes = await appContainer.verifyMarketPurchaseUseCase.execute({
             market: 'CAFE_BAZAAR',
@@ -80,10 +87,17 @@ export function SubscriptionSyncManager() {
             purchaseToken: sub.purchaseToken,
             orderId: sub.orderId ?? null,
             developerPayload: sub.developerPayload ?? null,
+            promoCode: sub.developerPayload?.trim() || null,
           });
 
           if (verifyRes.ok) {
+            blockedTokens.add(sub.purchaseToken);
             verifiedAny = true;
+          } else if (
+            verifyRes.error.httpStatus === 409 ||
+            verifyRes.error.kind === 'CONFLICT'
+          ) {
+            blockedTokens.add(sub.purchaseToken);
           }
         }
 
@@ -96,6 +110,11 @@ export function SubscriptionSyncManager() {
         inFlight = false;
       }
     };
+
+    const handleForceSync = () => {
+      void syncSubscription(true);
+    };
+    window.addEventListener(SUBSCRIPTION_FORCE_SYNC_EVENT, handleForceSync);
 
     void syncSubscription(true);
 
@@ -116,6 +135,7 @@ export function SubscriptionSyncManager() {
 
     return () => {
       cancelled = true;
+      window.removeEventListener(SUBSCRIPTION_FORCE_SYNC_EVENT, handleForceSync);
       if (removeListener) {
         void removeListener();
       }

@@ -1,9 +1,49 @@
-import { useEffect, useMemo, useRef } from 'react';
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react';
 import { useNavigate, useSearchParams } from 'react-router-dom';
 import { resolvePaymentResultStatus } from '@aispeaking/domain';
 import { PaymentResultScreen } from '@aispeaking/feature-subscription';
+import { getDistributionChannel } from '../config/distribution.js';
+import { appContainer } from '../di/container.js';
+import { MarketBilling } from '../native/marketBillingPlugin.js';
+import { triggerSubscriptionForceSync } from '../native/SubscriptionSyncManager.js';
 import { appQueryClient, invalidateAfterSubscriptionChange } from '../query/queryClient.js';
 import { logEvent, recordError } from '../telemetry/telemetry.js';
+
+interface RecoveredPaymentResult {
+  readonly refId: string | null;
+  readonly orderId: string | null;
+  readonly plan: string | null;
+  readonly planTitle: string | null;
+}
+
+function mapSkuToPlanInfo(sku: string): { readonly planId: string; readonly planTitle: string } {
+  const normalized = sku.trim().toLowerCase();
+  if (
+    normalized === 'sub_1m_v2' ||
+    normalized === '30_day' ||
+    normalized === 'plan-1m' ||
+    normalized === '1_month'
+  ) {
+    return { planId: 'plan-1m', planTitle: 'اشتراک ۱ ماهه' };
+  }
+  if (
+    normalized === 'sub_3m_v2' ||
+    normalized === '90_day' ||
+    normalized === 'plan-3m' ||
+    normalized === '3_months'
+  ) {
+    return { planId: 'plan-3m', planTitle: 'اشتراک ۳ ماهه ویژه' };
+  }
+  if (
+    normalized === 'sub_6m_v2' ||
+    normalized === '180_day' ||
+    normalized === 'plan-6m' ||
+    normalized === '6_months'
+  ) {
+    return { planId: 'plan-6m', planTitle: 'اشتراک ۶ ماهه طلایی' };
+  }
+  return { planId: sku.trim(), planTitle: 'اشتراک ویژه' };
+}
 
 export function PaymentResultRoute() {
   const navigate = useNavigate();
@@ -24,7 +64,71 @@ export function PaymentResultRoute() {
     [searchParams],
   );
 
+  const [recoveredResult, setRecoveredResult] = useState<RecoveredPaymentResult | null>(null);
+  const [isCheckingPayment, setIsCheckingPayment] = useState(false);
+  const [recoveryMessage, setRecoveryMessage] = useState<string | null>(null);
+
   const loggedRef = useRef(false);
+  const autoRecoveryRanRef = useRef(false);
+
+  const checkAndRecoverBazaarPayment = useCallback(async (isAuto: boolean) => {
+    const token = await appContainer.authRepository.getToken();
+    if (!token || token.trim().length === 0) {
+      if (!isAuto) {
+        setRecoveryMessage('برای بررسی وضعیت پرداخت، ابتدا وارد حساب کاربری خود شوید.');
+      }
+      return;
+    }
+
+    setIsCheckingPayment(true);
+    setRecoveryMessage('در حال بررسی وضعیت پرداخت در کافه‌بازار...');
+    try {
+      const res = await MarketBilling.getActiveSubscriptions?.();
+      const activeSubs = res?.subscriptions ?? [];
+      for (const sub of activeSubs) {
+        if (!sub.purchaseToken) continue;
+        const { planId, planTitle } = mapSkuToPlanInfo(sub.sku);
+        const verifyRes = await appContainer.verifyMarketPurchaseUseCase.execute({
+          market: 'CAFE_BAZAAR',
+          planId,
+          sku: sub.sku,
+          purchaseToken: sub.purchaseToken,
+          orderId: sub.orderId ?? null,
+          developerPayload: sub.developerPayload ?? null,
+          promoCode: sub.developerPayload?.trim() || null,
+        });
+        if (verifyRes.ok) {
+          await invalidateAfterSubscriptionChange(appQueryClient);
+          setRecoveredResult({
+            refId: verifyRes.data.transactionId || sub.orderId || null,
+            orderId: sub.orderId ?? null,
+            plan: planId,
+            planTitle,
+          });
+          setRecoveryMessage(null);
+          return;
+        }
+      }
+
+      if (!isAuto) {
+        setRecoveryMessage(
+          'خرید تاییدنشده‌ای در کافه‌بازار یافت نشد. در صورت کسر وجه، تا دقایقی دیگر دوباره بررسی کنید یا با پشتیبانی تماس بگیرید.',
+        );
+      } else {
+        setRecoveryMessage(null);
+      }
+    } catch {
+      if (!isAuto) {
+        setRecoveryMessage('خطا در ارتباط با سرور برای بررسی وضعیت پرداخت. لطفاً دوباره تلاش کنید.');
+      } else {
+        setRecoveryMessage(null);
+      }
+    } finally {
+      setIsCheckingPayment(false);
+    }
+  }, []);
+
+  const isBazaarFailed = getDistributionChannel() === 'cafebazaar' && params.status === 'failed';
 
   useEffect(() => {
     if (loggedRef.current) return;
@@ -56,10 +160,45 @@ export function PaymentResultRoute() {
     }
   }, [params]);
 
+  useEffect(() => {
+    if (!isBazaarFailed || autoRecoveryRanRef.current) return;
+    autoRecoveryRanRef.current = true;
+    void checkAndRecoverBazaarPayment(true);
+  }, [isBazaarFailed, checkAndRecoverBazaarPayment]);
+
+  const handleNavigateHome = () => {
+    if (!recoveredResult && params.status === 'failed') {
+      triggerSubscriptionForceSync();
+    }
+    navigate('/home');
+  };
+
+  if (recoveredResult) {
+    return (
+      <PaymentResultScreen
+        status="success"
+        refId={recoveredResult.refId}
+        orderId={recoveredResult.orderId}
+        plan={recoveredResult.plan}
+        planTitle={recoveredResult.planTitle}
+        error={null}
+        market="CAFE_BAZAAR"
+        onNavigateHome={handleNavigateHome}
+        onNavigateProfile={() => navigate('/profile')}
+        onRetryPayment={() => navigate('/subscription')}
+      />
+    );
+  }
+
   return (
     <PaymentResultScreen
       {...params}
-      onNavigateHome={() => navigate('/home')}
+      isRecovering={isBazaarFailed ? isCheckingPayment : undefined}
+      recoveryFeedback={isBazaarFailed ? recoveryMessage : undefined}
+      onCheckPaymentStatus={
+        isBazaarFailed ? () => void checkAndRecoverBazaarPayment(false) : undefined
+      }
+      onNavigateHome={handleNavigateHome}
       onNavigateProfile={() => navigate('/profile')}
       onRetryPayment={() => navigate('/subscription')}
     />

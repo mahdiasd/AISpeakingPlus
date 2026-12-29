@@ -101,4 +101,44 @@ describe('PaymentResultScreen', () => {
     renderScreen({ status: 'failed', refId: '987654', error: 'tx_not_found', market: 'ZARINPAL' });
     expect(screen.getByText('۹۸۷۶۵۴')).toBeInTheDocument();
   });
+
+  it('renders the manual recovery button in failed state and invokes onCheckPaymentStatus on click', () => {
+    const onCheckPaymentStatus = vi.fn();
+    renderScreen({
+      status: 'failed',
+      market: 'CAFE_BAZAAR',
+      onCheckPaymentStatus,
+    });
+
+    const button = screen.getByRole('button', { name: 'بررسی مجدد وضعیت پرداخت' });
+    expect(button).toBeEnabled();
+    fireEvent.click(button);
+    expect(onCheckPaymentStatus).toHaveBeenCalledTimes(1);
+  });
+
+  it('disables the recovery button and displays loading text while isRecovering is true', () => {
+    const onCheckPaymentStatus = vi.fn();
+    renderScreen({
+      status: 'failed',
+      market: 'CAFE_BAZAAR',
+      isRecovering: true,
+      onCheckPaymentStatus,
+    });
+
+    const button = screen.getByRole('button', { name: /در حال بررسی وضعیت پرداخت/ });
+    expect(button).toBeDisabled();
+    fireEvent.click(button);
+    expect(onCheckPaymentStatus).not.toHaveBeenCalled();
+  });
+
+  it('renders recoveryFeedback text when provided in failed state', () => {
+    renderScreen({
+      status: 'failed',
+      market: 'CAFE_BAZAAR',
+      recoveryFeedback: 'خرید تاییدنشده‌ای در کافه‌بازار یافت نشد.',
+      onCheckPaymentStatus: vi.fn(),
+    });
+
+    expect(screen.getByText('خرید تاییدنشده‌ای در کافه‌بازار یافت نشد.')).toBeInTheDocument();
+  });
 });

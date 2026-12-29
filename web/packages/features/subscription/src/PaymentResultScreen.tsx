@@ -28,6 +28,9 @@ export interface PaymentResultScreenProps {
   readonly plan: string | null;
   readonly error: string | null;
   readonly market: string | null;
+  readonly isRecovering?: boolean;
+  readonly recoveryFeedback?: string | null;
+  readonly onCheckPaymentStatus?: () => void;
   readonly onNavigateHome: () => void;
   readonly onNavigateProfile: () => void;
   readonly onRetryPayment: () => void;
@@ -63,6 +66,9 @@ export function PaymentResultScreen({
   planTitle,
   error,
   market,
+  isRecovering = false,
+  recoveryFeedback = null,
+  onCheckPaymentStatus,
   onNavigateHome,
   onNavigateProfile,
   onRetryPayment,
@@ -276,6 +282,24 @@ export function PaymentResultScreen({
             </>
           ) : (
             <>
+              {recoveryFeedback && recoveryFeedback.trim().length > 0 ? (
+                <GameText size={13} align="center" color="var(--game-text-secondary)">
+                  {recoveryFeedback}
+                </GameText>
+              ) : null}
+              {onCheckPaymentStatus ? (
+                <GameButton
+                  text={isRecovering ? 'در حال بررسی وضعیت پرداخت...' : 'بررسی مجدد وضعیت پرداخت'}
+                  variant="gold"
+                  loading={isRecovering}
+                  disabled={isRecovering}
+                  icon={<RefreshIcon style={{ width: '17px', height: '17px' }} />}
+                  onClick={onCheckPaymentStatus}
+                  fullWidth
+                  height={52}
+                  textSize={15}
+                />
+              ) : null}
               <GameButton
                 text="تلاش مجدد و مشاهده پلن‌ها"
                 icon={<RefreshIcon style={{ width: '17px', height: '17px' }} />}

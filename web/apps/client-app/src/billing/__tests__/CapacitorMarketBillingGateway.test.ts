@@ -345,4 +345,100 @@ describe('CapacitorMarketBillingGateway', () => {
       market: 'CAFE_BAZAAR',
     });
   });
+
+  it('sends promoCode from sub.developerPayload during preflightVerify when present', async () => {
+    const plugin: MarketBillingPluginContract = {
+      checkAvailability: vi.fn(async () => ({ available: true, market: 'CAFE_BAZAAR' })),
+      getActiveSubscriptions: vi.fn(async () => ({
+        subscriptions: [
+          {
+            purchaseToken: 'tok-promo-payload',
+            orderId: 'ord-promo',
+            sku: 'sub_1m_v2',
+            developerPayload: 'DEY_98',
+            market: 'CAFE_BAZAAR',
+          },
+        ],
+      })),
+      purchase: vi.fn(),
+      consume: vi.fn(async () => ({ consumed: true })),
+    };
+    const verifyUseCase = {
+      execute: vi.fn(async () =>
+        okResult({
+          isSubscriber: true,
+          planType: '1_MONTH',
+          expiresAt: '2027-02-24T06:22:00Z',
+          remainingDays: 30,
+          transactionId: 'tx-promo-payload',
+        }),
+      ),
+    };
+
+    const gateway = new CapacitorMarketBillingGateway(
+      'CAFE_BAZAAR',
+      verifyUseCase as never,
+      plugin,
+    );
+    const outcome = await gateway.purchase({ plan: PLAN, promoCode: 'FALLBACK10' });
+
+    expect(verifyUseCase.execute).toHaveBeenCalledWith({
+      market: 'CAFE_BAZAAR',
+      planId: 'plan-1m',
+      sku: 'sub_1m_v2',
+      purchaseToken: 'tok-promo-payload',
+      orderId: 'ord-promo',
+      developerPayload: 'DEY_98',
+      promoCode: 'DEY_98',
+    });
+    expect(outcome.status).toBe('verified');
+  });
+
+  it('falls back to request.promoCode during preflightVerify when sub.developerPayload is absent or blank', async () => {
+    const plugin: MarketBillingPluginContract = {
+      checkAvailability: vi.fn(async () => ({ available: true, market: 'CAFE_BAZAAR' })),
+      getActiveSubscriptions: vi.fn(async () => ({
+        subscriptions: [
+          {
+            purchaseToken: 'tok-blank-payload',
+            orderId: 'ord-blank',
+            sku: 'sub_1m_v2',
+            developerPayload: '   ',
+            market: 'CAFE_BAZAAR',
+          },
+        ],
+      })),
+      purchase: vi.fn(),
+      consume: vi.fn(async () => ({ consumed: true })),
+    };
+    const verifyUseCase = {
+      execute: vi.fn(async () =>
+        okResult({
+          isSubscriber: true,
+          planType: '1_MONTH',
+          expiresAt: '2027-02-24T06:22:00Z',
+          remainingDays: 30,
+          transactionId: 'tx-blank-payload',
+        }),
+      ),
+    };
+
+    const gateway = new CapacitorMarketBillingGateway(
+      'CAFE_BAZAAR',
+      verifyUseCase as never,
+      plugin,
+    );
+    const outcome = await gateway.purchase({ plan: PLAN, promoCode: 'GOLD20' });
+
+    expect(verifyUseCase.execute).toHaveBeenCalledWith({
+      market: 'CAFE_BAZAAR',
+      planId: 'plan-1m',
+      sku: 'sub_1m_v2',
+      purchaseToken: 'tok-blank-payload',
+      orderId: 'ord-blank',
+      developerPayload: '   ',
+      promoCode: 'GOLD20',
+    });
+    expect(outcome.status).toBe('verified');
+  });
 });

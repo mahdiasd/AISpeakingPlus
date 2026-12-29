@@ -43,7 +43,8 @@ data class VerifyMarketPurchaseResult(
     val subscriptionInfo: UserSubscriptionInfo? = null,
     val transactionId: String? = null,
     val errorCode: String? = null,
-    val errorMessage: String? = null
+    val errorMessage: String? = null,
+    val wasAlreadyVerified: Boolean = false
 )
 
 @Single
@@ -167,6 +168,9 @@ class SubscriptionRepo(
         val isBazaar = params.market.equals("CAFE_BAZAAR", ignoreCase = true) ||
             params.market.equals("BAZAAR", ignoreCase = true)
 
+        var effectiveDeveloperPayload = params.developerPayload
+        var effectiveBonusDays = params.bonusDays
+
         val txId = if (existingTx != null) {
             val existingUserId = existingTx[MarketPaymentTable.userId].value
             val existingStatus = existingTx[MarketPaymentTable.status]
@@ -181,18 +185,41 @@ class SubscriptionRepo(
                 return VerifyMarketPurchaseResult(
                     isSuccess = true,
                     subscriptionInfo = info,
-                    transactionId = existingTx[MarketPaymentTable.id].value.toString()
+                    transactionId = existingTx[MarketPaymentTable.id].value.toString(),
+                    wasAlreadyVerified = true
                 )
             } else if ((existingStatus == "FAILED" && existingUserId == params.userId) || isStalePending) {
                 val existingId = existingTx[MarketPaymentTable.id]
+                val preservedPromo = params.promoCode ?: existingTx[MarketPaymentTable.promoCode]
+                val preservedPayload = params.developerPayload ?: existingTx[MarketPaymentTable.developerPayload]
+                val preservedAmount = if (
+                    params.promoCode == null &&
+                    existingTx[MarketPaymentTable.promoCode] != null &&
+                    existingTx[MarketPaymentTable.amountPaidTomans] > 0L
+                ) {
+                    existingTx[MarketPaymentTable.amountPaidTomans]
+                } else {
+                    params.amountPaidTomans
+                }
+                val preservedBonusDays = if (
+                    params.promoCode == null &&
+                    existingTx[MarketPaymentTable.promoCode] != null &&
+                    params.bonusDays == 0
+                ) {
+                    existingTx[MarketPaymentTable.bonusDays]
+                } else {
+                    params.bonusDays
+                }
+                effectiveDeveloperPayload = preservedPayload
+                effectiveBonusDays = preservedBonusDays
                 suspendTransaction {
                     MarketPaymentTable.update({ MarketPaymentTable.id eq existingId }) {
                         it[sku] = params.sku
                         it[orderId] = params.orderId ?: existingTx[MarketPaymentTable.orderId]
-                        it[developerPayload] = params.developerPayload
-                        it[promoCode] = params.promoCode
-                        it[bonusDays] = params.bonusDays
-                        it[amountPaidTomans] = params.amountPaidTomans
+                        it[developerPayload] = preservedPayload
+                        it[promoCode] = preservedPromo
+                        it[bonusDays] = preservedBonusDays
+                        it[amountPaidTomans] = preservedAmount
                         it[status] = "PENDING"
                         it[updatedAt] = Clock.System.now()
                     }
@@ -245,7 +272,7 @@ class SubscriptionRepo(
             market = params.market,
             sku = params.sku,
             purchaseToken = params.purchaseToken,
-            developerPayload = params.developerPayload
+            developerPayload = effectiveDeveloperPayload
         )
 
         if (verifyResult.isValid) {
@@ -271,11 +298,11 @@ class SubscriptionRepo(
                 )
             }
             val (planType, baseDays) = planPair
-            val totalDays = baseDays + params.bonusDays
+            val totalDays = baseDays + effectiveBonusDays
             val overrideExpiresAt = if (isBazaar && verifyResult.validUntilTimestampMsec != null) {
                 val marketExpiry = Instant.fromEpochMilliseconds(verifyResult.validUntilTimestampMsec)
-                if (params.bonusDays > 0) {
-                    marketExpiry.plus(params.bonusDays, DateTimeUnit.DAY, TimeZone.UTC)
+                if (effectiveBonusDays > 0) {
+                    marketExpiry.plus(effectiveBonusDays, DateTimeUnit.DAY, TimeZone.UTC)
                 } else {
                     marketExpiry
                 }
@@ -289,7 +316,7 @@ class SubscriptionRepo(
                 planType = planType,
                 durationDays = totalDays,
                 grantSource = "MARKET_${params.market.uppercase()}",
-                reason = "Market IAP (${params.sku}) - bonus days: ${params.bonusDays}",
+                reason = "Market IAP (${params.sku}) - bonus days: $effectiveBonusDays",
                 overrideExpiresAt = overrideExpiresAt
             )
 
