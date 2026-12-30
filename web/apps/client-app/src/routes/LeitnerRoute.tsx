@@ -1,4 +1,4 @@
-import { useCallback, useEffect } from 'react';
+import { useCallback, useEffect, useState } from 'react';
 import { useNavigate } from 'react-router-dom';
 import {
   LeitnerScreen,
@@ -11,7 +11,11 @@ import { syncLeitnerReminderSchedule } from '../notifications/leitnerReminderSch
 import { registerPushForCurrentUser } from '../notifications/pushRegistration.js';
 import { requestNotificationAccess } from '../notifications/requestNotificationAccess.js';
 import { openAccessDialog } from '../notifications/notificationAccess.js';
-import { shouldSuggestAndroidInstall, triggerPwaInstall } from '../notifications/pwaInstall.js';
+import {
+  PWA_INSTALLED_EVENT,
+  shouldSuggestAndroidInstall,
+  triggerPwaInstall,
+} from '../notifications/pwaInstall.js';
 import { logEvent } from '../telemetry/telemetry.js';
 
 export function LeitnerRoute() {
@@ -61,7 +65,21 @@ export function LeitnerRoute() {
     }
   }, [uiState.isGuest, uiState.reminder, uiState.stats?.dueCards]);
 
-  const showInstallHint = shouldSuggestAndroidInstall();
+  const [showInstallHint, setShowInstallHint] = useState(() => shouldSuggestAndroidInstall());
+
+  useEffect(() => {
+    const syncInstallHint = () => setShowInstallHint(shouldSuggestAndroidInstall());
+    window.addEventListener(PWA_INSTALLED_EVENT, syncInstallHint);
+    const mediaQuery =
+      typeof window.matchMedia === 'function'
+        ? window.matchMedia('(display-mode: standalone)')
+        : null;
+    mediaQuery?.addEventListener?.('change', syncInstallHint);
+    return () => {
+      window.removeEventListener(PWA_INSTALLED_EVENT, syncInstallHint);
+      mediaQuery?.removeEventListener?.('change', syncInstallHint);
+    };
+  }, []);
   const handleInstallApp = useCallback(() => {
     void (async () => {
       const outcome = await triggerPwaInstall();

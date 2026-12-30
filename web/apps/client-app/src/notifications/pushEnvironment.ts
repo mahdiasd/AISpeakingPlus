@@ -1,4 +1,11 @@
+import { Capacitor } from '@capacitor/core';
+import { isCapacitorDistribution } from '../config/distribution.js';
+
 export type PushSupport = 'supported' | 'needs-install' | 'unsupported';
+
+export function isNativeApp(): boolean {
+  return Capacitor.isNativePlatform() || isCapacitorDistribution();
+}
 
 export function isAndroidDevice(): boolean {
   if (typeof navigator === 'undefined') return false;
@@ -14,14 +21,25 @@ function isIosDevice(): boolean {
   return navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1;
 }
 
+const STANDALONE_DISPLAY_MODES = [
+  '(display-mode: standalone)',
+  '(display-mode: fullscreen)',
+  '(display-mode: minimal-ui)',
+  '(display-mode: window-controls-overlay)',
+] as const;
+
 export function isStandaloneDisplay(): boolean {
+  if (isNativeApp()) return true;
   if (typeof window === 'undefined') return false;
   const nav = navigator as Navigator & { standalone?: boolean };
-  return (
-    nav.standalone === true ||
-    (typeof window.matchMedia === 'function' &&
-      window.matchMedia('(display-mode: standalone)').matches)
-  );
+  if (nav.standalone === true) return true;
+  if (typeof document !== 'undefined' && document.referrer.startsWith('android-app://')) {
+    return true;
+  }
+  if (typeof window.matchMedia === 'function') {
+    return STANDALONE_DISPLAY_MODES.some((query) => window.matchMedia(query).matches);
+  }
+  return false;
 }
 
 /**

@@ -165,48 +165,7 @@ export function NotificationAccessDialog() {
             <GameText size={19} bold>
               {copy.title}
             </GameText>
-            {showAndroidInstallTip ? (
-            <div
-              style={{
-                display: 'flex',
-                alignItems: 'center',
-                justifyContent: 'space-between',
-                gap: '10px',
-                padding: '12px 14px',
-                borderRadius: '14px',
-                background: isDark ? 'rgba(10, 132, 255, 0.08)' : 'rgba(10, 132, 255, 0.06)',
-                border: isDark
-                  ? '1px solid rgba(100, 210, 255, 0.28)'
-                  : '1px solid rgba(10, 132, 255, 0.24)',
-              }}
-            >
-              <GameText size={12} lineHeight={19} color="var(--game-text-secondary)" style={{ flex: 1 }}>
-                اگر اپ را نصب کنی، یادآورها راحت‌تر برایت ارسال می‌شود.
-              </GameText>
-              <button
-                type="button"
-                onClick={() => {
-                  void handleInstallFromExplain();
-                }}
-                className="ai-pressable"
-                style={{
-                  padding: '6px 12px',
-                  borderRadius: '9999px',
-                  border: '1px solid color-mix(in srgb, var(--game-blue) 45%, transparent)',
-                  background: 'color-mix(in srgb, var(--game-blue) 14%, transparent)',
-                  color: isDark ? '#7CB8FF' : 'var(--game-blue)',
-                  fontSize: '12px',
-                  fontWeight: 700,
-                  cursor: 'pointer',
-                  flexShrink: 0,
-                }}
-              >
-                نصب اپ
-              </button>
-            </div>
-          ) : null}
-
-          {isExplain ? (
+            {isExplain ? (
               <button
                 type="button"
                 aria-label="بستن"

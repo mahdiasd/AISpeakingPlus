@@ -162,8 +162,9 @@ export function MandatoryOtaDialog({
 }
 
 /**
- * Coordinates deferred background OTA checks (never blocking startup/splash)
- * and displays MandatoryOtaDialog when an optional or mandatory update is ready.
+ * Coordinates deferred background OTA checks (never blocking startup/splash).
+ * Non-mandatory updates are staged silently by `otaUpdater.ts` for the next cold launch
+ * without showing any dialog; MandatoryOtaDialog is only shown when `mandatory: true`.
  * Completely inert on the web/PWA distribution channel.
  */
 export function OtaUpdateManager() {
@@ -179,8 +180,8 @@ export function OtaUpdateManager() {
     const onUpdateReady = (event: Event) => {
       const customEvent = event as CustomEvent<OtaUpdateEventDetail>;
       const detail = customEvent.detail;
-      if (!detail) return;
-      if (!detail.mandatory && dismissedVersionsRef.current.has(detail.version)) {
+      if (!detail || !detail.mandatory) return;
+      if (dismissedVersionsRef.current.has(detail.version)) {
         return;
       }
       setApplyError(null);
